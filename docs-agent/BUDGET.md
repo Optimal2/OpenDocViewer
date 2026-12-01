@@ -5,7 +5,7 @@ Token counts are rough estimates using one token per four characters. Use this f
 ## Source Estimate
 
 - Source files: 220
-- Source lines: 75772
+- Source lines: 75775
 - Estimated source-map tokens: 7705
 
 ## Generated Output Estimate

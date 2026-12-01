@@ -42,7 +42,8 @@
       "title": "Default print scope"
     },
     "printSelectionWorkspace": {
-      "open": "Manage the pages shown and printed",
+      "name": "Page selection",
+      "open": "Page selection: manage the pages shown and printed",
       "openDisabled": "Selection management is available when all pages are fully loaded."
     },
     "zoomPercentAria": "Current zoom percent",
@@ -280,7 +281,7 @@
     }
   },
   "printSelectionWorkspace": {
-    "title": "Manage selection",
+    "title": "Page selection",
     "availablePages": "Available pages",
     "selectedPages": "Selected pages",
     "sourceCount": "{count, plural, =1 {# page} other {# pages}}",

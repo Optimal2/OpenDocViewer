@@ -29,7 +29,7 @@ async function openWorkspace(page) {
   // An empty site config keeps a developer's own public/odv.site.config.js out of the test.
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
-  await page.getByRole('button', { name: /selection manag/i }).click();
+  await page.getByRole('button', { name: 'Page selection', exact: true }).click();
   await expect(page.locator(RIGHT_TILE).first()).toBeVisible();
   await expect(page.locator(RIGHT_TILE)).toHaveCount(4);
 }

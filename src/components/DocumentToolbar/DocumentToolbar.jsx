@@ -876,8 +876,11 @@ const DocumentToolbar = ({
       : t('toolbar.printDisabledLoading', {
           defaultValue: 'Printing becomes available when all pages are fully loaded.',
         });
+  // The button's name is short and the same in both states. Its tooltip explains it, or says why
+  // it cannot be opened yet.
+  const printSelectionWorkspaceName = t('toolbar.printSelectionWorkspace.name', { defaultValue: 'Page selection' });
   const printSelectionWorkspaceTitle = canOpenPrintSelectionWorkspace
-    ? t('toolbar.printSelectionWorkspace.open', { defaultValue: 'Manage the pages shown and printed' })
+    ? t('toolbar.printSelectionWorkspace.open', { defaultValue: 'Page selection: manage the pages shown and printed' })
     : t('toolbar.printSelectionWorkspace.openDisabled', {
         defaultValue: 'Selection management is available when all pages are fully loaded.',
       });
@@ -1136,7 +1139,7 @@ const DocumentToolbar = ({
           onClick={() => {
             if (canOpenPrintSelectionWorkspace) openPrintSelectionWorkspace?.();
           }}
-          aria-label={printSelectionWorkspaceTitle}
+          aria-label={printSelectionWorkspaceName}
           title={printSelectionWorkspaceTitle}
           className={`odv-btn${printSelectionSequenceLocked ? ' is-active' : ''}`}
           disabled={!canOpenPrintSelectionWorkspace}

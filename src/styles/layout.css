@@ -101,18 +101,23 @@
   display: inline-flex;
   align-items: center;
   overflow: hidden;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--odv-border);
   border-radius: 6px;
-  background: var(--button-background, var(--background-color));
+  /* The buttons' own surface: the group rounds the pair, and nothing darker shows behind it. */
+  background: var(--odv-surface);
 }
 
+/* The group clips the pair to its rounded frame. A button with corners of its own would show
+   the group's background in the seam between the two. */
 .print-selection-panel-mode-actions > button {
   display: grid;
   place-items: center;
   width: 34px;
   height: 32px;
   border: 0;
-  border-left: 1px solid var(--border-color);
+  border-left: 1px solid var(--odv-border);
+  border-radius: 0;
+  box-shadow: none;
   background: transparent;
   color: var(--text-color);
   cursor: pointer;
@@ -142,9 +147,10 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  box-sizing: border-box;
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--odv-border);
   border-radius: 6px;
   background: var(--button-background, var(--background-color));
   color: var(--text-color);
@@ -194,7 +200,7 @@
 }
 
 .print-selection-reset-action {
-  border-color: color-mix(in srgb, var(--primary-color) 62%, var(--border-color) 38%);
+  border-color: color-mix(in srgb, var(--primary-color) 62%, var(--odv-border) 38%);
   background: color-mix(in srgb, var(--primary-color) 12%, var(--button-background, var(--background-color)) 88%);
   color: var(--text-color);
 }
@@ -215,7 +221,7 @@
 .print-selection-reset-draft-action {
   min-width: 42px;
   padding-inline: 0;
-  border-color: color-mix(in srgb, #f59e0b 76%, var(--border-color) 24%);
+  border-color: color-mix(in srgb, #f59e0b 76%, var(--odv-border) 24%);
   background: #f59e0b;
   color: #1b1f24;
 }
@@ -241,13 +247,13 @@
 }
 
 .print-selection-leave-action {
-  border-color: color-mix(in srgb, var(--text-color) 48%, var(--border-color) 52%);
+  border-color: color-mix(in srgb, var(--text-color) 60%, var(--odv-border) 40%);
 }
 
 .toolbar .print-selection-cancel-action,
 .print-selection-cancel-action {
   margin-left: 10px;
-  border-color: color-mix(in srgb, #dc2626 62%, var(--border-color) 38%);
+  border-color: color-mix(in srgb, #dc2626 62%, var(--odv-border) 38%);
   background: color-mix(in srgb, #dc2626 14%, var(--button-background, var(--background-color)) 86%);
   color: var(--text-color);
 }
@@ -286,11 +292,14 @@
   font-size: 18px;
 }
 
+/* --odv-border is the themes' frame colour. These rules named --border-color, which no theme
+   defines: the whole border declaration was dropped, an enabled button had no frame, and a
+   disabled one (border-style: solid below) the 3px a border has by default. */
 .print-selection-primary,
 .print-selection-secondary {
   min-height: 34px;
   padding: 0 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--odv-border);
   border-radius: 6px;
   font: inherit;
   cursor: pointer;
@@ -337,6 +346,7 @@
 
 /* The save action is also used outside the toolbar in the unsaved dialog. */
 .print-selection-save-action:not(:disabled) {
+  border-color: #15803d;
   background: #15803d;
   color: #fff;
 }

@@ -2096,7 +2096,7 @@ const PrintSelectionWorkspace = ({
       role="dialog"
       aria-modal="true"
       data-odv-shortcuts="off"
-      aria-label={t('printSelectionWorkspace.title', { defaultValue: 'Print selection' })}
+      aria-label={t('printSelectionWorkspace.title', { defaultValue: 'Page selection' })}
       onClick={(event) => event.stopPropagation()}
       onKeyDownCapture={handleWorkspaceKeyDownCapture}
     >

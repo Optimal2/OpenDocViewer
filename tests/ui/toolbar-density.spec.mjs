@@ -220,7 +220,7 @@ for (const density of DENSITIES) {
       await loadSession(page, { siteConfig: density.siteConfig });
       await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
       expect(Math.round(await page.locator('.toolbar').first().evaluate((node) => node.getBoundingClientRect().height))).toBe(density.toolbarHeight);
-      await page.getByRole('button', { name: /selection manag/i }).click();
+      await page.getByRole('button', { name: 'Page selection', exact: true }).click();
       const workspace = page.locator('.toolbar--selection-workspace');
       await expect(workspace).toBeVisible();
       // Its height before the 62px main-toolbar minimum (measured on 3bc862a): no 44px frames here.

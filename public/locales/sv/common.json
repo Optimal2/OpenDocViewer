@@ -42,7 +42,8 @@
       "title": "Standardomfång för utskrift"
     },
     "printSelectionWorkspace": {
-      "open": "Hantera vilka sidor som visas och skrivs ut",
+      "name": "Sidurval",
+      "open": "Sidurval: hantera vilka sidor som visas och skrivs ut",
       "openDisabled": "Urval kan hanteras när alla sidor är helt inlästa."
     },
     "zoomPercentAria": "Aktuell zoomprocent",
@@ -280,7 +281,7 @@
     }
   },
   "printSelectionWorkspace": {
-    "title": "Hantera urval",
+    "title": "Sidurval",
     "availablePages": "Tillgängliga sidor",
     "selectedPages": "Valda sidor",
     "sourceCount": "{count, plural, =1 {# sida} other {# sidor}}",

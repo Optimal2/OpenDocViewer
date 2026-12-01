@@ -974,9 +974,18 @@
 }
 
 /* Keep selection controls readable in any toolbar, including disabled and overlapping states. */
+/* The pair is one framed group (layout.css): its two buttons are flat halves of it, without the
+   corners, the shadow and the hover lift a toolbar button has on its own. */
 .toolbar .print-selection-panel-mode-actions > button {
+  border-left: 1px solid var(--odv-border);
+  border-radius: 0;
+  box-shadow: none;
   background-color: var(--odv-surface);
   color: var(--text-color);
+}
+
+.toolbar .print-selection-panel-mode-actions > button:first-child {
+  border-left: 0;
 }
 
 .toolbar .print-selection-panel-mode-actions > button:hover,
@@ -984,6 +993,7 @@
 .toolbar .print-selection-panel-mode-actions > button:active,
 .toolbar .print-selection-panel-mode-actions > button:focus-visible {
   background-color: var(--odv-surface-elevated);
+  transform: none;
 }
 
 .toolbar .print-selection-panel-mode-actions > button.is-active {
@@ -1014,7 +1024,7 @@
 .toolbar .print-selection-secondary {
   min-height: 34px;
   padding: 0 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--odv-border);
   border-radius: 6px;
   box-shadow: none;
   transform: none;
@@ -1035,7 +1045,7 @@
 }
 
 .toolbar .print-selection-cancel-action {
-  border-color: color-mix(in srgb, #dc2626 70%, var(--border-color) 30%);
+  border-color: color-mix(in srgb, #dc2626 70%, var(--odv-border) 30%);
   background-color: color-mix(in srgb, #dc2626 18%, var(--button-background, var(--background-color)) 82%);
   color: var(--text-color);
 }
@@ -1071,8 +1081,16 @@
   cursor: not-allowed;
 }
 
+/* Leave has no fill of its own, so its frame is what shows it as a button: nearer the text
+   colour than the frame of the filled buttons, which the light theme's toolbar would swallow.
+   60% reaches 3:1 in every theme, against the toolbar and against the button's own hover fill
+   (48% gave 2.7:1 against the toolbar in the light theme). */
+.toolbar .print-selection-leave-action {
+  border-color: color-mix(in srgb, var(--text-color) 60%, var(--odv-border) 40%);
+}
+
 .toolbar .print-selection-reset-draft-action:not(:disabled) {
-  border-color: color-mix(in srgb, #f59e0b 76%, var(--border-color) 24%);
+  border-color: color-mix(in srgb, #f59e0b 76%, var(--odv-border) 24%);
   background-color: #f59e0b;
   color: #1b1f24;
 }
