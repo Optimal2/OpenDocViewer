@@ -477,7 +477,7 @@
 <!-- NAV-START: navigeringsträdet, genererat av embed.py -->
 <nav class="sidonav" aria-label="Contents of the manual">
   <a class="sidonav-guide" href="#top">More features in OpenDocViewer</a>
-  <ol><li><a href="#metadata">View the document's metadata</a></li><li><a href="#signatures">Check signatures in PDF documents</a></li><li><a href="#hq">Make a PDF page sharper</a></li><li><a href="#custom">Set a custom size and default zoom</a></li><li><a href="#keyboard">All keyboard shortcuts</a></li><li><a href="#toolbar">The toolbar button by button</a></li><li><a href="#theme">Choose a theme and button size</a></li><li><a href="#support">Contacting support – what they need</a></li></ol>
+  <ol><li><a href="#metadata">View the document's metadata</a></li><li><a href="#signatures">Check signatures in PDF documents</a></li><li><a href="#hq">Make a PDF page sharper</a></li><li><a href="#custom">Set a custom size and default zoom</a></li><li><a href="#keyboard">All keyboard shortcuts</a></li><li><a href="#toolbar">The toolbar button by button</a></li><li><a href="#theme">Choose a theme and button size</a></li><li><a href="#ocr-search">Search the text on the pages</a></li><li><a href="#ocr-read-aloud">Listen to the page text</a></li><li><a href="#support">Contacting support – what they need</a></li></ol>
 </nav>
 <!-- NAV-END -->
 <section class="hero">
@@ -569,15 +569,7 @@
 <p class="small">The button is gray when it cannot be used. Hover over it to see why: the page is not a PDF page (an image file, such as a scanned image, cannot get sharper than the original), or the page is already drawn at the highest safe resolution. If the resolution has already been raised for the page, the button is red and cannot be clicked again.</p>
 
 <h2 id="custom">Set a custom size and default zoom</h2>
-<p><strong>Show the page at your own size.</strong> Click <strong>1:X</strong> (<em>Custom size</em>). The page is shown at a size you decide yourself: a share of the window width, 70 percent by default.</p>
-<p>Click the arrow next to the button to change the share in the <em>Window width</em> field. An empty field means the default applies. <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.</p>
-<p>Under <em>Advanced</em> you can limit the size further: <em>Window height</em> (the page may not be taller than that percentage of the window) and <em>Actual size</em> (no larger than that percentage of the page's actual size). ODV uses the smallest of the limits. Your organization may have other defaults.</p>
-<p><strong>Choose how new sessions start.</strong> In the same menu, under <em>Default zoom/size</em>, you pick the zoom that pages get when you open new documents: <em>Actual size (1:1)</em>, <em>Fit to screen</em>, <em>Custom size</em> or <em>Fit to width</em>. The choice takes effect immediately, and ODV remembers it in your browser.</p>
-<p class="small">To undo your choice, click the highlighted option again. Your organization's default then applies, normally <em>Fit to width</em>.</p>
-<div class="figure-grid">
-  <figure class="menu"><a href="#lb-egen-storlek"><img src="img/egen-storlek.png" alt="The menu under the arrow next to 1:X with the Window width field and the Default zoom/size list"></a><figcaption><strong>The menu next to 1:X.</strong> The <em>Window width</em> field at the top, then <em>Default zoom/size</em> with four options.</figcaption></figure>
-  <figure class="menu"><a href="#lb-egen-storlek-avancerat"><img src="img/egen-storlek-avancerat.png" alt="The same menu with Advanced expanded: the Window height and Actual size fields"></a><figcaption><strong>Advanced expanded.</strong> Two extra limits: <em>Window height</em> and <em>Actual size</em>.</figcaption></figure>
-</div>
+<p>Open <strong>Settings → Viewing</strong>. Choose <strong>Default zoom/size</strong> for new sessions. Under <strong>Custom size (max % of)</strong>, set the window width. Expand <strong>Advanced</strong> for additional limits. Leave a field empty to use its default.</p><p>The toolbar’s <strong>1:X</strong> button applies the custom size to the current page.</p><figure><a href="#lb-settings-view-213-en"><img src="img/settings-view-213-en.png" alt="Settings → Viewing"></a><figcaption>Settings → Viewing</figcaption></figure>
 
 <h2 id="keyboard">All keyboard shortcuts</h2>
 <p>The shortcuts work while the viewer has focus. They are paused while a dialog is open, while the cursor is in a text field, and while the selection workspace, the overlay view or the curtain view is open.</p>
@@ -606,19 +598,19 @@
 <h2 id="toolbar">The toolbar button by button</h2>
 <p>From left to right. Hover over a button to see its name. The button that is currently in effect – for example the page fit in use – is red.</p>
 <figure class="wide">
-  <a href="#lb-verktygsfalt-vanster"><img src="img/verktygsfalt-vanster.png" alt="The left part of the toolbar: printer with a light and an arrow, selection button, page navigation with the page box 1 / 24, zoom out, the percentage box, zoom in, 1:1, fit to screen and fit to width"></a>
-  <figcaption><strong>Left part.</strong> Printer with a light and an arrow, selection, page navigation with the page box (<em>1 / 24</em>), zoom out, the percentage box, zoom in, <strong>1:1</strong>, fit to screen and fit to width (red = currently in effect).</figcaption>
+  <a href="#lb-toolbar-left-213-en"><img src="img/toolbar-left-213-en.png" alt="The left part of the toolbar: printer with a status light, selection button, page navigation with the page box 1 / 3, zoom out, the percentage box, zoom in, 1:1, fit to screen and fit to width"></a>
+  <figcaption><strong>Left part.</strong> Printer with a status light, selection, page navigation with the page box (<em>1 / 3</em>), zoom out, the percentage box, zoom in, <strong>1:1</strong>, fit to screen and fit to width (red = currently in effect).</figcaption>
 </figure>
 <figure class="wide">
-  <a href="#lb-verktygsfalt-hoger"><img src="img/verktygsfalt-hoger.png" alt="The right part of the toolbar: 1:X with an arrow, fine tuning, compare, rotate left and right, HQ, brightness, contrast, reset, theme, language and help with a light"></a>
-  <figcaption><strong>Right part.</strong> <strong>1:X</strong> with an arrow, <em>Fine tuning</em>, compare, the image adjustments in a frame (rotate left, rotate right, <strong>HQ</strong>, brightness, contrast, reset) and, at the far right, theme, language and help with a light.</figcaption>
+  <a href="#lb-toolbar-right-213-en"><img src="img/toolbar-right-213-en.png" alt="The right part of the toolbar: 1:X, fine tuning, compare, rotate left and right, HQ, brightness, contrast, reset, settings and help with a light"></a>
+  <figcaption><strong>Right part.</strong> <strong>1:X</strong>, <em>Fine tuning</em>, compare, the image adjustments in a frame (rotate left, rotate right, <strong>HQ</strong>, brightness, contrast, reset) and, at the far right, settings and help with a light.</figcaption>
 </figure>
 <ul>
-  <li><strong>Print</strong> opens the print dialog. The button is gray while pages are loading and while a PDF print is being prepared. The arrow next to it sets the default scope, <em>Active page</em> or <em>All pages</em>. The small light on the button shows the state of a PDF of all pages that ODV prepares in advance, a <em>print cache</em> that your organization may have switched on. Normally the light is off.</li>
+  <li><strong>Print</strong> opens the print dialog. The button is gray while pages are loading and while a PDF print is being prepared. Settings → Printing sets the default scope, <em>Active page</em> or <em>All pages</em>. The small light on the button shows the state of a PDF of all pages that ODV prepares in advance, a <em>print cache</em> that your organization may have switched on. Normally the light is off.</li>
   <li><strong>Manage the pages shown and printed</strong> opens the selection workspace. The button is red while a selection is active and gray until all pages have loaded. The button is missing if your organization has switched the selection workspace off. See the guide <a href="manual-urval.en.html">Selection</a>.</li>
   <li><strong>Page navigation</strong>: <em>First page</em>, <em>Previous page</em>, the page box, <em>Next page</em>, <em>Last page</em>. Type a page number in the box and press <kbd>Enter</kbd>. Hold <kbd>Ctrl</kbd> and the buttons move document by document, when the session has several. While pages are loading, the page box shows how far the loading has come.</li>
   <li><strong>Zoom</strong>: <em>Zoom out</em>, the percentage box (5–800 percent; type a number and press <kbd>Enter</kbd>), <em>Zoom in</em>. Each click changes the zoom by roughly ten percent.</li>
-  <li><strong>Actual size (1:1)</strong>, <strong>Fit to screen</strong>, <strong>Fit to width</strong> and <strong>Custom size (1:X)</strong>: four ways to fit the page. A fit is red while it is in effect and follows along when you change page. The arrow at 1:X opens the <a href="#custom">custom size settings</a>.</li>
+  <li><strong>Actual size (1:1)</strong>, <strong>Fit to screen</strong>, <strong>Fit to width</strong> and <strong>Custom size (1:X)</strong>: four ways to fit the page. A fit is red while it is in effect and follows along when you change page. Open Settings → Viewing for <a href="#custom">custom size settings</a>.</li>
   <li><strong>Fine tuning</strong> shows or hides the <em>Fine-tune</em> panel above each page. Hiding the panel does not remove the adjustments. The button is missing if your organization has switched fine tuning off.</li>
   <li><strong>Enable compare mode</strong> opens two pages side by side. While two pages are being compared, the buttons for the <em>overlay</em> and the <em>curtain</em> are shown as well, unless your organization has switched them off. All of this is described in the guide <a href="manual-jamforelse.en.html">Compare two pages</a>.</li>
   <li><strong>Image adjustments</strong> (the frame): <em>Rotate left 90°</em>, <em>Rotate right 90°</em>, <strong>HQ</strong> (<em>Increase PDF page resolution</em>), <em>Adjust brightness</em> and <em>Adjust contrast</em> (each opens a slider; 100 = unchanged) and <em>Reset adjustments</em>, which clears the rotation and removes the brightness, contrast and color adjustments. Everything applies to the page you are looking at, is remembered per page during the session and is never saved in the document.</li>
@@ -634,19 +626,9 @@
 <p class="small">In the selection workspace, the overlay view and the curtain view, the toolbar is replaced by that view's own buttons. For a lower toolbar with smaller buttons, see <a href="#theme">theme and button size</a>.</p>
 
 <h2 id="theme">Choose a theme and button size</h2>
-<p>Click the theme button, the first of the three menus at the far right of the toolbar (<em>Choose theme</em>). The menu has four themes:</p>
-<ul>
-  <li><em>System</em> follows your computer's light or dark setting and switches automatically when it changes.</li>
-  <li><em>Normal</em> is a slightly softer light variant.</li>
-  <li><em>Light</em> and <em>Dark</em> are fixed.</li>
-</ul>
-<p>The button's icon shows which theme is in effect. ODV remembers the choice in your browser. The default is <em>System</em>, unless your organization has chosen something else.</p>
-<p>Below the themes is the <strong>Larger toolbar buttons</strong> checkbox. Checked gives the usual toolbar; unchecked gives a lower toolbar with smaller buttons. The menu stays open so that you see the difference right away, and ODV remembers that choice too.</p>
-<figure class="wide">
-  <a href="#lb-morkt-tema"><img src="img/morkt-tema.png" alt="OpenDocViewer in the dark theme: dark toolbar and dark thumbnail pane, the document page white as usual"></a>
-  <figcaption><strong>Dark theme.</strong> The toolbar and the thumbnail pane turn dark. The document page is drawn unchanged – you see the document as it is, not an inverted copy. The theme button shows a moon.</figcaption>
-</figure>
+<p>Open <strong>Settings → General</strong> for theme and button size. <strong>System</strong> follows your device’s light or dark mode. Under <strong>Printing</strong>, choose the default scope or follow the installation default.</p><figure><a href="#lb-settings-print-213-en"><img src="img/settings-print-213-en.png" alt="Settings → Printing"></a><figcaption>Settings → Printing</figcaption></figure>
 
+<h2 id="ocr-search">Search the text on the pages</h2><p>Open the magnifying glass immediately left of the settings gear. Type a word or phrase. Search shows matches on pages where text is ready. Use the arrows to move between matches or <strong>This page</strong> to limit the scope. Close the field with the X button.</p><p>A PDF with its own text uses that text directly. An image or scan needs text recognition when OCR is available. Wait for the text to be ready. Searching leaves the document intact.</p><figure><a href="#lb-text-search-213-en"><img src="img/text-search-213-en.png" alt="Matches in a fictional PDF with its own text."></a><figcaption>Matches in a fictional PDF with its own text.</figcaption></figure><h2 id="ocr-read-aloud">Listen to the page text</h2><p>Select text on the page. Open the context menu and choose <strong>Read the selection aloud</strong>. Choose <strong>Stop reading aloud</strong> to stop. Choose a language under <strong>Settings → General → Reading language</strong>. ODV uses local voices. Install a local voice if the language is unavailable.</p>
 <h2 id="support">Contacting support – what they need</h2>
 <p>Turn to <strong>your local support</strong> first. They know how ODV is installed and set up in your organization and can pass the case on to the supplier. Two things make it much easier to help you: the <strong>version</strong> and the <strong>diagnostics file</strong>. Both are in the help menu under <em>About OpenDocViewer</em>.</p>
 <ol class="steps">
@@ -696,11 +678,11 @@
 <div class="lb" id="lb-signatur-detaljer"><a href="#lb-stang" aria-label="Close the image"><img src="img/signatur-detaljer.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-boost-fore"><a href="#lb-stang" aria-label="Close the image"><img src="img/boost-fore.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-boost-efter"><a href="#lb-stang" aria-label="Close the image"><img src="img/boost-efter.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-egen-storlek"><a href="#lb-stang" aria-label="Close the image"><img src="img/egen-storlek.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-egen-storlek-avancerat"><a href="#lb-stang" aria-label="Close the image"><img src="img/egen-storlek-avancerat.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-verktygsfalt-vanster"><a href="#lb-stang" aria-label="Close the image"><img src="img/verktygsfalt-vanster.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-verktygsfalt-hoger"><a href="#lb-stang" aria-label="Close the image"><img src="img/verktygsfalt-hoger.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-morkt-tema"><a href="#lb-stang" aria-label="Close the image"><img src="img/morkt-tema.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-settings-view-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/settings-view-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-toolbar-left-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/toolbar-left-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-toolbar-right-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/toolbar-right-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-settings-print-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/settings-print-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-text-search-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/text-search-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-om-odv"><a href="#lb-stang" aria-label="Close the image"><img src="img/om-odv.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-diagnostik"><a href="#lb-stang" aria-label="Close the image"><img src="img/diagnostik.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-problemnotis"><a href="#lb-stang" aria-label="Close the image"><img src="img/problemnotis.png" alt=""><span>Click anywhere to close</span></a></div>
