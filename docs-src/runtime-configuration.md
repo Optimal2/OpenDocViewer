@@ -782,8 +782,10 @@ picture is to be turned into an EXIF tag of the JPEG. The browser follows the ta
 is shown upright; the engine decodes the file itself, and tesseract.js follows the tag only
 when the EXIF block is big-endian. A JPEG with a little-endian block was therefore recognised
 lying on its side: its text was nonsense and its words lay in the wrong places over the page.
-The same preparation step reads the tag from the file's first bytes, in both byte orders
-(`src/ocr/imageOrientation.js`), and for a file whose orientation is anything but "as stored"
+The same preparation step reads the tag from the file's first 128 KB, in both byte orders
+(`src/ocr/imageOrientation.js`; a tag that lies further into the file is not found, and such a
+file is left to the engine's own check as before), and for a file whose orientation is anything
+but "as stored"
 the engine receives a PNG copy of the upright, decoded image instead of the file. That copy is
 made whatever `ocr.removeRulingLines` says and above the 20 million pixel bound too (the lines
 stay on such a page, but it is read the right way up), so a large photo costs a canvas of its
@@ -812,7 +814,9 @@ measured once per device pixel ratio and again when a zoom or resize changes the
 when the page's lowest word falls under it, lays its frame out enlarged, up to 64 times, and
 scales the frame back with a CSS transform, which is applied after text layout. The frame
 carries `data-layout-scale` then. With no minimum, or with every word tall enough, the layer is
-laid out exactly as before. Limits: a change of the browser's minimum font size setting is
+laid out exactly as before. The same goes for the layer that shows a PDF page's own text with
+`pdfTextLayer.enabled` and OCR off: it is the same component, measured and laid out alike. With
+both switches off, the default, there is no layer and nothing is measured. Limits: a change of the browser's minimum font size setting is
 picked up at the next zoom, resize or reload, since nothing tells the page about it; the
 zoomed-out rule is taken from Chromium's behaviour and covered by a model in the unit tests,
 not by a test in a zoomed browser; and a browser that enlarges text without enlarging the page

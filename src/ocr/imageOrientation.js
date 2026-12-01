@@ -12,7 +12,9 @@
  * here, and hands the engine an upright copy whenever the answer is not 1.
  *
  * Only JPEG is read: the viewer rasterises TIFF and PDF pages itself, so their bytes carry no
- * tag. Anything unreadable answers 1 ("as stored"), which is what the engine assumes anyway.
+ * tag. Anything unreadable answers 1 ("as stored"), which is what the engine assumes anyway;
+ * so does a tag that lies beyond the bytes read here (ORIENTATION_PROBE_BYTES), which then
+ * leaves such a file to the engine's own check, as before.
  * Needs nothing but the bytes, so it runs in the preparation worker as on the main thread.
  *
  * Part of the lazy OCR chunk, and of the preparation worker's own bundle.
@@ -85,7 +87,11 @@ export function readJpegOrientation(bytes) {
     const isExif = marker === 0xe1 && length >= 8
       && bytes[offset + 4] === 0x45 && bytes[offset + 5] === 0x78 && bytes[offset + 6] === 0x69
       && bytes[offset + 7] === 0x66 && bytes[offset + 8] === 0 && bytes[offset + 9] === 0;
-    if (isExif) return orientationFromTiff(bytes, offset + 10, offset + 2 + length) || 1;
+    if (isExif) {
+      // A block without a usable tag does not end the search: a later one may carry it.
+      const orientation = orientationFromTiff(bytes, offset + 10, offset + 2 + length);
+      if (orientation) return orientation;
+    }
     offset += 2 + length;
   }
   return 1;

@@ -634,6 +634,7 @@ describe('OcrTextLayer under a minimum font size', () => {
     await render();
     const frame = container.querySelector('.ocr-text-layer-frame');
     expect(frame.hasAttribute('data-layout-scale')).toBe(false);
+    expect(frame.style.getPropertyValue('--ocr-layout-scale')).toBe('');
     expect(frame.style.width).toBe('100px');
     expect(frame.style.height).toBe('150px');
     expect(frame.style.left).toBe('0px');
@@ -652,6 +653,8 @@ describe('OcrTextLayer under a minimum font size', () => {
     const frame = layer.querySelector('.ocr-text-layer-frame');
     // 12 / 5 = 2.4 times as large, and back by 1 / 2.4 about its centre.
     expect(frame.getAttribute('data-layout-scale')).toBe('2.4');
+    // For the stylesheet: the current match's outline is multiplied by it, to stay 2 px on screen.
+    expect(frame.style.getPropertyValue('--ocr-layout-scale')).toBe('2.4');
     expect(parseFloat(frame.style.width)).toBeCloseTo(240, 6);
     expect(parseFloat(frame.style.height)).toBeCloseTo(360, 6);
     expect(parseFloat(frame.style.left)).toBeCloseTo(-70, 6);

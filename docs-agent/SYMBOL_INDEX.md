@@ -1049,10 +1049,10 @@
 | <code>createOcrEnginePool~shrink</code> | function | <code>src/ocr/enginePool.js:179</code> | Terminate idle engines above the ceiling, newest first; the busy ones go as they finish. |
 | <code>createOcrEnginePool~takeIdle</code> | function | <code>src/ocr/enginePool.js:116</code> | A free entry now, a new one while under the limit, else null. |
 | <code>TERMINATED_MESSAGE</code> | constant | <code>src/ocr/enginePool.js:45</code> | Rejection for callers waiting on a free engine when the pool is terminated. |
-| <code>ORIENTATION_PROBE_BYTES</code> | constant | <code>src/ocr/imageOrientation.js:25</code> | How much of the file is read. |
-| <code>orientationFromTiff</code> | function | <code>src/ocr/imageOrientation.js:39</code> | The orientation tag of the first image directory of a TIFF block, or 0 when it has none. |
-| <code>readImageOrientation</code> | function | <code>src/ocr/imageOrientation.js:100</code> | The EXIF orientation of an image file. |
-| <code>readJpegOrientation</code> | function | <code>src/ocr/imageOrientation.js:70</code> | The EXIF orientation of a JPEG, from the start of its bytes. |
+| <code>ORIENTATION_PROBE_BYTES</code> | constant | <code>src/ocr/imageOrientation.js:27</code> | How much of the file is read. |
+| <code>orientationFromTiff</code> | function | <code>src/ocr/imageOrientation.js:41</code> | The orientation tag of the first image directory of a TIFF block, or 0 when it has none. |
+| <code>readImageOrientation</code> | function | <code>src/ocr/imageOrientation.js:106</code> | The EXIF orientation of an image file. |
+| <code>readJpegOrientation</code> | function | <code>src/ocr/imageOrientation.js:72</code> | The EXIF orientation of a JPEG, from the start of its bytes. |
 | <code>createOcrImagePreparer~armReplyTimer</code> | function | <code>src/ocr/imagePreparer.js:133</code> | Start the reply clock for the oldest pending request; nothing pending clears it. |
 | <code>createOcrImagePreparer</code> | function | <code>src/ocr/imagePreparer.js:75</code> |  |
 | <code>disposeOcrImagePreparer</code> | function | <code>src/ocr/imagePreparer.js:280</code> | End the shared preparer&#39;s worker \(useOcrTextLayers.js on unmount\); the next use makes a new one. |
@@ -1102,16 +1102,16 @@
 | <code>SEAM_GAP_EM</code> | constant | <code>src/ocr/pdfTextWords.js:51</code> | An item continues the previous one&#39;s word when it starts within this share of the font height after the previous item&#39;s end \(pdf.js writes a space into the string, or a separate s... |
 | <code>UPRIGHT_TOLERANCE</code> | constant | <code>src/ocr/pdfTextWords.js:44</code> | Baselines turned by more than this \(radians\) from the viewport&#39;s x axis get no boxes. |
 | <code>prepareOcrImage</code> | function | <code>src/ocr/prepareImage.js:36</code> |  |
-| <code>canPrepareImagesHere</code> | function | <code>src/ocr/prepareImageCore.js:76</code> | True when this scope can run the copy step at all \(a decoder and a canvas\). |
-| <code>CLEANED_IMAGE_TYPE</code> | constant | <code>src/ocr/prepareImageCore.js:46</code> | The copy is encoded losslessly: a JPEG round trip would add its own artefacts. |
-| <code>defaultCreateCanvas</code> | function | <code>src/ocr/prepareImageCore.js:64</code> | An OffscreenCanvas where the scope has one \(every worker that has a canvas at all, and the main thread of current browsers\), else a canvas element on the main thread, else nothing. |
-| <code>defaultDecode</code> | function | <code>src/ocr/prepareImageCore.js:51</code> |  |
-| <code>encodeCanvas</code> | function | <code>src/ocr/prepareImageCore.js:95</code> |  |
-| <code>OCR_LINE_REMOVAL_MAX_PIXELS</code> | constant | <code>src/ocr/prepareImageCore.js:48</code> | Pages with more pixels than this are recognised as they are \(no copy\): bounds the peak memory. |
-| <code>PreparedOcrImage</code> | typedef | <code>src/ocr/prepareImageCore.js:105</code> |  |
-| <code>PrepareImageLog</code> | typedef | <code>src/ocr/prepareImageCore.js:113</code> |  |
-| <code>prepareOcrImageCore</code> | function | <code>src/ocr/prepareImageCore.js:134</code> |  |
-| <code>releaseCanvas</code> | function | <code>src/ocr/prepareImageCore.js:81</code> | Free the canvas backing store. |
+| <code>canPrepareImagesHere</code> | function | <code>src/ocr/prepareImageCore.js:82</code> | True when this scope can run the copy step at all \(a decoder and a canvas\). |
+| <code>CLEANED_IMAGE_TYPE</code> | constant | <code>src/ocr/prepareImageCore.js:49</code> | The copy is encoded losslessly: a JPEG round trip would add its own artefacts. |
+| <code>defaultCreateCanvas</code> | function | <code>src/ocr/prepareImageCore.js:70</code> | An OffscreenCanvas where the scope has one \(every worker that has a canvas at all, and the main thread of current browsers\), else a canvas element on the main thread, else nothing. |
+| <code>defaultDecode</code> | function | <code>src/ocr/prepareImageCore.js:57</code> |  |
+| <code>encodeCanvas</code> | function | <code>src/ocr/prepareImageCore.js:101</code> |  |
+| <code>OCR_LINE_REMOVAL_MAX_PIXELS</code> | constant | <code>src/ocr/prepareImageCore.js:54</code> | Pages with more pixels than this have no lines removed, which bounds the removal&#39;s peak memory. |
+| <code>PreparedOcrImage</code> | typedef | <code>src/ocr/prepareImageCore.js:111</code> |  |
+| <code>PrepareImageLog</code> | typedef | <code>src/ocr/prepareImageCore.js:119</code> |  |
+| <code>prepareOcrImageCore</code> | function | <code>src/ocr/prepareImageCore.js:140</code> |  |
+| <code>releaseCanvas</code> | function | <code>src/ocr/prepareImageCore.js:87</code> | Free the canvas backing store. |
 | <code>createLogCollector</code> | function | <code>src/ocr/prepareWorker.js:39</code> | Collects the core&#39;s log lines for the reply. |
 | <code>handlePrepareRequest</code> | function | <code>src/ocr/prepareWorker.js:52</code> |  |
 | <code>createOcrQueue~abortJob</code> | function | <code>src/ocr/queue.js:200</code> | Abort one job&#39;s recognition: its worker on a pool, the engine as a whole otherwise. |

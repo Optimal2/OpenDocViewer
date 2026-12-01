@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 222,
-    "sourceLineCount": 76070,
+    "sourceLineCount": 76085,
     "docletCount": 2237,
     "documentedFileCount": 216,
     "lowConfidenceSummaryCount": 2,
@@ -1109,7 +1109,7 @@
     {
       "name": "src/components",
       "fileCount": 22,
-      "lineCount": 8673,
+      "lineCount": 8675,
       "docletCount": 121,
       "importantFiles": [
         {
@@ -1142,7 +1142,7 @@
         {
           "path": "src/components/OcrTextLayer.jsx",
           "score": 42,
-          "lines": 291,
+          "lines": 293,
           "incomingLocalImports": 1,
           "doclets": 4,
           "summary": "Selectable, invisible text over a recognised page image.",
@@ -1841,7 +1841,7 @@
     {
       "name": "src/ocr",
       "fileCount": 24,
-      "lineCount": 5101,
+      "lineCount": 5114,
       "docletCount": 213,
       "importantFiles": [
         {
@@ -1856,7 +1856,7 @@
         {
           "path": "src/ocr/prepareImageCore.js",
           "score": 74,
-          "lines": 206,
+          "lines": 213,
           "incomingLocalImports": 3,
           "doclets": 10,
           "summary": "The image preparation itself, written for both threads: the dedicated worker (src/ocr/prepareWorker.js) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de",
@@ -30332,7 +30332,7 @@
     },
     {
       "path": "src/components/OcrTextLayer.jsx",
-      "lines": 291,
+      "lines": 293,
       "extension": ".jsx",
       "jsdocBlockCount": 7,
       "sourceSummary": "Selectable, invisible text over a recognised page image.",
@@ -30405,7 +30405,7 @@
         {
           "name": "OcrTextLayer",
           "kind": "default",
-          "line": 290
+          "line": 292
         }
       ],
       "declarations": [
@@ -30432,12 +30432,12 @@
         {
           "name": "stopDoubleClick",
           "kind": "function",
-          "line": 183
+          "line": 185
         },
         {
           "name": "copyAsPageText",
           "kind": "function",
-          "line": 190
+          "line": 192
         }
       ],
       "parseError": null,
@@ -48735,7 +48735,7 @@
     },
     {
       "path": "src/ocr/imageOrientation.js",
-      "lines": 110,
+      "lines": 116,
       "extension": ".js",
       "jsdocBlockCount": 5,
       "sourceSummary": "The EXIF orientation of a JPEG file, read from the file's own bytes.",
@@ -48744,44 +48744,44 @@
         {
           "name": "ORIENTATION_PROBE_BYTES",
           "kind": "variable",
-          "line": 25
+          "line": 27
         },
         {
           "name": "readJpegOrientation",
           "kind": "function",
-          "line": 70
+          "line": 72
         },
         {
           "name": "readImageOrientation",
           "kind": "function",
-          "line": 100
+          "line": 106
         }
       ],
       "declarations": [
         {
           "name": "orientationFromTiff",
           "kind": "function",
-          "line": 39
+          "line": 41
         },
         {
           "name": "u16",
           "kind": "function",
-          "line": 45
+          "line": 47
         },
         {
           "name": "u32",
           "kind": "function",
-          "line": 46
+          "line": 48
         },
         {
           "name": "readJpegOrientation",
           "kind": "function",
-          "line": 70
+          "line": 72
         },
         {
           "name": "readImageOrientation",
           "kind": "function",
-          "line": 100
+          "line": 106
         }
       ],
       "parseError": null,
@@ -48797,7 +48797,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/ocr/imageOrientation.js",
-          "line": 25,
+          "line": 27,
           "description": "How much of the file is read.",
           "params": [],
           "returns": [],
@@ -48810,7 +48810,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/imageOrientation.js",
-          "line": 39,
+          "line": 41,
           "description": "The orientation tag of the first image directory of a TIFF block, or 0 when it has none.",
           "params": [
             {
@@ -48847,7 +48847,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/imageOrientation.js",
-          "line": 70,
+          "line": 72,
           "description": "The EXIF orientation of a JPEG, from the start of its bytes.",
           "params": [
             {
@@ -48872,7 +48872,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/imageOrientation.js",
-          "line": 100,
+          "line": 106,
           "description": "The EXIF orientation of an image file.",
           "params": [
             {
@@ -51281,7 +51281,7 @@
     },
     {
       "path": "src/ocr/prepareImageCore.js",
-      "lines": 206,
+      "lines": 213,
       "extension": ".js",
       "jsdocBlockCount": 11,
       "sourceSummary": "The image preparation itself, written for both threads: the dedicated worker (src/ocr/prepareWorker.js) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de",
@@ -51291,7 +51291,7 @@
           "specifiers": [
             "removeRulingLinesAsync"
           ],
-          "line": 42,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -51299,7 +51299,7 @@
           "specifiers": [
             "readImageOrientation"
           ],
-          "line": 43,
+          "line": 46,
           "kind": "static"
         }
       ],
@@ -51307,64 +51307,64 @@
         {
           "name": "OCR_LINE_REMOVAL_MAX_PIXELS",
           "kind": "variable",
-          "line": 48
+          "line": 54
         },
         {
           "name": "defaultDecode",
           "kind": "function",
-          "line": 51
+          "line": 57
         },
         {
           "name": "defaultCreateCanvas",
           "kind": "function",
-          "line": 64
+          "line": 70
         },
         {
           "name": "canPrepareImagesHere",
           "kind": "function",
-          "line": 76
+          "line": 82
         },
         {
           "name": "prepareOcrImageCore",
           "kind": "function",
-          "line": 134
+          "line": 140
         }
       ],
       "declarations": [
         {
           "name": "defaultDecode",
           "kind": "function",
-          "line": 51
+          "line": 57
         },
         {
           "name": "defaultCreateCanvas",
           "kind": "function",
-          "line": 64
+          "line": 70
         },
         {
           "name": "canPrepareImagesHere",
           "kind": "function",
-          "line": 76
+          "line": 82
         },
         {
           "name": "releaseCanvas",
           "kind": "function",
-          "line": 81
+          "line": 87
         },
         {
           "name": "encodeCanvas",
           "kind": "function",
-          "line": 95
+          "line": 101
         },
         {
           "name": "prepareOcrImageCore",
           "kind": "function",
-          "line": 134
+          "line": 140
         },
         {
           "name": "measured",
           "kind": "object",
-          "line": 157
+          "line": 163
         }
       ],
       "parseError": null,
@@ -51380,7 +51380,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 46,
+          "line": 49,
           "description": "The copy is encoded losslessly: a JPEG round trip would add its own artefacts.",
           "params": [],
           "returns": [],
@@ -51393,8 +51393,8 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 48,
-          "description": "Pages with more pixels than this are recognised as they are (no copy): bounds the peak memory.",
+          "line": 54,
+          "description": "Pages with more pixels than this have no lines removed, which bounds the removal's peak memory.",
           "params": [],
           "returns": [],
           "examples": 0
@@ -51406,7 +51406,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 51,
+          "line": 57,
           "description": "",
           "params": [
             {
@@ -51426,7 +51426,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 64,
+          "line": 70,
           "description": "An OffscreenCanvas where the scope has one (every worker that has a canvas at all, and the main thread of current browsers), else a canvas element on the main thread, else nothing.",
           "params": [
             {
@@ -51457,7 +51457,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 76,
+          "line": 82,
           "description": "True when this scope can run the copy step at all (a decoder and a canvas).",
           "params": [],
           "returns": [],
@@ -51470,7 +51470,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 81,
+          "line": 87,
           "description": "Free the canvas backing store.",
           "params": [],
           "returns": [],
@@ -51483,7 +51483,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 95,
+          "line": 101,
           "description": "",
           "params": [
             {
@@ -51508,7 +51508,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 105,
+          "line": 111,
           "description": "",
           "params": [],
           "returns": [],
@@ -51521,7 +51521,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 113,
+          "line": 119,
           "description": "",
           "params": [],
           "returns": [],
@@ -51534,7 +51534,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/ocr/prepareImageCore.js",
-          "line": 134,
+          "line": 140,
           "description": "",
           "params": [
             {
@@ -51614,7 +51614,7 @@
           "specifiers": [
             "removeRulingLinesAsync"
           ],
-          "line": 42,
+          "line": 45,
           "kind": "static",
           "resolved": "src/ocr/lineRemoval.js"
         },
@@ -51623,7 +51623,7 @@
           "specifiers": [
             "readImageOrientation"
           ],
-          "line": 43,
+          "line": 46,
           "kind": "static",
           "resolved": "src/ocr/imageOrientation.js"
         }
@@ -118211,7 +118211,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/ocr/imageOrientation.js",
-      "line": 25,
+      "line": 27,
       "description": "How much of the file is read.",
       "params": [],
       "returns": [],
@@ -118224,7 +118224,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/imageOrientation.js",
-      "line": 39,
+      "line": 41,
       "description": "The orientation tag of the first image directory of a TIFF block, or 0 when it has none.",
       "params": [
         {
@@ -118261,7 +118261,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/imageOrientation.js",
-      "line": 100,
+      "line": 106,
       "description": "The EXIF orientation of an image file.",
       "params": [
         {
@@ -118286,7 +118286,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/imageOrientation.js",
-      "line": 70,
+      "line": 72,
       "description": "The EXIF orientation of a JPEG, from the start of its bytes.",
       "params": [
         {
@@ -119440,7 +119440,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 76,
+      "line": 82,
       "description": "True when this scope can run the copy step at all (a decoder and a canvas).",
       "params": [],
       "returns": [],
@@ -119453,7 +119453,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 46,
+      "line": 49,
       "description": "The copy is encoded losslessly: a JPEG round trip would add its own artefacts.",
       "params": [],
       "returns": [],
@@ -119466,7 +119466,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 64,
+      "line": 70,
       "description": "An OffscreenCanvas where the scope has one (every worker that has a canvas at all, and the main thread of current browsers), else a canvas element on the main thread, else nothing.",
       "params": [
         {
@@ -119497,7 +119497,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 51,
+      "line": 57,
       "description": "",
       "params": [
         {
@@ -119517,7 +119517,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 95,
+      "line": 101,
       "description": "",
       "params": [
         {
@@ -119542,8 +119542,8 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 48,
-      "description": "Pages with more pixels than this are recognised as they are (no copy): bounds the peak memory.",
+      "line": 54,
+      "description": "Pages with more pixels than this have no lines removed, which bounds the removal's peak memory.",
       "params": [],
       "returns": [],
       "examples": 0
@@ -119555,7 +119555,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 105,
+      "line": 111,
       "description": "",
       "params": [],
       "returns": [],
@@ -119568,7 +119568,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 113,
+      "line": 119,
       "description": "",
       "params": [],
       "returns": [],
@@ -119581,7 +119581,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 134,
+      "line": 140,
       "description": "",
       "params": [
         {
@@ -119660,7 +119660,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/ocr/prepareImageCore.js",
-      "line": 81,
+      "line": 87,
       "description": "Free the canvas backing store.",
       "params": [],
       "returns": [],

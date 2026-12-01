@@ -27,8 +27,11 @@
  * The bitmap is closed as soon as it has been drawn, the canvas is emptied (size 0 × 0, which
  * frees its backing store) as soon as the cleaned PNG exists or the step turns out unnecessary,
  * and the ImageData is dropped on return. A page above `maxPixels` (20 million, about A3 at
- * 300 dpi or A4 at 460 dpi) is not copied at all and is recognised as it is, so the peak stays
- * bounded whatever the source's resolution. A page without ruling lines returns the original
+ * 300 dpi or A4 at 460 dpi) has no lines removed and, stored upright, is not copied at all, so
+ * the peak of the line removal stays bounded whatever the source's resolution. The one page
+ * copied above the bound is a JPEG stored turned: it costs its bitmap and a canvas of its size
+ * (no ImageData, no mask), because read as stored it would not be recognised at all. A page
+ * stored upright and without ruling lines returns the original
  * blob untouched, so nothing is re-encoded for it. The step is best effort: a scope without a
  * decoder or a canvas recognises the page as it is (a debug line, no warning), and a failure
  * midway (a canvas that refuses its pixels, an exception in the removal or the encoding) is
@@ -44,7 +47,10 @@ import { readImageOrientation } from './imageOrientation.js';
 
 /** The copy is encoded losslessly: a JPEG round trip would add its own artefacts. */
 const CLEANED_IMAGE_TYPE = 'image/png';
-/** Pages with more pixels than this are recognised as they are (no copy): bounds the peak memory. */
+/**
+ * Pages with more pixels than this have no lines removed, which bounds the removal's peak memory.
+ * Such a page is recognised as it is, unless it is stored turned and needs its upright copy.
+ */
 export const OCR_LINE_REMOVAL_MAX_PIXELS = 20000000;
 
 /** @param {Blob} blob @returns {Promise<(ImageBitmap|null)>} null when the scope cannot decode. */
@@ -156,12 +162,13 @@ export async function prepareOcrImageCore(blob, {
   const height = Math.max(0, Number(bitmap.height) || 0);
   const measured = { blob, width, height, rulingLinePixels: 0 };
   let canvas = null;
-  // The decoded bitmap is upright, as the page is shown. A file that says its stored pixels are
-  // to be turned must not go to the engine as it is (imageOrientation.js): the engine gets a
-  // copy of the bitmap instead, whatever the pixel bound and the ruling-line switch say.
-  const orientation = width && height ? await readOrientation(blob) : 1;
-  const needsUprightCopy = orientation !== 1;
+  let needsUprightCopy = false;
   try {
+    // The decoded bitmap is upright, as the page is shown. A file that says its stored pixels
+    // are to be turned must not go to the engine as it is (imageOrientation.js): the engine gets
+    // a copy of the bitmap instead, whatever the pixel bound and the ruling-line switch say.
+    const orientation = width && height ? await readOrientation(blob) : 1;
+    needsUprightCopy = orientation !== 1;
     if ((!removeRulingLines && !needsUprightCopy) || !width || !height) return measured;
     const withinPixelBound = width * height <= maxPixels;
     if (removeRulingLines && !withinPixelBound) {

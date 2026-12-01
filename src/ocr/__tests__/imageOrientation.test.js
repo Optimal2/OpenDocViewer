@@ -50,6 +50,12 @@ describe('readJpegOrientation', () => {
     expect(readJpegOrientation(jpeg([[0xe0, JFIF], exifSegment(false, entries)]))).toBe(6);
   });
 
+  it('looks on past an EXIF block without the tag', () => {
+    const first = exifSegment(true, [[0x010f, 4, 99]]);
+    expect(readJpegOrientation(jpeg([first, exifSegment(false, [[0x0112, 3, 8]])]))).toBe(8);
+    expect(readJpegOrientation(jpeg([first, [0xe2, [1, 2, 3]], exifSegment(true, [[0x0112, 3, 3]])]))).toBe(3);
+  });
+
   it('accepts the tag written as a LONG', () => {
     expect(readJpegOrientation(jpeg([exifSegment(true, [[0x0112, 4, 8]])]))).toBe(8);
   });

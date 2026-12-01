@@ -79,7 +79,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/Manual/manualNavigation.js</code> | 172 | 1 | 10 | high | Scrolling, focus and URL-fragment helpers for navigating inside a rendered manual. |
 | <code>src/components/Manual/manualSearch.js</code> | 337 | 1 | 14 | high | In-manual text search: locale-aware case folding, match collection over the rendered manual and highlighting through the CSS Custom Highlight API with a \`&lt;mark&gt;\` fallback. |
 | <code>src/components/Manual/ManualView.jsx</code> | 866 | 2 | 13 | high | Shared manual body: loads the configured manual source for the current UI language, filters the standard manual by enabled features, renders a contents tree built from the h2/h3 headings, an in-manual search with highlig |
-| <code>src/components/OcrTextLayer.jsx</code> | 291 | 1 | 4 | high | Selectable, invisible text over a recognised page image. |
+| <code>src/components/OcrTextLayer.jsx</code> | 293 | 1 | 4 | high | Selectable, invisible text over a recognised page image. |
 | <code>src/components/PrintSelectionWorkspace.jsx</code> | 2511 | 1 | 5 | high | Full-window print-selection workspace. |
 | <code>src/components/ReadAloudMenuItem.jsx</code> | 57 | 1 | 1 | high | The page context menu&#39;s read-aloud entry \(DocumentViewer/DocumentViewerRender.jsx\): &quot;Read the selection aloud&quot; while nothing is being read, greyed with the reason in its tooltip when nothing can be read \(no selection in |
 | <code>src/components/ReadAloudProvider.jsx</code> | 26 | 1 | 1 | high | Provides the read-aloud state \(hooks/useReadAloud.js\) to the page&#39;s context menu and the toolbar&#39;s language menu \(contexts/readAloudContext.js\). |
@@ -132,7 +132,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/ocr/detectLanguage.js</code> | 132 | 0 | 8 | high | Guess the language of a page&#39;s text among a few candidate languages, from its words alone. |
 | <code>src/ocr/engine.js</code> | 344 | 1 | 15 | high | Thin wrapper around a tesseract.js worker. |
 | <code>src/ocr/enginePool.js</code> | 305 | 1 | 10 | high | A pool of OCR engines \(engine.js\) behind the one-engine interface the queue \(queue.js\) uses, so that several pages \(the worker count, see setup.js\) can be recognised at the same time. |
-| <code>src/ocr/imageOrientation.js</code> | 110 | 1 | 4 | high | The EXIF orientation of a JPEG file, read from the file&#39;s own bytes. |
+| <code>src/ocr/imageOrientation.js</code> | 116 | 1 | 4 | high | The EXIF orientation of a JPEG file, read from the file&#39;s own bytes. |
 | <code>src/ocr/imagePreparer.js</code> | 286 | 1 | 11 | high | Hands page images to the preparation worker \(src/ocr/prepareWorker.js\) and falls back to the main thread where it cannot. |
 | <code>src/ocr/index.js</code> | 36 | 2 | 0 | high | Entry point of the OCR module: the file the viewer imports while OCR is on, and only through \`src/utils/ocrLoader.js\` with \`import\(\)\` after \`isOcrEnabled\(\)\` returned true. |
 | <code>src/ocr/languages.js</code> | 29 | 2 | 2 | high | Membership check for OCR language codes against the models tesseract.js knows. |
@@ -141,7 +141,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/ocr/pdfTextProbe.js</code> | 193 | 0 | 10 | high | Reads a PDF page&#39;s own text layer through pdf.js so classify.js can decide whether OCR is needed at all, and, when the layer is usable, hands it over as words with boxes \(pdfTextWords.js\) so the page gets the same text l |
 | <code>src/ocr/pdfTextWords.js</code> | 229 | 1 | 9 | high | Word boxes from a PDF page&#39;s own text layer, in the shape the recognised words have, so that a page with real text gets the same text layer, search and read-aloud as a recognised page \(components/OcrTextLayer.jsx, utils/ |
 | <code>src/ocr/prepareImage.js</code> | 53 | 1 | 1 | high | Turns the viewer&#39;s rendered page image into the image the OCR engine receives: measures it and, when \`ocr.removeRulingLines\` is on \(the default\), removes the ruling lines of tables and forms on a private copy; a JPEG sto |
-| <code>src/ocr/prepareImageCore.js</code> | 206 | 3 | 10 | high | The image preparation itself, written for both threads: the dedicated worker \(src/ocr/prepareWorker.js\) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de |
+| <code>src/ocr/prepareImageCore.js</code> | 213 | 3 | 10 | high | The image preparation itself, written for both threads: the dedicated worker \(src/ocr/prepareWorker.js\) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de |
 | <code>src/ocr/prepareWorker.js</code> | 85 | 0 | 2 | high | OpenDocViewer — OCR image preparation worker. |
 | <code>src/ocr/queue.js</code> | 422 | 0 | 13 | high | The OCR page queue: \`concurrency\` pages at a time \(one by default\), bounded by the window \(window.js\), results in the in-memory cache \(resultCache.js\). |
 | <code>src/ocr/referencePage.js</code> | 79 | 0 | 4 | high | The reference page of the OCR boost control \(boost.js\): a small synthetic image, always the same, that the control has an engine recognise to measure whether the engines still get the cores they need. |

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/ocr
 
-File count: 24. Line count: 5101. JSDoc symbol count: 213.
+File count: 24. Line count: 5114. JSDoc symbol count: 213.
 
 ## src/ocr/assetUrls.js
 
@@ -307,7 +307,7 @@ Local imports: `src/ocr/lineRemoval.js`, `src/ocr/imageOrientation.js`
 Symbols:
 
 - `CLEANED_IMAGE_TYPE` (constant) - The copy is encoded losslessly: a JPEG round trip would add its own artefacts.
-- `OCR_LINE_REMOVAL_MAX_PIXELS` (constant) - Pages with more pixels than this are recognised as they are \(no copy\): bounds the peak memory.
+- `OCR_LINE_REMOVAL_MAX_PIXELS` (constant) - Pages with more pixels than this have no lines removed, which bounds the removal's peak memory.
 - `defaultDecode` (function) - No description.
 - `defaultCreateCanvas` (function) - An OffscreenCanvas where the scope has one \(every worker that has a canvas at all, and the main thread of current browsers\), else a canvas element on the main thread, else nothing.
 - `canPrepareImagesHere` (function) - True when this scope can run the copy step at all \(a decoder and a canvas\).

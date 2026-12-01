@@ -176,6 +176,8 @@ function OcrTextLayer({ outcome, renderWidth, renderHeight, zoom, rotation = 0, 
     height: `${layoutHeight}px`,
     transform: frameTransform || undefined,
     transformOrigin: 'center center',
+    // For lengths that are to stay what they are on screen (the current match's outline, styles/ocr.css).
+    ...(layoutScale !== 1 ? { '--ocr-layout-scale': String(layoutScale) } : null),
   };
 
   // A double-click on a word selects the word (native); it must not also toggle the viewport's

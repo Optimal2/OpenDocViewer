@@ -128,9 +128,11 @@
   background: rgba(255, 196, 0, 0.35);
 }
 
+/* The frame may be laid out enlarged and scaled back (a browser minimum font size, see
+   components/OcrTextLayer.jsx); it then says by how much, so the outline keeps its 2 px. */
 .ocr-text-layer-word--match-current {
   background: rgba(255, 140, 0, 0.55);
-  outline: 2px solid rgba(255, 120, 0, 0.9);
+  outline: calc(2px * var(--ocr-layout-scale, 1)) solid rgba(255, 120, 0, 0.9);
   outline-offset: 0;
 }
 
