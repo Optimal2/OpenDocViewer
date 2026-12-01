@@ -11,6 +11,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { closeSettings, openSettings } from './settingsDialog.mjs';
 
 const SCAN_TEXT = ['OpenDocViewer OCR', 'Hej världen 2026'];
 /** A ruled two-by-two table below the text: the case the ruling-line removal exists for. */
@@ -270,14 +271,12 @@ test('ocr on: the synthetic scan gets a selectable text layer from the self-host
   await layer.locator('.ocr-text-layer-word').first().click({ button: 'right' });
   await expect(readEntry).toHaveAttribute('data-speaking', 'true');
   await expect(readEntry).toHaveText(/Sluta läsa upp|Stop reading aloud/);
-  // An Escape that closes this menu, or the language menu, leaves the reading alone; only a
+  // An Escape that closes this menu, or the settings dialog, leaves the reading alone; only a
   // plain Escape on the page stops it.
   await page.keyboard.press('Escape');
   await expect(contextMenu).toHaveCount(0);
-  await page.locator('.toolbar-end-actions button[aria-haspopup="menu"]').filter({ has: page.locator('.material-icons', { hasText: 'language' }) }).click();
-  await expect(page.locator('.toolbar-popup-menu')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.toolbar-popup-menu')).toHaveCount(0);
+  await openSettings(page, 'general');
+  await closeSettings(page);
   await layer.locator('.ocr-text-layer-word').first().click({ button: 'right' });
   await expect(readEntry).toHaveAttribute('data-speaking', 'true');
   await readEntry.click();
@@ -295,25 +294,25 @@ test('ocr on: the synthetic scan gets a selectable text layer from the self-host
   await page.keyboard.press('Escape');
   await expect(contextMenu).toHaveCount(0);
 
-  // The reading language is chosen in the toolbar's language menu, in a titled section of
-  // its own under the interface languages: "Auto" first, then the OCR languages that have a
-  // local voice (both here; the online voice counts for nothing).
-  await page.locator('.toolbar-end-actions button[aria-haspopup="menu"]').filter({ has: page.locator('.material-icons', { hasText: 'language' }) }).click();
-  const readingSection = page.locator('.toolbar-popup-menu [data-odv-ocr="read-menu"]');
-  await expect(readingSection).toBeVisible();
-  await expect(readingSection.locator('.toolbar-split-menu-title')).toHaveText(/Uppläsningsspråk|Reading language/);
-  const readingEntries = readingSection.locator('[data-speech-language]');
-  expect(await readingEntries.evaluateAll((items) => items.map((item) => item.getAttribute('data-speech-language')))).toEqual(['', 'sv', 'en']);
-  // (The entry's text starts with its check-mark ligature.)
-  await expect(readingEntries.first()).toHaveText(/Auto \(/);
-  await expect(page.locator('.toolbar-popup-menu .toolbar-split-menu-section').first().locator('[role="menuitemradio"]')).toHaveCount(2);
-  // With the focus in the toolbar's menu, Shift+F10 is not the page menu's.
-  await readingEntries.first().focus();
+  // The reading language is a row of the settings dialog (General), under the interface
+  // language: "Auto" first, then the OCR languages that have a local voice (both here; the
+  // online voice counts for nothing).
+  const settings = await openSettings(page, 'general');
+  const readingRow = settings.locator('[data-odv-ocr="read-setting"]');
+  await expect(readingRow).toBeVisible();
+  await expect(readingRow.locator('label')).toHaveText(/Uppläsningsspråk|Reading language/);
+  const readingSelect = readingRow.locator('select');
+  expect(await readingSelect.locator('option').evaluateAll((items) => items.map((item) => item.value))).toEqual(['', 'sv', 'en']);
+  await expect(readingSelect.locator('option').first()).toHaveText(/^Auto \(/);
+  await expect(readingSelect).toHaveValue('');
+  // The interface language is the list above it, with the two languages of the viewer.
+  await expect(settings.locator('select').first().locator('option')).toHaveCount(2);
+  // With the focus in the dialog, Shift+F10 is not the page menu's.
+  await readingSelect.focus();
   await page.keyboard.press('Shift+F10');
   await expect(contextMenu).toHaveCount(0);
-  await expect(page.locator('.toolbar-popup-menu')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.toolbar-popup-menu')).toHaveCount(0);
+  await expect(settings).toBeVisible();
+  await closeSettings(page);
 
   // The toolbar's search in the recognised text: the field grows out of the status button, a
   // phrase across the line break is found, the match's words are marked on the page (the

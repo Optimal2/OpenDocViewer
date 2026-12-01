@@ -273,7 +273,7 @@ test('overlay view: Print opens the one shared print dialog for the composed pag
   // Back in the compare view the toolbar opens the same dialog for the side-by-side print.
   await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
   await expect(view).toHaveCount(0);
-  await page.locator('.toolbar .toolbar-split-main').first().click();
+  await page.locator('.toolbar > button.odv-btn--with-status-led').first().click();
   await expect(page.locator('.odv-prd-backdrop')).toHaveCount(1);
   await expect(page.locator('.odv-prd-backdrop input[name="activeScope"]')).toHaveCount(2);
   await expect(page.locator('.odv-prd-backdrop .odv-prd-summary')).not.toContainText('overlay view');

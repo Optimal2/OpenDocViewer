@@ -128,9 +128,9 @@
       // place then keeps a status-only indicator of the page's recognition. overridesCtrlF: true
       // lets Ctrl+F open this search instead of the browser's find (off by default).
       // search: { enabled: true, overridesCtrlF: false },
-      // Read-aloud (context menu entry and reading language in the language menu; only the
+      // Read-aloud (context menu entry and reading language in the settings dialog; only the
       // literal false turns it off; local voices only), and its
-      // language guess: each page's language among the OCR languages ("Auto" in the menu),
+      // language guess: each page's language among the OCR languages ("Auto" in the setting),
       // carried by the text layer as lang. Only the literal false turns the guess off.
       // speech: { enabled: true, autoDetectLanguage: true },
       // Support tooling: the OCR benchmark under About -> Diagnostics (only the literal true
@@ -155,9 +155,9 @@
       // assetBaseUrl: 'https://host.example/odv-ocr/'
     },
     toolbar: {
-      // Default for the "Larger toolbar buttons" checkbox in the theme menu. true (default) keeps
-      // the large toolbar buttons; false makes the compact toolbar the default. A user's own
-      // choice in the theme menu is remembered per browser and outranks this default.
+      // Default for the "Larger toolbar buttons" checkbox in the settings dialog. true (default)
+      // keeps the large toolbar buttons; false makes the compact toolbar the default. A user's
+      // own choice in the dialog is remembered per browser and outranks this default.
       largeButtons: true
     },
     viewer: {

@@ -725,7 +725,7 @@ export function isOcrSearchCtrlFOverrideEnabled(cfg = getRuntimeConfig()) {
 
 /**
  * Resolve whether read-aloud is offered (`ocr.speech.enabled`): the entry in the page's context
- * menu and the "Reading language" section in the language menu. On by default; only the boolean
+ * menu and the "Reading language" row in the settings dialog. On by default; only the boolean
  * literal `false` turns it off. With it off, the read-aloud state is never provided, so the
  * viewer neither follows the selection nor touches speech synthesis; the language guess
  * (`ocr.speech.autoDetectLanguage`) is independent and still sets the text flow's `lang` for
@@ -874,7 +874,7 @@ export function getOcrAssetBaseUrl(cfg = getRuntimeConfig()) {
 /**
  * Resolve the site default for the "Larger toolbar buttons" preference (`toolbar.largeButtons`).
  * Only an explicit `false` makes the compact toolbar the default; a user's stored choice in the
- * theme menu still outranks this value (see getEffectiveToolbarLargeButtons in viewerPreferences).
+ * settings dialog still outranks this value (see getEffectiveToolbarLargeButtons in viewerPreferences).
  *
  * @param {Object=} cfg
  * @returns {boolean}
@@ -1270,7 +1270,7 @@ const THEME_DEFAULT_MODES = Object.freeze(['system', 'normal', 'light', 'dark'])
 /**
  * Resolve the site's default theme mode — the mode used ONLY while the browser has no stored
  * theme choice (no shared OMP_THEME_PREFERENCE and no legacy local ODV setting). A user's own
- * choice in the theme menu is remembered per browser and always outranks this default.
+ * choice in the settings dialog is remembered per browser and always outranks this default.
  *
  * Runtime config value: `theme.defaultMode`
  * Supported values (case-insensitive): "system" (default; follows the OS light/dark setting),

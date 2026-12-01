@@ -192,9 +192,9 @@ export default function HelpOverlayDialog({ isOpen, onClose }) {
 
 
           <section className="odv-help-section">
-            <h3>{t('help.sections.appearance.title', { defaultValue: 'Appearance' })}</h3>
-            <p>{t('help.sections.appearance.body', {
-              defaultValue: 'Use the theme menu in the toolbar to switch between Normal, Light, and Dark. Normal is the balanced middle theme. When no explicit theme has been chosen yet, the viewer follows the browser or operating-system preference and falls back to light when that preference is unavailable.',
+            <h3>{t('help.sections.settings.title', { defaultValue: 'Settings' })}</h3>
+            <p>{t('help.sections.settings.body', {
+              defaultValue: 'The gear button at the end of the toolbar opens Settings: language, theme (System, Normal, Light, Dark), larger toolbar buttons, the default print scope, the default zoom and the limits of the custom size. Every setting applies at once and is saved in this browser. System follows the browser or operating-system preference and falls back to light when that preference is unavailable. Normal is the balanced middle theme.',
             })}</p>
           </section>
 

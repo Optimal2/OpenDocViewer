@@ -276,7 +276,7 @@ export default function useOcrTextLayers({
       });
     };
     // The language guess chooses among the OCR languages only (what the viewer can recognise
-    // and the reading-language menu offers); off when the site turned it off.
+    // and the reading-language setting offers); off when the site turned it off.
     const languageCandidates = isSpeechLanguageAutoDetectEnabled() ? speechLanguagesForOcr(getOcrLanguages()) : [];
     const detectLanguage = languageCandidates.length > 0 && typeof ocrModule.detectTextLanguage === 'function'
       ? (outcome) => ocrModule.detectTextLanguage((outcome.words || []).map((word) => word?.text), languageCandidates).language

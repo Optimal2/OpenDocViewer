@@ -78,8 +78,9 @@ function usedLocaleKeys() {
         if ((direct || method) && argument) addKeys(argument);
       },
       ObjectProperty(property) {
-        // Zoom field descriptors pass their literal labelKey to t when rendered.
-        if (sourcePath.endsWith('/ZoomButtons.jsx') && !property.node.computed &&
+        // The settings dialog's field and category descriptors pass their literal labelKey to t
+        // when rendered.
+        if (/\/(CustomFitSizeFields|SettingsOverlayDialog)\.jsx$/.test(sourcePath) && !property.node.computed &&
             property.get('key').isIdentifier({ name: 'labelKey' })) {
           addKeys(property.get('value'));
         }

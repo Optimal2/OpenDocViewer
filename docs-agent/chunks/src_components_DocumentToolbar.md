@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 21. Line count: 8237. JSDoc symbol count: 117.
+File count: 22. Line count: 8497. JSDoc symbol count: 124.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -16,13 +16,24 @@ Symbols:
 - `module.exports` (function) - No description.
 - `<anonymous>~handleEscape` (function) - No description.
 
+## src/components/DocumentToolbar/CustomFitSizeFields.jsx
+
+The limits of the "Custom size" fit \(the 1:X button\): the largest share of the window width, of the window height and of the page's actual size the page may take.
+
+Exports: `CustomFitSizeFields`
+
+Symbols:
+
+- `BASIC_CUSTOM_SIZE_FIELDS` (constant) - Fields shown by default \(window width\) vs.
+- `CustomFitSizeFields` (function) - No description.
+
 ## src/components/DocumentToolbar/DocumentToolbar.jsx
 
 Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.
 
 Exports: `DocumentToolbar`
 
-Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/SplitToolbarButton.jsx`, `src/components/DocumentToolbar/LanguageMenuButton.jsx`, `src/components/DocumentToolbar/ThemeMenuButton.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/HelpMenuButton.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/components/DocumentToolbar/ManualOverlayDialog.jsx`
+Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/SettingsOverlayDialog.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/HelpMenuButton.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/components/DocumentToolbar/ManualOverlayDialog.jsx`, `src/components/DocumentToolbar/AboutOverlayDialog.jsx`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
@@ -78,11 +89,9 @@ Symbols:
 
 ## src/components/DocumentToolbar/LanguageMenuButton.jsx
 
-Compact language selector for the toolbar.
+Compact language selector: a button with a menu of the interface languages.
 
 Exports: `LanguageMenuButton`
-
-Local imports: `src/contexts/readAloudContext.js`
 
 Symbols:
 
@@ -208,15 +217,24 @@ Symbols:
 - `module:printRangeDialogHelpers.buildSelectedOptionDetails` (function) - Build token\-friendly details for the selected option without forcing templates to use list indexes.
 - `module:printRangeDialogHelpers.ensureODVPrintCSS` (function) - Ensure base print CSS is injected once per document.
 
-## src/components/DocumentToolbar/SplitToolbarButton.jsx
+## src/components/DocumentToolbar/SettingsOverlayDialog.jsx
 
-Reusable toolbar split\-button.
+The viewer's settings in one dialog, opened from the gear button at the end of the toolbar.
 
-Exports: `SplitToolbarButton`
+Exports: `SettingsOverlayDialog`
+
+Local imports: `src/contexts/themeContext.js`, `src/contexts/readAloudContext.js`, `src/components/DocumentToolbar/CustomFitSizeFields.jsx`
 
 Symbols:
 
-- `module.exports` (member) - Exported SplitToolbarButton component.
+- `languageLabel` (function) - No description.
+- `themeLabel` (function) - No description.
+- `printModeLabel` (function) - No description.
+- `zoomModeLabel` (function) - No description.
+- `SegmentedChoice` (function) - A row of mutually exclusive choices drawn as one segmented control.
+- `module.exports` (function) - No description.
+- `SettingsOverlayDialog~handleTabTrap` (function) - Keep Tab and Shift\+Tab inside the open modal dialog.
+- `SettingsOverlayDialog~handleTabListKeyDown` (function) - Arrow keys, Home and End move between the categories, as in any tab list.
 
 ## src/components/DocumentToolbar/ThemeMenuButton.jsx
 
@@ -314,14 +332,12 @@ Symbols:
 
 ## src/components/DocumentToolbar/ZoomButtons.jsx
 
-Zoom control cluster: \[ \- \] \[ % editable \] \[ \+ \] \| \[ 1:1 \] \[ Fit Page \] \[ Fit Width \] \[ Custom Fit \] \- When the field is NOT focused, it renders like “100%”.
+Zoom control cluster: \[ \- \] \[ % editable \] \[ \+ \] \| \[ 1:1 \] \[ Fit Page \] \[ Fit Width \] \[ Custom Fit \] The limits of the custom fit and the default zoom mode are settings of the viewer and are edited in the settings dialog
 
 Exports: `ZoomButtons`
 
-Local imports: `src/hooks/useAcceleratingHoldRepeat.js`, `src/components/DocumentToolbar/SplitToolbarButton.jsx`
+Local imports: `src/hooks/useAcceleratingHoldRepeat.js`
 
 Symbols:
 
-- `BASIC_CUSTOM_SIZE_FIELDS` (constant) - Fields shown by default \(window width\) vs.
-- `AdvancedCustomSizeDisclosure` (function) - &quot;Advanced&quot; disclosure for the secondary custom\-size fields \(window height, actual size\).
 - `parsePercentInput` (function) - Parse a percent\-like string safely.

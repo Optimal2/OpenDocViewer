@@ -11,7 +11,7 @@
  *   open the search instead of the browser's find, while the search is offered.
  *
  * Read-aloud is not a toolbar button: it lives in the page's context menu (ReadAloudMenuItem.jsx)
- * and its reading language in the language menu (LanguageMenuButton.jsx), both fed by
+ * and its reading language in the settings dialog (SettingsOverlayDialog.jsx), both fed by
  * ReadAloudProvider, which DocumentViewer mounts while `ocr.speech.enabled` is not the literal
  * false.
  *

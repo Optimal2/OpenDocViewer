@@ -7,6 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { decode as decodePng } from 'fast-png';
 import { loadSession } from './fixtureSession.mjs';
+import { closeSettings, openSettings } from './settingsDialog.mjs';
 
 /** @param {Array<number>} rgb  0..255 per channel. */
 function luminance(rgb) {
@@ -46,10 +47,10 @@ async function measureHeader(page, dialog) {
 
 /** @param {import('@playwright/test').Page} page @param {('Dark'|'Light'|'Normal')} name */
 async function chooseTheme(page, name) {
-  await page.getByRole('button', { name: 'Choose theme' }).click();
-  await page.getByRole('menuitemradio', { name, exact: true }).click();
+  const settings = await openSettings(page, 'general');
+  await settings.getByRole('radio', { name, exact: true }).check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', name.toLowerCase());
-  await page.keyboard.press('Escape');
+  await closeSettings(page);
 }
 
 /** @param {import('@playwright/test').Page} page @param {('Manual'|'About OpenDocViewer')} item */

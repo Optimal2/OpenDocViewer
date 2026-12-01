@@ -4,7 +4,7 @@
  * The toolbar's OCR group (DocumentToolbar/OcrToolbarActions.jsx): a separator first, then the
  * search with `searchEnabled` from `ocr.search.enabled` and `ctrlFOverride` from
  * `ocr.search.overridesCtrlF`, each switch on its own. Read-aloud is no toolbar button any more
- * (it lives in the page's context menu and the language menu). The search is a stub here; its
+ * (it lives in the page's context menu and the settings dialog). The search is a stub here; its
  * own behaviour has its own tests.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

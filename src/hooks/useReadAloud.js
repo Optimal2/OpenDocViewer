@@ -82,7 +82,7 @@ export default function useReadAloud() {
   const [selection, setSelection] = useState(/** @type {({ text:string, language:(string|null) }|null)} */ (null));
   const [speaking, setSpeaking] = useState(false);
   // Read at once where the browser already has the list (Chromium after its first session use),
-  // so the language menu does not open on "no voices" and then change.
+  // so the settings dialog does not open on "no voices" and then change.
   const [voices, setVoices] = useState(/** @type {Array<Object>} */ (() => {
     try {
       const synth = available && typeof window !== 'undefined' ? window.speechSynthesis : null;
@@ -126,7 +126,7 @@ export default function useReadAloud() {
   }, [available]);
 
   // The installed voices (Chromium lists them only after `voiceschanged` the first time). Read
-  // while the state is provided, so the language menu lists the languages with a local voice
+  // while the state is provided, so the settings dialog lists the languages with a local voice
   // before anything is selected. A local call; nothing leaves the machine.
   useEffect(() => {
     if (!available) return undefined;

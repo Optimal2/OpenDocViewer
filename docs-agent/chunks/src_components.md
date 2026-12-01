@@ -204,7 +204,7 @@ Symbols:
 
 ## src/components/ReadAloudProvider.jsx
 
-Provides the read\-aloud state \(hooks/useReadAloud.js\) to the page's context menu and the toolbar's language menu \(contexts/readAloudContext.js\).
+Provides the read\-aloud state \(hooks/useReadAloud.js\) to the page's context menu and the settings dialog \(contexts/readAloudContext.js\).
 
 Exports: `ReadAloudProvider`
 

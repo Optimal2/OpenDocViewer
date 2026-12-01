@@ -21,9 +21,7 @@ import userLog from '../../logging/userLogger.js';
 import logger from '../../logging/systemLogger.js';
 import PageNavigationButtons from './PageNavigationButtons.jsx';
 import ZoomButtons from './ZoomButtons.jsx';
-import SplitToolbarButton from './SplitToolbarButton.jsx';
-import LanguageMenuButton from './LanguageMenuButton.jsx';
-import ThemeMenuButton from './ThemeMenuButton.jsx';
+import SettingsOverlayDialog from './SettingsOverlayDialog.jsx';
 import PrintPipelineDialogs from './PrintPipelineDialogs.jsx';
 import { normalizeToolbarPageNumber } from './usePrintPipeline.js';
 import HelpMenuButton from './HelpMenuButton.jsx';
@@ -32,6 +30,7 @@ import ManualOverlayDialog from './ManualOverlayDialog.jsx';
 import AboutOverlayDialog from './AboutOverlayDialog.jsx';
 import {
   getCompareAdjustToolbarMode,
+  getPrintDefaultMode,
   getRuntimeConfig,
   isCompareCurtainEnabled,
   isCompareOverlayEnabled,
@@ -301,6 +300,9 @@ const DocumentToolbar = ({
     && typeof openCompareCurtain === 'function';
   const [isManualDialogOpen, setIsManualDialogOpen] = useState(false);
   const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
+  // Gear button; focus returns to it when the settings dialog closes.
+  const settingsButtonRef = useRef(/** @type {(HTMLButtonElement|null)} */ (null));
   const [openAdjustmentMenu, setOpenAdjustmentMenu] = useState(/** @type {(null|'brightness'|'contrast')} */ (null));
   const [printPreferenceRevision, setPrintPreferenceRevision] = useState(0);
   const brightnessButtonRef = useRef(/** @type {(HTMLButtonElement|null)} */ (null));
@@ -888,12 +890,6 @@ const DocumentToolbar = ({
     };
   }, [printPreferenceRevision]);
 
-  const getPrintModeLabel = useCallback((mode) => (
-    mode === 'all'
-      ? t('printDialog.modes.all', { defaultValue: 'All pages' })
-      : t('printDialog.modes.active', { defaultValue: 'Active page' })
-  ), [t]);
-
   const updatePrintDefaultModePreference = useCallback((mode) => {
     if (mode === 'active' || mode === 'all') setPrintDefaultModePreference(mode);
     else clearPrintDefaultModePreference();
@@ -1086,47 +1082,18 @@ const DocumentToolbar = ({
 
   return (
     <div className="toolbar" role="toolbar" aria-label={t('toolbar.aria.documentControls')}>
-      {/* Print button → opens dialog */}
-      <SplitToolbarButton
+      {/* Print button → opens dialog. The default print scope is a setting (settings dialog). */}
+      <button
+        type="button"
         onClick={() => { if (toolbarPrintEnabled && !isPdfOutputLocked) openPrintDialog(); }}
         aria-label={printActionTitle}
         title={printActionTitle}
-        menuLabel={t('toolbar.printDefault.openMenu', { defaultValue: 'Print defaults' })}
-        mainClassName="odv-btn--with-status-led"
-        menuClassName="toolbar-popup-menu--align-left"
+        className="odv-btn odv-btn--with-status-led"
         disabled={!toolbarPrintEnabled || isPdfOutputLocked}
-        menuChildren={({ closeMenu }) => (
-          <div className="toolbar-split-menu-section">
-            <div className="toolbar-split-menu-title">
-              {t('toolbar.printDefault.title', { defaultValue: 'Default print scope' })}
-            </div>
-            {['active', 'all'].map((mode) => {
-              const selected = printDefaultSettings.userDefaultMode === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={selected}
-                  className={`toolbar-popup-menu-item toolbar-split-menu-row${selected ? ' is-selected' : ''}`}
-                  onClick={() => {
-                    updatePrintDefaultModePreference(selected ? null : mode);
-                    closeMenu();
-                  }}
-                >
-                  <span className={`toolbar-popup-menu-check${selected ? ' material-icons is-selected' : ''}`} aria-hidden="true">
-                    {selected ? 'check' : ''}
-                  </span>
-                  <span>{getPrintModeLabel(mode)}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
       >
         <span className="material-icons" aria-hidden="true">print</span>
         <StatusLed state={printLedState} size="xs" title={printLedTitle} className="odv-toolbar-print-led" />
-      </SplitToolbarButton>
+      </button>
 
       {printSelectionWorkspaceEnabled ? (
         <button
@@ -1188,13 +1155,7 @@ const DocumentToolbar = ({
         customFitWidthFactorPercent={customFitWidthFactorPercent}
         customFitSizeLimits={customFitSizeLimits}
         configuredCustomFitSizeLimits={configuredCustomFitSizeLimits}
-        userCustomFitSizeLimits={userCustomFitSizeLimits}
         configuredCustomFitWidthFactorPercent={configuredCustomFitWidthFactorPercent}
-        onCustomFitWidthFactorChange={setCustomFitWidthFactorPercent}
-        onCustomFitSizeLimitsChange={setCustomFitSizeLimits}
-        userDefaultZoomMode={userDefaultZoomMode}
-        configuredDefaultZoomMode={configuredDefaultZoomMode}
-        onDefaultZoomModeChange={setDefaultZoomModePreference}
       />
 
       <div className="separator" />
@@ -1448,8 +1409,20 @@ const DocumentToolbar = ({
       ) : null}
 
       <div className="toolbar-end-actions">
-        <ThemeMenuButton />
-        <LanguageMenuButton />
+        {/* Language, theme and the viewer's defaults live in the settings dialog. */}
+        <div className="toolbar-menu-shell">
+          <button
+            ref={settingsButtonRef}
+            type="button"
+            className="odv-btn settings-button"
+            aria-label={t('settings.open', { defaultValue: 'Settings' })}
+            title={t('settings.open', { defaultValue: 'Settings' })}
+            aria-haspopup="dialog"
+            onClick={() => setIsSettingsDialogOpen(true)}
+          >
+            <span className="material-icons" aria-hidden="true">settings</span>
+          </button>
+        </div>
         <HelpMenuButton
           onOpenManual={(opener) => {
             manualOpenerRef.current = opener || null;
@@ -1464,6 +1437,20 @@ const DocumentToolbar = ({
       {/* Print dialog and PDF progress of the shared print pipeline (also hosted by the compare views) */}
       <PrintPipelineDialogs pipeline={printPipeline} />
 
+      <SettingsOverlayDialog
+        isOpen={isSettingsDialogOpen}
+        onClose={() => setIsSettingsDialogOpen(false)}
+        returnFocusRef={settingsButtonRef}
+        userPrintDefaultMode={printDefaultSettings.userDefaultMode || null}
+        configuredPrintDefaultMode={getPrintDefaultMode()}
+        onPrintDefaultModeChange={updatePrintDefaultModePreference}
+        userDefaultZoomMode={userDefaultZoomMode}
+        configuredDefaultZoomMode={configuredDefaultZoomMode}
+        onDefaultZoomModeChange={setDefaultZoomModePreference}
+        userCustomFitSizeLimits={userCustomFitSizeLimits}
+        onCustomFitWidthFactorChange={setCustomFitWidthFactorPercent}
+        onCustomFitSizeLimitsChange={setCustomFitSizeLimits}
+      />
 
       <ManualOverlayDialog
         isOpen={isManualDialogOpen}

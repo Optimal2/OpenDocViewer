@@ -18,7 +18,6 @@
     "fitToWidth": "Anpassa till bredd",
     "fitCustomWidth": "Egen storlek",
     "fitCustomWidthTitle": "Egen storlek",
-    "fitCustomWidthMenu": "Inställningar för egen storlek",
     "fitCustomWidthFactor": {
       "label": "Egen storlek (max % av)",
       "emptyHint": "Lämna tomt för att använda standardvärden.",
@@ -38,7 +37,6 @@
       }
     },
     "printDefault": {
-      "openMenu": "Utskriftsstandard",
       "title": "Standardomfång för utskrift"
     },
     "printSelectionWorkspace": {
@@ -112,7 +110,6 @@
     "lastDocument": "Sista dokumentet",
     "language": {
       "openMenu": "Välj språk",
-      "uiTitle": "Gränssnittets språk",
       "current": "Språk: {language}",
       "switchTo": "Byt språk till {language}",
       "options": {
@@ -744,6 +741,22 @@
     "reloadCacheMissReasonLabel": "Cachemiss",
     "errorsShortLabel": "fel"
   },
+  "settings": {
+    "open": "Inställningar",
+    "title": "Inställningar",
+    "subtitle": "Sparas i den här webbläsaren och gäller alla dokument du öppnar.",
+    "sectionsLabel": "Kategorier",
+    "sections": {
+      "general": "Allmänt",
+      "print": "Utskrift",
+      "view": "Visning"
+    },
+    "language": "Språk",
+    "theme": "Tema",
+    "toolbar": "Verktygsfält",
+    "followInstallation": "Installationens förval ({value})",
+    "printScopeHint": "Det som utskriftsdialogen föreslår när den öppnas."
+  },
   "help": {
     "title": "Hjälp för OpenDocViewer",
     "subtitle": "Kort manual för navigering, jämförelse, miniatyrer, urval, bildjusteringar och utskrift.",
@@ -788,9 +801,9 @@
         "reset": "Justeringar återställs när du byter till en annan sida.",
         "shortcut": "Använd Ctrl + pil vänster och Ctrl + pil höger för att rotera den riktade vyn."
       },
-      "appearance": {
-        "title": "Utseende",
-        "body": "Använd temamenyn i verktygsfältet för att växla mellan Normal, Ljust och Mörkt. Normal är ett mellanting mellan Ljust och Mörkt. Innan du själv väljer ett tema följer visaren webbläsarens eller operativsystemets inställning. Om ingen sådan inställning finns används Ljust."
+      "settings": {
+        "title": "Inställningar",
+        "body": "Kugghjulet längst till höger i verktygsfältet öppnar Inställningar: språk, tema (System, Normal, Ljust, Mörkt), större verktygsknappar, standardomfång för utskrift, standardzoom och gränserna för egen storlek. Varje inställning gäller direkt och sparas i den här webbläsaren. System följer webbläsarens eller operativsystemets inställning. Om ingen sådan inställning finns används Ljust. Normal är ett mellanting mellan Ljust och Mörkt."
       },
       "printing": {
         "title": "Utskrift",

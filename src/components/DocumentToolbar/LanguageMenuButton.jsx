@@ -1,24 +1,16 @@
 // File: src/components/DocumentToolbar/LanguageMenuButton.jsx
 /**
- * Compact language selector for the toolbar.
+ * Compact language selector: a button with a menu of the interface languages. Used by the
+ * stand-alone manual page (manual-page/ManualPage.jsx); the viewer's toolbar has the language
+ * in its settings dialog instead (SettingsOverlayDialog.jsx), together with the reading language.
  *
  * Uses the already-initialized i18next instance and persists the chosen language via the shared
  * viewer-preferences utility (handled centrally in `src/i18n.js`).
- *
- * With the read-aloud state provided (contexts/readAloudContext.js: OCR on, read-aloud on) the
- * menu has two titled sections, "Interface language" and "Reading language", each its own
- * radio group, so the UI language and the language read aloud are chosen in the same place
- * without being confused: "Auto (svenska)" first (with the language guess on), then one entry
- * per OCR language that has a voice installed on the machine; one such language stands alone,
- * none gives a single line saying so (a plain note, not a choice). The reading choice is kept
- * in the viewer preferences. Without that state the menu is the plain language list it always
- * was.
  */
 
-import React, { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
-import ReadAloudContext from '../../contexts/readAloudContext.js';
 
 /**
  * @param {string} code
@@ -35,12 +27,9 @@ function resolveLanguageLabel(code, t) {
 
 const LanguageMenuButton = ({ className = '' }) => {
   const { t, i18n } = useTranslation('common');
-  const readAloud = useContext(ReadAloudContext);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const menuId = useId();
-  const uiTitleId = useId();
-  const readTitleId = useId();
   const [open, setOpen] = useState(false);
 
   const supportedLanguages = useMemo(() => {
@@ -113,8 +102,7 @@ const LanguageMenuButton = ({ className = '' }) => {
   };
 
   const currentLabel = resolveLanguageLabel(currentLanguage, t);
-  const buttonTitle = t('toolbar.language.current', { language: currentLabel, defaultValue: `Language: ${currentLabel}` })
-    + (readAloud ? ` · ${readAloud.languageTitle}: ${readAloud.currentLabel}` : '');
+  const buttonTitle = t('toolbar.language.current', { language: currentLabel, defaultValue: `Language: ${currentLabel}` });
 
   const uiEntries = supportedLanguages.map((code) => {
     const label = resolveLanguageLabel(code, t);
@@ -160,51 +148,8 @@ const LanguageMenuButton = ({ className = '' }) => {
       </button>
 
       {open ? (
-        <div ref={menuRef} id={menuId} className={`toolbar-popup-menu${readAloud ? ' toolbar-split-menu' : ''}`} role="menu">
-          {readAloud ? (
-            <>
-              <div className="toolbar-split-menu-section" role="group" aria-labelledby={uiTitleId}>
-                <div id={uiTitleId} className="toolbar-split-menu-title" role="presentation">
-                  {t('toolbar.language.uiTitle', { defaultValue: 'Interface language' })}
-                </div>
-                {uiEntries}
-              </div>
-              <div className="toolbar-split-menu-section" role="group" aria-labelledby={readTitleId} data-odv-ocr="read-menu">
-                <div id={readTitleId} className="toolbar-split-menu-title" role="presentation">{readAloud.languageTitle}</div>
-                {readAloud.entries.map((entry) => {
-                  const selected = entry.value === readAloud.selectedValue;
-                  if (entry.value === 'none') {
-                    // Nothing to choose: a note, not a radio entry.
-                    return (
-                      <div key="none" className="toolbar-split-menu-description" data-speech-language="none">{entry.label}</div>
-                    );
-                  }
-                  return (
-                    <button
-                      key={entry.value || 'auto'}
-                      type="button"
-                      className={`toolbar-popup-menu-item${selected ? ' is-selected' : ''}`}
-                      role="menuitemradio"
-                      aria-checked={selected}
-                      aria-disabled={entry.disabled || undefined}
-                      disabled={entry.disabled}
-                      data-speech-language={entry.value}
-                      title={entry.label}
-                      onClick={() => {
-                        readAloud.chooseLanguage(entry.value);
-                        closeMenu();
-                      }}
-                    >
-                      <span className={`toolbar-popup-menu-check${selected ? ' material-icons is-selected' : ''}`} aria-hidden="true">
-                        {selected ? 'check' : ''}
-                      </span>
-                      <span>{entry.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : uiEntries}
+        <div ref={menuRef} id={menuId} className="toolbar-popup-menu" role="menu">
+          {uiEntries}
         </div>
       ) : null}
     </div>

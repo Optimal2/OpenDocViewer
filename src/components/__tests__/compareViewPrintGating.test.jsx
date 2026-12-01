@@ -248,7 +248,7 @@ describe.each(['overlay', 'curtain'])('%s view: print gating (4 combinations)', 
     expect(container.querySelectorAll(VIEWS[other].print)).toHaveLength(1);
 
     // The side-by-side compare print is unaffected: its button, its dialog scope and its path.
-    const printButton = /** @type {HTMLButtonElement} */ (container.querySelector('.harness-toolbar .toolbar-split-main[title="toolbar.print"]'));
+    const printButton = /** @type {HTMLButtonElement} */ (container.querySelector('.harness-toolbar button.odv-btn--with-status-led[title="toolbar.print"]'));
     expect(printButton).not.toBeNull();
     expect(printButton.disabled).toBe(false);
     expect(container.querySelector('.harness-toolbar .compare-button')).not.toBeNull();

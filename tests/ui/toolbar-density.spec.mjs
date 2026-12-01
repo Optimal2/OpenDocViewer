@@ -1,34 +1,31 @@
 // File: tests/ui/toolbar-density.spec.mjs
 /**
  * Toolbar density (src/styles/toolbar.css) is a user preference: "Larger toolbar buttons" in the
- * theme menu, default from runtime config `toolbar.largeButtons` (true when unset).
+ * settings dialog, default from runtime config `toolbar.largeButtons` (true when unset).
  * - large: 62px toolbar (the height before the frame padding), 32px buttons with 18px icons,
  *   44px group frames (4px border + 2px padding), 32px signature overview button.
  * - compact: 40px toolbar, 26px buttons with 16px icons, 34px group frames (2px border + 2px
- *   padding), 4px between controls inside a group, 12px between groups, and theme/language/help as
+ *   padding), 4px between controls inside a group, 12px between groups, and settings/help as
  *   one tight end group.
  * In both densities there is at least 2px of air between a group frame and its buttons, buttons
  * outside a frame take the frame's outer height, and the toolbar neither overflows nor wraps.
  * Both densities keep touch targets, 4.5:1 button contrast and a visible keyboard focus ring.
  * Every button in a toolbar group (the run between two separators) has the same outer width as the
  * icon buttons, the text buttons "1:1" and "1:X" included; WIDTH_EXCEPTIONS lists the documented
- * exceptions. The print selection workspace toolbar keeps its own height (52px large, 50px compact):
+ * exception. No button is a split button with a narrow arrow any more: the settings those arrows
+ * opened are in the settings dialog. The print selection workspace toolbar keeps its own height
+ * (52px large, 50px compact):
  * the 62px minimum belongs to the main toolbar only.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { closeSettings, openSettings } from './settingsDialog.mjs';
 
 /**
- * Buttons allowed to differ from their group's width: the split-menu arrow (a secondary half of a
- * split button) and the signature overview button (a status badge with a count, after the spacer).
+ * The button allowed to differ from its group's width: the signature overview button (a status
+ * badge with a count, after the spacer).
  */
-const WIDTH_EXCEPTIONS = ['.toolbar-split-arrow', '.odv-signature-overview-button'];
-
-/**
- * The split-menu arrow under a mouse or a pen: the floor of the touch-target policy
- * (WCAG 2.2 AA 2.5.8, docs-src/runtime-configuration.md). Under a finger it is a full button.
- */
-const SPLIT_ARROW_WIDTH = 24;
+const WIDTH_EXCEPTIONS = ['.odv-signature-overview-button'];
 
 /** @param {import('@playwright/test').Page} page */
 function measureToolbar(page) {
@@ -112,19 +109,10 @@ function measureToolbar(page) {
       frameGaps,
       unframedOuterHeights: [...new Set(unframed.map(marginBoxHeight))],
       buttonHeights: [...new Set(buttons.map((button) => Math.round(rect(button).height)))],
-      // The split-menu arrow is the narrow half of its button (see splitArrows).
-      minButtonWidth: Math.min(...buttons.filter((button) => !button.matches('.toolbar-split-arrow')).map((button) => Math.round(rect(button).width))),
-      splitArrows: buttons.filter((button) => button.matches('.toolbar-split-arrow')).map((button) => ({
-        width: Math.round(rect(button).width * 10) / 10,
-        height: Math.round(rect(button).height),
-        mainWidth: Math.round(rect(button.parentElement.querySelector('.toolbar-split-main')).width),
-        // The icon's own size against the room inside the arrow (the glyph box is as wide as
-        // its font size); read from the styles, so it holds whether or not the icon font loaded.
-        iconSize: parseFloat(getComputedStyle(button.querySelector('.material-icons')).fontSize),
-        innerWidth: button.clientWidth,
-      })),
+      minButtonWidth: Math.min(...buttons.map((button) => Math.round(rect(button).width))),
+      splitArrows: toolbar.querySelectorAll('.toolbar-split-arrow, .toolbar-split-button').length,
       iconSizes: [...new Set(Array.from(toolbar.querySelectorAll('button > .material-icons'))
-        .filter((icon) => !icon.closest('.toolbar-split-arrow, .toolbar-popup-menu'))
+        .filter((icon) => !icon.closest('.toolbar-popup-menu'))
         .map((icon) => getComputedStyle(icon).fontSize))],
       gapsInsideGroups: [
         ...Array.from(toolbar.querySelectorAll('.zoom-fixed-group')).flatMap((group) => pairGaps(Array.from(group.children).filter((child) => child.offsetParent !== null && !child.classList.contains('sr-only')))),
@@ -154,10 +142,13 @@ const DENSITIES = [
   { name: 'compact', siteConfig: COMPACT_SITE_CONFIG, toolbarHeight: 40, buttonHeight: 26, groupHeight: 34, iconSize: '16px', workspaceHeight: 50 },
 ];
 
-/** @param {import('@playwright/test').Page} page */
-async function openThemeMenu(page) {
-  await page.getByRole('button', { name: 'Choose theme' }).click();
-  return page.getByRole('menuitemcheckbox', { name: 'Larger toolbar buttons' });
+/**
+ * Open the settings dialog (General) and return its "Larger toolbar buttons" checkbox.
+ * @param {import('@playwright/test').Page} page
+ */
+async function openDensitySetting(page) {
+  const settings = await openSettings(page, 'general');
+  return settings.getByRole('checkbox', { name: 'Larger toolbar buttons' });
 }
 
 for (const density of DENSITIES) {
@@ -172,18 +163,12 @@ for (const density of DENSITIES) {
       expect(metrics.buttonHeights).toEqual([density.buttonHeight]);
       expect(metrics.groupHeights).toEqual([density.groupHeight, density.groupHeight, density.groupHeight]);
       expect(metrics.minButtonWidth).toBeGreaterThanOrEqual(density.buttonHeight);
-      // Under a mouse the split-menu arrow is narrower than its button, never under the 24px
-      // floor, and as tall as the button.
-      expect(metrics.splitArrows.length).toBeGreaterThanOrEqual(1);
-      for (const arrow of metrics.splitArrows) {
-        expect(arrow.width).toBe(SPLIT_ARROW_WIDTH);
-        expect(arrow.width).toBeLessThan(arrow.mainWidth);
-        expect(arrow.height).toBe(density.buttonHeight);
-        expect(arrow.iconSize).toBeLessThanOrEqual(arrow.innerWidth);
-      }
+      // No split button is left: every button is a full one.
+      expect(metrics.splitArrows).toBe(0);
       expect(metrics.iconSizes).toEqual([density.iconSize]);
       expect(Math.round(metrics.overview.height)).toBe(density.buttonHeight);
-      expect(metrics.endButtons).toEqual([density.buttonHeight, density.buttonHeight, density.buttonHeight]);
+      // The end group: settings and help.
+      expect(metrics.endButtons).toEqual([density.buttonHeight, density.buttonHeight]);
 
       // Frame border, at least 2px of air, button: on every side of a group's first and last button.
       expect(metrics.frameGaps).toHaveLength(3);
@@ -206,13 +191,13 @@ for (const density of DENSITIES) {
       for (const room of metrics.ratioLabelRoom) expect(room).toBeGreaterThanOrEqual(1);
 
       if (density.name === 'compact') {
-        // 4px in-group spacing, 12px between groups, then theme/language/help at 4px.
+        // 4px in-group spacing, 12px between groups, then settings/help at 4px.
         expect(metrics.gapsInsideGroups.length).toBeGreaterThanOrEqual(10);
         for (const gap of metrics.gapsInsideGroups) expect(gap).toBeCloseTo(4, 0);
         expect(metrics.gapsBetweenGroups.length).toBeGreaterThanOrEqual(4);
         for (const gap of metrics.gapsBetweenGroups) expect(gap).toBeCloseTo(12, 0);
         expect(metrics.overviewToEnd).toBeCloseTo(12, 0);
-        expect(metrics.endGaps).toEqual([4, 4]);
+        expect(metrics.endGaps).toEqual([4]);
       }
     });
 
@@ -230,15 +215,10 @@ for (const density of DENSITIES) {
     test(`toolbar buttons keep at least ${density.buttonHeight}px touch targets, 4.5:1 contrast and a visible keyboard focus ring`, async ({ page }) => {
       await loadSession(page, { siteConfig: density.siteConfig });
       await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
-      // The split-menu arrow is narrower under a mouse, at the 24px floor; under a finger it is
-      // a full target (below).
-      const sizes = await page.locator('.toolbar button:visible:not(.toolbar-split-arrow)').evaluateAll((buttons) => buttons
+      const sizes = await page.locator('.toolbar button:visible').evaluateAll((buttons) => buttons
         .map((button) => { const box = button.getBoundingClientRect(); return Math.min(box.width, box.height); }));
+      expect(sizes.length).toBeGreaterThan(10);
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(density.buttonHeight);
-      const arrowSizes = await page.locator('.toolbar button.toolbar-split-arrow:visible').evaluateAll((buttons) => buttons
-        .map((button) => { const box = button.getBoundingClientRect(); return Math.min(box.width, box.height); }));
-      expect(arrowSizes.length).toBeGreaterThanOrEqual(1);
-      expect(Math.min(...arrowSizes)).toBeGreaterThanOrEqual(24);
 
       const contrasts = await page.locator('.toolbar button:visible:enabled').evaluateAll((buttons) => {
         const luminance = (color) => color.match(/[\d.]+/g).slice(0, 3).map(Number)
@@ -274,36 +254,33 @@ test.describe('under a coarse pointer (touch)', () => {
   test.use({ hasTouch: true, isMobile: true });
 
   for (const density of DENSITIES) {
-    test(`${density.name}: every toolbar button, the split-menu arrow included, is at least ${density.buttonHeight}px both ways`, async ({ page }) => {
+    test(`${density.name}: every toolbar button is at least ${density.buttonHeight}px both ways`, async ({ page }) => {
       await loadSession(page, { siteConfig: density.siteConfig });
-      await expect(page.locator('.toolbar button.toolbar-split-arrow').first()).toBeVisible();
+      await expect(page.locator('.toolbar button.settings-button')).toBeVisible();
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
       const sizes = await page.locator('.toolbar button:visible').evaluateAll((buttons) => buttons
         .map((button) => { const box = button.getBoundingClientRect(); return Math.min(box.width, box.height); }));
+      expect(sizes.length).toBeGreaterThan(10);
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(density.buttonHeight);
-      const arrowWidths = await page.locator('.toolbar button.toolbar-split-arrow:visible').evaluateAll((buttons) => buttons
-        .map((button) => Math.round(button.getBoundingClientRect().width)));
-      expect(arrowWidths.length).toBeGreaterThanOrEqual(1);
-      expect([...new Set(arrowWidths)]).toEqual([density.buttonHeight]);
     });
   }
 });
 
-test('the theme-menu checkbox switches the toolbar density and the choice survives a reload', async ({ page }) => {
+test('the settings checkbox switches the toolbar density and the choice survives a reload', async ({ page }) => {
   await loadSession(page);
   await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
   let metrics = await measureToolbar(page);
   expect(Math.round(metrics.toolbarHeight)).toBe(62);
   expect(metrics.buttonHeights).toEqual([32]);
 
-  const checkbox = await openThemeMenu(page);
-  await expect(checkbox).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(1);
+  const checkbox = await openDensitySetting(page);
+  await expect(checkbox).toBeChecked();
 
-  // Keyboard operable: focus the item and toggle it with Enter; the menu stays open.
+  // Keyboard operable: focus the box and toggle it with Space; it applies at once, behind the
+  // open dialog.
   await checkbox.focus();
-  await page.keyboard.press('Enter');
-  await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+  await page.keyboard.press('Space');
+  await expect(checkbox).not.toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-toolbar-density', 'compact');
   metrics = await measureToolbar(page);
   expect(Math.round(metrics.toolbarHeight)).toBe(40);
@@ -316,12 +293,12 @@ test('the theme-menu checkbox switches the toolbar density and the choice surviv
   expect(Math.round(metrics.toolbarHeight)).toBe(40);
   expect(metrics.buttonHeights).toEqual([26]);
 
-  // Space toggles back to the large buttons.
-  const reopened = await openThemeMenu(page);
-  await expect(reopened).toHaveAttribute('aria-checked', 'false');
-  await reopened.focus();
-  await page.keyboard.press('Space');
-  await expect(reopened).toHaveAttribute('aria-checked', 'true');
+  // A click toggles back to the large buttons.
+  const reopened = await openDensitySetting(page);
+  await expect(reopened).not.toBeChecked();
+  await reopened.check();
+  await expect(reopened).toBeChecked();
+  await closeSettings(page);
   metrics = await measureToolbar(page);
   expect(Math.round(metrics.toolbarHeight)).toBe(62);
   expect(metrics.buttonHeights).toEqual([32]);
@@ -330,9 +307,9 @@ test('the theme-menu checkbox switches the toolbar density and the choice surviv
 test('a stored choice outranks the site default toolbar.largeButtons=false', async ({ page }) => {
   await loadSession(page, { siteConfig: COMPACT_SITE_CONFIG });
   await expect(page.locator('html')).toHaveAttribute('data-toolbar-density', 'compact');
-  const checkbox = await openThemeMenu(page);
-  await expect(checkbox).toHaveAttribute('aria-checked', 'false');
-  await checkbox.click();
+  const checkbox = await openDensitySetting(page);
+  await expect(checkbox).not.toBeChecked();
+  await checkbox.check();
   await expect(page.locator('html')).toHaveAttribute('data-toolbar-density', 'large');
 
   await page.reload();

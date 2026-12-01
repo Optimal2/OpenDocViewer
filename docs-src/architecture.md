@@ -606,8 +606,8 @@ Rendering responsibilities are split further:
   bitmap even to the same value, and the parent reports the size it drew only after drawing
 - `DocumentViewer/*` manages stateful viewer composition, keyboard navigation, zoom effects and
   compare-mode post-zoom
-- `DocumentToolbar/*` manages toolbar UI, the print dialog, help/manual/about dialogs, language and
-  theme menus
+- `DocumentToolbar/*` manages toolbar UI, the print dialog, the settings dialog, help/manual/about
+  dialogs, and the language and theme menus of the stand-alone manual page
 
 ## Modern image input
 

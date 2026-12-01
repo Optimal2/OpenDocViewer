@@ -6296,13 +6296,69 @@
     "examples": 0
   },
   {
+    "id": "BASIC_CUSTOM_SIZE_FIELDS",
+    "name": "BASIC_CUSTOM_SIZE_FIELDS",
+    "longname": "BASIC_CUSTOM_SIZE_FIELDS",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
+    "line": 48,
+    "description": "Fields shown by default (window width) vs.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "CustomFitSizeFields",
+    "name": "CustomFitSizeFields",
+    "longname": "CustomFitSizeFields",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
+    "line": 84,
+    "description": "",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.userCustomFitSizeLimits",
+        "type": "Object",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitWidthFactorChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitSizeLimitsChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "JSX.Element",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "AnyRef",
     "name": "AnyRef",
     "longname": "AnyRef",
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 58,
+    "line": 57,
     "description": "Mutable ref-like object used by the toolbar.",
     "params": [],
     "returns": [],
@@ -6315,7 +6371,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 216,
+    "line": 215,
     "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
     "params": [
       {
@@ -6340,7 +6396,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 86,
+    "line": 85,
     "description": "Props for {@link DocumentToolbar}.",
     "params": [],
     "returns": [],
@@ -6353,7 +6409,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 624,
+    "line": 626,
     "description": "Handle brightness slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6378,7 +6434,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 638,
+    "line": 640,
     "description": "Handle contrast slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6403,7 +6459,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 660,
+    "line": 662,
     "description": "",
     "params": [
       {
@@ -6428,7 +6484,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 341,
+    "line": 343,
     "description": "",
     "params": [
       {
@@ -6448,7 +6504,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 333,
+    "line": 335,
     "description": "",
     "params": [
       {
@@ -6468,7 +6524,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 673,
+    "line": 675,
     "description": "",
     "params": [
       {
@@ -6493,7 +6549,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 652,
+    "line": 654,
     "description": "",
     "params": [
       {
@@ -6524,7 +6580,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 64,
+    "line": 63,
     "description": "Editable image state shown by the toolbar.",
     "params": [],
     "returns": [],
@@ -6537,7 +6593,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 203,
+    "line": 202,
     "description": "",
     "params": [
       {
@@ -6562,7 +6618,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 193,
+    "line": 192,
     "description": "",
     "params": [
       {
@@ -6587,7 +6643,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 164,
+    "line": 163,
     "description": "Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.",
     "params": [],
     "returns": [],
@@ -6600,7 +6656,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 166,
+    "line": 165,
     "description": "Epsilon for considering zoom ≈ 100% (0.5%).",
     "params": [],
     "returns": [],
@@ -6613,7 +6669,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 72,
+    "line": 71,
     "description": "React-like numeric page setter used by the toolbar.",
     "params": [
       {
@@ -6638,7 +6694,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 162,
+    "line": 161,
     "description": "Range (±) around 100% where sliders snap back to the neutral value.",
     "params": [],
     "returns": [],
@@ -6651,7 +6707,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 682,
+    "line": 684,
     "description": "",
     "params": [
       {
@@ -6676,7 +6732,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 79,
+    "line": 78,
     "description": "Zoom display state used by the newer toolbar UX paths.",
     "params": [],
     "returns": [],
@@ -6866,7 +6922,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/LanguageMenuButton.jsx",
-    "line": 110,
+    "line": 99,
     "description": "Close the menu and give the focus back to the button (a choice unmounts the focused item).",
     "params": [],
     "returns": [],
@@ -6879,7 +6935,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/LanguageMenuButton.jsx",
-    "line": 74,
+    "line": 63,
     "description": "",
     "params": [
       {
@@ -6899,7 +6955,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/LanguageMenuButton.jsx",
-    "line": 66,
+    "line": 55,
     "description": "",
     "params": [
       {
@@ -6919,7 +6975,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/LanguageMenuButton.jsx",
-    "line": 93,
+    "line": 82,
     "description": "",
     "params": [
       {
@@ -6944,7 +7000,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/LanguageMenuButton.jsx",
-    "line": 28,
+    "line": 20,
     "description": "",
     "params": [
       {
@@ -7856,15 +7912,299 @@
     "id": "module.exports",
     "name": "exports",
     "longname": "module.exports",
-    "kind": "member",
+    "kind": "function",
     "scope": "static",
-    "file": "src/components/DocumentToolbar/SplitToolbarButton.jsx",
-    "line": 127,
-    "description": "Exported SplitToolbarButton component.",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 151,
+    "description": "",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.isOpen",
+        "type": "boolean",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.onClose",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.returnFocusRef",
+        "type": "Object",
+        "optional": true,
+        "description": "Gets the focus back on close."
+      },
+      {
+        "name": "props.userPrintDefaultMode",
+        "type": "'active'|'all'|null",
+        "optional": true,
+        "description": "The user's own default print scope."
+      },
+      {
+        "name": "props.configuredPrintDefaultMode",
+        "type": "'active'|'all'",
+        "optional": true,
+        "description": "The installation's."
+      },
+      {
+        "name": "props.onPrintDefaultModeChange",
+        "type": "function",
+        "optional": true,
+        "description": "null: follow the installation."
+      },
+      {
+        "name": "props.userDefaultZoomMode",
+        "type": "string|null",
+        "optional": true,
+        "description": "The user's own default zoom mode."
+      },
+      {
+        "name": "props.configuredDefaultZoomMode",
+        "type": "string",
+        "optional": true,
+        "description": "The installation's."
+      },
+      {
+        "name": "props.onDefaultZoomModeChange",
+        "type": "function",
+        "optional": true,
+        "description": "null: follow the installation."
+      },
+      {
+        "name": "props.userCustomFitSizeLimits",
+        "type": "Object",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitWidthFactorChange",
+        "type": "function",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitSizeLimitsChange",
+        "type": "function",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement|null",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "SettingsOverlayDialog~handleTabListKeyDown",
+    "name": "handleTabListKeyDown",
+    "longname": "SettingsOverlayDialog~handleTabListKeyDown",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 243,
+    "description": "Arrow keys, Home and End move between the categories, as in any tab list.",
     "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "SettingsOverlayDialog~handleTabTrap",
+    "name": "handleTabTrap",
+    "longname": "SettingsOverlayDialog~handleTabTrap",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 213,
+    "description": "Keep Tab and Shift+Tab inside the open modal dialog.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "languageLabel",
+    "name": "languageLabel",
+    "longname": "languageLabel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 46,
+    "description": "",
+    "params": [
+      {
+        "name": "code",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "t",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "printModeLabel",
+    "name": "printModeLabel",
+    "longname": "printModeLabel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 69,
+    "description": "",
+    "params": [
+      {
+        "name": "mode",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "t",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "SegmentedChoice",
+    "name": "SegmentedChoice",
+    "longname": "SegmentedChoice",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 99,
+    "description": "A row of mutually exclusive choices drawn as one segmented control.",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.name",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.label",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.options",
+        "type": "Array.<{value:string, label:string}>",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.value",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.onChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
     "returns": [
       {
         "type": "JSX.Element",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "themeLabel",
+    "name": "themeLabel",
+    "longname": "themeLabel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 57,
+    "description": "",
+    "params": [
+      {
+        "name": "mode",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "t",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "zoomModeLabel",
+    "name": "zoomModeLabel",
+    "longname": "zoomModeLabel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
+    "line": 80,
+    "description": "",
+    "params": [
+      {
+        "name": "mode",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "t",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
         "description": ""
       }
     ],
@@ -9134,63 +9474,13 @@
     "examples": 0
   },
   {
-    "id": "AdvancedCustomSizeDisclosure",
-    "name": "AdvancedCustomSizeDisclosure",
-    "longname": "AdvancedCustomSizeDisclosure",
-    "kind": "function",
-    "scope": "global",
-    "file": "src/components/DocumentToolbar/ZoomButtons.jsx",
-    "line": 85,
-    "description": "&quot;Advanced&quot; disclosure for the secondary custom-size fields (window height, actual size).",
-    "params": [
-      {
-        "name": "props",
-        "type": "Object",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "props.label",
-        "type": "string",
-        "optional": false,
-        "description": "Visible link text."
-      },
-      {
-        "name": "props.renderField",
-        "type": "function",
-        "optional": false,
-        "description": "Renders one custom-size field row."
-      }
-    ],
-    "returns": [
-      {
-        "type": "JSX.Element",
-        "description": ""
-      }
-    ],
-    "examples": 0
-  },
-  {
-    "id": "BASIC_CUSTOM_SIZE_FIELDS",
-    "name": "BASIC_CUSTOM_SIZE_FIELDS",
-    "longname": "BASIC_CUSTOM_SIZE_FIELDS",
-    "kind": "constant",
-    "scope": "global",
-    "file": "src/components/DocumentToolbar/ZoomButtons.jsx",
-    "line": 71,
-    "description": "Fields shown by default (window width) vs.",
-    "params": [],
-    "returns": [],
-    "examples": 0
-  },
-  {
     "id": "parsePercentInput",
     "name": "parsePercentInput",
     "longname": "parsePercentInput",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/ZoomButtons.jsx",
-    "line": 146,
+    "line": 54,
     "description": "Parse a percent-like string safely.",
     "params": [],
     "returns": [],
@@ -16558,7 +16848,7 @@
     "scope": "global",
     "file": "src/contexts/readAloudContext.js",
     "line": 2,
-    "description": "The read-aloud state shared by the page's context menu (&quot;Read the selection aloud&quot; / &quot;Stop reading aloud&quot;, components/ReadAloudMenuItem.jsx) and the toolbar's...",
+    "description": "The read-aloud state shared by the page's context menu (&quot;Read the selection aloud&quot; / &quot;Stop reading aloud&quot;, components/ReadAloudMenuItem.jsx) and the settings d...",
     "params": [],
     "returns": [],
     "examples": 0
@@ -50149,7 +50439,7 @@
     "scope": "global",
     "file": "src/utils/runtimeConfig.js",
     "line": 738,
-    "description": "Resolve whether read-aloud is offered ( ocr.speech.enabled ): the entry in the page's context menu and the &quot;Reading language&quot; section in the language menu.",
+    "description": "Resolve whether read-aloud is offered ( ocr.speech.enabled ): the entry in the page's context menu and the &quot;Reading language&quot; row in the settings dialog.",
     "params": [
       {
         "name": "cfg",
@@ -54086,7 +54376,7 @@
     "scope": "global",
     "file": "src/utils/viewerPreferences.js",
     "line": 537,
-    "description": "The user's stored &quot;Larger toolbar buttons&quot; choice from the theme menu.",
+    "description": "The user's stored &quot;Larger toolbar buttons&quot; choice from the settings dialog.",
     "params": [],
     "returns": [
       {

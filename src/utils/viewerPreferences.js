@@ -530,7 +530,7 @@ export function clearCustomFitSizeLimitPreference() {
 }
 
 /**
- * The user's stored "Larger toolbar buttons" choice from the theme menu.
+ * The user's stored "Larger toolbar buttons" choice from the settings dialog.
  *
  * @returns {(boolean|null)} null when the user has not chosen yet
  */

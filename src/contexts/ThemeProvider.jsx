@@ -12,7 +12,7 @@
  *     - resilient DOM updates (SSR-safe, try/catch)
  *     - live reaction to `prefers-color-scheme` changes while the mode is `system`
  *     - memoized context value for predictable renders
- *     - the viewer-local toolbar density preference ("Larger toolbar buttons" in the theme menu),
+ *     - the viewer-local toolbar density preference ("Larger toolbar buttons" in the settings dialog),
  *       applied as data-toolbar-density on the document root; it is not shared with OMP
  */
 

@@ -349,7 +349,7 @@
       },
       speech: {
         // Read-aloud of selected text: the entry "Read the selection aloud" in the page's
-        // context menu and the "Reading language" section in the language menu. true (default)
+        // context menu and the "Reading language" row in the settings dialog. true (default)
         // offers them; only the literal false turns them off, and the viewer then never follows
         // the selection or touches speech synthesis. Reading uses voices installed on the
         // machine only, never online voices.
@@ -414,9 +414,9 @@
       assetBaseUrl: null
     },
     toolbar: {
-      // Default for the "Larger toolbar buttons" checkbox in the theme menu. true (default) keeps
-      // the large toolbar buttons; false makes the compact toolbar the default. A user's own
-      // choice in the theme menu is remembered per browser and outranks this default.
+      // Default for the "Larger toolbar buttons" checkbox in the settings dialog. true (default)
+      // keeps the large toolbar buttons; false makes the compact toolbar the default. A user's
+      // own choice in the dialog is remembered per browser and outranks this default.
       largeButtons: true
     },
     viewer: {
@@ -470,7 +470,7 @@
     theme: {
       // Theme used while the browser has NO stored theme choice. "system" (default) follows the
       // OS light/dark setting; "light", "dark" or "normal" start the viewer in that theme.
-      // A user's own choice in the theme menu is remembered per browser (shared OMP cookie +
+      // A user's own choice in the settings dialog is remembered per browser (shared OMP cookie +
       // localStorage mirror) and always outranks this default.
       defaultMode: 'system',
       bridge: {

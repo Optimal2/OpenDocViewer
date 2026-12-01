@@ -113,8 +113,8 @@ const matchIdOf = (match) => `${match.pageKey}\u001f${match.ordinal}`;
  *   page's own text is read: the words of the button follow (see above).
  * @param {boolean} [props.ctrlFOverride=false]  True lets Ctrl+F (Cmd+F) open the field instead
  *   of the browser's find (`ocr.search.overridesCtrlF`); Ctrl+F stays the browser's in a modal
- *   dialog, in other text fields and in the toolbar's other menus (every `data-odv-shortcuts="off"`
- *   area, such as the language menu), and with Shift or Alt held.
+ *   dialog (the settings dialog included), in other text fields and in every other
+ *   `data-odv-shortcuts="off"` area, and with Shift or Alt held.
  * @returns {React.ReactElement}
  */
 export default function OcrSearchBar({ pageNumber, setPageNumber, allPages, searchEnabled = true, ctrlFOverride = false, recognition = true }) {

@@ -443,7 +443,7 @@ ocr: {
     overridesCtrlF: false      // true: Ctrl+F opens this search instead of the browser's find
   },
   speech: {
-    enabled: true,             // read-aloud (context menu entry, reading language in the language menu); false leaves it out
+    enabled: true,             // read-aloud (context menu entry, reading language in the settings dialog); false leaves it out
     autoDetectLanguage: true   // guess each page's language for read-aloud and the layer's lang
   },
   benchmark: { enabled: false }, // true: offer the OCR benchmark under About -> Diagnostics (see below)
@@ -590,12 +590,12 @@ ocr: {
   `false` by default; only the boolean literal `true` hands the shortcut over. With it on, Ctrl+F
   opens the field (or puts the cursor back in it, with its text selected, when it is already
   open) and the browser's find does not appear; the search button's tooltip says so. Ctrl+F stays
-  the browser's while a dialog is open, while the focus is in another text field or in one of
-  the toolbar's menus (the language menu included), and with Shift or
+  the browser's while a dialog is open (the settings dialog included), while the focus is in
+  another text field or in one of the toolbar's menus, and with Shift or
   Alt held. The key means nothing while OCR or the search is off.
 - `ocr.speech.enabled`: whether the viewer offers read-aloud of selected text: the entry "Read
-  the selection aloud" in the page's context menu and the "Reading language" section in the
-  toolbar's language menu (see "What the user sees" below). `true` by default; only the boolean
+  the selection aloud" in the page's context menu and the "Reading language" row in the
+  settings dialog (see "What the user sees" below). `true` by default; only the boolean
   literal `false` turns it off. With it off, neither exists, so the viewer neither follows the
   selection nor touches the browser's speech synthesis (no voice list is read). Reading, when
   on, uses only voices installed on the machine,
@@ -1147,16 +1147,18 @@ Read-aloud (`ocr.speech.enabled`) is not a toolbar button. It lives in two place
   the text is document content and must not leave the computer; without a local voice nothing
   is spoken (an utterance without a voice would let the browser pick one, possibly online).
   While a reading runs the entry is "Stop reading aloud", and Escape stops it too.
-- The toolbar's language menu gets a second, titled section, "Reading language", under the
-  interface languages, so both are chosen in one place without being confused. It lists only
+- The settings dialog (the gear button at the end of the toolbar, category General) gets a
+  "Reading language" row under the interface language, so both are chosen in one place
+  without being confused. It lists only
   what can actually be read: "Auto" first (always naming what it will do, "Auto (svenska)", with
   the language guessed for the selected page's text, see `ocr.speech.autoDetectLanguage`; when
   the guess is unsure, or names a language without a voice, it reads in the UI language if that
   has a local voice, else the first language that has one), then one entry per OCR language
   (`ocr.languages`) that has a voice installed on the machine. A language without a local voice
-  is not offered. When exactly one language has a voice, the section shows that language alone
-  and reads in it, with no "Auto"; when none has, it shows one greyed line saying so, and nothing
-  can be read. With the guess turned off the section starts with the languages. A choice there
+  is not offered. When exactly one language has a voice, the row offers that language alone
+  and reads in it, with no "Auto"; when none has, it shows a line saying so instead of a
+  list, and nothing can be read. With the guess turned off the list starts with the languages.
+  A choice there
   sets the reading language without changing the UI language and is kept in the viewer
   preferences (`speechLanguage`, next to `language`) across reloads; a stored choice that is no
   longer offered counts as automatic.
@@ -1164,9 +1166,40 @@ Read-aloud (`ocr.speech.enabled`) is not a toolbar button. It lives in two place
 Printing and PDF export never include the layer or the toolbar's OCR group. Texts are in
 `public/locales/<lng>/common.json` under `ocr`.
 
+## Settings Dialog
+
+The gear button at the end of the toolbar opens the viewer's settings
+(`src/components/DocumentToolbar/SettingsOverlayDialog.jsx`). The dialog holds what a user sets
+once for the viewer; what they do to the document in front of them stays in the toolbar. Its
+categories are a vertical tab list:
+
+| Category | Settings |
+| --- | --- |
+| General | Language, reading language (only while read-aloud is offered, see `ocr.speech.enabled`), theme (System, Normal, Light, Dark), "Larger toolbar buttons" |
+| Printing | Default print scope (see "Print Default Page Mode") |
+| Viewing | Default zoom mode and the limits of the custom size (see "Viewer Default Zoom Mode") |
+
+Every setting applies at once and is kept in the viewer preferences (`ODV_USER_PREFERENCES`,
+`src/utils/viewerPreferences.js`; the theme mode in the shared `OMP_THEME_PREFERENCE`, see
+"Shared theme preference and cross-origin bridge"); there is nothing to save. For the default
+print scope and the default zoom mode the first choice is "Installation default (...)", which
+names the installation's value and means having no own value: the viewer then follows the
+runtime configuration, also when the operator changes it later. The custom-size limits do the
+same with an empty field. Language, theme and button size are always a choice of the user's
+own once made; the installation's value (`i18n.default`, `theme.defaultMode`,
+`toolbar.largeButtons`) only decides what a browser without a stored choice starts with.
+
+The dialog is modal: the viewer's shortcuts are off while it is open, Tab stays inside it,
+Escape and a click outside close it, and the focus returns to the gear button. It is rendered
+into `document.body`, since the toolbar's button rules would otherwise restyle its controls.
+There is no runtime switch for it. It replaces the toolbar's theme and language buttons and the
+small arrows on the print and custom-size buttons, which held the same settings. The
+stand-alone manual page (`<ODV base>/manual/`) has no settings dialog and keeps its own theme
+and language buttons.
+
 ## Toolbar Button Size
 
-The theme menu has a "Larger toolbar buttons" checkbox (sv: "Större verktygsknappar"). Ticked keeps
+The settings dialog (category General) has a "Larger toolbar buttons" checkbox (sv: "Större verktygsknappar"). Ticked keeps
 the large toolbar (32px buttons, 62px toolbar); unticked gives the compact toolbar (26px buttons,
 40px toolbar). In both, framed button groups keep 2px of space between the frame and its buttons. Deployments choose the default:
 
@@ -1187,17 +1220,16 @@ The viewer sets `data-toolbar-density="large|compact"` on the document root and
 The 62px/40px minimum height belongs to the main toolbar; the print selection workspace toolbar has
 no group frames and keeps its own lower minimum (48px/40px, content height 52px/50px). Every button
 in a toolbar group is as wide as the icon buttons, including the "1:1" and "1:X" text buttons, whose
-labels are slightly condensed to fit. Documented exceptions: the split-menu arrow and the signature
+labels are slightly condensed to fit. Documented exception: the signature
 overview button (a status badge with a count, outside the groups).
 
 ### Touch-target policy
 
 - Compact toolbar: every button is at least 26 x 26 px. Large toolbar: at least 32 x 32 px.
-- The split-menu arrow is the one control at the floor: 24 px wide (and as tall as its button)
-  under a mouse or a pen, in both densities. Under a coarse pointer (`@media (pointer: coarse)`,
-  a touch screen as the primary pointer) it is a full button, 26 or 32 px wide.
 - Both are above the WCAG 2.2 AA minimum target size of 24 x 24 px (success criterion 2.5.8), which
-  is the floor for any new toolbar control; do not add exceptions below it.
+  is the floor for any new toolbar control; do not add exceptions below it. No toolbar control
+  is at the floor: the split-menu arrows that were (24 px wide under a mouse) went with the
+  settings dialog.
 - Text on buttons keeps at least 4.5:1 contrast against the button colour in both densities.
 - Compare-mode zoom controls (tucked behind each pane's marker ring) use 28 x 28 px buttons.
 - `tests/ui/toolbar-density.spec.mjs` asserts the button minimums, equal widths within a group,
@@ -1226,9 +1258,10 @@ pane. Use `custom-fit-width` when the viewer should start at a percentage of the
 for example `70%` of the calculated width fit, optionally capped by viewport height or actual size.
 Use `actual-size` for a 100% initial zoom.
 
-Users can override the default zoom mode and custom-size caps from the toolbar. User choices are
-stored in viewer preferences and take precedence over `odv.site.config.js` until the user chooses
-the system default again.
+Users can override the default zoom mode and custom-size caps in the settings dialog (category
+Viewing). User choices are stored in viewer preferences and take precedence over
+`odv.site.config.js` until the user chooses "Installation default" again (for the caps: empties
+the fields).
 
 ## Compare Views and Printing
 
@@ -1338,8 +1371,9 @@ print: {
 ```
 
 Only active-page and all-pages are persistent defaults. Range and custom sequences remain one-off
-dialog choices. Users can override this default from the print toolbar split-button; the persisted
-user choice takes precedence over runtime config until the user chooses the system default again.
+dialog choices. Users can override this default in the settings dialog (category Printing); the
+persisted user choice takes precedence over runtime config until the user chooses "Installation
+default" again.
 
 ## Print Selection Workspace
 
@@ -1778,7 +1812,8 @@ Important limitation:
 
 OpenDocViewer joins the shared OMP light/dark choice through `OMP_THEME_PREFERENCE`
 (cookie plus localStorage mirror, JSON `{"version":1,"mode":...,"revision":...}`).
-The theme menu offers System, Normal, Light and Dark; ODV keeps its three palettes.
+The settings dialog offers System, Normal, Light and Dark (the stand-alone manual page offers
+the same in its own theme menu); ODV keeps its three palettes.
 System/Light/Dark choices are written to the shared preference (new revision) so OMP
 apps on the same host follow. Normal is stored locally together with the shared revision
 it belongs to and shares mode `light` outwards; a later explicit shared choice wins over it.
@@ -1789,7 +1824,7 @@ Default theme per installation: `theme.defaultMode` sets the mode used while the
 no stored theme choice at all (no shared `OMP_THEME_PREFERENCE` and no legacy local ODV
 setting). Supported values are `"system"` (default, follows the OS light/dark setting),
 `"light"`, `"dark"` and `"normal"`; unknown values fall back to `"system"`. A user's own
-choice in the theme menu — including an explicit System — is remembered per browser
+choice — including an explicit System — is remembered per browser
 profile and always outranks this default, so the setting only decides the first impression
 on a fresh browser.
 

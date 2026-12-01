@@ -1,8 +1,8 @@
 // File: src/contexts/readAloudContext.js
 /**
  * The read-aloud state shared by the page's context menu ("Read the selection aloud" /
- * "Stop reading aloud", components/ReadAloudMenuItem.jsx) and the toolbar's language menu
- * (the "Reading language" section, DocumentToolbar/LanguageMenuButton.jsx). Provided by
+ * "Stop reading aloud", components/ReadAloudMenuItem.jsx) and the settings dialog
+ * (the "Reading language" row, DocumentToolbar/SettingsOverlayDialog.jsx). Provided by
  * components/ReadAloudProvider.jsx only while `ocr.enabled` or `pdfTextLayer.enabled` is the literal true and
  * `ocr.speech.enabled` is not the literal false; everywhere else the value is null and the
  * consumers render nothing, so the default code path neither follows the selection nor
@@ -22,7 +22,7 @@
  * @property {function(): boolean} speak  Read the selection; false when nothing was spoken.
  * @property {function(): void} stop
  * @property {boolean} autoDetect  The language guess is on (`ocr.speech.autoDetectLanguage`).
- * @property {string} languageTitle  "Reading language", for the menu section.
+ * @property {string} languageTitle  "Reading language", the setting's label.
  * @property {Array<{ value:string, label:string, disabled:boolean }>} entries  The reading
  *   language choices: '' automatic (only with the guess on and more than one language to choose
  *   from), then one per OCR language that has a voice installed on the machine; one such

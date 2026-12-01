@@ -9,6 +9,7 @@
 import { test, expect } from '@playwright/test';
 import { describeOcrAssets } from '../../scripts/ocr-assets.mjs';
 import { loadSession } from './fixtureSession.mjs';
+import { closeSettings, openSettings } from './settingsDialog.mjs';
 
 // The engine files, the lazy OCR source, the engine's own worker, and the image preparation
 // worker (src/ocr/prepareWorker.js, reached from the lazy chunk only).
@@ -49,15 +50,15 @@ test('ocr off by default: no engine requests, no OCR worker, no OCR element, no 
   expect(workers.filter((url) => url.startsWith('blob:'))).toEqual([]);
   await expect(page.locator('[data-odv-ocr], .ocr-text-layer')).toHaveCount(0);
 
-  // The page's context menu has no read-aloud entry, the language menu no reading section, and
-  // the voice list was never read.
+  // The page's context menu has no read-aloud entry, the settings dialog no reading language,
+  // and the voice list was never read.
   await page.locator('.document-render-container canvas, .document-render-container img').first().click({ button: 'right' });
   await expect(page.locator('[data-odv-ocr="read"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await page.locator('.toolbar-end-actions button[aria-haspopup="menu"]').filter({ has: page.locator('.material-icons', { hasText: 'language' }) }).click();
-  await expect(page.locator('.toolbar-popup-menu')).toBeVisible();
-  await expect(page.locator('[data-odv-ocr="read-menu"], [data-speech-language]')).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  const settings = await openSettings(page, 'general');
+  await expect(settings.locator('select')).toHaveCount(1);
+  await expect(page.locator('[data-odv-ocr]')).toHaveCount(0);
+  await closeSettings(page);
   expect(await page.evaluate(() => window.__odvVoiceReads)).toBe(0);
 });
 

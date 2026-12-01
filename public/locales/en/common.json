@@ -18,7 +18,6 @@
     "fitToWidth": "Fit to width",
     "fitCustomWidth": "Custom size",
     "fitCustomWidthTitle": "Custom size",
-    "fitCustomWidthMenu": "Custom size settings",
     "fitCustomWidthFactor": {
       "label": "Custom size (max % of)",
       "emptyHint": "Leave empty to use default values.",
@@ -38,7 +37,6 @@
       }
     },
     "printDefault": {
-      "openMenu": "Print defaults",
       "title": "Default print scope"
     },
     "printSelectionWorkspace": {
@@ -112,7 +110,6 @@
     "lastDocument": "Last document",
     "language": {
       "openMenu": "Choose language",
-      "uiTitle": "Interface language",
       "current": "Language: {language}",
       "switchTo": "Switch language to {language}",
       "options": {
@@ -744,6 +741,22 @@
     "reloadCacheMissReasonLabel": "Cache miss",
     "errorsShortLabel": "errors"
   },
+  "settings": {
+    "open": "Settings",
+    "title": "Settings",
+    "subtitle": "Saved in this browser and used for every document you open.",
+    "sectionsLabel": "Categories",
+    "sections": {
+      "general": "General",
+      "print": "Printing",
+      "view": "Viewing"
+    },
+    "language": "Language",
+    "theme": "Theme",
+    "toolbar": "Toolbar",
+    "followInstallation": "Installation default ({value})",
+    "printScopeHint": "What the print dialog suggests when it opens."
+  },
   "help": {
     "title": "OpenDocViewer help",
     "subtitle": "A short guide to navigation, comparison, thumbnails, selection, image adjustments, and printing.",
@@ -788,9 +801,9 @@
         "reset": "Adjustments reset when you move to another page.",
         "shortcut": "Use Ctrl + Arrow Left and Ctrl + Arrow Right to rotate the targeted pane."
       },
-      "appearance": {
-        "title": "Appearance",
-        "body": "Use the theme menu in the toolbar to switch between Normal, Light, and Dark. Normal is the balanced middle theme. When no explicit theme has been chosen yet, the viewer follows the browser or operating-system preference and falls back to light when that preference is unavailable."
+      "settings": {
+        "title": "Settings",
+        "body": "The gear button at the end of the toolbar opens Settings: language, theme (System, Normal, Light, Dark), larger toolbar buttons, the default print scope, the default zoom and the limits of the custom size. Every setting applies at once and is saved in this browser. System follows the browser or operating-system preference and falls back to light when that preference is unavailable. Normal is the balanced middle theme."
       },
       "printing": {
         "title": "Printing",

@@ -1,7 +1,7 @@
 /* File: src/styles/ocr.css
    OCR text layer with its search marks (components/OcrTextLayer.jsx) and the toolbar's OCR group:
    the search whose button shows the page's status (components/DocumentToolbar/OcrSearchBar.jsx);
-   read-aloud lives in the page's context menu and the language menu, styled there.
+   read-aloud lives in the page's context menu and the settings dialog, styled there.
    Mounted only while `ocr.enabled` is the literal true and a page has an outcome; with the
    switch off none of these selectors match anything. */
 

@@ -4,13 +4,13 @@ File count: 5. Line count: 3647. JSDoc symbol count: 101.
 
 ## src/contexts/readAloudContext.js
 
-The read\-aloud state shared by the page's context menu \("Read the selection aloud" / "Stop reading aloud", components/ReadAloudMenuItem.jsx\) and the toolbar's language menu \(the "Reading language" section, DocumentToolba
+The read\-aloud state shared by the page's context menu \("Read the selection aloud" / "Stop reading aloud", components/ReadAloudMenuItem.jsx\) and the settings dialog \(the "Reading language" row, DocumentToolbar/SettingsOv
 
 Exports: `ReadAloudContext`
 
 Symbols:
 
-- `ReadAloudState` (typedef) - The read\-aloud state shared by the page's context menu \(&quot;Read the selection aloud&quot; / &quot;Stop reading aloud&quot;, components/ReadAloudMenuItem.jsx\) and the toolbar's...
+- `ReadAloudState` (typedef) - The read\-aloud state shared by the page's context menu \(&quot;Read the selection aloud&quot; / &quot;Stop reading aloud&quot;, components/ReadAloudMenuItem.jsx\) and the settings d...
 
 ## src/contexts/themeContext.js
 
