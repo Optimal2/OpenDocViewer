@@ -55,13 +55,13 @@ File count: 8. Line count: 4135. JSDoc symbol count: 106.
 
 ## src/components/DocumentToolbar
 
-File count: 22. Line count: 8497. JSDoc symbol count: 124.
+File count: 22. Line count: 8505. JSDoc symbol count: 124.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
 - `src/components/DocumentToolbar/usePrintRangeDialog.js` - Hook \+ helpers for PrintRangeDialog.
 - `src/components/DocumentToolbar/DocumentToolbar.jsx` - Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.
-- `src/components/DocumentToolbar/OcrSearchBar.jsx` - Search in the recognised text, from the toolbar: a search button right after the image\-adjustment group that doubles as the page's OCR status \(an LED on the button and the status in a visually hidden live region; the but
+- `src/components/DocumentToolbar/OcrSearchBar.jsx` - Search in the recognised text, from the toolbar: a search button \(the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's\) that doubles as the page's OCR status \(an LED on the button and th
 - `src/components/DocumentToolbar/SettingsOverlayDialog.jsx` - The viewer's settings in one dialog, opened from the gear button at the end of the toolbar.
 - `src/components/DocumentToolbar/usePdfPrebuildAllPages.js` - Background prebuild/cache for configured "all pages" generated\-PDF variants.
 - `src/components/DocumentToolbar/ThemeMenuButton.jsx` - Compact theme selector for the toolbar.
@@ -197,7 +197,7 @@ File count: 1. Line count: 102. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 71. Line count: 25240. JSDoc symbol count: 1053.
+File count: 71. Line count: 25251. JSDoc symbol count: 1053.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

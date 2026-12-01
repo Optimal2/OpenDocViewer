@@ -7319,7 +7319,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-    "line": 38,
+    "line": 45,
     "description": "",
     "params": [
       {
@@ -7345,6 +7345,12 @@
         "type": "Array.<Object>",
         "optional": false,
         "description": "The viewer's pages."
+      },
+      {
+        "name": "props.placement",
+        "type": "'toolbar'|'end'",
+        "optional": true,
+        "description": "'end': in the toolbar's end group, without a separator, growing to the left."
       }
     ],
     "returns": [
@@ -34054,7 +34060,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/ocrSearchPlacement.js",
-    "line": 240,
+    "line": 245,
     "description": "Measure the room for the search button's details ( resolveOcrDetailsRoom ) and resolve their width.",
     "params": [
       {
@@ -34166,7 +34172,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/utils/ocrSearchPlacement.js",
-    "line": 186,
+    "line": 189,
     "description": "The details' right margin when unfolded, in their own em (styles/ocr.css).",
     "params": [],
     "returns": [],
@@ -34283,7 +34289,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/ocrSearchPlacement.js",
-    "line": 204,
+    "line": 207,
     "description": "The room the search button's details may take (CSS px): what the toolbar's spacer has left, plus what the details take already (the spacer gave it), less what the toolbar overflow...",
     "params": [
       {
@@ -34338,7 +34344,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/ocrSearchPlacement.js",
-    "line": 221,
+    "line": 226,
     "description": "How wide the search button's details may unfold (CSS px): the button grows into the room the toolbar has and does not push the toolbar's end out for more than the count.",
     "params": [
       {
@@ -34357,7 +34363,7 @@
         "name": "measured.edges",
         "type": "Array.<number>",
         "optional": false,
-        "description": "Right edge of each detail, from the details' left edge."
+        "description": "Far edge of each detail from the edge the details start at: its right edge from their left edge, or, when they are laid out from the right..."
       }
     ],
     "returns": [

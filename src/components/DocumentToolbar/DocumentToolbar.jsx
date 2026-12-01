@@ -1392,16 +1392,6 @@ const DocumentToolbar = ({
         </>)}
       </div>
 
-      {/* The pages' text (only while `ocr.enabled` or `pdfTextLayer.enabled` is the literal
-          true), right after the image-adjustment group: a separator and the search in the
-          pages' text whose button doubles as the page's text status; each behind its own switch
-          (OcrToolbarActions.jsx). Original session page numbers: `pageNumberDisplay` indexes
-          allPages and is what setPageNumber takes; `pageNumber` is the ordinal among the visible
-          pages. */}
-      {isPageTextEnabled() ? (
-        <OcrToolbarActions pageNumber={pageNumberDisplay} setPageNumber={setPageNumber} allPages={allPages} />
-      ) : null}
-
       <div className="toolbar-spacer" />
 
       {signatureSummary && typeof onOpenSignatureOverview === 'function' ? (
@@ -1409,6 +1399,15 @@ const DocumentToolbar = ({
       ) : null}
 
       <div className="toolbar-end-actions">
+        {/* The pages' text (only while `ocr.enabled` or `pdfTextLayer.enabled` is the literal
+            true): the search in the pages' text whose button doubles as the page's text status;
+            each behind its own switch (OcrToolbarActions.jsx). First in the end group, so its
+            details and its field grow to the left, into the spacer's room. Original session
+            page numbers: `pageNumberDisplay` indexes allPages and is what setPageNumber takes;
+            `pageNumber` is the ordinal among the visible pages. */}
+        {isPageTextEnabled() ? (
+          <OcrToolbarActions placement="end" pageNumber={pageNumberDisplay} setPageNumber={setPageNumber} allPages={allPages} />
+        ) : null}
         {/* Language, theme and the viewer's defaults live in the settings dialog. */}
         <div className="toolbar-menu-shell">
           <button

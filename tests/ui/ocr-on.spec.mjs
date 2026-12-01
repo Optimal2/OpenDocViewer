@@ -314,7 +314,8 @@ test('ocr on: the synthetic scan gets a selectable text layer from the self-host
   await expect(settings).toBeVisible();
   await closeSettings(page);
 
-  // The toolbar's search in the recognised text: the field grows out of the status button, a
+  // The toolbar's search in the recognised text: the field grows out of the status button (to
+  // the left: the search is the first control of the toolbar's end group), a
   // phrase across the line break is found, the match's words are marked on the page (the
   // current match stronger), Enter walks the matches and Escape closes the field.
   // Observe the exact anchor measurement supplied to product placement. The wrapper returns the

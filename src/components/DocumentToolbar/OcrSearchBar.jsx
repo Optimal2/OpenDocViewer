@@ -1,10 +1,10 @@
 // File: src/components/DocumentToolbar/OcrSearchBar.jsx
 /**
- * Search in the recognised text, from the toolbar: a search button right after the
- * image-adjustment group that doubles as the page's OCR status (an LED on the button and the
+ * Search in the recognised text, from the toolbar: a search button (the first control of the
+ * toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and the
  * status in a visually hidden live region; the button is enabled once the displayed
  * page's text is recognised, or any page's when the displayed page has none), and a field that
- * grows out of it to the right (a short width transition, styles/ocr.css) with the match
+ * grows out of it, to the left at the toolbar's end (a short width transition, styles/ocr.css), with the match
  * position, previous/next and close. The field takes only the room the toolbar's spacer leaves
  * (measured when it opens and whenever the window, the toolbar or its spacer changes size or
  * the toolbar's contents change, utils/ocrSearchPlacement.js); with too little
@@ -24,7 +24,7 @@
  * `setPageNumber` takes), not ordinals among the visible pages. Mounted by OcrToolbarActions
  * (from DocumentToolbar) only while `ocr.enabled` or `pdfTextLayer.enabled` is the literal true.
  *
- * Under the pointer, and with keyboard focus, the button grows to the right in a short ease
+ * Under the pointer, and with keyboard focus, the button grows (to the left at the toolbar's end) in a short ease
  * (styles/ocr.css) and shows its details: the count of pages with a text layer over all pages
  * ("4/300"), roughly how long the waiting pages will take, and how many pages are being worked
  * on right now. With `ocr.recognizeWholeDocument` on, while pages are still to be recognised

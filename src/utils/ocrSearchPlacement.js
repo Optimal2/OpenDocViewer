@@ -165,7 +165,10 @@ export function measureOcrSearchPlacement(root, panel, anchor = null) {
   const inline = !panel.classList.contains('is-hanging');
   const panelStyle = typeof getComputedStyle === 'function' ? getComputedStyle(panel) : null;
   const inlinePanelWidth = inline
+    // The gap to the button is the left margin, or the right one when the field grows to the
+    // left (the search at the toolbar's end).
     ? panel.getBoundingClientRect().width + (Number.parseFloat(panelStyle?.marginLeft || '0') || 0)
+      + (Number.parseFloat(panelStyle?.marginRight || '0') || 0)
     : 0;
   const rootRect = (anchor || root).getBoundingClientRect();
   return resolveOcrSearchPlacement({
@@ -215,7 +218,9 @@ export function resolveOcrDetailsRoom({ spacerWidth, detailsWidth, marginRight, 
  *
  * @param {Object} measured
  * @param {number} measured.room  Width the details may take (CSS px).
- * @param {Array<number>} measured.edges  Right edge of each detail, from the details' left edge.
+ * @param {Array<number>} measured.edges  Far edge of each detail from the edge the details
+ *   start at: its right edge from their left edge, or, when they are laid out from the right
+ *   (the search at the toolbar's end), its left edge from their right edge.
  * @returns {number}  The width to unfold to; 0 without a detail.
  */
 export function resolveOcrDetailsWidth({ room, edges }) {
@@ -252,6 +257,12 @@ export function measureOcrDetailsWidth(root) {
     unfoldedMargin: (Number.parseFloat(style.fontSize) || 0) * OCR_DETAILS_UNFOLDED_MARGIN_EM,
     overflow: toolbar.scrollWidth - toolbar.clientWidth,
   });
-  const edges = Array.from(details.querySelectorAll('.toolbar-ocr-search-detail'), (item) => item.getBoundingClientRect().right - box.left);
+  // Laid out from the right (row-reverse), the first detail is the rightmost and the ones that
+  // are dropped lie to the left: the edges are counted from the details' right edge.
+  const mirrored = style.flexDirection === 'row-reverse';
+  const edges = Array.from(details.querySelectorAll('.toolbar-ocr-search-detail'), (item) => {
+    const itemBox = item.getBoundingClientRect();
+    return mirrored ? box.right - itemBox.left : itemBox.right - box.left;
+  });
   return resolveOcrDetailsWidth({ room, edges });
 }

@@ -65,21 +65,24 @@ test('ocr on: a PDF page with its own text layer is searchable without the engin
   await expect(page.locator('[data-odv-ocr="status-text"]')).toHaveText(/Sidan har egen text|The page has its own text/);
   await expect(status).toBeEnabled();
   await expect(status.locator('.odv-status-led--ready')).toHaveCount(1);
-  // The OCR group sits right after the image-adjustment group (the one ending with "Reset
-  // adjustments"), behind a separator and before the toolbar's spacer, laid out as the
-  // toolbar's own flex items (the wrapper has no box).
+  // The search is the first control of the toolbar's end group: after the toolbar's spacer
+  // and left of the settings gear, without a separator, laid out as the end group's own flex
+  // item (the wrapper has no box).
   const order = await page.evaluate(() => {
     const toolbar = document.querySelector('.toolbar');
-    const children = [...toolbar.children];
+    const end = toolbar.querySelector('.toolbar-end-actions');
     const group = toolbar.querySelector('.toolbar-ocr-actions');
+    const search = group.querySelector('.toolbar-ocr-search').getBoundingClientRect();
     return {
-      afterEditing: children.indexOf(group) === children.indexOf(toolbar.querySelector('.editing-tools')) + 1,
-      beforeSpacer: children.indexOf(group) < children.indexOf(toolbar.querySelector('.toolbar-spacer')),
-      separatorFirst: group.firstElementChild.classList.contains('separator'),
+      firstInEnd: end.firstElementChild === group,
+      placement: group.dataset.ocrPlacement,
+      separators: group.querySelectorAll('.separator').length,
+      afterSpacer: toolbar.querySelector('.toolbar-spacer').getBoundingClientRect().right <= search.left + 0.5,
+      leftOfGear: search.right <= toolbar.querySelector('.settings-button').getBoundingClientRect().left + 0.5,
       display: getComputedStyle(group).display,
     };
   });
-  expect(order).toEqual({ afterEditing: true, beforeSpacer: true, separatorFirst: true, display: 'contents' });
+  expect(order).toEqual({ firstInEnd: true, placement: 'end', separators: 0, afterSpacer: true, leftOfGear: true, display: 'contents' });
   // The button's details count the pages the search can cover ("1/1"), behind a divider. They
   // are folded away at rest, unfold under the pointer, fold away while the field is open and
   // come back when it closes. The tooltip only names the button; the count is spelt out as
@@ -92,8 +95,12 @@ test('ocr on: a PDF page with its own text layer is searchable without the engin
   const countWidth = () => details.evaluate((element) => element.getBoundingClientRect().width);
   await page.mouse.move(0, 0);
   await expect.poll(countWidth).toBe(0);
+  // The details unfold to the left: the button's right edge, and with it the icon, stays put.
+  const statusRight = () => status.evaluate((element) => Math.round(element.getBoundingClientRect().right * 2) / 2);
+  const restRight = await statusRight();
   await status.hover();
   await expect.poll(countWidth).toBeGreaterThan(10);
+  expect(await statusRight()).toBe(restRight);
   await status.click();
   await expect.poll(countWidth).toBe(0);
   await page.keyboard.press('Escape');

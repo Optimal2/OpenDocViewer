@@ -48,9 +48,9 @@ describe('OcrToolbarActions', () => {
     container.remove();
   });
 
-  const render = () => {
+  const render = (props = {}) => {
     act(() => {
-      root.render(createElement(OcrToolbarActions, { pageNumber: 3, setPageNumber: vi.fn(), allPages: [{}, {}, {}] }));
+      root.render(createElement(OcrToolbarActions, { pageNumber: 3, setPageNumber: vi.fn(), allPages: [{}, {}, {}], ...props }));
     });
   };
   const group = () => container.querySelector('.toolbar-ocr-actions');
@@ -69,8 +69,21 @@ describe('OcrToolbarActions', () => {
     expect(search().getAttribute('data-search-enabled')).toBe('true');
     expect(search().getAttribute('data-ctrl-f')).toBe('false');
     expect(search().getAttribute('data-page')).toBe('3');
+    expect(group().getAttribute('data-ocr-placement')).toBe('toolbar');
+    expect(group().classList.contains('toolbar-ocr-actions--end')).toBe(false);
   });
 
+  it('at the toolbar\'s end it is the search alone, marked for the mirrored layout', () => {
+    config.current = { ocr: { enabled: true } };
+    render({ placement: 'end' });
+    expect(group().getAttribute('data-ocr-placement')).toBe('end');
+    expect(group().classList.contains('toolbar-ocr-actions--end')).toBe(true);
+    // No separator: the end group is one tight group.
+    expect(group().querySelector('.separator')).toBeNull();
+    expect(group().children.length).toBe(1);
+    expect(search().getAttribute('data-search-enabled')).toBe('true');
+    expect(search().getAttribute('data-page')).toBe('3');
+  });
 
   it('hands the search its off switch for ocr.search.enabled: false', () => {
     config.current = { ocr: { enabled: true, search: { enabled: false } } };

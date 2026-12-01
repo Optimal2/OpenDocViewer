@@ -1065,9 +1065,11 @@ on the ink, in one text flow with the lines of the page), so dragging over the w
 text, Ctrl+C copies it as it reads on the page, and the browser's own find (Ctrl+F) matches
 words and phrases in it; dragging on a blank part of the page still pans.
 
-The toolbar gets an OCR group right after the image-adjustment group (the one that ends with
-"Reset adjustments"), separated from it like the toolbar's other groups and spaced like its other
-loose buttons. It holds the search (`ocr.search.enabled`); read-aloud (`ocr.speech.enabled`) is
+The toolbar's end group gets the search (`ocr.search.enabled`) as its first control, left of the
+settings gear and spaced like the end group's other buttons. The end group is anchored to the
+toolbar's right edge, so what the search unfolds grows to the left, into the room of the
+toolbar's spacer, and the button's icon stays where it is (in a window too narrow for the
+toolbar, where the spacer has no room left, the end group itself is pushed out). Read-aloud (`ocr.speech.enabled`) is
 not a toolbar button, see below:
 
 - A search button that doubles as the page's OCR status: a small LED on the button, and the
@@ -1076,8 +1078,9 @@ not a toolbar button, see below:
   be recognised" or "Text recognition is unavailable", the last when no engine could start; see
   CSP below). The button's tooltip says what it does ("Search in the recognised text") and
   nothing that changes while pages are recognised; when the displayed page has no text to
-  search, the tooltip adds why (the last four statuses and "Not recognised"). Under the pointer, and with keyboard focus, the button grows to the right in a
-  short ease and shows its details: behind a thin divider the count of pages the search can
+  search, the tooltip adds why (the last four statuses and "Not recognised"). Under the pointer, and with keyboard focus, the button grows to the left in a
+  short ease and shows its details, left of its icon and listed outward from it (so they read
+  "2 workers · about 1 min · 4/300" with the count next to the icon): behind a thin divider the count of pages the search can
   cover over all pages ("4/300"), then how many pages were skipped or failed when there are
   any ("5 not recognised": pages that did not load, formats OCR does not read, own text that
   could not be placed, and pages whose recognition failed; they never join the count, so with
@@ -1094,7 +1097,7 @@ not a toolbar button, see below:
   Without it most pages never get an outcome, so the workers are named only while pages are
   queued or in flight. The
   button grows only into the room the toolbar's spacer leaves: with too little room the details
-  are dropped whole from the end, down to the count, which always shows (as it did when it
+  are dropped whole from the far end (the left), down to the count, which always shows (as it did when it
   stood in the button at all times), so the toolbar's end is not pushed out for more than the
   count. When the boost's badge leaves under a pointer that has just arrived (arriving is
   input, and input ends the boost), the button keeps the badge's width until the details have
@@ -1110,7 +1113,7 @@ not a toolbar button, see below:
   another document loading) is not counted as pace.
   The button is enabled once the displayed page has a text layer (recognised, or the
   PDF page's own). Clicking it grows a search field out of
-  the button to the right (a short ease) into the room the toolbar has; when there is too little,
+  the button to the left (a short ease) into the room the toolbar has; when there is too little,
   the field hangs under the toolbar at the button's right edge instead. The search covers only the text layers (recognised text and PDF pages' own text), of every
   page that has an outcome, in page order; it is case-insensitive and finds a phrase also across
   a line break. Typing shows the position ("1/5", "Match 1 of 5" in the tooltip) and, while not every page has an outcome,

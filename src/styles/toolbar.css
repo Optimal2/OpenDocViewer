@@ -252,7 +252,8 @@
   min-width: 0;
 }
 
-/* Theme, language and help: one tight group. Compact: after the signature overview button the
+/* The end group (the search in the pages' text when it is on, settings and help): one tight
+   group. Compact: after the signature overview button the
    toolbar's 4px gap plus the 8px end-group margin give the 12px group spacing. */
 .toolbar-end-actions {
   display: inline-flex;

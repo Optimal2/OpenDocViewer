@@ -151,8 +151,10 @@
   }
 }
 
-/* The toolbar's OCR group, right after the image-adjustment group: a separator and the search
-   button, whose field grows out of it to the right into the spacer's room. The wrapper has no box
+/* The toolbar's OCR group in its default placement, right after the image-adjustment group: a
+   separator and the search button, whose field grows out of it to the right into the spacer's
+   room. (The viewer's toolbar mounts the group at its end instead, mirrored: see
+   `.toolbar-ocr-actions--end` below.) The wrapper has no box
    of its own: its separator and button are the toolbar's flex items, so the toolbar's gap applies
    between them, and they take the same margins as the toolbar's other loose buttons and
    separators (toolbar.css:
@@ -184,7 +186,8 @@
    divider the count of pages with a text layer over all pages ("4/300"), the pages that were
    not recognised when there are any ("5 not recognised"), roughly how long the
    waiting pages will take and how many pages are being worked on. Under the pointer and with
-   keyboard focus the button grows to the right for them in a short ease, after a moment's
+   keyboard focus the button grows for them in a short ease (to the right; to the left at the
+   toolbar's end), after a moment's
    wait so a pointer on its way across the toolbar does not set it off, and folds back at once
    when the pointer leaves. They unfold only into the room the toolbar's spacer leaves: the
    component measures it and sets the width (--odv-ocr-details-max), dropping details whole
@@ -338,6 +341,75 @@
   .toolbar-ocr-search:not(.is-open) .toolbar-ocr-search-toggle:focus-visible .toolbar-ocr-search-details,
   .toolbar-ocr-search-panel,
   .toolbar-ocr-search.is-open .toolbar-ocr-search-panel {
+    transition: none;
+  }
+}
+
+/* The search at the toolbar's end (OcrToolbarActions `placement="end"`): the first control of the
+   end group, left of the settings gear. The end group is anchored to the toolbar's right edge,
+   so whatever the search unfolds takes its room from the spacer on its left and the button's
+   icon stays where it is: the button's details unfold to the left of the icon, and the field
+   grows out to the left of the button. Only the order is mirrored here (the same elements, the
+   same eases); the measuring is the same too (utils/ocrSearchPlacement.js counts the details'
+   edges from the right when they are laid out from the right). */
+.toolbar-end-actions > .toolbar-ocr-actions {
+  display: contents;
+}
+
+.toolbar .toolbar-end-actions > .toolbar-ocr-actions > .toolbar-ocr-search {
+  flex-direction: row-reverse;
+  margin: 0;
+  margin-block: var(--odv-toolbar-frame-inset);
+}
+
+.toolbar .toolbar-ocr-actions--end .toolbar-ocr-search-toggle,
+.toolbar-ocr-actions--end .toolbar-ocr-search-details {
+  flex-direction: row-reverse;
+}
+
+/* The divider stands between the icon and the count; the dots between two details follow the
+   later one, which is the one to the left. */
+.toolbar-ocr-actions--end .toolbar-ocr-search-details-divider {
+  margin: 0 0.35em 0 0.45em;
+}
+
+.toolbar-ocr-actions--end .toolbar-ocr-search-detail + .toolbar-ocr-search-detail::before {
+  content: none;
+}
+
+.toolbar-ocr-actions--end .toolbar-ocr-search-detail + .toolbar-ocr-search-detail::after {
+  content: '\00b7';
+  margin: 0 0.4em;
+  opacity: 0.7;
+}
+
+/* The badge stands left of the icon, clear of it by the same air; the LED keeps the button's
+   bottom-right corner, under the icon as at rest. */
+.toolbar-ocr-actions--end .toolbar-ocr-boost {
+  margin-left: 0.25em;
+  margin-right: 0.35em;
+}
+
+.toolbar-ocr-actions--end .toolbar-ocr-search-panel {
+  margin-left: 0;
+  margin-right: 0;
+  transition: width 150ms ease, margin-right 150ms ease, visibility 0s linear 150ms;
+}
+
+.toolbar-ocr-actions--end .toolbar-ocr-search.is-open .toolbar-ocr-search-panel {
+  margin-left: 0;
+  margin-right: 4px;
+  transition: width 150ms ease, margin-right 150ms ease, visibility 0s;
+}
+
+.toolbar-ocr-actions--end .toolbar-ocr-search-panel.is-hanging,
+.toolbar-ocr-actions--end .toolbar-ocr-search.is-open .toolbar-ocr-search-panel.is-hanging {
+  margin-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-ocr-actions--end .toolbar-ocr-search-panel,
+  .toolbar-ocr-actions--end .toolbar-ocr-search.is-open .toolbar-ocr-search-panel {
     transition: none;
   }
 }

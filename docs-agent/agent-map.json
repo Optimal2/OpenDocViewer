@@ -94,14 +94,14 @@
   },
   "stats": {
     "fileCount": 224,
-    "sourceLineCount": 76387,
+    "sourceLineCount": 76406,
     "docletCount": 2248,
     "documentedFileCount": 218,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 7898
+    "estimatedSourceTokens": 7869
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -1298,7 +1298,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8497,
+      "lineCount": 8505,
       "docletCount": 124,
       "importantFiles": [
         {
@@ -1331,7 +1331,7 @@
         {
           "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
           "score": 50,
-          "lines": 1622,
+          "lines": 1621,
           "incomingLocalImports": 1,
           "doclets": 19,
           "summary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
@@ -1343,7 +1343,7 @@
           "lines": 732,
           "incomingLocalImports": 1,
           "doclets": 10,
-          "summary": "Search in the recognised text, from the toolbar: a search button right after the image-adjustment group that doubles as the page's OCR status (an LED on the button and the status in a visually hidden live region; the but",
+          "summary": "Search in the recognised text, from the toolbar: a search button (the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and th",
           "summaryConfidence": "high"
         },
         {
@@ -1984,7 +1984,7 @@
     {
       "name": "src/utils",
       "fileCount": 71,
-      "lineCount": 25240,
+      "lineCount": 25251,
       "docletCount": 1053,
       "importantFiles": [
         {
@@ -13596,7 +13596,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "lines": 1622,
+      "lines": 1621,
       "extension": ".jsx",
       "jsdocBlockCount": 27,
       "sourceSummary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
@@ -13825,7 +13825,7 @@
         {
           "name": "DocumentToolbar",
           "kind": "default",
-          "line": 1621
+          "line": 1620
         }
       ],
       "declarations": [
@@ -15560,7 +15560,7 @@
       "lines": 732,
       "extension": ".jsx",
       "jsdocBlockCount": 21,
-      "sourceSummary": "Search in the recognised text, from the toolbar: a search button right after the image-adjustment group that doubles as the page's OCR status (an LED on the button and the status in a visually hidden live region; the but",
+      "sourceSummary": "Search in the recognised text, from the toolbar: a search button (the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and th",
       "imports": [
         {
           "source": "react",
@@ -16088,23 +16088,23 @@
       ],
       "incomingLocalImports": 1,
       "importanceScore": 43,
-      "summary": "Search in the recognised text, from the toolbar: a search button right after the image-adjustment group that doubles as the page's OCR status (an LED on the button and the status in a visually hidden live region; the but",
+      "summary": "Search in the recognised text, from the toolbar: a search button (the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and th",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
     {
       "path": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-      "lines": 56,
+      "lines": 65,
       "extension": ".jsx",
       "jsdocBlockCount": 2,
-      "sourceSummary": "The toolbar's OCR group, right after the image-adjustment group: a separator and the search in the text layers (OcrSearchBar.jsx), behind its runtime switches: - `ocr.search.enabled` (default true; only the literal false",
+      "sourceSummary": "The toolbar's OCR group: the search in the text layers (OcrSearchBar.jsx), behind its runtime switches.",
       "imports": [
         {
           "source": "react",
           "specifiers": [
             "React"
           ],
-          "line": 26,
+          "line": 31,
           "kind": "static"
         },
         {
@@ -16112,7 +16112,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 27,
+          "line": 32,
           "kind": "static"
         },
         {
@@ -16120,7 +16120,7 @@
           "specifiers": [
             "OcrSearchBar"
           ],
-          "line": 28,
+          "line": 33,
           "kind": "static"
         },
         {
@@ -16130,7 +16130,7 @@
             "isOcrSearchCtrlFOverrideEnabled",
             "isOcrSearchEnabled"
           ],
-          "line": 29,
+          "line": 34,
           "kind": "static"
         }
       ],
@@ -16138,14 +16138,14 @@
         {
           "name": "OcrToolbarActions",
           "kind": "default",
-          "line": 38
+          "line": 45
         }
       ],
       "declarations": [
         {
           "name": "OcrToolbarActions",
           "kind": "component",
-          "line": 38
+          "line": 45
         }
       ],
       "parseError": null,
@@ -16161,7 +16161,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-          "line": 38,
+          "line": 45,
           "description": "",
           "params": [
             {
@@ -16187,6 +16187,12 @@
               "type": "Array.<Object>",
               "optional": false,
               "description": "The viewer's pages."
+            },
+            {
+              "name": "props.placement",
+              "type": "'toolbar'|'end'",
+              "optional": true,
+              "description": "'end': in the toolbar's end group, without a separator, growing to the left."
             }
           ],
           "returns": [
@@ -16205,7 +16211,7 @@
           "specifiers": [
             "OcrSearchBar"
           ],
-          "line": 28,
+          "line": 33,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/OcrSearchBar.jsx"
         },
@@ -16216,7 +16222,7 @@
             "isOcrSearchCtrlFOverrideEnabled",
             "isOcrSearchEnabled"
           ],
-          "line": 29,
+          "line": 34,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -16227,7 +16233,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 26,
+          "line": 31,
           "kind": "static"
         },
         {
@@ -16235,13 +16241,13 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 27,
+          "line": 32,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 1,
       "importanceScore": 16,
-      "summary": "The toolbar's OCR group, right after the image-adjustment group: a separator and the search in the text layers (OcrSearchBar.jsx), behind its runtime switches: - `ocr.search.enabled` (default true; only the literal false",
+      "summary": "The toolbar's OCR group: the search in the text layers (OcrSearchBar.jsx), behind its runtime switches.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -61947,7 +61953,7 @@
     },
     {
       "path": "src/utils/ocrSearchPlacement.js",
-      "lines": 258,
+      "lines": 269,
       "extension": ".js",
       "jsdocBlockCount": 17,
       "sourceSummary": "Where the toolbar's OCR search field goes and how wide it is (components/DocumentToolbar/OcrSearchBar.jsx): inline in the toolbar, grown out of the button to the right into the room the toolbar's spacer leaves, or, when",
@@ -62011,22 +62017,22 @@
         {
           "name": "OCR_DETAILS_UNFOLDED_MARGIN_EM",
           "kind": "variable",
-          "line": 186
+          "line": 189
         },
         {
           "name": "resolveOcrDetailsRoom",
           "kind": "function",
-          "line": 204
+          "line": 207
         },
         {
           "name": "resolveOcrDetailsWidth",
           "kind": "function",
-          "line": 221
+          "line": 226
         },
         {
           "name": "measureOcrDetailsWidth",
           "kind": "function",
-          "line": 240
+          "line": 245
         }
       ],
       "declarations": [
@@ -62053,22 +62059,22 @@
         {
           "name": "resolveOcrDetailsRoom",
           "kind": "function",
-          "line": 204
+          "line": 207
         },
         {
           "name": "number",
           "kind": "function",
-          "line": 205
+          "line": 208
         },
         {
           "name": "resolveOcrDetailsWidth",
           "kind": "function",
-          "line": 221
+          "line": 226
         },
         {
           "name": "measureOcrDetailsWidth",
           "kind": "function",
-          "line": 240
+          "line": 245
         }
       ],
       "parseError": null,
@@ -62360,7 +62366,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/ocrSearchPlacement.js",
-          "line": 186,
+          "line": 189,
           "description": "The details' right margin when unfolded, in their own em (styles/ocr.css).",
           "params": [],
           "returns": [],
@@ -62373,7 +62379,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/ocrSearchPlacement.js",
-          "line": 204,
+          "line": 207,
           "description": "The room the search button's details may take (CSS px): what the toolbar's spacer has left, plus what the details take already (the spacer gave it), less what the toolbar overflow...",
           "params": [
             {
@@ -62428,7 +62434,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/ocrSearchPlacement.js",
-          "line": 221,
+          "line": 226,
           "description": "How wide the search button's details may unfold (CSS px): the button grows into the room the toolbar has and does not push the toolbar's end out for more than the count.",
           "params": [
             {
@@ -62447,7 +62453,7 @@
               "name": "measured.edges",
               "type": "Array.<number>",
               "optional": false,
-              "description": "Right edge of each detail, from the details' left edge."
+              "description": "Far edge of each detail from the edge the details start at: its right edge from their left edge, or, when they are laid out from the right..."
             }
           ],
           "returns": [
@@ -62465,7 +62471,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/ocrSearchPlacement.js",
-          "line": 240,
+          "line": 245,
           "description": "Measure the room for the search button's details ( resolveOcrDetailsRoom ) and resolve their width.",
           "params": [
             {
@@ -100346,7 +100352,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-      "line": 38,
+      "line": 45,
       "description": "",
       "params": [
         {
@@ -100372,6 +100378,12 @@
           "type": "Array.<Object>",
           "optional": false,
           "description": "The viewer's pages."
+        },
+        {
+          "name": "props.placement",
+          "type": "'toolbar'|'end'",
+          "optional": true,
+          "description": "'end': in the toolbar's end group, without a separator, growing to the left."
         }
       ],
       "returns": [
@@ -127081,7 +127093,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/ocrSearchPlacement.js",
-      "line": 240,
+      "line": 245,
       "description": "Measure the room for the search button's details ( resolveOcrDetailsRoom ) and resolve their width.",
       "params": [
         {
@@ -127193,7 +127205,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/ocrSearchPlacement.js",
-      "line": 186,
+      "line": 189,
       "description": "The details' right margin when unfolded, in their own em (styles/ocr.css).",
       "params": [],
       "returns": [],
@@ -127310,7 +127322,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/ocrSearchPlacement.js",
-      "line": 204,
+      "line": 207,
       "description": "The room the search button's details may take (CSS px): what the toolbar's spacer has left, plus what the details take already (the spacer gave it), less what the toolbar overflow...",
       "params": [
         {
@@ -127365,7 +127377,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/ocrSearchPlacement.js",
-      "line": 221,
+      "line": 226,
       "description": "How wide the search button's details may unfold (CSS px): the button grows into the room the toolbar has and does not push the toolbar's end out for more than the count.",
       "params": [
         {
@@ -127384,7 +127396,7 @@
           "name": "measured.edges",
           "type": "Array.<number>",
           "optional": false,
-          "description": "Right edge of each detail, from the details' left edge."
+          "description": "Far edge of each detail from the edge the details start at: its right edge from their left edge, or, when they are laid out from the right..."
         }
       ],
       "returns": [

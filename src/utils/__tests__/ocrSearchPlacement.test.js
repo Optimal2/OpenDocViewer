@@ -168,6 +168,100 @@ describe('measureOcrDetailsWidth', () => {
     expect(measureOcrDetailsWidth(null)).toBeNull();
     expect(measureOcrDetailsWidth({})).toBeNull();
   });
+
+  /**
+   * A toolbar with a spacer and a search whose details hold three details at the given boxes.
+   * jsdom lays nothing out: the boxes and the computed style are lent.
+   */
+  function searchWithDetails({ spacerWidth, detailsBox, itemBoxes, flexDirection }) {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'toolbar';
+    const spacer = document.createElement('div');
+    spacer.className = 'toolbar-spacer';
+    spacer.getBoundingClientRect = () => ({ width: spacerWidth });
+    const rootNode = document.createElement('div');
+    const details = document.createElement('span');
+    details.className = 'toolbar-ocr-search-details';
+    details.getBoundingClientRect = () => ({ ...detailsBox, width: detailsBox.right - detailsBox.left });
+    for (const box of itemBoxes) {
+      const item = document.createElement('span');
+      item.className = 'toolbar-ocr-search-detail';
+      item.getBoundingClientRect = () => box;
+      details.append(item);
+    }
+    rootNode.append(details);
+    toolbar.append(spacer, rootNode);
+    document.body.append(toolbar);
+    const computed = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => (
+      element === details ? { marginRight: '0px', fontSize: '10px', flexDirection } : computed(element, pseudo)
+    ));
+    return { rootNode, toolbar };
+  }
+
+  it('counts the details from their left edge when they are laid out from the left', async () => {
+    const { measureOcrDetailsWidth } = await import('../ocrSearchPlacement.js');
+    // Folded at x = 500; the details would run 60, 140 and 220 px to the right.
+    const { rootNode, toolbar } = searchWithDetails({
+      spacerWidth: 200,
+      detailsBox: { left: 500, right: 500 },
+      itemBoxes: [{ left: 510, right: 560 }, { left: 570, right: 640 }, { left: 650, right: 720 }],
+      flexDirection: 'row',
+    });
+    // Room: 200 less the 6 px margin (0.6 em of 10 px): the first two fit, the third does not.
+    expect(measureOcrDetailsWidth(rootNode)).toBe(140);
+    toolbar.remove();
+  });
+
+  it('counts them from their right edge when they are laid out from the right (the search at the toolbar\'s end)', async () => {
+    const { measureOcrDetailsWidth } = await import('../ocrSearchPlacement.js');
+    // Folded at x = 900; the first detail is the rightmost and the others run to the left.
+    const { rootNode, toolbar } = searchWithDetails({
+      spacerWidth: 200,
+      detailsBox: { left: 900, right: 900 },
+      itemBoxes: [{ left: 840, right: 890 }, { left: 760, right: 830 }, { left: 680, right: 750 }],
+      flexDirection: 'row-reverse',
+    });
+    expect(measureOcrDetailsWidth(rootNode)).toBe(140);
+    toolbar.remove();
+  });
+});
+
+describe('measureOcrSearchPlacement', () => {
+  it('counts an open inline field with its gap to the button on either side as room', async () => {
+    const { measureOcrSearchPlacement } = await import('../ocrSearchPlacement.js');
+    const place = (margins) => {
+      const toolbar = document.createElement('div');
+      toolbar.className = 'toolbar';
+      Object.defineProperty(toolbar, 'clientWidth', { value: 1200 });
+      Object.defineProperty(toolbar, 'scrollWidth', { value: 1200 });
+      toolbar.getBoundingClientRect = () => ({ bottom: 60 });
+      const spacer = document.createElement('div');
+      spacer.className = 'toolbar-spacer';
+      spacer.getBoundingClientRect = () => ({ width: 0 });
+      const rootNode = document.createElement('div');
+      rootNode.getBoundingClientRect = () => ({ right: 1100, bottom: 50 });
+      const panel = document.createElement('div');
+      panel.getBoundingClientRect = () => ({ width: 232 });
+      rootNode.append(panel);
+      toolbar.append(spacer, rootNode);
+      document.body.append(toolbar);
+      const computed = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => (
+        element === panel ? margins : computed(element, pseudo)
+      ));
+      const placement = measureOcrSearchPlacement(rootNode, panel);
+      vi.restoreAllMocks();
+      toolbar.remove();
+      return placement;
+    };
+    // 232 px of field and 4 px of gap are the room: less the 16 px of air, exactly the least
+    // inline width (220). Without the gap counted the field would hang.
+    expect(OCR_SEARCH_PANEL_MIN_INLINE_WIDTH).toBe(220);
+    expect(place({ marginLeft: '4px', marginRight: '0px' })).toMatchObject({ mode: 'inline', width: 220 });
+    expect(place({ marginLeft: '0px', marginRight: '4px' })).toMatchObject({ mode: 'inline', width: 220 });
+    expect(place({ marginLeft: '0px', marginRight: '0px' }).mode).toBe('hanging');
+  });
 });
 
 describe('resolveOcrDetailsRoom', () => {
