@@ -5,58 +5,33 @@
 
 .DESCRIPTION
     This is a public repository; CI runs automatically on push, but still run
-    locally before pushing to catch build breaks, test failures, module SQL
-    import failures and version lockstep issues.
+    locally before pushing to catch build breaks and test failures.
 
     Steps:
       1. Build the web application: npm run build
       2. Run the Vitest suite: npx vitest run (with a JSON report for the count)
-      3. Validate module definitions: check embedded SQL freshness, run the
-         OMP-MODULE-SQL-CONFIG-OWNERSHIP import guard with its self-test, and
-         prove that the import step rejects a forbidden embedded SQL write
-      4. Validate version lockstep: scripts/omp/validate-component-versions.ps1
-         (run with -Strict, so Check 15 - shared-script drift against the
-         OpenModulePlatform checkout - fails when it cannot run)
+      3. Module definitions: not applicable on a release line.
+      4. Component version lockstep: not applicable on a release line.
+         release/x.y carries no OMP parts (no component manifest, no module
+         definition, no sql/, no scripts/omp); OMP packages are built from
+         main only. The step numbers are kept so the later step keeps its
+         number.
       5. Verify generated agent documentation is fresh: npm run doc:agent,
          then fail unless scripts/verify-agent-docs-fresh.mjs finds docs-agent
          identical in the working tree, the index and HEAD (shared with CI)
 
     Exit code 0 if all steps pass, 1 if any fail.
 
-.PARAMETER BaseCommit
-    Git ref the version validator diffs against. Defaults to origin/main;
-    pass another ref when the default branch is named differently or the
-    remote-tracking ref is stale and you want to compare against a fresh one.
-
-.PARAMETER PlatformRepositoryRoot
-    OpenModulePlatform checkout for the build environment, module definition
-    validators and Check 15. Resolved through scripts/omp/resolve-platform-root.ps1:
-    this parameter, then $env:OMP_PLATFORM_ROOT, then $env:OpenModulePlatformRoot,
-    then a sibling folder named OpenModulePlatform. A missing checkout or
-    conflicting environment roots fail the gate.
-
-.PARAMETER AllowUnverifiedSharedScripts
-    Run Check 15 without -Strict. The module definition validators still
-    require the checkout.
-
 .EXAMPLE
-    $env:OMP_PLATFORM_ROOT = '<workspace>\OpenModulePlatform'
     .\scripts\local-ci.ps1
 #>
 [CmdletBinding()]
-param(
-    [string]$BaseCommit = 'origin/main',
-
-    [string]$PlatformRepositoryRoot = '',
-
-    [switch]$AllowUnverifiedSharedScripts
-)
+param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Validator = Join-Path (Join-Path (Join-Path $RepoRoot 'scripts') 'omp') 'validate-component-versions.ps1'
 
 # --- Local-ci telemetry (best-effort; never changes the gate's exit code) ----
 # One compact JSONL line per run under
@@ -105,18 +80,13 @@ try {
     Write-Host "========================================" -ForegroundColor Cyan
     Write-Host ""
 
-    $PlatformRepositoryRoot = & (Join-Path $PSScriptRoot 'omp/resolve-platform-root.ps1') `
-        -RepositoryRoot $RepoRoot -PlatformRepositoryRoot $PlatformRepositoryRoot
-
     # --- Step 1: Build web app -------------------------------------------------
     $buildPassed = $false
     $buildStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         Write-Host "[1/5] Building web application: npm run build" -ForegroundColor Cyan
-        $savedPlatformRoot = $env:OpenModulePlatformRoot
         Push-Location $RepoRoot
         try {
-            $env:OpenModulePlatformRoot = $PlatformRepositoryRoot
             # npm.cmd sets $LASTEXITCODE, but reset it first so a stale value
             # from an earlier native call can never be mistaken for the build
             # verdict if npm itself fails to launch.
@@ -127,7 +97,6 @@ try {
             }
         }
         finally {
-            $env:OpenModulePlatformRoot = $savedPlatformRoot
             Pop-Location
         }
     }
@@ -197,62 +166,12 @@ try {
     if (-not $testPassed) { $overallSuccess = $false }
     Write-Host ""
 
-    # --- Step 3: Validate module definitions -----------------------------------
-    $moduleDefinitionsPassed = $false
-    try {
-        Write-Host "[3/5] Validating module definitions" -ForegroundColor Cyan
-        & (Join-Path $PSScriptRoot 'validate-module-sql-import.ps1') -RepositoryRoot $RepoRoot -PlatformRepositoryRoot $PlatformRepositoryRoot
-        $global:LASTEXITCODE = 0
-        & (Join-Path $PSScriptRoot 'omp/test-module-sql-import.ps1') -PlatformRepositoryRoot $PlatformRepositoryRoot
-        if ($LASTEXITCODE -ne 0) {
-            throw "Module SQL import regression test exited with code $LASTEXITCODE."
-        }
-        $moduleDefinitionsPassed = $true
-    }
-    catch {
-        Write-Host "Module definition validation failed: $_" -ForegroundColor Red
-    }
-    Write-StepResult -StepName "Validate module definitions" -Passed $moduleDefinitionsPassed
-    if (-not $moduleDefinitionsPassed) { $overallSuccess = $false }
-    Write-Host ""
-
-    # --- Step 4: Validate component versions -----------------------------------
-    $validatePassed = $false
-    # The exception is scoped to this step: an ambient OMP_ALLOW_MISSING_PLATFORM
-    # from the caller's session is cleared, and the previous value is restored in
-    # finally so it never leaks into later steps of this process.
-    $savedAllowMissingPlatform = $env:OMP_ALLOW_MISSING_PLATFORM
-    try {
-        Write-Host "[4/5] Validating component version lockstep" -ForegroundColor Cyan
-        if (-not (Test-Path $Validator)) {
-            throw "Validator script not found: $Validator"
-        }
-        # The validator ends with an explicit 'exit 0' / 'exit 1', so
-        # $LASTEXITCODE reflects its verdict rather than that of the last
-        # native git call it made internally. Reset it first so a stale value
-        # from an earlier step can never be mistaken for a validator result.
-        if ($AllowUnverifiedSharedScripts) {
-            Write-Warning 'Check 15 runs without -Strict (-AllowUnverifiedSharedScripts).'
-            $env:OMP_ALLOW_MISSING_PLATFORM = '1'
-        }
-        else {
-            $env:OMP_ALLOW_MISSING_PLATFORM = $null
-        }
-        $global:LASTEXITCODE = 0
-        & $Validator -BaseCommit $BaseCommit -Strict:(-not $AllowUnverifiedSharedScripts) -PlatformRepositoryRoot $PlatformRepositoryRoot
-        if ($LASTEXITCODE -eq 0) {
-            $validatePassed = $true
-        }
-    }
-    catch {
-        Write-Host "Validation step threw an exception: $_" -ForegroundColor Red
-        $validatePassed = $false
-    }
-    finally {
-        $env:OMP_ALLOW_MISSING_PLATFORM = $savedAllowMissingPlatform
-    }
-    Write-StepResult -StepName "Validate component versions" -Passed $validatePassed
-    if (-not $validatePassed) { $overallSuccess = $false }
+    # --- Steps 3 and 4: module definitions and component version lockstep ------
+    # Not applicable on a release line: release/x.y carries no OMP parts, and OMP
+    # packages are built from main only. The banners are kept so the number of
+    # the last step, and the tests that anchor on it, stay unchanged.
+    Write-Host "[3/5] Module definitions: not applicable on a release line (no OMP parts)" -ForegroundColor Cyan
+    Write-Host "[4/5] Component version lockstep: not applicable on a release line (no OMP parts)" -ForegroundColor Cyan
     Write-Host ""
 
     # --- Step 5: Agent documentation freshness ---------------------------------
