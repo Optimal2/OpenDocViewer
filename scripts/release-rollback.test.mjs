@@ -82,7 +82,7 @@ function failPush(duringPush, scenario = '') {
       run(origin, ['fetch', repo, 'refs/heads/main:refs/heads/main', 'refs/tags/' + TAG + ':refs/tags/' + TAG]);
     }
     if (scenario === 'staging') {
-      for (const file of ['package.json', 'package-lock.json', 'omp-components.json', 'opendocviewer.module-definition.json', 'unexpected.txt']) {
+      for (const file of ['package.json', 'package-lock.json', 'unexpected.txt']) {
         fs.writeFileSync(path.join(repo, file), '{}');
       }
       fs.mkdirSync(path.join(repo, 'docs-agent'));
