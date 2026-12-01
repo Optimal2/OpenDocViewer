@@ -15269,7 +15269,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/OcrTextLayer.jsx",
-    "line": 40,
+    "line": 44,
     "description": "Class of a word inside the current match of the toolbar's OCR search.",
     "params": [],
     "returns": [],
@@ -15282,7 +15282,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/OcrTextLayer.jsx",
-    "line": 38,
+    "line": 42,
     "description": "Class of a word inside a match of the toolbar's OCR search.",
     "params": [],
     "returns": [],
@@ -15295,7 +15295,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/OcrTextLayer.jsx",
-    "line": 36,
+    "line": 40,
     "description": "Class of a word that the current selection touches.",
     "params": [],
     "returns": [],
@@ -15308,7 +15308,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/OcrTextLayer.jsx",
-    "line": 61,
+    "line": 65,
     "description": "",
     "params": [
       {
@@ -19289,6 +19289,73 @@
         "description": ""
       }
     ],
+    "examples": 0
+  },
+  {
+    "id": "currentRatio",
+    "name": "currentRatio",
+    "longname": "currentRatio",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/hooks/useMinimumFontSize.js",
+    "line": 20,
+    "description": "",
+    "params": [],
+    "returns": [
+      {
+        "type": "number",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "module.exports",
+    "name": "exports",
+    "longname": "module.exports",
+    "kind": "function",
+    "scope": "static",
+    "file": "src/hooks/useMinimumFontSize.js",
+    "line": 44,
+    "description": "",
+    "params": [],
+    "returns": [
+      {
+        "type": "number",
+        "description": "CSS px; 0 for none. Re-rendered when a zoom or resize changes it."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "getMinimumFontSize",
+    "name": "getMinimumFontSize",
+    "longname": "getMinimumFontSize",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/hooks/useMinimumFontSize.js",
+    "line": 30,
+    "description": "The minimum font size for the current device pixel ratio, measured at most once per ratio.",
+    "params": [],
+    "returns": [
+      {
+        "type": "number",
+        "description": "CSS px; 0 for none."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "resetMinimumFontSizeCache",
+    "name": "resetMinimumFontSizeCache",
+    "longname": "resetMinimumFontSizeCache",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/hooks/useMinimumFontSize.js",
+    "line": 37,
+    "description": "Forget the measured value (tests).",
+    "params": [],
+    "returns": [],
     "examples": 0
   },
   {
@@ -34118,7 +34185,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/ocrTextLayout.js",
-    "line": 243,
+    "line": 317,
     "description": "Whether a selection lies within OCR text layers only (one or several pages), so that its text can be read line by line and a copy of it replaced.",
     "params": [
       {
@@ -34192,6 +34259,31 @@
     "examples": 0
   },
   {
+    "id": "measureMinimumFontSize",
+    "name": "measureMinimumFontSize",
+    "longname": "measureMinimumFontSize",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/ocrTextLayout.js",
+    "line": 255,
+    "description": "The smallest font size the browser lays text out at here, in CSS px, or 0 when it enforces none.",
+    "params": [
+      {
+        "name": "doc",
+        "type": "Document|null|undefined",
+        "optional": true,
+        "description": "Default the page's document."
+      }
+    ],
+    "returns": [
+      {
+        "type": "number",
+        "description": "0 without a document, without layout (jsdom), or without a minimum."
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "measureWordWidth",
     "name": "measureWordWidth",
     "longname": "measureWordWidth",
@@ -34249,6 +34341,19 @@
     "examples": 0
   },
   {
+    "id": "OCR_LAYOUT_SCALE_MAX",
+    "name": "OCR_LAYOUT_SCALE_MAX",
+    "longname": "OCR_LAYOUT_SCALE_MAX",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/utils/ocrTextLayout.js",
+    "line": 240,
+    "description": "The largest factor the layer is laid out enlarged by (ocrLayoutScale).",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "OCR_WORD_JOINER",
     "name": "OCR_WORD_JOINER",
     "longname": "OCR_WORD_JOINER",
@@ -34272,6 +34377,49 @@
     "description": "",
     "params": [],
     "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "ocrLayoutScale",
+    "name": "ocrLayoutScale",
+    "longname": "ocrLayoutScale",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/ocrTextLayout.js",
+    "line": 297,
+    "description": "How much larger than the page frame the layer has to be laid out for none of its font sizes to fall below the browser's minimum: 1 when there is no minimum or every word is tall e...",
+    "params": [
+      {
+        "name": "words",
+        "type": "Array.<Object>",
+        "optional": false,
+        "description": "{ text, bbox: { x0, y0, x1, y1 } } in image pixels."
+      },
+      {
+        "name": "imageHeight",
+        "type": "number",
+        "optional": false,
+        "description": "Pixel height of the recognised image."
+      },
+      {
+        "name": "frameHeight",
+        "type": "number",
+        "optional": false,
+        "description": "Height the image occupies on the stage (before zoom)."
+      },
+      {
+        "name": "minimumFontSize",
+        "type": "number",
+        "optional": false,
+        "description": "CSS px (measureMinimumFontSize); 0 for none."
+      }
+    ],
+    "returns": [
+      {
+        "type": "number",
+        "description": "1 to OCR_LAYOUT_SCALE_MAX."
+      }
+    ],
     "examples": 0
   },
   {
@@ -34319,7 +34467,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/ocrTextLayout.js",
-    "line": 267,
+    "line": 341,
     "description": "The plain text of a selection inside the layer as it reads on the page: the words of a line separated by spaces (the DOM joins them with no-break spaces) and the lines by newlines...",
     "params": [
       {

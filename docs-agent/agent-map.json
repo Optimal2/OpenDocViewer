@@ -93,15 +93,15 @@
     "sourceDirty": null
   },
   "stats": {
-    "fileCount": 221,
-    "sourceLineCount": 75913,
-    "docletCount": 2230,
-    "documentedFileCount": 215,
+    "fileCount": 222,
+    "sourceLineCount": 76070,
+    "docletCount": 2237,
+    "documentedFileCount": 216,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 7732
+    "estimatedSourceTokens": 7788
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -111,7 +111,7 @@
   "packageUsage": [
     {
       "packageName": "react",
-      "importCount": 82,
+      "importCount": 83,
       "dynamicImportCount": 0,
       "files": [
         "src/ErrorBoundary.jsx",
@@ -186,6 +186,7 @@
         "src/hooks/useAcceleratingHoldRepeat.js",
         "src/hooks/useDocumentLoadSettled.js",
         "src/hooks/useKeyTipsHeld.js",
+        "src/hooks/useMinimumFontSize.js",
         "src/hooks/useNavigationModifierState.js",
         "src/hooks/useOcrModule.js",
         "src/hooks/useOcrTextLayers.js",
@@ -674,6 +675,15 @@
       "summaryConfidence": "high"
     },
     {
+      "path": "src/utils/ocrTextLayout.js",
+      "score": 88,
+      "lines": 357,
+      "incomingLocalImports": 4,
+      "doclets": 16,
+      "summary": "Geometry of the OCR text layer (components/OcrTextLayer.jsx): the recognised words grouped into lines, where each line and word goes inside the page frame, and how the invisible text is fitted to the recognised boxes.",
+      "summaryConfidence": "high"
+    },
+    {
       "path": "src/integrations/integrationSettings.js",
       "score": 87,
       "lines": 232,
@@ -698,15 +708,6 @@
       "incomingLocalImports": 0,
       "doclets": 2,
       "summary": "OpenDocViewer — Application Entry - Load global styles (CSS variables + layout).",
-      "summaryConfidence": "high"
-    },
-    {
-      "path": "src/utils/objectUrlRegistry.js",
-      "score": 86,
-      "lines": 106,
-      "incomingLocalImports": 4,
-      "doclets": 8,
-      "summary": "Centralized helpers for object/blob URL lifecycle management.",
       "summaryConfidence": "high"
     }
   ],
@@ -827,6 +828,12 @@
             "score": 36,
             "lines": 186,
             "summary": "File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view (CompareOverlayView.jsx)."
+          },
+          {
+            "path": "src/hooks/useMinimumFontSize.js",
+            "score": 35,
+            "lines": 56,
+            "summary": "The smallest font size the browser lays text out at (utils/ocrTextLayout.js, measureMinimumFontSize), kept current for a component that has to size invisible text exactly: the OCR text layer."
           },
           {
             "path": "src/hooks/useKeyTipsHeld.js",
@@ -1102,7 +1109,7 @@
     {
       "name": "src/components",
       "fileCount": 22,
-      "lineCount": 8646,
+      "lineCount": 8673,
       "docletCount": 121,
       "importantFiles": [
         {
@@ -1135,7 +1142,7 @@
         {
           "path": "src/components/OcrTextLayer.jsx",
           "score": 42,
-          "lines": 264,
+          "lines": 291,
           "incomingLocalImports": 1,
           "doclets": 4,
           "summary": "Selectable, invisible text over a recognised page image.",
@@ -1578,9 +1585,9 @@
     },
     {
       "name": "src/hooks",
-      "fileCount": 10,
-      "lineCount": 1813,
-      "docletCount": 56,
+      "fileCount": 11,
+      "lineCount": 1869,
+      "docletCount": 60,
       "importantFiles": [
         {
           "path": "src/hooks/useOcrTextLayers.js",
@@ -1628,6 +1635,15 @@
           "summaryConfidence": "high"
         },
         {
+          "path": "src/hooks/useMinimumFontSize.js",
+          "score": 35,
+          "lines": 56,
+          "incomingLocalImports": 1,
+          "doclets": 4,
+          "summary": "The smallest font size the browser lays text out at (utils/ocrTextLayout.js, measureMinimumFontSize), kept current for a component that has to size invisible text exactly: the OCR text layer.",
+          "summaryConfidence": "high"
+        },
+        {
           "path": "src/hooks/useKeyTipsHeld.js",
           "score": 32,
           "lines": 67,
@@ -1643,15 +1659,6 @@
           "incomingLocalImports": 0,
           "doclets": 8,
           "summary": "OpenDocViewer — Page Navigation Hook (React) Provide memoized handlers for page navigation (first/prev/next/last) and continuous navigation timers suitable for press-and-hold UI (e.g., mousedown).",
-          "summaryConfidence": "high"
-        },
-        {
-          "path": "src/hooks/useAcceleratingHoldRepeat.js",
-          "score": 25,
-          "lines": 210,
-          "incomingLocalImports": 2,
-          "doclets": 1,
-          "summary": "Reusable press-and-hold behavior for toolbar buttons.",
           "summaryConfidence": "high"
         }
       ]
@@ -1965,8 +1972,8 @@
     {
       "name": "src/utils",
       "fileCount": 71,
-      "lineCount": 25166,
-      "docletCount": 1050,
+      "lineCount": 25240,
+      "docletCount": 1053,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -30325,7 +30332,7 @@
     },
     {
       "path": "src/components/OcrTextLayer.jsx",
-      "lines": 264,
+      "lines": 291,
       "extension": ".jsx",
       "jsdocBlockCount": 7,
       "sourceSummary": "Selectable, invisible text over a recognised page image.",
@@ -30339,7 +30346,7 @@
             "useMemo",
             "useRef"
           ],
-          "line": 30,
+          "line": 33,
           "kind": "static"
         },
         {
@@ -30347,7 +30354,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 31,
+          "line": 34,
           "kind": "static"
         },
         {
@@ -30355,10 +30362,11 @@
           "specifiers": [
             "isOcrLayerSelection",
             "layoutOcrLines",
+            "ocrLayoutScale",
             "ocrSelectionText",
             "OCR_WORD_JOINER"
           ],
-          "line": 32,
+          "line": 35,
           "kind": "static"
         },
         {
@@ -30366,7 +30374,15 @@
           "specifiers": [
             "findOcrMatchesInOutcome"
           ],
-          "line": 33,
+          "line": 36,
+          "kind": "static"
+        },
+        {
+          "source": "../hooks/useMinimumFontSize.js",
+          "specifiers": [
+            "useMinimumFontSize"
+          ],
+          "line": 37,
           "kind": "static"
         }
       ],
@@ -30374,54 +30390,54 @@
         {
           "name": "OCR_WORD_SELECTED_CLASS",
           "kind": "variable",
-          "line": 36
+          "line": 40
         },
         {
           "name": "OCR_WORD_MATCH_CLASS",
           "kind": "variable",
-          "line": 38
+          "line": 42
         },
         {
           "name": "OCR_WORD_CURRENT_MATCH_CLASS",
           "kind": "variable",
-          "line": 40
+          "line": 44
         },
         {
           "name": "OcrTextLayer",
           "kind": "default",
-          "line": 263
+          "line": 290
         }
       ],
       "declarations": [
         {
           "name": "OcrTextLayer",
           "kind": "component",
-          "line": 61
+          "line": 65
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 111
+          "line": 128
         },
         {
           "name": "layerStyle",
           "kind": "object",
-          "line": 139
+          "line": 156
         },
         {
           "name": "frameStyle",
           "kind": "object",
-          "line": 149
+          "line": 172
         },
         {
           "name": "stopDoubleClick",
           "kind": "function",
-          "line": 160
+          "line": 183
         },
         {
           "name": "copyAsPageText",
           "kind": "function",
-          "line": 167
+          "line": 190
         }
       ],
       "parseError": null,
@@ -30437,7 +30453,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/OcrTextLayer.jsx",
-          "line": 36,
+          "line": 40,
           "description": "Class of a word that the current selection touches.",
           "params": [],
           "returns": [],
@@ -30450,7 +30466,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/OcrTextLayer.jsx",
-          "line": 38,
+          "line": 42,
           "description": "Class of a word inside a match of the toolbar's OCR search.",
           "params": [],
           "returns": [],
@@ -30463,7 +30479,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/OcrTextLayer.jsx",
-          "line": 40,
+          "line": 44,
           "description": "Class of a word inside the current match of the toolbar's OCR search.",
           "params": [],
           "returns": [],
@@ -30476,7 +30492,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/OcrTextLayer.jsx",
-          "line": 61,
+          "line": 65,
           "description": "",
           "params": [
             {
@@ -30556,10 +30572,11 @@
           "specifiers": [
             "isOcrLayerSelection",
             "layoutOcrLines",
+            "ocrLayoutScale",
             "ocrSelectionText",
             "OCR_WORD_JOINER"
           ],
-          "line": 32,
+          "line": 35,
           "kind": "static",
           "resolved": "src/utils/ocrTextLayout.js"
         },
@@ -30568,9 +30585,18 @@
           "specifiers": [
             "findOcrMatchesInOutcome"
           ],
-          "line": 33,
+          "line": 36,
           "kind": "static",
           "resolved": "src/utils/ocrSearch.js"
+        },
+        {
+          "source": "../hooks/useMinimumFontSize.js",
+          "specifiers": [
+            "useMinimumFontSize"
+          ],
+          "line": 37,
+          "kind": "static",
+          "resolved": "src/hooks/useMinimumFontSize.js"
         }
       ],
       "packageImports": [
@@ -30583,7 +30609,7 @@
             "useMemo",
             "useRef"
           ],
-          "line": 30,
+          "line": 33,
           "kind": "static"
         },
         {
@@ -30591,7 +30617,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 31,
+          "line": 34,
           "kind": "static"
         }
       ],
@@ -37644,6 +37670,180 @@
       "incomingLocalImports": 1,
       "importanceScore": 32,
       "summary": "Whether the key tips key (`?`) is held: the one piece of the key tips (components/KeyTips.jsx) that lives while the viewer runs.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
+      "path": "src/hooks/useMinimumFontSize.js",
+      "lines": 56,
+      "extension": ".js",
+      "jsdocBlockCount": 6,
+      "sourceSummary": "The smallest font size the browser lays text out at (utils/ocrTextLayout.js, measureMinimumFontSize), kept current for a component that has to size invisible text exactly: the OCR text layer.",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useEffect",
+            "useState"
+          ],
+          "line": 13,
+          "kind": "static"
+        },
+        {
+          "source": "../utils/ocrTextLayout.js",
+          "specifiers": [
+            "measureMinimumFontSize"
+          ],
+          "line": 14,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "getMinimumFontSize",
+          "kind": "function",
+          "line": 30
+        },
+        {
+          "name": "resetMinimumFontSizeCache",
+          "kind": "function",
+          "line": 37
+        },
+        {
+          "name": "useMinimumFontSize",
+          "kind": "default",
+          "line": 44
+        }
+      ],
+      "declarations": [
+        {
+          "name": "currentRatio",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "getMinimumFontSize",
+          "kind": "function",
+          "line": 30
+        },
+        {
+          "name": "resetMinimumFontSizeCache",
+          "kind": "function",
+          "line": 37
+        },
+        {
+          "name": "useMinimumFontSize",
+          "kind": "function",
+          "line": 44
+        },
+        {
+          "name": "update",
+          "kind": "function",
+          "line": 48
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [
+          "hook"
+        ],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "currentRatio",
+          "name": "currentRatio",
+          "longname": "currentRatio",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/hooks/useMinimumFontSize.js",
+          "line": 20,
+          "description": "",
+          "params": [],
+          "returns": [
+            {
+              "type": "number",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "getMinimumFontSize",
+          "name": "getMinimumFontSize",
+          "longname": "getMinimumFontSize",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/hooks/useMinimumFontSize.js",
+          "line": 30,
+          "description": "The minimum font size for the current device pixel ratio, measured at most once per ratio.",
+          "params": [],
+          "returns": [
+            {
+              "type": "number",
+              "description": "CSS px; 0 for none."
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "resetMinimumFontSizeCache",
+          "name": "resetMinimumFontSizeCache",
+          "longname": "resetMinimumFontSizeCache",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/hooks/useMinimumFontSize.js",
+          "line": 37,
+          "description": "Forget the measured value (tests).",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "module.exports",
+          "name": "exports",
+          "longname": "module.exports",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/hooks/useMinimumFontSize.js",
+          "line": 44,
+          "description": "",
+          "params": [],
+          "returns": [
+            {
+              "type": "number",
+              "description": "CSS px; 0 for none. Re-rendered when a zoom or resize changes it."
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/hooks",
+      "localImports": [
+        {
+          "source": "../utils/ocrTextLayout.js",
+          "specifiers": [
+            "measureMinimumFontSize"
+          ],
+          "line": 14,
+          "kind": "static",
+          "resolved": "src/utils/ocrTextLayout.js"
+        }
+      ],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useEffect",
+            "useState"
+          ],
+          "line": 13,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 1,
+      "importanceScore": 35,
+      "summary": "The smallest font size the browser lays text out at (utils/ocrTextLayout.js, measureMinimumFontSize), kept current for a component that has to size invisible text exactly: the OCR text layer.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -61811,9 +62011,9 @@
     },
     {
       "path": "src/utils/ocrTextLayout.js",
-      "lines": 283,
+      "lines": 357,
       "extension": ".js",
-      "jsdocBlockCount": 17,
+      "jsdocBlockCount": 20,
       "sourceSummary": "Geometry of the OCR text layer (components/OcrTextLayer.jsx): the recognised words grouped into lines, where each line and word goes inside the page frame, and how the invisible text is fitted to the recognised boxes.",
       "imports": [],
       "exports": [
@@ -61848,14 +62048,29 @@
           "line": 174
         },
         {
+          "name": "OCR_LAYOUT_SCALE_MAX",
+          "kind": "variable",
+          "line": 240
+        },
+        {
+          "name": "measureMinimumFontSize",
+          "kind": "function",
+          "line": 255
+        },
+        {
+          "name": "ocrLayoutScale",
+          "kind": "function",
+          "line": 297
+        },
+        {
           "name": "isOcrLayerSelection",
           "kind": "function",
-          "line": 243
+          "line": 317
         },
         {
           "name": "ocrSelectionText",
           "kind": "function",
-          "line": 267
+          "line": 341
         }
       ],
       "declarations": [
@@ -61885,19 +62100,34 @@
           "line": 174
         },
         {
+          "name": "measureMinimumFontSize",
+          "kind": "function",
+          "line": 255
+        },
+        {
+          "name": "heightAt",
+          "kind": "function",
+          "line": 258
+        },
+        {
+          "name": "ocrLayoutScale",
+          "kind": "function",
+          "line": 297
+        },
+        {
           "name": "isOcrLayerSelection",
           "kind": "function",
-          "line": 243
+          "line": 317
         },
         {
           "name": "inLayer",
           "kind": "function",
-          "line": 251
+          "line": 325
         },
         {
           "name": "ocrSelectionText",
           "kind": "function",
-          "line": 267
+          "line": 341
         }
       ],
       "parseError": null,
@@ -62134,13 +62364,94 @@
           "examples": 0
         },
         {
+          "id": "OCR_LAYOUT_SCALE_MAX",
+          "name": "OCR_LAYOUT_SCALE_MAX",
+          "longname": "OCR_LAYOUT_SCALE_MAX",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/utils/ocrTextLayout.js",
+          "line": 240,
+          "description": "The largest factor the layer is laid out enlarged by (ocrLayoutScale).",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "measureMinimumFontSize",
+          "name": "measureMinimumFontSize",
+          "longname": "measureMinimumFontSize",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/ocrTextLayout.js",
+          "line": 255,
+          "description": "The smallest font size the browser lays text out at here, in CSS px, or 0 when it enforces none.",
+          "params": [
+            {
+              "name": "doc",
+              "type": "Document|null|undefined",
+              "optional": true,
+              "description": "Default the page's document."
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": "0 without a document, without layout (jsdom), or without a minimum."
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "ocrLayoutScale",
+          "name": "ocrLayoutScale",
+          "longname": "ocrLayoutScale",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/ocrTextLayout.js",
+          "line": 297,
+          "description": "How much larger than the page frame the layer has to be laid out for none of its font sizes to fall below the browser's minimum: 1 when there is no minimum or every word is tall e...",
+          "params": [
+            {
+              "name": "words",
+              "type": "Array.<Object>",
+              "optional": false,
+              "description": "{ text, bbox: { x0, y0, x1, y1 } } in image pixels."
+            },
+            {
+              "name": "imageHeight",
+              "type": "number",
+              "optional": false,
+              "description": "Pixel height of the recognised image."
+            },
+            {
+              "name": "frameHeight",
+              "type": "number",
+              "optional": false,
+              "description": "Height the image occupies on the stage (before zoom)."
+            },
+            {
+              "name": "minimumFontSize",
+              "type": "number",
+              "optional": false,
+              "description": "CSS px (measureMinimumFontSize); 0 for none."
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": "1 to OCR_LAYOUT_SCALE_MAX."
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "isOcrLayerSelection",
           "name": "isOcrLayerSelection",
           "longname": "isOcrLayerSelection",
           "kind": "function",
           "scope": "global",
           "file": "src/utils/ocrTextLayout.js",
-          "line": 243,
+          "line": 317,
           "description": "Whether a selection lies within OCR text layers only (one or several pages), so that its text can be read line by line and a copy of it replaced.",
           "params": [
             {
@@ -62165,7 +62476,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/ocrTextLayout.js",
-          "line": 267,
+          "line": 341,
           "description": "The plain text of a selection inside the layer as it reads on the page: the words of a line separated by spaces (the DOM joins them with no-break spaces) and the lines by newlines...",
           "params": [
             {
@@ -62187,8 +62498,8 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 3,
-      "importanceScore": 80,
+      "incomingLocalImports": 4,
+      "importanceScore": 88,
       "summary": "Geometry of the OCR text layer (components/OcrTextLayer.jsx): the recognised words grouped into lines, where each line and word goes inside the page frame, and how the invisible text is fitted to the recognised boxes.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -107356,7 +107667,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/OcrTextLayer.jsx",
-      "line": 40,
+      "line": 44,
       "description": "Class of a word inside the current match of the toolbar's OCR search.",
       "params": [],
       "returns": [],
@@ -107369,7 +107680,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/OcrTextLayer.jsx",
-      "line": 38,
+      "line": 42,
       "description": "Class of a word inside a match of the toolbar's OCR search.",
       "params": [],
       "returns": [],
@@ -107382,7 +107693,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/OcrTextLayer.jsx",
-      "line": 36,
+      "line": 40,
       "description": "Class of a word that the current selection touches.",
       "params": [],
       "returns": [],
@@ -107395,7 +107706,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/OcrTextLayer.jsx",
-      "line": 61,
+      "line": 65,
       "description": "",
       "params": [
         {
@@ -111376,6 +111687,73 @@
           "description": ""
         }
       ],
+      "examples": 0
+    },
+    {
+      "id": "currentRatio",
+      "name": "currentRatio",
+      "longname": "currentRatio",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/hooks/useMinimumFontSize.js",
+      "line": 20,
+      "description": "",
+      "params": [],
+      "returns": [
+        {
+          "type": "number",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module.exports",
+      "name": "exports",
+      "longname": "module.exports",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/hooks/useMinimumFontSize.js",
+      "line": 44,
+      "description": "",
+      "params": [],
+      "returns": [
+        {
+          "type": "number",
+          "description": "CSS px; 0 for none. Re-rendered when a zoom or resize changes it."
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "getMinimumFontSize",
+      "name": "getMinimumFontSize",
+      "longname": "getMinimumFontSize",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/hooks/useMinimumFontSize.js",
+      "line": 30,
+      "description": "The minimum font size for the current device pixel ratio, measured at most once per ratio.",
+      "params": [],
+      "returns": [
+        {
+          "type": "number",
+          "description": "CSS px; 0 for none."
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "resetMinimumFontSizeCache",
+      "name": "resetMinimumFontSizeCache",
+      "longname": "resetMinimumFontSizeCache",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/hooks/useMinimumFontSize.js",
+      "line": 37,
+      "description": "Forget the measured value (tests).",
+      "params": [],
+      "returns": [],
       "examples": 0
     },
     {
@@ -126205,7 +126583,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/ocrTextLayout.js",
-      "line": 243,
+      "line": 317,
       "description": "Whether a selection lies within OCR text layers only (one or several pages), so that its text can be read line by line and a copy of it replaced.",
       "params": [
         {
@@ -126279,6 +126657,31 @@
       "examples": 0
     },
     {
+      "id": "measureMinimumFontSize",
+      "name": "measureMinimumFontSize",
+      "longname": "measureMinimumFontSize",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/ocrTextLayout.js",
+      "line": 255,
+      "description": "The smallest font size the browser lays text out at here, in CSS px, or 0 when it enforces none.",
+      "params": [
+        {
+          "name": "doc",
+          "type": "Document|null|undefined",
+          "optional": true,
+          "description": "Default the page's document."
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": "0 without a document, without layout (jsdom), or without a minimum."
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "measureWordWidth",
       "name": "measureWordWidth",
       "longname": "measureWordWidth",
@@ -126336,6 +126739,19 @@
       "examples": 0
     },
     {
+      "id": "OCR_LAYOUT_SCALE_MAX",
+      "name": "OCR_LAYOUT_SCALE_MAX",
+      "longname": "OCR_LAYOUT_SCALE_MAX",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/utils/ocrTextLayout.js",
+      "line": 240,
+      "description": "The largest factor the layer is laid out enlarged by (ocrLayoutScale).",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
       "id": "OCR_WORD_JOINER",
       "name": "OCR_WORD_JOINER",
       "longname": "OCR_WORD_JOINER",
@@ -126359,6 +126775,49 @@
       "description": "",
       "params": [],
       "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "ocrLayoutScale",
+      "name": "ocrLayoutScale",
+      "longname": "ocrLayoutScale",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/ocrTextLayout.js",
+      "line": 297,
+      "description": "How much larger than the page frame the layer has to be laid out for none of its font sizes to fall below the browser's minimum: 1 when there is no minimum or every word is tall e...",
+      "params": [
+        {
+          "name": "words",
+          "type": "Array.<Object>",
+          "optional": false,
+          "description": "{ text, bbox: { x0, y0, x1, y1 } } in image pixels."
+        },
+        {
+          "name": "imageHeight",
+          "type": "number",
+          "optional": false,
+          "description": "Pixel height of the recognised image."
+        },
+        {
+          "name": "frameHeight",
+          "type": "number",
+          "optional": false,
+          "description": "Height the image occupies on the stage (before zoom)."
+        },
+        {
+          "name": "minimumFontSize",
+          "type": "number",
+          "optional": false,
+          "description": "CSS px (measureMinimumFontSize); 0 for none."
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": "1 to OCR_LAYOUT_SCALE_MAX."
+        }
+      ],
       "examples": 0
     },
     {
@@ -126406,7 +126865,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/ocrTextLayout.js",
-      "line": 267,
+      "line": 341,
       "description": "The plain text of a selection inside the layer as it reads on the page: the words of a line separated by spaces (the DOM joins them with no-break spaces) and the lines by newlines...",
       "params": [
         {

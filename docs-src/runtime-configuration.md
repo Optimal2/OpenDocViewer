@@ -800,6 +800,24 @@ single words and phrases alike, typed with ordinary spaces, also when the phrase
 next line. Copy gives the text as it reads on the page: spaces between words, a newline between
 lines.
 
+The layer fits each word to its box: the word's font size is the height of the box, its width is
+measured on a canvas and fitted with letter-spacing, and the words of a line follow one another
+in the flow. A browser may lay a font size out larger than asked for: when the user has set a
+minimum font size, and in Chromium when the page is zoomed out (a size of 6 px or more is never
+drawn below 6 px on screen). A canvas measures at the size asked for, so a raised word came out
+wider than measured and the words after it on the line drifted to the right of their boxes, by
+tens of pixels at the end of a line of small text. The layer therefore finds the smallest font
+size the browser lays out (a hidden one-line probe, the way pdf.js does for its own text layer;
+measured once per device pixel ratio and again when a zoom or resize changes the ratio), and
+when the page's lowest word falls under it, lays its frame out enlarged, up to 64 times, and
+scales the frame back with a CSS transform, which is applied after text layout. The frame
+carries `data-layout-scale` then. With no minimum, or with every word tall enough, the layer is
+laid out exactly as before. Limits: a change of the browser's minimum font size setting is
+picked up at the next zoom, resize or reload, since nothing tells the page about it; the
+zoomed-out rule is taken from Chromium's behaviour and covered by a model in the unit tests,
+not by a test in a zoomed browser; and a browser that enlarges text without enlarging the page
+(the "zoom text only" setting of Firefox and Safari) is not handled.
+
 ### Page layout analysis
 
 The engine runs Tesseract in its fully automatic page segmentation mode (mode 3, the mode the

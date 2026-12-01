@@ -27,8 +27,8 @@ This index groups files by source-derived roles and risky source patterns. Treat
 - `src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js` (311 lines) - Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer.
 - `src/hooks/useDocumentLoadSettled.js` (135 lines) - OpenDocViewer — has the document finished loading, as far as OCR is concerned?
 - `src/components/DocumentViewer/hooks/useCompareOverlay.js` (186 lines) - File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view \(CompareOverlayView.jsx\).
+- `src/hooks/useMinimumFontSize.js` (56 lines) - The smallest font size the browser lays text out at \(utils/ocrTextLayout.js, measureMinimumFontSize\), kept current for a component that has to size invisible text exactly: the OCR text layer.
 - `src/hooks/useKeyTipsHeld.js` (67 lines) - Whether the key tips key \(\`?\`\) is held: the one piece of the key tips \(components/KeyTips.jsx\) that lives while the viewer runs.
-- `src/hooks/usePageNavigation.js` (182 lines) - OpenDocViewer — Page Navigation Hook \(React\) Provide memoized handlers for page navigation \(first/prev/next/last\) and continuous navigation timers suitable for press\-and\-hold UI \(e.g., mousedown\).
 
 ### Workers
 

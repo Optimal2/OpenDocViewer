@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 71. Line count: 25166. JSDoc symbol count: 1050.
+File count: 71. Line count: 25240. JSDoc symbol count: 1053.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -445,7 +445,7 @@ Symbols:
 
 Geometry of the OCR text layer \(components/OcrTextLayer.jsx\): the recognised words grouped into lines, where each line and word goes inside the page frame, and how the invisible text is fitted to the recognised boxes.
 
-Exports: `OCR_LAYER_FONT_FAMILY`, `OCR_WORD_JOINER`, `countCharacters`, `measureWordWidth`, `ocrReadingOrder`, `layoutOcrLines`, `isOcrLayerSelection`, `ocrSelectionText`
+Exports: `OCR_LAYER_FONT_FAMILY`, `OCR_WORD_JOINER`, `countCharacters`, `measureWordWidth`, `ocrReadingOrder`, `layoutOcrLines`, `OCR_LAYOUT_SCALE_MAX`, `measureMinimumFontSize`, `ocrLayoutScale`, `isOcrLayerSelection`, `ocrSelectionText`
 
 Symbols:
 
@@ -460,7 +460,7 @@ Symbols:
 - `OcrLayout` (typedef) - No description.
 - `ocrReadingOrder` (function) - The words of an outcome in reading order, grouped into lines by the rule the text layer lays them out with: a word whose box starts below the vertical middle of the previous word'...
 - `layoutOcrLines` (function) - Place the words of an outcome inside an unrotated frame of frameWidth × frameHeight CSS px, grouped into lines.
-- `isOcrLayerSelection` (function) - Whether a selection lies within OCR text layers only \(one or several pages\), so that its text can be read line by line and a copy of it replaced.
+- `OCR_LAYOUT_SCALE_MAX` (constant) - The largest factor the layer is laid out enlarged by \(ocrLayoutScale\).
 
 ## src/utils/olderConfigNameWarnings.js
 

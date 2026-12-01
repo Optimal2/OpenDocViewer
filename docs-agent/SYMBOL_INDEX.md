@@ -572,10 +572,10 @@
 | <code>ManualView~restoreViewerFragment</code> | constant | <code>src/components/Manual/ManualView.jsx:208</code> | Put back the URL fragment the page had before the manual set one. |
 | <code>ManualView~revalidateFragmentTarget</code> | constant | <code>src/components/Manual/ManualView.jsx:278</code> | After new manual content has been rendered: a fragment the manual set is kept only while it still opens a lightbox in the new content; otherwise the page&#39;s own fragment is put bac... |
 | <code>ManualView~setManualFragment</code> | constant | <code>src/components/Manual/ManualView.jsx:197</code> | Set the URL fragment for a manual link whose target is styled through :target \(the bundled manuals&#39; image lightbox\), without moving the content pane, the host or the page behind i... |
-| <code>OCR_WORD_CURRENT_MATCH_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:40</code> | Class of a word inside the current match of the toolbar&#39;s OCR search. |
-| <code>OCR_WORD_MATCH_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:38</code> | Class of a word inside a match of the toolbar&#39;s OCR search. |
-| <code>OCR_WORD_SELECTED_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:36</code> | Class of a word that the current selection touches. |
-| <code>OcrTextLayer</code> | function | <code>src/components/OcrTextLayer.jsx:61</code> |  |
+| <code>OCR_WORD_CURRENT_MATCH_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:44</code> | Class of a word inside the current match of the toolbar&#39;s OCR search. |
+| <code>OCR_WORD_MATCH_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:42</code> | Class of a word inside a match of the toolbar&#39;s OCR search. |
+| <code>OCR_WORD_SELECTED_CLASS</code> | constant | <code>src/components/OcrTextLayer.jsx:40</code> | Class of a word that the current selection touches. |
+| <code>OcrTextLayer</code> | function | <code>src/components/OcrTextLayer.jsx:65</code> |  |
 | <code>getBestIncreasingDocumentEntryIndexes</code> | function | <code>src/components/PrintSelectionWorkspace.jsx:528</code> | Find the document-run entries that best preserve natural page order. |
 | <code>&lt;anonymous&gt;~handleDone</code> | function | <code>src/components/PrintSelectionWorkspace.jsx:1834</code> |  |
 | <code>&lt;anonymous&gt;~handleKeyDown</code> | function | <code>src/components/PrintSelectionWorkspace.jsx:1774</code> |  |
@@ -740,6 +740,10 @@
 | <code>&lt;anonymous&gt;~heldCode</code> | member | <code>src/hooks/useKeyTipsHeld.js:28</code> | The physical key that was pressed, so its release ends the hold whatever key it reports then. |
 | <code>KEY_TIPS_KEY</code> | constant | <code>src/hooks/useKeyTipsHeld.js:18</code> | The key that shows the tips while held. |
 | <code>useKeyTipsHeld</code> | function | <code>src/hooks/useKeyTipsHeld.js:23</code> |  |
+| <code>currentRatio</code> | function | <code>src/hooks/useMinimumFontSize.js:20</code> |  |
+| <code>module.exports</code> | function | <code>src/hooks/useMinimumFontSize.js:44</code> |  |
+| <code>getMinimumFontSize</code> | function | <code>src/hooks/useMinimumFontSize.js:30</code> | The minimum font size for the current device pixel ratio, measured at most once per ratio. |
+| <code>resetMinimumFontSizeCache</code> | function | <code>src/hooks/useMinimumFontSize.js:37</code> | Forget the measured value \(tests\). |
 | <code>&lt;anonymous&gt;~applyState</code> | function | <code>src/hooks/useNavigationModifierState.js:59</code> |  |
 | <code>&lt;anonymous&gt;~clearState</code> | function | <code>src/hooks/useNavigationModifierState.js:71</code> |  |
 | <code>&lt;anonymous&gt;~handleVisibilityChange</code> | function | <code>src/hooks/useNavigationModifierState.js:88</code> |  |
@@ -1409,16 +1413,19 @@
 | <code>ocrStatusKeyOf</code> | function | <code>src/utils/ocrStatus.js:62</code> | Status key of a page&#39;s OCR outcome. |
 | <code>countCharacters</code> | function | <code>src/utils/ocrTextLayout.js:46</code> | The number of typographic characters in text : letter-spacing is added after each grapheme cluster, not after each code point \(a letter and its combining accent are one\). |
 | <code>FALLBACK_ADVANCE</code> | constant | <code>src/utils/ocrTextLayout.js:25</code> | Average advance per character relative to the font size, used when text cannot be measured. |
-| <code>isOcrLayerSelection</code> | function | <code>src/utils/ocrTextLayout.js:243</code> | Whether a selection lies within OCR text layers only \(one or several pages\), so that its text can be read line by line and a copy of it replaced. |
+| <code>isOcrLayerSelection</code> | function | <code>src/utils/ocrTextLayout.js:317</code> | Whether a selection lies within OCR text layers only \(one or several pages\), so that its text can be read line by line and a copy of it replaced. |
 | <code>layoutOcrLines</code> | function | <code>src/utils/ocrTextLayout.js:174</code> | Place the words of an outcome inside an unrotated frame of frameWidth × frameHeight CSS px, grouped into lines. |
+| <code>measureMinimumFontSize</code> | function | <code>src/utils/ocrTextLayout.js:255</code> | The smallest font size the browser lays text out at here, in CSS px, or 0 when it enforces none. |
 | <code>measureWordWidth</code> | function | <code>src/utils/ocrTextLayout.js:62</code> | Width of text at fontSize px, measured with a canvas context when one exists \(jsdom and print have none, then an estimate keeps the layout consistent\). |
 | <code>MIN_LETTER_SPACING_EM</code> | constant | <code>src/utils/ocrTextLayout.js:32</code> | Tightest letter-spacing, relative to the font size. |
 | <code>OCR_LAYER_FONT_FAMILY</code> | constant | <code>src/utils/ocrTextLayout.js:23</code> | Font used for the invisible words; width is fitted per word so the family only affects fallback estimates. |
+| <code>OCR_LAYOUT_SCALE_MAX</code> | constant | <code>src/utils/ocrTextLayout.js:240</code> | The largest factor the layer is laid out enlarged by \(ocrLayoutScale\). |
 | <code>OCR_WORD_JOINER</code> | constant | <code>src/utils/ocrTextLayout.js:27</code> | The character that joins the words of a line without offering a wrap opportunity. |
 | <code>OcrLayout</code> | typedef | <code>src/utils/ocrTextLayout.js:119</code> |  |
+| <code>ocrLayoutScale</code> | function | <code>src/utils/ocrTextLayout.js:297</code> | How much larger than the page frame the layer has to be laid out for none of its font sizes to fall below the browser&#39;s minimum: 1 when there is no minimum or every word is tall e... |
 | <code>OcrLinePlacement</code> | typedef | <code>src/utils/ocrTextLayout.js:105</code> |  |
 | <code>ocrReadingOrder</code> | function | <code>src/utils/ocrTextLayout.js:136</code> | The words of an outcome in reading order, grouped into lines by the rule the text layer lays them out with: a word whose box starts below the vertical middle of the previous word&#39;... |
-| <code>ocrSelectionText</code> | function | <code>src/utils/ocrTextLayout.js:267</code> | The plain text of a selection inside the layer as it reads on the page: the words of a line separated by spaces \(the DOM joins them with no-break spaces\) and the lines by newlines... |
+| <code>ocrSelectionText</code> | function | <code>src/utils/ocrTextLayout.js:341</code> | The plain text of a selection inside the layer as it reads on the page: the words of a line separated by spaces \(the DOM joins them with no-break spaces\) and the lines by newlines... |
 | <code>OcrWordPlacement</code> | typedef | <code>src/utils/ocrTextLayout.js:83</code> |  |
 | <code>findOlderConfigNamesInUse</code> | function | <code>src/utils/olderConfigNameWarnings.js:68</code> | The older names that are in use in a runtime configuration. |
 | <code>formatOlderConfigNameWarning</code> | function | <code>src/utils/olderConfigNameWarnings.js:102</code> |  |

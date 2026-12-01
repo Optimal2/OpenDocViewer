@@ -5,13 +5,19 @@
  * recognised line whose line box reaches to the next line, inline words joined with no-break
  * spaces, each word shifted onto its image-pixel box, scaled to the stage like the page image
  * and rotated with it. It renders nothing without a `done` outcome, marks the words a selection
- * touches, and copy gives the text as it reads on the page.
+ * touches, and copy gives the text as it reads on the page. Where the browser enforces a minimum
+ * font size that the smallest words fall under, the frame is laid out enlarged and scaled back,
+ * so no font size is raised and no word drifts off its box.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import OcrTextLayer, { OCR_WORD_CURRENT_MATCH_CLASS, OCR_WORD_MATCH_CLASS, OCR_WORD_SELECTED_CLASS } from '../OcrTextLayer.jsx';
-import { countCharacters, isOcrLayerSelection, layoutOcrLines, measureWordWidth, ocrReadingOrder, ocrSelectionText, OCR_WORD_JOINER } from '../../utils/ocrTextLayout.js';
+import {
+  countCharacters, isOcrLayerSelection, layoutOcrLines, measureMinimumFontSize, measureWordWidth, ocrLayoutScale,
+  ocrReadingOrder, ocrSelectionText, OCR_LAYOUT_SCALE_MAX, OCR_WORD_JOINER,
+} from '../../utils/ocrTextLayout.js';
+import { getMinimumFontSize, resetMinimumFontSizeCache } from '../../hooks/useMinimumFontSize.js';
 import { canonicalTransformOrigin } from './cssValueSerialization.js';
 
 const WORDS = [
@@ -497,5 +503,202 @@ describe('OcrTextLayer search marks', () => {
     expect(marked(OCR_WORD_MATCH_CLASS)).toEqual([]);
     render({ search: null });
     expect(marked(OCR_WORD_MATCH_CLASS)).toEqual([]);
+  });
+});
+
+/**
+ * A browser's layout of a one-line probe: as tall as its font size, raised to what the browser
+ * enforces. `effective(size)` is the size the browser lays a font size out at.
+ */
+function fakeProbeLayout(effective) {
+  return vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function probeBox() {
+    const height = effective(parseFloat(this.style.fontSize) || 0);
+    return { x: 0, y: 0, left: 0, top: 0, right: 10, bottom: height, width: 10, height };
+  });
+}
+/** The user's "minimum font size" setting: every size below it is raised to it. */
+const hardMinimum = (minimum) => (size) => Math.max(size, minimum);
+/** Chromium zoomed out: a size of 6 px or more is not drawn below 6 px on screen. */
+const zoomedOut = (zoom) => (size) => (size >= 6 ? Math.max(size, 6 / zoom) : size);
+const noMinimum = (size) => size;
+
+describe('measureMinimumFontSize', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('is 0 where the browser lays a font size out as asked, and where nothing is laid out at all', () => {
+    // jsdom has no layout: every box is 0 high.
+    expect(measureMinimumFontSize()).toBe(0);
+    fakeProbeLayout(noMinimum);
+    expect(measureMinimumFontSize()).toBe(0);
+    expect(measureMinimumFontSize(null)).toBe(0);
+    expect(measureMinimumFontSize({})).toBe(0);
+  });
+
+  it('finds the minimum font size the user has set', () => {
+    fakeProbeLayout(hardMinimum(12));
+    expect(measureMinimumFontSize()).toBe(12);
+  });
+
+  it('finds the minimum a zoomed-out Chromium applies from 6 px up, which a 1 px probe alone would miss', () => {
+    fakeProbeLayout(zoomedOut(0.5));
+    expect(measureMinimumFontSize()).toBe(12);
+    vi.restoreAllMocks();
+    fakeProbeLayout(zoomedOut(0.9));
+    expect(measureMinimumFontSize()).toBeCloseTo(6 / 0.9, 6);
+  });
+
+  it('leaves no probe behind, hides it, and survives a document that refuses it', () => {
+    const before = document.body.childElementCount;
+    const seen = [];
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function probeBox() {
+      seen.push({ inBody: this.parentNode === document.body, hidden: this.style.visibility, ariaHidden: this.getAttribute('aria-hidden'), size: this.style.fontSize });
+      return { height: 14 };
+    });
+    expect(measureMinimumFontSize()).toBe(14);
+    expect(seen).toEqual([
+      { inBody: true, hidden: 'hidden', ariaHidden: 'true', size: '1px' },
+      { inBody: true, hidden: 'hidden', ariaHidden: 'true', size: '6px' },
+    ]);
+    expect(document.body.childElementCount).toBe(before);
+    vi.restoreAllMocks();
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => { throw new Error('no layout'); });
+    expect(measureMinimumFontSize()).toBe(0);
+    expect(document.body.childElementCount).toBe(before);
+  });
+});
+
+describe('ocrLayoutScale', () => {
+  // The words of TWO_LINES are 45 or 50 image px high.
+  it('is 1 without a minimum, and when every word is at least as tall as the minimum', () => {
+    expect(ocrLayoutScale(TWO_LINES, 1000, 1000, 0)).toBe(1);
+    expect(ocrLayoutScale(TWO_LINES, 1000, 1000, 12)).toBe(1);
+    expect(ocrLayoutScale(TWO_LINES, 1000, 1000, 45)).toBe(1);
+    expect(ocrLayoutScale(TWO_LINES, 1000, 1000, NaN)).toBe(1);
+  });
+
+  it('enlarges the layout until the lowest word reaches the minimum, rounded up', () => {
+    // On a 200 px high frame the lowest word (45 image px) is 9 px: 12 / 9 = 1.333..., up to 1.34.
+    expect(ocrLayoutScale(TWO_LINES, 1000, 200, 12)).toBe(1.34);
+    expect(9 * ocrLayoutScale(TWO_LINES, 1000, 200, 12)).toBeGreaterThanOrEqual(12);
+    expect(ocrLayoutScale(TWO_LINES, 1000, 100, 9)).toBe(2);
+  });
+
+  it('counts only the words that are laid out, and never goes above its bound', () => {
+    // WORDS holds a word without text, one without a box and one with an empty box: ignored.
+    // Its two laid-out words are 100 image px high, 50 px on a 1500 px high frame.
+    expect(ocrLayoutScale(WORDS, 3000, 1500, 25)).toBe(1);
+    expect(ocrLayoutScale(WORDS, 3000, 1500, 100)).toBe(2);
+    const speck = [{ text: '.', bbox: { x0: 0, y0: 0, x1: 2, y1: 1 } }];
+    expect(ocrLayoutScale(speck, 1000, 100, 24)).toBe(OCR_LAYOUT_SCALE_MAX);
+  });
+
+  it('is 1 for an empty page, an empty image or an empty frame', () => {
+    expect(ocrLayoutScale([], 1000, 1000, 12)).toBe(1);
+    expect(ocrLayoutScale(null, 1000, 1000, 12)).toBe(1);
+    expect(ocrLayoutScale(TWO_LINES, 0, 1000, 12)).toBe(1);
+    expect(ocrLayoutScale(TWO_LINES, 1000, 0, 12)).toBe(1);
+  });
+});
+
+describe('OcrTextLayer under a minimum font size', () => {
+  let root;
+  let container;
+  let ratio;
+
+  beforeEach(() => {
+    ratio = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+    resetMinimumFontSizeCache();
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => { root.unmount(); });
+    container.remove();
+    vi.restoreAllMocks();
+    resetMinimumFontSizeCache();
+    if (ratio) Object.defineProperty(window, 'devicePixelRatio', ratio);
+    else delete window.devicePixelRatio;
+  });
+
+  // The words of OUTCOME are 100 image px high: 5 px on a 150 px high stage.
+  async function render(props) {
+    await act(async () => {
+      root.render(createElement(OcrTextLayer, { outcome: OUTCOME, renderWidth: 100, renderHeight: 150, zoom: 2, label: 'Tolkad text, sida 1', pageNumber: 1, ...props }));
+    });
+  }
+
+  it('lays the frame out as large as the page when the browser enforces no minimum', async () => {
+    fakeProbeLayout(noMinimum);
+    await render();
+    const frame = container.querySelector('.ocr-text-layer-frame');
+    expect(frame.hasAttribute('data-layout-scale')).toBe(false);
+    expect(frame.style.width).toBe('100px');
+    expect(frame.style.height).toBe('150px');
+    expect(frame.style.left).toBe('0px');
+    expect(frame.style.transform).toBe('');
+    expect(container.querySelector('.ocr-text-layer-word').style.fontSize).toBe('5px');
+  });
+
+  it('lays the frame out enlarged, centred on the stage and scaled back, so no word is below the minimum', async () => {
+    fakeProbeLayout(hardMinimum(12));
+    await render();
+    const layer = container.querySelector('.ocr-text-layer');
+    // The stage and its zoom are the image's, as before.
+    expect(layer.style.width).toBe('100px');
+    expect(layer.style.height).toBe('150px');
+    expect(layer.style.transform).toBe('scale(2)');
+    const frame = layer.querySelector('.ocr-text-layer-frame');
+    // 12 / 5 = 2.4 times as large, and back by 1 / 2.4 about its centre.
+    expect(frame.getAttribute('data-layout-scale')).toBe('2.4');
+    expect(parseFloat(frame.style.width)).toBeCloseTo(240, 6);
+    expect(parseFloat(frame.style.height)).toBeCloseTo(360, 6);
+    expect(parseFloat(frame.style.left)).toBeCloseTo(-70, 6);
+    expect(parseFloat(frame.style.top)).toBeCloseTo(-105, 6);
+    // jsdom writes the factor with six digits; a browser keeps what it was given.
+    expect(frame.style.transform).toMatch(/^scale\([\d.]+\)$/);
+    expect(parseFloat(frame.style.transform.slice('scale('.length))).toBeCloseTo(1 / 2.4, 5);
+    expect(frame.style.transformOrigin).toBe(canonicalTransformOrigin('center center'));
+    for (const word of container.querySelectorAll('.ocr-text-layer-word')) {
+      expect(parseFloat(word.style.fontSize)).toBeGreaterThanOrEqual(12);
+    }
+    // The words' places are the same, in the enlarged frame's own units: "Hej" starts at
+    // 100 / 2000 of the width (5 px on the stage, 12 px in the frame).
+    expect(parseFloat(container.querySelector('.ocr-text-layer-word').style.left)).toBeCloseTo(12, 6);
+    expect(parseFloat(container.querySelector('.ocr-text-layer-flow').style.top)).toBeCloseTo(24, 6);
+  });
+
+  it('turns the enlarged frame with the page', async () => {
+    fakeProbeLayout(hardMinimum(12));
+    await render({ rotation: 90 });
+    const frame = container.querySelector('.ocr-text-layer-frame');
+    // A quarter turn swaps the stage's sides: the frame is the unturned page, 150 by 100, and
+    // its words are 100 / 3000 of 100 px high.
+    expect(frame.getAttribute('data-layout-scale')).toBe('3.6');
+    expect(frame.style.transform).toMatch(/^rotate\(90deg\) scale\([\d.]+\)$/);
+    expect(parseFloat(frame.style.transform.slice('rotate(90deg) scale('.length))).toBeCloseTo(1 / 3.6, 5);
+    expect(parseFloat(frame.style.width)).toBeCloseTo(540, 6);
+    expect(parseFloat(frame.style.left)).toBeCloseTo((100 - 540) / 2, 6);
+  });
+
+  it('measures once per device pixel ratio, and again when a zoom changes it', async () => {
+    const layout = fakeProbeLayout(noMinimum);
+    await render();
+    expect(container.querySelector('.ocr-text-layer-frame').hasAttribute('data-layout-scale')).toBe(false);
+    const probes = layout.mock.calls.length;
+    expect(getMinimumFontSize()).toBe(0);
+    expect(layout.mock.calls.length).toBe(probes);
+
+    // The user zooms the page out to 50 %: the ratio halves and the window is resized.
+    layout.mockRestore();
+    const zoomed = fakeProbeLayout(zoomedOut(0.5));
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 0.5 });
+    await act(async () => { window.dispatchEvent(new Event('resize')); });
+    expect(container.querySelector('.ocr-text-layer-frame').getAttribute('data-layout-scale')).toBe('2.4');
+    // A resize that changes nothing measures nothing.
+    const after = zoomed.mock.calls.length;
+    await act(async () => { window.dispatchEvent(new Event('resize')); });
+    expect(zoomed.mock.calls.length).toBe(after);
   });
 });

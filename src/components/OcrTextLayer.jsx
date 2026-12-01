@@ -9,7 +9,10 @@
  * places; each word is shifted onto its box with relative positioning (utils/ocrTextLayout.js).
  * The layer is scaled to the page stage exactly like the image: the outer layer takes the stage
  * size and the zoom transform of CanvasRenderer/ImageRenderer, the inner frame is the unrotated
- * image rotated about its centre like drawImageOnCanvas. The text is transparent, so the page
+ * image rotated about its centre like drawImageOnCanvas. Where the browser enforces a minimum
+ * font size that the page's smallest words fall under, the frame is laid out enlarged and
+ * scaled back by the same transform (utils/ocrTextLayout.js, ocrLayoutScale), so the words keep
+ * their places; `data-layout-scale` on the frame says by how much. The text is transparent, so the page
  * looks exactly as before while the browser's selection, copy and find (Ctrl+F, words and
  * phrases, also across a line break) work on it.
  *
@@ -29,8 +32,9 @@
  */
 import React, { Fragment, useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { isOcrLayerSelection, layoutOcrLines, ocrSelectionText, OCR_WORD_JOINER } from '../utils/ocrTextLayout.js';
+import { isOcrLayerSelection, layoutOcrLines, ocrLayoutScale, ocrSelectionText, OCR_WORD_JOINER } from '../utils/ocrTextLayout.js';
 import { findOcrMatchesInOutcome } from '../utils/ocrSearch.js';
+import useMinimumFontSize from '../hooks/useMinimumFontSize.js';
 
 /** Class of a word that the current selection touches. */
 export const OCR_WORD_SELECTED_CLASS = 'ocr-text-layer-word--selected';
@@ -70,9 +74,22 @@ function OcrTextLayer({ outcome, renderWidth, renderHeight, zoom, rotation = 0, 
   const imageHeight = Math.max(0, Number(outcome?.imageHeight) || 0);
   const flowRef = useRef(null);
 
+  // A browser that enforces a minimum font size would lay the smallest words out larger than
+  // their boxes, and the words after them on the line would drift off theirs. The frame is then
+  // laid out this many times as large and scaled back with its transform, which the minimum
+  // does not see. 1, and nothing different from before, when there is no minimum or no word is
+  // that small.
+  const minimumFontSize = useMinimumFontSize();
+  const layoutScale = useMemo(
+    () => ocrLayoutScale(outcome?.words, imageHeight, frameHeight, minimumFontSize),
+    [frameHeight, imageHeight, minimumFontSize, outcome?.words]
+  );
+  const layoutWidth = frameWidth * layoutScale;
+  const layoutHeight = frameHeight * layoutScale;
+
   const layout = useMemo(
-    () => layoutOcrLines(outcome?.words, imageWidth, imageHeight, frameWidth, frameHeight),
-    [frameHeight, frameWidth, imageHeight, imageWidth, outcome?.words]
+    () => layoutOcrLines(outcome?.words, imageWidth, imageHeight, layoutWidth, layoutHeight),
+    [imageHeight, imageWidth, layoutHeight, layoutWidth, outcome?.words]
   );
 
   // Marks of the toolbar's OCR search (utils/ocrSearch.js, the same function the toolbar counts
@@ -146,12 +163,18 @@ function OcrTextLayer({ outcome, renderWidth, renderHeight, zoom, rotation = 0, 
     transformOrigin: 'top left',
   };
   /** @type {React.CSSProperties} */
+  const frameTransform = [
+    turn ? `rotate(${turn}deg)` : '',
+    layoutScale !== 1 ? `scale(${1 / layoutScale})` : '',
+  ].filter(Boolean).join(' ');
+  // Centred on the stage whatever its layout size: turned and scaled about its centre, it
+  // covers the page.
   const frameStyle = {
-    left: `${(stageWidth - frameWidth) / 2}px`,
-    top: `${(stageHeight - frameHeight) / 2}px`,
-    width: `${frameWidth}px`,
-    height: `${frameHeight}px`,
-    transform: turn ? `rotate(${turn}deg)` : undefined,
+    left: `${(stageWidth - layoutWidth) / 2}px`,
+    top: `${(stageHeight - layoutHeight) / 2}px`,
+    width: `${layoutWidth}px`,
+    height: `${layoutHeight}px`,
+    transform: frameTransform || undefined,
     transformOrigin: 'center center',
   };
 
@@ -186,7 +209,11 @@ function OcrTextLayer({ outcome, renderWidth, renderHeight, zoom, rotation = 0, 
       onDoubleClick={stopDoubleClick}
       onCopy={copyAsPageText}
     >
-      <div className="ocr-text-layer-frame" style={frameStyle}>
+      <div
+        className="ocr-text-layer-frame"
+        style={frameStyle}
+        data-layout-scale={layoutScale !== 1 ? String(layoutScale) : undefined}
+      >
         <div
           className="ocr-text-layer-flow"
           style={{ top: `${layout.top}px` }}

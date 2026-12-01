@@ -234,6 +234,80 @@ export function layoutOcrLines(words, imageWidth, imageHeight, frameWidth, frame
 }
 
 /**
+ * The largest factor the layer is laid out enlarged by (ocrLayoutScale). A speck recognised as
+ * a word can be a pixel or two high; the bound keeps the enlarged frame and its font sizes sane.
+ */
+export const OCR_LAYOUT_SCALE_MAX = 64;
+
+/**
+ * The smallest font size the browser lays text out at here, in CSS px, or 0 when it enforces
+ * none. Two things raise a font size above the one asked for: the user's "minimum font size"
+ * setting (every font size), and, in Chromium with the page zoomed out, the rule that a size of
+ * 6 px or more is never drawn smaller than 6 device-independent px on screen (so at 50 % zoom
+ * every size from 6 up to 12 CSS px is laid out at 12). Both are found by laying out a line of
+ * a known font size and reading how tall it came out, the way pdf.js finds the first for its
+ * own text layer. A canvas measures text at the size asked for either way, which is why the
+ * layer must know: the words' widths are measured on a canvas and laid out by the browser.
+ *
+ * @param {(Document|null|undefined)=} doc  Default the page's document.
+ * @returns {number}  0 without a document, without layout (jsdom), or without a minimum.
+ */
+export function measureMinimumFontSize(doc = typeof document !== 'undefined' ? document : null) {
+  const host = doc?.body;
+  if (!host || typeof doc.createElement !== 'function') return 0;
+  const heightAt = (fontSize) => {
+    let probe = null;
+    try {
+      probe = doc.createElement('div');
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = `position:absolute;top:0;left:0;margin:0;padding:0;border:0;visibility:hidden;pointer-events:none;white-space:nowrap;font-family:${OCR_LAYER_FONT_FAMILY};font-size:${fontSize}px;line-height:1`;
+      probe.textContent = 'X';
+      host.appendChild(probe);
+      const height = Number(probe.getBoundingClientRect?.().height);
+      return Number.isFinite(height) ? height : 0;
+    } catch {
+      return 0;
+    } finally {
+      try { probe?.remove?.(); } catch { /* the probe goes with the document */ }
+    }
+  };
+  // Half a pixel of slack: a line of 1 px (or 6 px) that comes out as itself is no minimum.
+  const hard = heightAt(1);
+  const zoomedOut = heightAt(6);
+  return Math.max(hard > 1.5 ? hard : 0, zoomedOut > 6.5 ? zoomedOut : 0);
+}
+
+/**
+ * How much larger than the page frame the layer has to be laid out for none of its font sizes
+ * to fall below the browser's minimum: 1 when there is no minimum or every word is tall enough.
+ * A word's font size is the height of its box, so the smallest box decides. The caller lays the
+ * words out in a frame this many times as large and scales the frame back with a transform; a
+ * transform is applied after text layout, so the minimum never sees the smaller size.
+ *
+ * Without this a raised font size makes every word wider than the canvas measured it, the
+ * letter-spacing fitted to the measured width no longer fits, and the error adds up along the
+ * line: the first word in place, the last one far to the right of its box.
+ *
+ * @param {Array<Object>} words  `{ text, bbox: { x0, y0, x1, y1 } }` in image pixels.
+ * @param {number} imageHeight  Pixel height of the recognised image.
+ * @param {number} frameHeight  Height the image occupies on the stage (before zoom).
+ * @param {number} minimumFontSize  CSS px (measureMinimumFontSize); 0 for none.
+ * @returns {number}  1 to OCR_LAYOUT_SCALE_MAX.
+ */
+export function ocrLayoutScale(words, imageHeight, frameHeight, minimumFontSize) {
+  const minimum = Number(minimumFontSize);
+  const sy = imageHeight > 0 ? frameHeight / imageHeight : 0;
+  if (!(minimum > 0) || !(sy > 0)) return 1;
+  let smallest = Infinity;
+  for (const line of ocrReadingOrder(words)) {
+    for (const word of line) smallest = Math.min(smallest, (word.y1 - word.y0) * sy);
+  }
+  if (!Number.isFinite(smallest) || !(smallest > 0) || smallest >= minimum) return 1;
+  // Rounded up to a hundredth, so the smallest word lands on or above the minimum, never under.
+  return Math.min(OCR_LAYOUT_SCALE_MAX, Math.ceil((minimum / smallest) * 100) / 100);
+}
+
+/**
  * Whether a selection lies within OCR text layers only (one or several pages), so that its text
  * can be read line by line and a copy of it replaced.
  *

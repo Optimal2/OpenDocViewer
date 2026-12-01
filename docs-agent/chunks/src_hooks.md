@@ -1,6 +1,6 @@
 # OpenDocViewer / src/hooks
 
-File count: 10. Line count: 1813. JSDoc symbol count: 56.
+File count: 11. Line count: 1869. JSDoc symbol count: 60.
 
 ## src/hooks/useAcceleratingHoldRepeat.js
 
@@ -42,6 +42,21 @@ Symbols:
 - `KEY_TIPS_KEY` (constant) - The key that shows the tips while held.
 - `useKeyTipsHeld` (function) - No description.
 - `<anonymous>~heldCode` (member) - The physical key that was pressed, so its release ends the hold whatever key it reports then.
+
+## src/hooks/useMinimumFontSize.js
+
+The smallest font size the browser lays text out at \(utils/ocrTextLayout.js, measureMinimumFontSize\), kept current for a component that has to size invisible text exactly: the OCR text layer.
+
+Exports: `getMinimumFontSize`, `resetMinimumFontSizeCache`, `useMinimumFontSize`
+
+Local imports: `src/utils/ocrTextLayout.js`
+
+Symbols:
+
+- `currentRatio` (function) - No description.
+- `getMinimumFontSize` (function) - The minimum font size for the current device pixel ratio, measured at most once per ratio.
+- `resetMinimumFontSizeCache` (function) - Forget the measured value \(tests\).
+- `module.exports` (function) - No description.
 
 ## src/hooks/useNavigationModifierState.js
 

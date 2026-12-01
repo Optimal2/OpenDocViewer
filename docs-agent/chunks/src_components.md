@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 22. Line count: 8646. JSDoc symbol count: 121.
+File count: 22. Line count: 8673. JSDoc symbol count: 121.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -165,7 +165,7 @@ Selectable, invisible text over a recognised page image.
 
 Exports: `OCR_WORD_SELECTED_CLASS`, `OCR_WORD_MATCH_CLASS`, `OCR_WORD_CURRENT_MATCH_CLASS`, `OcrTextLayer`
 
-Local imports: `src/utils/ocrTextLayout.js`, `src/utils/ocrSearch.js`
+Local imports: `src/utils/ocrTextLayout.js`, `src/utils/ocrSearch.js`, `src/hooks/useMinimumFontSize.js`
 
 Symbols:
 
