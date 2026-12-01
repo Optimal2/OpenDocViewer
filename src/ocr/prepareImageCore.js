@@ -9,7 +9,12 @@
  * no OffscreenCanvas. So the same code runs in a worker scope, where none of those exist.
  *
  * What it does: measures the viewer's rendered page image and, when asked, removes the ruling
- * lines of tables and forms on a private copy (lineRemoval.js).
+ * lines of tables and forms on a private copy (lineRemoval.js). It also sees to it that the
+ * engine reads the page the way it is shown: a JPEG whose EXIF tag says the stored pixels are
+ * to be turned (a photo from a phone) is decoded upright here, as the browser shows it, but the
+ * engine decodes the file itself and does not always follow the tag (imageOrientation.js). Such
+ * a page always goes to the engine as a copy of the upright bitmap, with or without the line
+ * removal and above the pixel bound too: a page recognised lying on its side is worth nothing.
  *
  * The copy is the point: the page the user sees and the print path keep their own image, which
  * is never touched. The copy exists only for the duration of this call and is released
@@ -35,8 +40,9 @@
  * Part of the lazy OCR chunk, and of the preparation worker's own bundle.
  */
 import { removeRulingLinesAsync } from './lineRemoval.js';
+import { readImageOrientation } from './imageOrientation.js';
 
-/** The cleaned copy is encoded losslessly: a JPEG round trip would add its own artefacts. */
+/** The copy is encoded losslessly: a JPEG round trip would add its own artefacts. */
 const CLEANED_IMAGE_TYPE = 'image/png';
 /** Pages with more pixels than this are recognised as they are (no copy): bounds the peak memory. */
 export const OCR_LINE_REMOVAL_MAX_PIXELS = 20000000;
@@ -120,6 +126,8 @@ function encodeCanvas(canvas) {
  * @param {function(number, number): (Object|null)=} options.createCanvas  Injectable for tests.
  * @param {function(Object): Promise<number>=} options.removeLines  Default removeRulingLinesAsync; the
  *   worker passes the synchronous removal, since it has nothing to keep responsive.
+ * @param {function(Blob): Promise<number>=} options.readOrientation  Default readImageOrientation
+ *   (imageOrientation.js): the EXIF orientation of the file, 1 when its pixels are stored upright.
  * @param {PrepareImageLog=} options.log  Where debug lines and the one warning go.
  * @returns {Promise<PreparedOcrImage>}  Rejects only when the image cannot be decoded.
  */
@@ -130,6 +138,7 @@ export async function prepareOcrImageCore(blob, {
   decode = defaultDecode,
   createCanvas = defaultCreateCanvas,
   removeLines = removeRulingLinesAsync,
+  readOrientation = readImageOrientation,
   log = {},
 }) {
   // A decoding error propagates: the page fails, as it did before this step existed.
@@ -147,31 +156,47 @@ export async function prepareOcrImageCore(blob, {
   const height = Math.max(0, Number(bitmap.height) || 0);
   const measured = { blob, width, height, rulingLinePixels: 0 };
   let canvas = null;
+  // The decoded bitmap is upright, as the page is shown. A file that says its stored pixels are
+  // to be turned must not go to the engine as it is (imageOrientation.js): the engine gets a
+  // copy of the bitmap instead, whatever the pixel bound and the ruling-line switch say.
+  const orientation = width && height ? await readOrientation(blob) : 1;
+  const needsUprightCopy = orientation !== 1;
   try {
-    if (!removeRulingLines || !width || !height) return measured;
-    if (width * height > maxPixels) {
+    if ((!removeRulingLines && !needsUprightCopy) || !width || !height) return measured;
+    const withinPixelBound = width * height <= maxPixels;
+    if (removeRulingLines && !withinPixelBound) {
       log.debug?.('OCR ruling-line removal skipped: page larger than the pixel bound', { width, height, maxPixels });
-      return measured;
+      if (!needsUprightCopy) return measured;
     }
     canvas = createCanvas(width, height);
     const context = canvas?.getContext?.('2d', { willReadFrequently: true });
     if (!context || typeof context.getImageData !== 'function') {
-      log.debug?.('OCR ruling-line removal skipped: no 2D canvas in this browser');
+      if (needsUprightCopy) {
+        log.warn?.('OCR cannot turn the page image upright for the engine: no 2D canvas in this browser', { orientation });
+      } else {
+        log.debug?.('OCR ruling-line removal skipped: no 2D canvas in this browser');
+      }
       return measured;
     }
     context.drawImage(bitmap, 0, 0);
     bitmap.close?.();
     bitmap = null;
 
-    const imageData = context.getImageData(0, 0, width, height);
-    const rulingLinePixels = await removeLines(imageData);
-    if (!(rulingLinePixels > 0)) return measured;
-    context.putImageData(imageData, 0, 0);
-    const cleaned = await encodeCanvas(canvas);
-    log.debug?.('OCR ruling lines removed from a page copy', { width, height, rulingLinePixels });
-    return { blob: cleaned, width, height, rulingLinePixels };
+    let rulingLinePixels = 0;
+    if (removeRulingLines && withinPixelBound) {
+      const imageData = context.getImageData(0, 0, width, height);
+      rulingLinePixels = Math.max(0, Number(await removeLines(imageData)) || 0);
+      if (rulingLinePixels > 0) context.putImageData(imageData, 0, 0);
+    }
+    if (!(rulingLinePixels > 0) && !needsUprightCopy) return measured;
+    const copy = await encodeCanvas(canvas);
+    if (rulingLinePixels > 0) log.debug?.('OCR ruling lines removed from a page copy', { width, height, rulingLinePixels });
+    if (needsUprightCopy) log.debug?.('OCR recognises an upright copy of a page image stored turned', { width, height, orientation });
+    return { blob: copy, width, height, rulingLinePixels };
   } catch (error) {
-    log.warn?.('OCR ruling-line removal failed; recognising the page image as it is', { error: String(error?.message || error) });
+    log.warn?.(needsUprightCopy
+      ? 'OCR could not make an upright copy of a page image stored turned; recognising the image as it is, so its text may be misplaced'
+      : 'OCR ruling-line removal failed; recognising the page image as it is', { error: String(error?.message || error) });
     return measured;
   } finally {
     bitmap?.close?.();

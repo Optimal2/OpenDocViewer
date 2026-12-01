@@ -777,6 +777,21 @@ give its pixels back, an error in the removal or the encoding), the page is reco
 after one console warning. Only a page image that cannot be decoded at all fails that page, as
 it did before.
 
+Photos stored turned. A camera stores the pixels as its sensor saw them and writes how the
+picture is to be turned into an EXIF tag of the JPEG. The browser follows the tag, so the page
+is shown upright; the engine decodes the file itself, and tesseract.js follows the tag only
+when the EXIF block is big-endian. A JPEG with a little-endian block was therefore recognised
+lying on its side: its text was nonsense and its words lay in the wrong places over the page.
+The same preparation step reads the tag from the file's first bytes, in both byte orders
+(`src/ocr/imageOrientation.js`), and for a file whose orientation is anything but "as stored"
+the engine receives a PNG copy of the upright, decoded image instead of the file. That copy is
+made whatever `ocr.removeRulingLines` says and above the 20 million pixel bound too (the lines
+stay on such a page, but it is read the right way up), so a large photo costs a canvas of its
+size while the copy is made. Only JPEG files are read for the tag: the viewer rasterises TIFF
+and PDF pages itself, and their rendered images carry none. If the copy cannot be made (no 2D
+canvas, or the encoding fails), the page is recognised as it is after one console warning, and
+its text may then be misplaced.
+
 The text layer is ordinary DOM text, so the browser's own find (Ctrl+F) and copy work on it, but
 only for pages that are currently in the DOM. Lazily rendered pages that are not mounted yet are
 not searchable until they come into view. The layer is one text flow in reading order (the
@@ -796,10 +811,11 @@ configuration (the `config` argument of tesseract.js's `createWorker`), so it is
 the first recognition; it is not configurable from the site file.
 
 Orientation is not detected: mode 1, automatic analysis with orientation and script detection,
-needs the `osd` model, which the viewer does not ship. The engine reads the page image as it is
-stored (the same raster the viewer draws, before any rotation), so a page scanned sideways or
-upside down is not recognised, and the viewer's rotate buttons do not change what the engine
-sees or start a new recognition. Such a page has to be rotated at the source.
+needs the `osd` model, which the viewer does not ship. The engine reads the page image as the
+viewer draws it before any rotation of the viewer's own (a JPEG's EXIF orientation is followed,
+see "Photos stored turned" above), so a page scanned sideways or upside down is not recognised,
+and the viewer's rotate buttons do not change what the engine sees or start a new recognition.
+Such a page has to be rotated at the source.
 
 ### OCR benchmark (opt-in)
 

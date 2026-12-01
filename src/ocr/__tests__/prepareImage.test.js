@@ -210,6 +210,73 @@ describe('prepareOcrImage', () => {
     expect(prepared.blob).not.toBe(original);
   });
 
+  it('hands the engine an upright PNG copy of an image stored turned, also with the removal off and above the pixel bound', async () => {
+    // EXIF orientation 6: the bitmap is decoded upright, the file's own pixels lie on their side.
+    const readOrientation = vi.fn(async () => 6);
+    config.removeRulingLines = false;
+    const off = harness({ line: true });
+    const prepared = await prepareOcrImage(original, { decode: off.decode, createCanvas: off.createCanvas, readOrientation, log: off.log });
+    expect(readOrientation).toHaveBeenCalledWith(original);
+    expect(prepared.blob).not.toBe(original);
+    expect(prepared.blob.type).toBe('image/png');
+    expect(prepared).toMatchObject({ width: WIDTH, height: HEIGHT, rulingLinePixels: 0 });
+    // The bitmap is drawn and encoded; no pixels are read back, since no lines are removed.
+    expect(off.events).toEqual([
+      'decode',
+      `createCanvas ${WIDTH}x${HEIGHT}`,
+      'getContext 2d willReadFrequently=true',
+      'drawImage bitmap',
+      'bitmap closed',
+      'convertToBlob image/png',
+    ]);
+    expect(off.canvas.width).toBe(0);
+    expect(off.log.warn).not.toHaveBeenCalled();
+    expect(off.log.debug).toHaveBeenCalledWith('OCR recognises an upright copy of a page image stored turned', { width: WIDTH, height: HEIGHT, orientation: 6 });
+
+    // Above the pixel bound the lines stay, but the copy is still made.
+    config.removeRulingLines = true;
+    const big = harness({ line: true });
+    const bounded = await prepareOcrImage(original, { maxPixels: WIDTH * HEIGHT - 1, decode: big.decode, createCanvas: big.createCanvas, readOrientation, log: big.log });
+    expect(bounded.blob).not.toBe(original);
+    expect(bounded.rulingLinePixels).toBe(0);
+    expect(big.events).not.toContain('getImageData');
+    expect(big.events).toContain('convertToBlob image/png');
+
+    // With lines on the page: one copy, upright and line-free.
+    const both = harness({ line: true });
+    const cleaned = await prepareOcrImage(original, { decode: both.decode, createCanvas: both.createCanvas, readOrientation, log: both.log });
+    expect(cleaned.rulingLinePixels).toBe(90);
+    expect(both.events.filter((event) => event.startsWith('convertToBlob'))).toHaveLength(1);
+  });
+
+  it('leaves an image stored upright alone, and asks for the orientation only when the size is known', async () => {
+    config.removeRulingLines = false;
+    const readOrientation = vi.fn(async () => 1);
+    const h = harness({ line: true });
+    const prepared = await prepareOcrImage(original, { decode: h.decode, createCanvas: h.createCanvas, readOrientation, log: h.log });
+    expect(prepared).toEqual({ blob: original, width: WIDTH, height: HEIGHT, rulingLinePixels: 0 });
+    expect(h.createCanvas).not.toHaveBeenCalled();
+    // No decoder: nothing upright to copy from, so the file is not read at all.
+    const none = vi.fn(async () => 6);
+    await prepareOcrImage(original, { decode: async () => null, readOrientation: none, fallbackSize: { width: 5, height: 6 } });
+    expect(none).not.toHaveBeenCalled();
+  });
+
+  it('warns, and recognises the image as it is, when an image stored turned cannot be copied', async () => {
+    config.removeRulingLines = false;
+    const readOrientation = async () => 8;
+    const noCanvas = harness({ canvas: false });
+    const first = await prepareOcrImage(original, { decode: noCanvas.decode, createCanvas: noCanvas.createCanvas, readOrientation, log: noCanvas.log });
+    expect(first.blob).toBe(original);
+    expect(noCanvas.log.warn).toHaveBeenCalledWith('OCR cannot turn the page image upright for the engine: no 2D canvas in this browser', { orientation: 8 });
+    const failing = harness({ encodeError: new Error('no memory') });
+    const second = await prepareOcrImage(original, { decode: failing.decode, createCanvas: failing.createCanvas, readOrientation, log: failing.log });
+    expect(second.blob).toBe(original);
+    expect(failing.log.warn).toHaveBeenCalledTimes(1);
+    expect(failing.log.warn.mock.calls[0][0]).toMatch(/upright copy/);
+    expect(failing.canvas.width).toBe(0);
+  });
+
   it('hands the image to the preparer (the worker) with the configuration switch, the fallback size and the pixel bound', async () => {
     const answer = { blob: original, width: 3, height: 4, rulingLinePixels: 0 };
     const preparer = { prepare: vi.fn(async () => answer) };

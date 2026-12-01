@@ -1,6 +1,6 @@
 # OpenDocViewer / src/ocr
 
-File count: 23. Line count: 4963. JSDoc symbol count: 209.
+File count: 24. Line count: 5101. JSDoc symbol count: 213.
 
 ## src/ocr/assetUrls.js
 
@@ -164,6 +164,19 @@ Symbols:
 - `createOcrEnginePool~shrink` (function) - Terminate idle engines above the ceiling, newest first; the busy ones go as they finish.
 - `createOcrEnginePool~drop` (function) - Terminate one engine and forget it; the next acquisition creates a fresh one in its place.
 
+## src/ocr/imageOrientation.js
+
+The EXIF orientation of a JPEG file, read from the file's own bytes.
+
+Exports: `ORIENTATION_PROBE_BYTES`, `readJpegOrientation`, `readImageOrientation`
+
+Symbols:
+
+- `ORIENTATION_PROBE_BYTES` (constant) - How much of the file is read.
+- `orientationFromTiff` (function) - The orientation tag of the first image directory of a TIFF block, or 0 when it has none.
+- `readJpegOrientation` (function) - The EXIF orientation of a JPEG, from the start of its bytes.
+- `readImageOrientation` (function) - The EXIF orientation of an image file.
+
 ## src/ocr/imagePreparer.js
 
 Hands page images to the preparation worker \(src/ocr/prepareWorker.js\) and falls back to the main thread where it cannot.
@@ -273,7 +286,7 @@ Symbols:
 
 ## src/ocr/prepareImage.js
 
-Turns the viewer's rendered page image into the image the OCR engine receives: measures it and, when \`ocr.removeRulingLines\` is on \(the default\), removes the ruling lines of tables and forms on a private copy.
+Turns the viewer's rendered page image into the image the OCR engine receives: measures it and, when \`ocr.removeRulingLines\` is on \(the default\), removes the ruling lines of tables and forms on a private copy; a JPEG sto
 
 Exports: `OCR_LINE_REMOVAL_MAX_PIXELS`, `prepareOcrImage`
 
@@ -289,11 +302,11 @@ The image preparation itself, written for both threads: the dedicated worker \(s
 
 Exports: `OCR_LINE_REMOVAL_MAX_PIXELS`, `defaultDecode`, `defaultCreateCanvas`, `canPrepareImagesHere`, `prepareOcrImageCore`
 
-Local imports: `src/ocr/lineRemoval.js`
+Local imports: `src/ocr/lineRemoval.js`, `src/ocr/imageOrientation.js`
 
 Symbols:
 
-- `CLEANED_IMAGE_TYPE` (constant) - The cleaned copy is encoded losslessly: a JPEG round trip would add its own artefacts.
+- `CLEANED_IMAGE_TYPE` (constant) - The copy is encoded losslessly: a JPEG round trip would add its own artefacts.
 - `OCR_LINE_REMOVAL_MAX_PIXELS` (constant) - Pages with more pixels than this are recognised as they are \(no copy\): bounds the peak memory.
 - `defaultDecode` (function) - No description.
 - `defaultCreateCanvas` (function) - An OffscreenCanvas where the scope has one \(every worker that has a canvas at all, and the main thread of current browsers\), else a canvas element on the main thread, else nothing.

@@ -25740,6 +25740,106 @@
     "examples": 0
   },
   {
+    "id": "ORIENTATION_PROBE_BYTES",
+    "name": "ORIENTATION_PROBE_BYTES",
+    "longname": "ORIENTATION_PROBE_BYTES",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/ocr/imageOrientation.js",
+    "line": 25,
+    "description": "How much of the file is read.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "orientationFromTiff",
+    "name": "orientationFromTiff",
+    "longname": "orientationFromTiff",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/ocr/imageOrientation.js",
+    "line": 39,
+    "description": "The orientation tag of the first image directory of a TIFF block, or 0 when it has none.",
+    "params": [
+      {
+        "name": "bytes",
+        "type": "Uint8Array",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "optional": false,
+        "description": "Where the TIFF header (&quot;II&quot; or &quot;MM&quot;) begins."
+      },
+      {
+        "name": "end",
+        "type": "number",
+        "optional": false,
+        "description": "One past the block's last byte."
+      }
+    ],
+    "returns": [
+      {
+        "type": "number",
+        "description": "1 to 8, or 0."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "readImageOrientation",
+    "name": "readImageOrientation",
+    "longname": "readImageOrientation",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/ocr/imageOrientation.js",
+    "line": 100,
+    "description": "The EXIF orientation of an image file.",
+    "params": [
+      {
+        "name": "blob",
+        "type": "Blob",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "Promise.<number>",
+        "description": "1 to 8; 1 when the bytes cannot be read here."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "readJpegOrientation",
+    "name": "readJpegOrientation",
+    "longname": "readJpegOrientation",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/ocr/imageOrientation.js",
+    "line": 70,
+    "description": "The EXIF orientation of a JPEG, from the start of its bytes.",
+    "params": [
+      {
+        "name": "bytes",
+        "type": "Uint8Array",
+        "optional": false,
+        "description": "The file's first bytes (ORIENTATION_PROBE_BYTES is enough)."
+      }
+    ],
+    "returns": [
+      {
+        "type": "number",
+        "description": "1 to 8; 1 for a file that is not a JPEG, has no EXIF block or no usable tag."
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "createOcrImagePreparer~armReplyTimer",
     "name": "armReplyTimer",
     "longname": "createOcrImagePreparer~armReplyTimer",
@@ -26790,7 +26890,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImage.js",
-    "line": 34,
+    "line": 36,
     "description": "",
     "params": [
       {
@@ -26848,6 +26948,12 @@
         "description": "Test seam (main thread)."
       },
       {
+        "name": "options.readOrientation",
+        "type": "function",
+        "optional": false,
+        "description": "Test seam (main thread)."
+      },
+      {
         "name": "options.log",
         "type": "Object",
         "optional": true,
@@ -26869,7 +26975,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 70,
+    "line": 76,
     "description": "True when this scope can run the copy step at all (a decoder and a canvas).",
     "params": [],
     "returns": [],
@@ -26882,8 +26988,8 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 40,
-    "description": "The cleaned copy is encoded losslessly: a JPEG round trip would add its own artefacts.",
+    "line": 46,
+    "description": "The copy is encoded losslessly: a JPEG round trip would add its own artefacts.",
     "params": [],
     "returns": [],
     "examples": 0
@@ -26895,7 +27001,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 58,
+    "line": 64,
     "description": "An OffscreenCanvas where the scope has one (every worker that has a canvas at all, and the main thread of current browsers), else a canvas element on the main thread, else nothing.",
     "params": [
       {
@@ -26926,7 +27032,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 45,
+    "line": 51,
     "description": "",
     "params": [
       {
@@ -26946,7 +27052,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 89,
+    "line": 95,
     "description": "",
     "params": [
       {
@@ -26971,7 +27077,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 42,
+    "line": 48,
     "description": "Pages with more pixels than this are recognised as they are (no copy): bounds the peak memory.",
     "params": [],
     "returns": [],
@@ -26984,7 +27090,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 99,
+    "line": 105,
     "description": "",
     "params": [],
     "returns": [],
@@ -26997,7 +27103,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 107,
+    "line": 113,
     "description": "",
     "params": [],
     "returns": [],
@@ -27010,7 +27116,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 126,
+    "line": 134,
     "description": "",
     "params": [
       {
@@ -27062,6 +27168,12 @@
         "description": "Default removeRulingLinesAsync; the worker passes the synchronous removal, since it has nothing to keep responsive."
       },
       {
+        "name": "options.readOrientation",
+        "type": "function",
+        "optional": false,
+        "description": "Default readImageOrientation (imageOrientation.js): the EXIF orientation of the file, 1 when its pixels are stored upright."
+      },
+      {
         "name": "options.log",
         "type": "PrepareImageLog",
         "optional": true,
@@ -27083,7 +27195,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/ocr/prepareImageCore.js",
-    "line": 75,
+    "line": 81,
     "description": "Free the canvas backing store.",
     "params": [],
     "returns": [],
