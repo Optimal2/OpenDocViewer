@@ -231,7 +231,7 @@ export function isCompareCurtainPrintEnabled(cfg = getRuntimeConfig()) {
  * Resolve how the main toolbar's image controls behave in compare mode (`compare.adjust.toolbarMode`).
  * Supported values:
  * - `mirror`: the controls stay, change the same pane state as the pane panel and show its values
- * - `hide`: the controls are hidden while a pane's adjustment panel is expanded
+ * - `hide`: the controls are hidden while fine tuning (the pages' adjustment panels) is shown
  * Missing or non-matching values (non-strings, `'Hidden'`, `'mirrored'`, …) fall back to `mirror`.
  * Outside compare mode the key has no effect.
  *

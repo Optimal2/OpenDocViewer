@@ -2,23 +2,27 @@
 /**
  * File: src/components/DocumentViewer/CompareTransformControls.jsx
  *
- * Compare toolbar for one compared page: a disclosure button with a short summary, which expands
- * into one panel for everything the page can be adjusted with - its free transform
- * (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js):
+ * Fine-tuning panel for one page: everything the page can be adjusted with - its free transform
+ * (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js). Each kind of
+ * adjustment is a framed group that ends in its own reset (↺), and one reset for all of it follows:
  *
- *   zoom      [−] [ 100,0 ] % [+]              0.1 % steps (Shift: 1 %), Ctrl+wheel on the page: 1 %
- *   move      [✥] X [ 0,0 ] Y [ 0,0 ]          drag the page, or arrow keys on ✥ (1 px, Shift: 10 px)
- *   rotation  [⟲90] [↺] [ 0,0 ] ° [↻] [⟳90]   0.1° steps (Shift: 1°); 90° keeps the fine residual
- *   image     ☀ [ 100 ] %  ◑ [ 100 ] %  ▦ [ 0 ] %  [ ] Invert    1 % steps (Shift: 10 %)
- *   [Reset all (…)] [Reset layout (…)] [Reset image (…)]
+ *   zoom      [−] [ 100,0 ] % [+] [↺]              0.1 % steps (Shift: 1 %), Ctrl+wheel on the page: 1 %
+ *   position  [✥] X [ 0,0 ] Y [ 0,0 ] [↺]          drag the page, or arrow keys on ✥ (1 px, Shift: 10 px)
+ *   rotation  [⟲90] [↺] [ 0,0 ] ° [↻] [⟳90] [↺]   0.1° steps (Shift: 1°); 90° keeps the fine residual
+ *   image     ☀ [ 100 ] %  ◑ [ 100 ] %  ▦ [ 0 ] %  [ ] Invert [↺]    1 % steps (Shift: 10 %)
+ *   [↺ all]
  *
- * Collapsed, the summary reads `100,0 % · 0,0°`; a one-character ◐ badge follows it while any
- * image adjustment is active. The image section needs `imageHandlers`.
+ * The resets are icon buttons named by their tooltip and accessible name, and each is disabled
+ * while there is nothing for it to clear. The image group needs `imageHandlers`.
  *
- * Shown by the ordinary viewer's Fine tuning toggle, or inside overlay/curtain. Numeric fields
- * accept both decimal comma and point; Enter or blur commits, Escape reverts, ArrowUp/ArrowDown
- * step. While the bar is expanded the parent turns drag and Ctrl+wheel on the page into transform
- * changes.
+ * The ordinary viewer shows the panel with its toolbar's Fine tuning toggle and nothing else: the
+ * panel has no switch of its own there. The overlay and curtain views have no such toggle, so they
+ * pass `collapsible`: a disclosure button with a short summary (`100,0 % · 0,0°`, and a
+ * one-character ◐ badge while any image adjustment is active) then hides and shows the controls.
+ *
+ * Numeric fields accept both decimal comma and point; Enter or blur commits, Escape reverts,
+ * ArrowUp/ArrowDown step. While the panel is shown the parent turns drag and Ctrl+wheel on the
+ * page into transform changes.
  *
  * @component
  */
@@ -160,6 +164,38 @@ TransformNumberField.propTypes = {
 };
 
 /**
+ * Icon-only reset: of one group (quiet, last in its frame) or of everything (`all`, marked).
+ *
+ * @param {Object} props
+ * @param {string} props.label Tooltip and accessible name; says what is reset.
+ * @param {boolean} props.disabled Nothing to clear.
+ * @param {boolean=} props.all
+ * @param {function(): void} props.onClick
+ * @returns {React.ReactElement}
+ */
+function ResetButton({ label, disabled, all = false, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`odv-btn icon compare-transform-reset${all ? ' is-all' : ''}`}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span className="material-icons" aria-hidden="true">restart_alt</span>
+    </button>
+  );
+}
+
+ResetButton.propTypes = {
+  label: PropTypes.string.isRequired,
+  disabled: PropTypes.bool.isRequired,
+  all: PropTypes.bool,
+  onClick: PropTypes.func.isRequired,
+};
+
+/**
  * @param {Object} props
  * @param {('primary'|'compare')} props.pane
  * @param {{ scale:number, dx:number, dy:number, rotation:number }} props.transform The page's
@@ -174,13 +210,17 @@ TransformNumberField.propTypes = {
  *   onResetImage: function(string): void,
  *   onResetPane: function(string): void
  * }=} props.imageHandlers The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp.
- * @param {boolean} props.expanded
- * @param {function(boolean): void} props.onExpandedChange
+ * @param {boolean=} props.collapsible The panel has its own disclosure button (overlay and curtain
+ *   views). Without it the controls are always shown and `expanded` is not read.
+ * @param {boolean=} props.expanded With `collapsible`: whether the controls are shown.
+ * @param {function(boolean): void=} props.onExpandedChange With `collapsible`: the disclosure was pressed.
+ * @param {boolean=} props.leaving The panel is being hidden: it plays its leaving animation and is inert.
  * @param {function(Object): void} props.onAction compareTransformReducer action dispatcher.
  * @returns {React.ReactElement}
  */
 const CompareTransformControls = ({
-  pane, transform, imageProperties, imageHandlers, expanded, onExpandedChange, onAction,
+  pane, transform, imageProperties, imageHandlers, collapsible = false, expanded = true, onExpandedChange,
+  leaving = false, onAction,
 }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
@@ -209,7 +249,9 @@ const CompareTransformControls = ({
   const setImage = (handler, value) => imageHandlers?.[handler]?.({ target: { value } }, target);
 
   const resetAllLabel = t('compareTransform.resetAll', { defaultValue: 'Reset all (layout and image)' });
-  const resetLayoutLabel = t('compareTransform.resetLayout', { defaultValue: 'Reset layout (zoom, position, rotation)' });
+  const resetZoomLabel = t('compareTransform.resetZoom', { defaultValue: 'Reset zoom (100 %)' });
+  const resetPositionLabel = t('compareTransform.resetPosition', { defaultValue: 'Reset position (X and Y to 0)' });
+  const resetRotationLabel = t('compareTransform.resetRotation', { defaultValue: 'Reset rotation (0°)' });
   const resetImageLabel = t('compareTransform.resetImage', { defaultValue: 'Reset image (brightness, contrast, color)' });
   const resetAll = () => {
     if (imageHandlers) {
@@ -236,40 +278,45 @@ const CompareTransformControls = ({
     : t('compareTransform.show', { defaultValue: 'Adjust zoom, position, rotation and image for this page' });
 
   if (!isFineTuneEnabled()) return null;
+  const controlsShown = !collapsible || expanded;
   return (
     <div
       className={[
         'compare-transform-bar',
         target === 'compare' ? 'is-compare' : 'is-primary',
-        expanded ? 'is-expanded' : '',
+        controlsShown ? 'is-expanded' : '',
+        leaving ? 'is-leaving' : '',
       ].filter(Boolean).join(' ')}
       role="toolbar"
       aria-label={target === 'compare'
         ? t('compareTransform.toolbarCompare', { defaultValue: 'Fine-tuning, right page' })
         : t('compareTransform.toolbarPrimary', { defaultValue: 'Fine-tuning, left page' })}
+      inert={leaving ? true : undefined}
     >
-      <button
-        type="button"
-        className="odv-btn compare-transform-toggle"
-        aria-expanded={expanded}
-        aria-controls={controlsId}
-        title={toggleLabel}
-        onClick={() => onExpandedChange(!expanded)}
-      >
-        <span className="material-icons" aria-hidden="true">tune</span>
-        <span className="compare-transform-toggle-label">
-          {t('compareTransform.toggle', { defaultValue: 'Fine-tune' })}
-        </span>
-        <span className="compare-transform-summary">{summary}</span>
-        {imageAdjusted ? (
-          <span className="compare-transform-badge" title={imageBadgeLabel}>
-            <span aria-hidden="true">◐</span>
-            <span className="sr-only">{imageBadgeLabel}</span>
+      {collapsible ? (
+        <button
+          type="button"
+          className="odv-btn compare-transform-toggle"
+          aria-expanded={expanded}
+          aria-controls={controlsId}
+          title={toggleLabel}
+          onClick={() => onExpandedChange?.(!expanded)}
+        >
+          <span className="material-icons" aria-hidden="true">tune</span>
+          <span className="compare-transform-toggle-label">
+            {t('compareTransform.toggle', { defaultValue: 'Fine-tune' })}
           </span>
-        ) : null}
-      </button>
+          <span className="compare-transform-summary">{summary}</span>
+          {imageAdjusted ? (
+            <span className="compare-transform-badge" title={imageBadgeLabel}>
+              <span aria-hidden="true">◐</span>
+              <span className="sr-only">{imageBadgeLabel}</span>
+            </span>
+          ) : null}
+        </button>
+      ) : null}
 
-      {expanded ? (
+      {controlsShown ? (
         <div id={controlsId} className="compare-transform-controls">
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.zoomGroup', { defaultValue: 'Zoom' })}>
             <button
@@ -304,6 +351,11 @@ const CompareTransformControls = ({
             >
               <span className="material-icons" aria-hidden="true">add</span>
             </button>
+            <ResetButton
+              label={resetZoomLabel}
+              disabled={transform.scale === 1}
+              onClick={() => set({ scale: 1 })}
+            />
           </span>
 
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.moveGroup', { defaultValue: 'Position' })}>
@@ -342,6 +394,11 @@ const CompareTransformControls = ({
               invalidMessage={invalidMessage}
               onCommit={(dy) => set({ dy })}
               onStep={(delta) => nudge('dy', delta)}
+            />
+            <ResetButton
+              label={resetPositionLabel}
+              disabled={transform.dx === 0 && transform.dy === 0}
+              onClick={() => set({ dx: 0, dy: 0 })}
             />
           </span>
 
@@ -394,105 +451,87 @@ const CompareTransformControls = ({
             >
               <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
             </button>
+            <ResetButton
+              label={resetRotationLabel}
+              disabled={transform.rotation === 0}
+              onClick={() => set({ rotation: 0 })}
+            />
           </span>
 
-          {imageHandlers ? (
-            <span className="compare-transform-group" role="group" aria-label={t('compareTransform.imageGroup', { defaultValue: 'Image' })}>
-              <TransformNumberField
-                className="is-image"
-                icon="brightness_6"
-                value={brightness}
-                decimals={0}
-                language={language}
-                unit="%"
-                step={1}
-                min={0}
-                max={200}
-                label={t('compareTransform.brightnessField', { defaultValue: 'Brightness in percent (100 = unchanged)' })}
-                invalidMessage={invalidMessage}
-                onCommit={(value) => setImage('onBrightnessChange', value)}
-                onStep={(delta) => setImage('onBrightnessChange', brightness + delta)}
-              />
-              <TransformNumberField
-                className="is-image"
-                icon="tonality"
-                value={contrast}
-                decimals={0}
-                language={language}
-                unit="%"
-                step={1}
-                min={0}
-                max={200}
-                label={t('compareTransform.contrastField', { defaultValue: 'Contrast in percent (100 = unchanged)' })}
-                invalidMessage={invalidMessage}
-                onCommit={(value) => setImage('onContrastChange', value)}
-                onStep={(delta) => setImage('onContrastChange', contrast + delta)}
-              />
-              <TransformNumberField
-                className="is-image"
-                icon="filter_b_and_w"
-                value={grayscale}
-                decimals={0}
-                language={language}
-                unit="%"
-                step={1}
-                min={0}
-                max={100}
-                label={t('compareTransform.grayscaleField', { defaultValue: 'Grayscale in percent (0 = in color)' })}
-                invalidMessage={invalidMessage}
-                onCommit={(value) => setImage('onGrayscaleChange', value)}
-                onStep={(delta) => setImage('onGrayscaleChange', grayscale + delta)}
-              />
-              <label className="compare-transform-check">
-                <input
-                  type="checkbox"
-                  checked={invert}
-                  aria-label={t('compareTransform.invert', { defaultValue: 'Invert colors' })}
-                  onChange={(event) => imageHandlers.onInvertChange(event, target)}
+          {/* The last group and the reset of everything wrap together, so that the reset never
+              stands on a row of its own. */}
+          <span className="compare-transform-tail">
+            {imageHandlers ? (
+              <span className="compare-transform-group" role="group" aria-label={t('compareTransform.imageGroup', { defaultValue: 'Image' })}>
+                <TransformNumberField
+                  className="is-image"
+                  icon="brightness_6"
+                  value={brightness}
+                  decimals={0}
+                  language={language}
+                  unit="%"
+                  step={1}
+                  min={0}
+                  max={200}
+                  label={t('compareTransform.brightnessField', { defaultValue: 'Brightness in percent (100 = unchanged)' })}
+                  invalidMessage={invalidMessage}
+                  onCommit={(value) => setImage('onBrightnessChange', value)}
+                  onStep={(delta) => setImage('onBrightnessChange', brightness + delta)}
                 />
-                <span aria-hidden="true">{t('compareTransform.invertShort', { defaultValue: 'Invert' })}</span>
-              </label>
-            </span>
-          ) : null}
+                <TransformNumberField
+                  className="is-image"
+                  icon="tonality"
+                  value={contrast}
+                  decimals={0}
+                  language={language}
+                  unit="%"
+                  step={1}
+                  min={0}
+                  max={200}
+                  label={t('compareTransform.contrastField', { defaultValue: 'Contrast in percent (100 = unchanged)' })}
+                  invalidMessage={invalidMessage}
+                  onCommit={(value) => setImage('onContrastChange', value)}
+                  onStep={(delta) => setImage('onContrastChange', contrast + delta)}
+                />
+                <TransformNumberField
+                  className="is-image"
+                  icon="filter_b_and_w"
+                  value={grayscale}
+                  decimals={0}
+                  language={language}
+                  unit="%"
+                  step={1}
+                  min={0}
+                  max={100}
+                  label={t('compareTransform.grayscaleField', { defaultValue: 'Grayscale in percent (0 = in color)' })}
+                  invalidMessage={invalidMessage}
+                  onCommit={(value) => setImage('onGrayscaleChange', value)}
+                  onStep={(delta) => setImage('onGrayscaleChange', grayscale + delta)}
+                />
+                <label className="compare-transform-check">
+                  <input
+                    type="checkbox"
+                    checked={invert}
+                    aria-label={t('compareTransform.invert', { defaultValue: 'Invert colors' })}
+                    onChange={(event) => imageHandlers.onInvertChange(event, target)}
+                  />
+                  <span aria-hidden="true">{t('compareTransform.invertShort', { defaultValue: 'Invert' })}</span>
+                </label>
+                <ResetButton
+                  label={resetImageLabel}
+                  disabled={!imageAdjusted}
+                  onClick={() => imageHandlers.onResetImage(target)}
+                />
+              </span>
+            ) : null}
 
-          {/* The full reset first, then the two parts it is made of; each label names what it clears. */}
-          <span
-            className="compare-transform-group compare-transform-resets"
-            role="group"
-            aria-label={t('compareTransform.resetGroup', { defaultValue: 'Reset' })}
-          >
-            <button
-              type="button"
-              className="odv-btn compare-transform-reset is-all"
-              aria-label={resetAllLabel}
-              title={resetAllLabel}
+            {/* Outside the frames: everything the groups above hold, in one press. */}
+            <ResetButton
+              all
+              label={resetAllLabel}
               disabled={!layoutAdjusted && !imageAdjusted}
               onClick={resetAll}
-            >
-              {resetAllLabel}
-            </button>
-            <button
-              type="button"
-              className="odv-btn compare-transform-reset"
-              aria-label={resetLayoutLabel}
-              title={resetLayoutLabel}
-              disabled={!layoutAdjusted}
-              onClick={() => onAction({ type: 'reset', target })}
-            >
-              {resetLayoutLabel}
-            </button>
-            {imageHandlers ? (
-              <button
-                type="button"
-                className="odv-btn compare-transform-reset"
-                aria-label={resetImageLabel}
-                title={resetImageLabel}
-                disabled={!imageAdjusted}
-                onClick={() => imageHandlers.onResetImage(target)}
-              >
-                {resetImageLabel}
-              </button>
-            ) : null}
+            />
           </span>
         </div>
       ) : null}
@@ -522,8 +561,10 @@ CompareTransformControls.propTypes = {
     onResetImage: PropTypes.func.isRequired,
     onResetPane: PropTypes.func.isRequired,
   }),
-  expanded: PropTypes.bool.isRequired,
-  onExpandedChange: PropTypes.func.isRequired,
+  collapsible: PropTypes.bool,
+  expanded: PropTypes.bool,
+  onExpandedChange: PropTypes.func,
+  leaving: PropTypes.bool,
   onAction: PropTypes.func.isRequired,
 };
 

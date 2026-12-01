@@ -7,10 +7,11 @@
  *
  *   mirror (default) -> the toolbar's coarse controls stay, write to the pane state the panel shows
  *                       and display the pane's live values.
- *   hide             -> the coarse controls are gone while any shown pane's panel is expanded and
- *                       come back when every panel is collapsed.
+ *   hide             -> the coarse controls are gone while fine tuning is shown and come back
+ *                       when it is hidden.
  *
- * Outside compare mode the key has no effect.
+ * The toolbar's Fine tuning toggle is the one switch: it shows the panel of every displayed page,
+ * and a panel has no disclosure of its own here. Outside compare mode the key has no effect.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -55,7 +56,7 @@ const COARSE = {
 function Viewer({ isComparing, expose }) {
   const [transforms, dispatch] = useReducer(compareTransformReducer, INITIAL_COMPARE_TRANSFORM_STATE);
   const adjustments = usePaneImageAdjustments({ isComparing, dispatchCompareTransform: dispatch });
-  const [panelsExpanded, setPanelsExpanded] = useState({ primary: false, compare: false });
+  const [fineTuneVisible, setFineTuneVisible] = useState(false);
   const pipeline = usePrintPipeline({
     printEnabled: true,
     isDocumentLoading: false,
@@ -93,8 +94,6 @@ function Viewer({ isComparing, expose }) {
     transform: transforms[pane],
     imageProperties: pane === 'compare' ? compareImageProperties : primaryImageProperties,
     imageHandlers: adjustments.compareImageHandlers,
-    expanded: panelsExpanded[pane],
-    onExpandedChange: (expanded) => setPanelsExpanded((current) => ({ ...current, [pane]: expanded })),
     onAction: dispatch,
   });
 
@@ -128,11 +127,12 @@ function Viewer({ isComparing, expose }) {
       handleBrightnessChange: adjustments.handleBrightnessChange,
       handleContrastChange: adjustments.handleContrastChange,
       resetImageProperties: adjustments.resetImageProperties,
-      compareAdjustPanelsExpanded: panelsExpanded,
+      fineTuneVisible,
+      onToggleFineTune: () => setFineTuneVisible((visible) => !visible),
       allPages: [{}, {}],
     })),
-    isComparing ? createElement('div', { className: 'harness-primary' }, panel('primary')) : null,
-    isComparing ? createElement('div', { className: 'harness-compare' }, panel('compare')) : null,
+    fineTuneVisible ? createElement('div', { className: 'harness-primary' }, panel('primary')) : null,
+    fineTuneVisible && isComparing ? createElement('div', { className: 'harness-compare' }, panel('compare')) : null,
   );
 }
 
@@ -156,9 +156,9 @@ async function renderViewer({ isComparing = true } = {}) {
   };
 }
 
-/** @param {HTMLElement} container @param {'primary'|'compare'} pane */
-async function togglePanel(container, pane) {
-  const toggle = /** @type {HTMLButtonElement} */ (container.querySelector(`.harness-${pane} .compare-transform-toggle`));
+/** Presses the toolbar's Fine tuning toggle. @param {HTMLElement} container */
+async function toggleFineTune(container) {
+  const toggle = /** @type {HTMLButtonElement} */ (container.querySelector('.harness-toolbar .fine-tune-toggle'));
   await act(() => { toggle.click(); });
 }
 
@@ -179,10 +179,10 @@ afterEach(() => {
 });
 
 describe('compare.adjust.toolbarMode = mirror (default)', () => {
-  it('keeps the coarse controls while a panel is expanded', async () => {
+  it('keeps the coarse controls while fine tuning is shown', async () => {
     const { container, cleanup } = await renderViewer();
-    await togglePanel(container, 'primary');
-    await togglePanel(container, 'compare');
+    await toggleFineTune(container);
+    expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(2);
     expect(coarsePresence(container)).toEqual(ALL_PRESENT);
     await cleanup();
   });
@@ -212,8 +212,8 @@ describe('compare.adjust.toolbarMode = mirror (default)', () => {
     expect(resetButton().classList.contains('is-active')).toBe(true);
     await act(() => { expose.adjustments.clearImageAdjustments('primary'); });
 
-    // The toolbar writes through the same handler; the expanded panel shows the new value.
-    await togglePanel(container, 'primary');
+    // The toolbar writes through the same handler; the panel shows the new value.
+    await toggleFineTune(container);
     await act(() => { contrastButton().click(); });
     const slider = /** @type {HTMLInputElement} */ (container.querySelector('.toolbar-adjustment-slider'));
     expect(slider.value).toBe('100');
@@ -269,7 +269,7 @@ describe('compare.adjust.toolbarMode = mirror (default)', () => {
   it('treats an invalid configured value as mirror', async () => {
     window.__ODV_CONFIG__ = { compare: { adjust: { toolbarMode: 'Hidden' } } };
     const { container, cleanup } = await renderViewer();
-    await togglePanel(container, 'primary');
+    await toggleFineTune(container);
     expect(coarsePresence(container)).toEqual(ALL_PRESENT);
     await cleanup();
   });
@@ -280,48 +280,42 @@ describe('compare.adjust.toolbarMode = hide', () => {
     window.__ODV_CONFIG__ = { compare: { adjust: { toolbarMode: 'hide' } } };
   });
 
-  it('shows the coarse controls while every panel is collapsed', async () => {
+  it('shows the coarse controls while fine tuning is hidden', async () => {
     const { container, cleanup } = await renderViewer();
+    expect(container.querySelector('.compare-transform-bar')).toBeNull();
     expect(coarsePresence(container)).toEqual(ALL_PRESENT);
     await cleanup();
   });
 
-  it('hides them while the left panel is expanded and restores them when it collapses', async () => {
+  it('hides them while fine tuning is shown and restores them when it is hidden', async () => {
     const { container, cleanup } = await renderViewer();
-    await togglePanel(container, 'primary');
+    await toggleFineTune(container);
     expect(coarsePresence(container)).toEqual(ALL_ABSENT);
     // The PDF-resolution button is not an adjustment and stays.
     const groupIcons = [...container.querySelectorAll('.editing-tools .material-icons')].map((node) => node.textContent);
     expect(groupIcons).toEqual(['high_quality']);
-    await togglePanel(container, 'primary');
+    await toggleFineTune(container);
     expect(coarsePresence(container)).toEqual(ALL_PRESENT);
     await cleanup();
   });
 
-  it('hides them while the right panel is expanded, whichever pane the toolbar targets', async () => {
+  it('the one toggle shows the panel of both pages, and neither panel has a switch of its own', async () => {
     const { container, cleanup } = await renderViewer();
-    await togglePanel(container, 'compare');
-    expect(coarsePresence(container)).toEqual(ALL_ABSENT);
+    await toggleFineTune(container);
+    for (const pane of ['primary', 'compare']) {
+      expect(container.querySelector(`.harness-${pane} .compare-transform-controls`)).not.toBeNull();
+      expect(container.querySelector(`.harness-${pane} .compare-transform-toggle`)).toBeNull();
+    }
+    expect(container.querySelector('.fine-tune-toggle').getAttribute('aria-pressed')).toBe('true');
     await cleanup();
   });
 
-  it('keeps them hidden until the last expanded panel collapses', async () => {
-    const { container, cleanup } = await renderViewer();
-    await togglePanel(container, 'primary');
-    await togglePanel(container, 'compare');
-    expect(coarsePresence(container)).toEqual(ALL_ABSENT);
-    await togglePanel(container, 'primary');
-    expect(coarsePresence(container)).toEqual(ALL_ABSENT);
-    await togglePanel(container, 'compare');
-    expect(coarsePresence(container)).toEqual(ALL_PRESENT);
-    await cleanup();
-  });
-
-  it('has no effect outside compare mode, even with a stale expanded panel state', async () => {
+  it('has no effect outside compare mode, even while fine tuning is still shown', async () => {
     const { container, rerender, cleanup } = await renderViewer();
-    await togglePanel(container, 'primary');
+    await toggleFineTune(container);
     expect(coarsePresence(container)).toEqual(ALL_ABSENT);
     await rerender({ isComparing: false });
+    expect(container.querySelector('.fine-tune-toggle').getAttribute('aria-pressed')).toBe('true');
     expect(coarsePresence(container)).toEqual(ALL_PRESENT);
     // No compare-only value chips outside compare mode either.
     expect(container.querySelector('.toolbar-adjustment-value')).toBeNull();

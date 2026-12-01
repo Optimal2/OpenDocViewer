@@ -22,9 +22,9 @@ async function openCompare(page, session = undefined) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  // Fine tuning shown: both compared pages have their panel.
   await page.locator('.fine-tune-toggle').click();
-  await page.locator('.compare-transform-bar.is-primary .compare-transform-toggle').click();
-  await page.locator('.compare-transform-bar.is-compare .compare-transform-toggle').click();
+  await expect(page.locator('.compare-transform-bar .compare-transform-controls')).toHaveCount(2);
 }
 
 /** @param {import('@playwright/test').Page} page @param {'primary'|'compare'} target */
@@ -43,7 +43,6 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
 
   // Calibrate page B in the compare view first.
   const compareBar = page.locator('.compare-transform-bar.is-compare');
-  await compareBar.locator('.compare-transform-toggle').click();
   await field(compareBar, 'Page zoom in percent').fill('101,5');
   await field(compareBar, 'Page zoom in percent').press('Enter');
   await field(compareBar, 'Rotation in degrees').fill('0.5');
@@ -107,9 +106,6 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.document-pane-frame.is-primary-pane')).toBeVisible();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   const barAfter = page.locator('.compare-transform-bar.is-compare');
-  if (await barAfter.locator('.compare-transform-toggle').getAttribute('aria-expanded') !== 'true') {
-    await barAfter.locator('.compare-transform-toggle').click();
-  }
   await expect(field(barAfter, 'Page zoom in percent')).toHaveValue('101.5');
   await expect(field(barAfter, 'Rotation in degrees')).toHaveValue('0.5');
   await expect(field(barAfter, 'Horizontal offset in pixels')).toHaveValue('202.0');
@@ -139,7 +135,6 @@ test('overlay view: copy calibration writes { version, A, B } as JSON', async ({
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openCompare(page);
   const primaryBar = page.locator('.compare-transform-bar.is-primary');
-  await primaryBar.locator('.compare-transform-toggle').click();
   await field(primaryBar, 'Page zoom in percent').fill('99.9');
   await field(primaryBar, 'Page zoom in percent').press('Enter');
 
@@ -161,13 +156,12 @@ const START_A = { brightness: 120, contrast: 90, grayscale: 30, invert: true };
 const START_B = { brightness: 80, contrast: 130, grayscale: 60, invert: false };
 
 /**
- * Expands both compare-view panels and sets START_A and START_B.
+ * Sets START_A and START_B in the two compare-view panels.
  * @param {import('@playwright/test').Page} page
  */
 async function adjustBothPagesInCompare(page) {
   for (const [pane, values] of [['primary', START_A], ['compare', START_B]]) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    await bar.locator('.compare-transform-toggle').click();
     await setImageAdjustment(bar, values);
     await expect(page.locator(`.document-pane-frame.is-${pane}-pane canvas`)).toHaveCount(1);
   }
@@ -240,9 +234,6 @@ test('overlay view: reset to compare restores the image adjustment of both pages
   await expect(view).toHaveCount(0);
   for (const [pane, values] of [['primary', START_A], ['compare', START_B]]) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    if (await bar.locator('.compare-transform-toggle').getAttribute('aria-expanded') !== 'true') {
-      await bar.locator('.compare-transform-toggle').click();
-    }
     expect(await readImageAdjustment(bar)).toEqual(values);
   }
 });

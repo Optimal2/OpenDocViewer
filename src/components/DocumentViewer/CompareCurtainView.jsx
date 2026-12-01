@@ -354,6 +354,7 @@ const CompareCurtainView = ({
             transform={pane === 'primary' ? transformA : transformB}
             imageProperties={pane === 'primary' ? imagePropertiesA : imagePropertiesB}
             imageHandlers={imageHandlers}
+            collapsible
             expanded={barsExpanded[pane]}
             onExpandedChange={(expanded) => setBarsExpanded((current) => ({ ...current, [pane]: expanded }))}
             onAction={onTransformAction}

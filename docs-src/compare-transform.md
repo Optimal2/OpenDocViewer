@@ -6,12 +6,14 @@ reflects visibility, and the session choice survives entering/leaving compare an
 The button uses the toolbar's square icon-button layout in both densities; its accessible name and
 state-specific tooltip remain localized.
 Hiding controls disables fine drag and Ctrl/Cmd-wheel editing without changing any geometry or
-image adjustment. Per-page disclosure buttons can additionally collapse individual panels.
+image adjustment. The toolbar button is the only switch in the ordinary viewer: a panel has no
+disclosure of its own there, so there is never a second button to press before the controls show.
 
 `fineTune.enabled` is the independent master capability (strict boolean, default `true`). When
 false, controls, fine gestures, overlay, curtain and their print surfaces are unavailable. Ordinary
 viewing, simple comparison and printing remain available. Overlay and curtain always open with
-both reusable fine-tuning panels expanded, regardless of ordinary viewer visibility.
+both reusable fine-tuning panels expanded, regardless of ordinary viewer visibility. Those two
+views have no toolbar toggle, so there each panel keeps a disclosure button of its own.
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
 semi-transparent overlay or with a draggable "curtain" border — the two pages must first be aligned.
@@ -110,9 +112,14 @@ one used before grayscale and invert existed, so neutral pages draw the same pix
 ### The panel
 
 `CompareTransformControls.jsx` renders one panel above each displayed page when fine tuning is
-visible. The toolbar toggle opens the panels expanded. Each disclosure can collapse to a summary
-(`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted. Expanded,
-it holds everything the page can be adjusted with:
+visible. In the ordinary viewer (one page or two side by side) the toolbar toggle alone shows and
+hides the panels, and both pages' panels follow it together. The overlay and curtain views pass
+`collapsible`: there each panel has a disclosure button that collapses it to a summary
+(`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted.
+
+The panel holds everything the page can be adjusted with, in four groups. Each group has a
+hairline frame of its own (the frame adds nothing to the height of a row of controls) and ends
+with its own reset:
 
 - Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %), Ctrl+wheel over the page
   (1 % per notch).
@@ -124,15 +131,25 @@ it holds everything the page can be adjusted with:
   residual.
 - Image: brightness and contrast in percent (0–200, 100 = unchanged), grayscale in percent
   (0–100, 0 = in colour), and an Invert checkbox. Steps 1 %, Shift 10 %.
-- Three labelled resets:
-  - **Reset all (layout and image)** / *Återställ allt (läge och bild)* — `resetPane`: identity
-    transform (zoom 100 %, no offset, rotation 0 including the quarter turn) and neutral image.
-  - **Reset layout (zoom, position, rotation)** / *Återställ läge (zoom, position, rotation)* —
-    the transform only; brightness, contrast, grayscale and invert stay.
-  - **Reset image (brightness, contrast, color)** / *Återställ bild (ljus, kontrast, färg)* —
-    the image only; zoom, position and rotation stay.
+- Resets, all of them icon buttons (`restart_alt`) named by their tooltip and accessible name:
+  - Last in each group, the reset of that group and nothing else: **Reset zoom (100 %)**,
+    **Reset position (X and Y to 0)**, **Reset rotation (0°)** (the whole rotation, quarter turns
+    included) and **Reset image (brightness, contrast, color)**. The three layout resets are
+    `set` actions on the transform; the image reset is `onResetImage`.
+  - After the groups and outside their frames, **Reset all (layout and image)** / *Återställ
+    allt (läge och bild)* — `resetPane`: identity transform (zoom 100 %, no offset, rotation 0
+    including the quarter turn) and neutral image. It shares a non-breaking wrapper with the
+    last group, so it never wraps onto a row of its own.
 
   Each reset is disabled while there is nothing for it to clear.
+
+Showing and hiding the panel is eased: the controls fade and slide in over 140 ms and out over
+110 ms (`hooks/usePresence.js` keeps the hidden panel mounted, inert, for that long). The page
+below takes its new height at once in both directions: a leaving panel is taken out of the flow
+and fades out over the page's top edge. The fine gestures follow the toggle without the delay.
+With `prefers-reduced-motion: reduce` nothing is animated and nothing lingers. In the overlay and
+curtain views the controls ease in the same way when a panel's disclosure expands them; they
+collapse at once.
 
 ### The main toolbar
 
@@ -155,9 +172,9 @@ pane (and Shift), as before.
   target page's live values — a value chip on brightness and contrast when they are off 100 %, and
   the reset marked `is-active` while there is anything to reset, including grayscale and invert,
   which have no toolbar control of their own.
-- `'hide'`: the controls are hidden while ANY shown page's panel is expanded and come back when
-  every panel is collapsed. Outside compare mode the key has no effect, and the overlay and curtain
-  views only ever have the panel.
+- `'hide'`: the controls are hidden while fine tuning is shown (the toolbar toggle is pressed) and
+  come back when it is hidden. Outside compare mode the key has no effect, and the overlay and
+  curtain views only ever have the panel.
 
 ### Where the adjustment travels
 
@@ -175,9 +192,9 @@ pane (and Shift), as before.
 
 Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on Enter or blur,
 revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control carries
-`data-odv-shortcuts="off"` so the viewer's arrow-key navigation does not also fire. While a bar is
-expanded, drag and Ctrl+wheel over that page change the transform instead of scrolling or changing
-the shared zoom. During a drag the stage style is updated directly and the offset is committed to the
+`data-odv-shortcuts="off"` so the viewer's arrow-key navigation does not also fire. While fine
+tuning is shown, drag and Ctrl+wheel over a page change that page's transform instead of scrolling
+or changing the shared zoom. During a drag the stage style is updated directly and the offset is committed to the
 context on release, so a drag does not re-render the viewer for every pointer move.
 
 ## Overlay view

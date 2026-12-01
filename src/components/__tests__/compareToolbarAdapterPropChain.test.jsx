@@ -151,7 +151,6 @@ function Viewer({ activePane, expose }) {
     nextPageDisabled: false,
     firstPageDisabled: true,
     lastPageDisabled: false,
-    compareAdjustPanelsExpanded: { primary: false, compare: false },
   });
 }
 

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 // File: src/components/__tests__/compareTransformControls.test.jsx
 /**
- * Compare-view fine-tuning bar (CompareTransformControls): disclosure, fine buttons with Shift,
- * locale-aware numeric fields (decimal comma and point, Enter/Escape/ArrowUp), and the arrow-key
- * pan control that the global viewer shortcuts must leave alone.
+ * Fine-tuning panel (CompareTransformControls): always shown in the ordinary viewer, with a
+ * disclosure only where a view asks for one (`collapsible`); fine buttons with Shift,
+ * locale-aware numeric fields (decimal comma and point, Enter/Escape/ArrowUp), the arrow-key
+ * pan control that the global viewer shortcuts must leave alone, and one icon reset per group
+ * plus one for everything.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -22,6 +24,14 @@ vi.mock('react-i18next', () => ({
 }));
 
 const IDENTITY = { scale: 1, dx: 0, dy: 0, rotation: 0 };
+/** The reset of each group, by the group's accessible name, and the reset of everything. */
+const GROUP_RESETS = {
+  Zoom: 'Reset zoom (100 %)',
+  Position: 'Reset position (X and Y to 0)',
+  Rotation: 'Reset rotation (0°)',
+  Image: 'Reset image (brightness, contrast, color)',
+};
+const RESET_ALL = 'Reset all (layout and image)';
 const NEUTRAL_IMAGE = { rotation: 0, brightness: 100, contrast: 100, grayscale: 0, invert: false };
 
 function makeImageHandlers() {
@@ -80,8 +90,34 @@ describe('CompareTransformControls', () => {
     i18nState.language = 'sv';
   });
 
-  it('collapsed: one disclosure button with a summary; it asks to expand', async () => {
+  it('without `collapsible` there is no disclosure: the controls are shown whatever `expanded` says', async () => {
+    for (const expanded of [true, false, undefined]) {
+      const { container, cleanup } = await renderBar({ expanded, onExpandedChange: undefined });
+      expect(container.querySelector('.compare-transform-toggle')).toBe(null);
+      expect(container.querySelector('.compare-transform-summary')).toBe(null);
+      expect(container.querySelector('.compare-transform-controls')).not.toBe(null);
+      expect(container.querySelector('[role="toolbar"]').classList.contains('is-expanded')).toBe(true);
+      await cleanup();
+    }
+  });
+
+  it('leaving: the panel is marked for its leaving animation and is inert', async () => {
+    const shown = await renderBar();
+    const shownBar = shown.container.querySelector('.compare-transform-bar');
+    expect(shownBar.classList.contains('is-leaving')).toBe(false);
+    expect(shownBar.hasAttribute('inert')).toBe(false);
+    await shown.cleanup();
+
+    const leaving = await renderBar({ leaving: true });
+    const leavingBar = leaving.container.querySelector('.compare-transform-bar');
+    expect(leavingBar.classList.contains('is-leaving')).toBe(true);
+    expect(leavingBar.hasAttribute('inert')).toBe(true);
+    await leaving.cleanup();
+  });
+
+  it('collapsible and collapsed: one disclosure button with a summary; it asks to expand', async () => {
     const { container, onExpandedChange, cleanup } = await renderBar({
+      collapsible: true,
       expanded: false,
       transform: { scale: 1.255, dx: 0, dy: 0, rotation: 359.9 },
     });
@@ -92,6 +128,17 @@ describe('CompareTransformControls', () => {
     expect(container.querySelector('[role="toolbar"]').getAttribute('aria-label')).toBe('Fine-tuning, right page');
     await act(() => toggle.click());
     expect(onExpandedChange).toHaveBeenCalledWith(true);
+    await cleanup();
+  });
+
+  it('collapsible and expanded: the disclosure stays, says so, and asks to collapse', async () => {
+    const { container, onExpandedChange, cleanup } = await renderBar({ collapsible: true, expanded: true });
+    const toggle = container.querySelector('.compare-transform-toggle');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const controls = container.querySelector('.compare-transform-controls');
+    expect(toggle.getAttribute('aria-controls')).toBe(controls.id);
+    await act(() => toggle.click());
+    expect(onExpandedChange).toHaveBeenCalledWith(false);
     await cleanup();
   });
 
@@ -111,9 +158,9 @@ describe('CompareTransformControls', () => {
       { type: 'nudge', target: 'compare', field: 'rotation', delta: -1 },
     ]);
     // At identity with neutral image values every reset is disabled: nothing to clear.
-    expect(byLabel(container, 'Reset all (layout and image)').disabled).toBe(true);
-    expect(byLabel(container, 'Reset layout (zoom, position, rotation)').disabled).toBe(true);
-    expect(byLabel(container, 'Reset image (brightness, contrast, color)').disabled).toBe(true);
+    for (const label of [...Object.values(GROUP_RESETS), RESET_ALL]) {
+      expect(byLabel(container, label).disabled, label).toBe(true);
+    }
     await cleanup();
   });
 
@@ -202,12 +249,12 @@ describe('CompareTransformControls', () => {
   });
 
   it('collapsed: a one-character badge marks an active image adjustment; the summary text stays short', async () => {
-    const neutral = await renderBar({ expanded: false, transform: { scale: 1, dx: 0, dy: 0, rotation: 94.6 } });
+    const neutral = await renderBar({ collapsible: true, expanded: false, transform: { scale: 1, dx: 0, dy: 0, rotation: 94.6 } });
     expect(neutral.container.querySelector('.compare-transform-summary').textContent).toBe('100,0 % · 94,6°');
     expect(neutral.container.querySelector('.compare-transform-badge')).toBe(null);
     await neutral.cleanup();
 
-    const adjusted = await renderBar({ expanded: false, imageProperties: { ...NEUTRAL_IMAGE, invert: true } });
+    const adjusted = await renderBar({ collapsible: true, expanded: false, imageProperties: { ...NEUTRAL_IMAGE, invert: true } });
     expect(adjusted.container.querySelector('.compare-transform-summary').textContent).toBe('100,0 % · 0,0°');
     const badge = adjusted.container.querySelector('.compare-transform-badge');
     expect(badge.getAttribute('title')).toBe('Image adjusted (brightness, contrast or color)');
@@ -283,38 +330,85 @@ describe('CompareTransformControls', () => {
     await cleanup();
   });
 
-  it('three labelled resets: all (layout and image), layout only, image only', async () => {
-    const { container, onAction, imageHandlers, cleanup } = await renderBar({
+  it('every group is framed as a group and ends with its own icon reset; the reset of everything follows the groups', async () => {
+    const { container, cleanup } = await renderBar({
       transform: { scale: 1.2, dx: 3, dy: 0, rotation: 94.6 },
       imageProperties: { ...NEUTRAL_IMAGE, grayscale: 50 },
     });
-    const group = container.querySelector('.compare-transform-resets');
-    expect(group.getAttribute('role')).toBe('group');
-    expect([...group.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
-      'Reset all (layout and image)',
-      'Reset layout (zoom, position, rotation)',
-      'Reset image (brightness, contrast, color)',
+    const controls = container.querySelector('.compare-transform-controls');
+    const groups = [...controls.querySelectorAll('.compare-transform-group')];
+    expect(groups.map((group) => [group.getAttribute('role'), group.getAttribute('aria-label')])).toEqual([
+      ['group', 'Zoom'], ['group', 'Position'], ['group', 'Rotation'], ['group', 'Image'],
     ]);
-    await act(() => byLabel(container, 'Reset layout (zoom, position, rotation)').click());
-    expect(onAction).toHaveBeenLastCalledWith({ type: 'reset', target: 'compare' });
-    expect(imageHandlers.onResetImage).not.toHaveBeenCalled();
-
-    await act(() => byLabel(container, 'Reset image (brightness, contrast, color)').click());
-    expect(imageHandlers.onResetImage).toHaveBeenCalledWith('compare');
-    expect(onAction).toHaveBeenCalledTimes(1);
-
-    await act(() => byLabel(container, 'Reset all (layout and image)').click());
-    expect(imageHandlers.onResetPane).toHaveBeenCalledWith('compare');
-    // No fourth, icon-only reset survives.
-    expect(container.querySelectorAll('button[aria-label*="Reset"]').length).toBe(3);
+    for (const group of groups) {
+      const reset = group.lastElementChild;
+      expect(reset.matches('button.compare-transform-reset:not(.is-all)')).toBe(true);
+      expect(reset.getAttribute('aria-label')).toBe(GROUP_RESETS[group.getAttribute('aria-label')]);
+      // An icon, named by its tooltip and accessible name: no label text is drawn.
+      expect(reset.getAttribute('title')).toBe(reset.getAttribute('aria-label'));
+      expect(reset.textContent).toBe('restart_alt');
+      expect(reset.querySelector('.material-icons').getAttribute('aria-hidden')).toBe('true');
+      expect(group.querySelectorAll('.compare-transform-reset')).toHaveLength(1);
+    }
+    // The last group and the reset of everything share one tail, so that they wrap together.
+    const tail = controls.lastElementChild;
+    expect(tail.matches('.compare-transform-tail')).toBe(true);
+    expect(tail.firstElementChild).toBe(groups[3]);
+    const all = tail.lastElementChild;
+    expect(all.matches('button.compare-transform-reset.is-all')).toBe(true);
+    expect(all.getAttribute('aria-label')).toBe(RESET_ALL);
+    expect(all.closest('.compare-transform-group')).toBe(null);
+    expect(container.querySelectorAll('button[aria-label*="Reset"]')).toHaveLength(5);
     await cleanup();
   });
 
-  it('only one part active: the matching partial reset and the full reset are enabled', async () => {
-    const { container, cleanup } = await renderBar({ imageProperties: { ...NEUTRAL_IMAGE, brightness: 110 } });
-    expect(byLabel(container, 'Reset all (layout and image)').disabled).toBe(false);
-    expect(byLabel(container, 'Reset layout (zoom, position, rotation)').disabled).toBe(true);
-    expect(byLabel(container, 'Reset image (brightness, contrast, color)').disabled).toBe(false);
+  it('each reset clears its own group and nothing else', async () => {
+    const { container, onAction, imageHandlers, cleanup } = await renderBar({
+      transform: { scale: 1.2, dx: 3, dy: -4, rotation: 94.6 },
+      imageProperties: { ...NEUTRAL_IMAGE, grayscale: 50 },
+    });
+    await act(() => byLabel(container, GROUP_RESETS.Zoom).click());
+    await act(() => byLabel(container, GROUP_RESETS.Position).click());
+    await act(() => byLabel(container, GROUP_RESETS.Rotation).click());
+    expect(onAction.mock.calls.map(([action]) => action)).toEqual([
+      { type: 'set', target: 'compare', transform: { scale: 1 } },
+      { type: 'set', target: 'compare', transform: { dx: 0, dy: 0 } },
+      { type: 'set', target: 'compare', transform: { rotation: 0 } },
+    ]);
+    expect(imageHandlers.onResetImage).not.toHaveBeenCalled();
+
+    await act(() => byLabel(container, GROUP_RESETS.Image).click());
+    expect(imageHandlers.onResetImage).toHaveBeenCalledWith('compare');
+    expect(onAction).toHaveBeenCalledTimes(3);
+    expect(imageHandlers.onResetPane).not.toHaveBeenCalled();
+
+    await act(() => byLabel(container, RESET_ALL).click());
+    expect(imageHandlers.onResetPane).toHaveBeenCalledWith('compare');
+    expect(onAction).toHaveBeenCalledTimes(3);
+    await cleanup();
+  });
+
+  it('without image handlers the reset of everything resets the layout', async () => {
+    const { container, onAction, cleanup } = await renderBar({ imageHandlers: undefined, transform: { ...IDENTITY, dx: 2 } });
+    expect(container.querySelector('[role="group"][aria-label="Image"]')).toBe(null);
+    await act(() => byLabel(container, RESET_ALL).click());
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'reset', target: 'compare' });
+    await cleanup();
+  });
+
+  it.each([
+    ['zoom', { transform: { ...IDENTITY, scale: 1.001 } }, 'Zoom'],
+    ['horizontal offset', { transform: { ...IDENTITY, dx: 0.5 } }, 'Position'],
+    ['vertical offset', { transform: { ...IDENTITY, dy: -1 } }, 'Position'],
+    ['rotation', { transform: { ...IDENTITY, rotation: 90 } }, 'Rotation'],
+    ['brightness', { imageProperties: { ...NEUTRAL_IMAGE, brightness: 110 } }, 'Image'],
+    ['invert', { imageProperties: { ...NEUTRAL_IMAGE, invert: true } }, 'Image'],
+  ])('only %s changed: the reset of its group and the reset of everything are enabled, the others are not', async (_name, props, group) => {
+    const { container, cleanup } = await renderBar(props);
+    for (const [name, label] of Object.entries(GROUP_RESETS)) {
+      expect(byLabel(container, label).disabled, label).toBe(name !== group);
+    }
+    expect(byLabel(container, RESET_ALL).disabled).toBe(false);
     await cleanup();
   });
 

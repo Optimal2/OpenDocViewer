@@ -1,13 +1,14 @@
 // File: tests/ui/compare-transform.spec.mjs
 /**
- * Compare-view free transform (utils/compareTransform.js, docs-src/compare-transform.md): each
- * compared page gets one adjustment panel (only in compare mode) whose numeric fields, fine
- * buttons, 90° quick buttons, arrow-key pan control, page drag and Ctrl+wheel write one transform
- * per page, and whose image fields write the page's image adjustment. The renderer applies the
- * transform as a CSS transform on the page stage. The main toolbar's reset and the panel's full
- * reset are measured to end in the same state, and both compare.adjust.toolbarMode values are
- * covered. The last test measures frame times for panning and rotating a 300 dpi A4 raster with
- * that same CSS path and logs the numbers; keep it last.
+ * Compare-view free transform (utils/compareTransform.js, docs-src/compare-transform.md): the
+ * toolbar's Fine tuning toggle gives each compared page one adjustment panel whose numeric fields,
+ * fine buttons, 90° quick buttons, arrow-key pan control, page drag and Ctrl+wheel write one
+ * transform per page, and whose image fields write the page's image adjustment. The renderer
+ * applies the transform as a CSS transform on the page stage. Each group of the panel has its own
+ * reset; the main toolbar's reset and the panel's full reset are measured to end in the same
+ * state, and both compare.adjust.toolbarMode values are covered. The last test measures frame
+ * times for panning and rotating a 300 dpi A4 raster with that same CSS path and logs the
+ * numbers; keep it last.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
@@ -36,10 +37,9 @@ async function openCompare(page, { query = '', siteConfig = null, showToRight = 
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: showToRight }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  // The one switch: it shows the panel of both pages.
   await page.locator('.fine-tune-toggle').click();
-  // These established tests exercise the per-pane disclosures from their collapsed state.
-  await page.locator('.compare-transform-bar.is-primary .compare-transform-toggle').click();
-  await page.locator('.compare-transform-bar.is-compare .compare-transform-toggle').click();
+  await expect(page.locator('.compare-transform-bar .compare-transform-controls')).toHaveCount(2);
 }
 
 /** @param {import('@playwright/test').Page} page @param {'primary'|'compare'} pane */
@@ -52,10 +52,8 @@ test('fine-tuning bar: numeric fields, fine buttons and arrow keys write the pag
   await openCompare(page);
   const bar = page.locator('.compare-transform-bar.is-compare');
   await expect(page.locator('.compare-transform-bar')).toHaveCount(2);
-  const toggle = bar.locator('.compare-transform-toggle');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  // No switch of its own: the toolbar toggle is the only one.
+  await expect(page.locator('.compare-transform-toggle')).toHaveCount(0);
 
   // Rotation 0.5 degrees typed with a decimal comma, committed with Enter.
   const rotation = bar.getByRole('spinbutton', { name: 'Rotation in degrees' });
@@ -94,15 +92,19 @@ test('fine-tuning bar: numeric fields, fine buttons and arrow keys write the pag
   // The left page is untouched.
   expect(await stageTransform(page, 'primary')).toBe('');
 
-  // The layout part of the reset: zoom, position and rotation (the image adjustments are a separate part).
-  await bar.getByRole('button', { name: 'Reset layout (zoom, position, rotation)' }).click();
+  // Each group's own reset clears that group and leaves the others.
+  await bar.getByRole('button', { name: 'Reset rotation (0°)', exact: true }).click();
+  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1.015) translate(1px, 10px) rotate(0deg)');
+  await bar.getByRole('button', { name: 'Reset position (X and Y to 0)', exact: true }).click();
+  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0deg)');
+  await expect(zoom).toHaveValue('101.5');
+  await bar.getByRole('button', { name: 'Reset zoom (100 %)', exact: true }).click();
   await expect.poll(() => stageTransform(page, 'compare')).toBe('');
 });
 
 test('fine-tuning mode: dragging the page pans it and Ctrl+wheel zooms only that page', async ({ page }) => {
   await openCompare(page);
   const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.locator('.compare-transform-toggle').click();
   const frame = page.locator('.document-pane-frame.is-compare-pane');
   await expect(frame).toHaveClass(/is-transform-active/);
 
@@ -126,21 +128,20 @@ test('fine-tuning mode: dragging the page pans it and Ctrl+wheel zooms only that
   await expect(bar.getByRole('spinbutton', { name: 'Page zoom in percent' })).toHaveValue('101.0');
   expect(await primaryStage.evaluate((node) => node.getBoundingClientRect().width)).toBe(primaryWidthBefore);
 
-  // Collapsing the bar returns drag to normal scrolling.
-  await bar.locator('.compare-transform-toggle').click();
+  // Hiding fine tuning returns drag to normal scrolling, on both pages.
+  await page.locator('.fine-tune-toggle').click();
   await expect(frame).not.toHaveClass(/is-transform-active/);
+  await expect(page.locator('.document-pane-frame.is-primary-pane')).not.toHaveClass(/is-transform-active/);
 });
 
 test('the 90 degree preset and the pane zoom preset write the same transform', async ({ page }) => {
   await openCompare(page);
   const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.locator('.compare-transform-toggle').click();
   const zoom = bar.getByRole('spinbutton', { name: 'Page zoom in percent' });
   const frame = page.locator('.document-pane-frame.is-compare-pane');
   await frame.locator('.odv-pane-selector').hover();
   await frame.getByRole('button', { name: 'Increase pane zoom' }).click();
   await expect(zoom).toHaveValue('110.0');
-  await expect(bar.locator('.compare-transform-summary')).toHaveText('110.0 % · 0.0°');
 
   // Ctrl+ArrowRight rotates the active (right) pane by a quarter turn: the canvas draws the 90°,
   // a fine step on top only adds a CSS residual, and the next quarter turn keeps that residual.
@@ -161,7 +162,6 @@ test('the 90 degree preset and the pane zoom preset write the same transform', a
 test('the panel 90° quick button keeps the fine rotation: 4,6° + 90° reads 94,6 (Swedish)', async ({ page }) => {
   await openCompare(page, { query: 'lng=sv', showToRight: /visa till höger/i });
   const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.locator('.compare-transform-toggle').click();
   const rotation = bar.getByRole('spinbutton', { name: 'Rotation i grader' });
   await rotation.fill('4,6');
   await rotation.press('Enter');
@@ -170,7 +170,6 @@ test('the panel 90° quick button keeps the fine rotation: 4,6° + 90° reads 94
   // The clockwise quick button sits right of the field and adds a quarter turn on top of the fine part.
   await bar.getByRole('button', { name: 'Rotera höger 90°' }).click();
   await expect(rotation).toHaveValue('94,6');
-  await expect(bar.locator('.compare-transform-summary')).toHaveText('100,0 % · 94,6°');
   // The canvas draws the quarter turn; the CSS keeps only the 4.6° residual.
   await expect(page.locator('.document-pane-frame.is-compare-pane canvas')).toHaveCount(1);
   await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(4.6deg)');
@@ -183,10 +182,10 @@ test('the panel 90° quick button keeps the fine rotation: 4,6° + 90° reads 94
 /**
  * Everything a user can observe of the right (compared) page's adjustment: the stage CSS
  * transform, which surface draws the page (canvas = an adjustment or quarter turn is active, plain
- * img = the neutral fast path), every numeric field of the panel, the invert checkbox, the summary,
- * the ◐ badge, the enabled state of the three resets, and the toolbar's mirrored state (value
- * chips, is-active). The left page (kept adjusted on purpose, panel expanded) is captured too, so
- * a reset that reaches the wrong page, or both pages, shows up as well.
+ * img = the neutral fast path), every numeric field of the panel, the invert checkbox, the
+ * enabled state of the five resets, and the toolbar's mirrored state (value chips, is-active).
+ * The left page (kept adjusted on purpose) is captured too, so a reset that reaches the wrong
+ * page, or both pages, shows up as well.
  *
  * @param {import('@playwright/test').Page} page
  * @returns {Promise<Object>}
@@ -207,11 +206,11 @@ async function captureCompareAdjustment(page) {
     canvasCount: await page.locator('.document-pane-frame.is-compare-pane canvas').count(),
     fields,
     invert: await bar.getByRole('checkbox', { name: 'Invert colors' }).isChecked(),
-    summary: await bar.locator('.compare-transform-summary').textContent(),
-    badgeCount: await bar.locator('.compare-transform-badge').count(),
     resetsEnabled: {
       all: await bar.getByRole('button', { name: 'Reset all (layout and image)' }).isEnabled(),
-      layout: await bar.getByRole('button', { name: 'Reset layout (zoom, position, rotation)' }).isEnabled(),
+      zoom: await bar.getByRole('button', { name: 'Reset zoom (100 %)' }).isEnabled(),
+      position: await bar.getByRole('button', { name: 'Reset position (X and Y to 0)' }).isEnabled(),
+      rotation: await bar.getByRole('button', { name: 'Reset rotation (0°)' }).isEnabled(),
       image: await bar.getByRole('button', { name: 'Reset image (brightness, contrast, color)' }).isEnabled(),
     },
     toolbar: {
@@ -282,13 +281,11 @@ async function buildCompareAdjustment(page) {
 test('the toolbar reset and the panel full reset reach the same end state (both measured)', async ({ page }) => {
   await openCompare(page);
   const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.locator('.compare-transform-toggle').click();
   // "Show to right" makes the right page the active pane, so the toolbar edits that page.
   await expect(page.locator('.toolbar .editing-tools')).toHaveClass(/editing-target-compare/);
 
   // The left page stays adjusted throughout; neither reset may touch it.
   const leftBar = page.locator('.compare-transform-bar.is-primary');
-  await leftBar.locator('.compare-transform-toggle').click();
   await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).fill('98');
   await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).press('Enter');
   await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness }).fill('115');
@@ -312,9 +309,7 @@ test('the toolbar reset and the panel full reset reach the same end state (both 
     canvasCount: 1,
     fields: { zoom: '103.5', dx: '12.0', dy: '-7.0', rotation: '92.3', brightness: '130', contrast: '80', grayscale: '40' },
     invert: true,
-    summary: '103.5 % · 92.3°',
-    badgeCount: 1,
-    resetsEnabled: { all: true, layout: true, image: true },
+    resetsEnabled: { all: true, zoom: true, position: true, rotation: true, image: true },
     toolbar: { brightnessActive: true, contrastActive: true, valueChips: 2, resetActive: true },
     leftPage,
   });
@@ -327,9 +322,7 @@ test('the toolbar reset and the panel full reset reach the same end state (both 
     canvasCount: 0,
     fields: { zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '0.0', brightness: '100', contrast: '100', grayscale: '0' },
     invert: false,
-    summary: '100.0 % · 0.0°',
-    badgeCount: 0,
-    resetsEnabled: { all: false, layout: false, image: false },
+    resetsEnabled: { all: false, zoom: false, position: false, rotation: false, image: false },
     toolbar: { brightnessActive: false, contrastActive: false, valueChips: 0, resetActive: false },
     leftPage,
   });
@@ -338,11 +331,10 @@ test('the toolbar reset and the panel full reset reach the same end state (both 
 test("toolbarMode 'mirror' (default): the toolbar keeps its controls and shows the panel's values", async ({ page }) => {
   await openCompare(page);
   const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.locator('.compare-transform-toggle').click();
   const tools = page.locator('.toolbar .editing-tools');
   const brightnessButton = tools.getByRole('button', { name: 'Adjust brightness' });
   const resetButton = tools.locator('.toolbar-reset-adjustments');
-  // Panel expanded, controls still there.
+  // Fine tuning shown, controls still there.
   await expect(brightnessButton).toBeVisible();
   await expect(tools.getByRole('button', { name: 'Adjust contrast' })).toBeVisible();
   await expect(tools.getByRole('button', { name: 'Rotate right 90°' })).toBeVisible();
@@ -367,7 +359,7 @@ test("toolbarMode 'mirror' (default): the toolbar keeps its controls and shows t
   await expect(resetButton).toHaveClass(/is-active/);
 });
 
-test("toolbarMode 'hide': the toolbar controls give way while any panel is expanded", async ({ page }) => {
+test("toolbarMode 'hide': the toolbar controls give way while fine tuning is shown", async ({ page }) => {
   await openCompare(page, { siteConfig: { compare: { adjust: { toolbarMode: 'hide' } } } });
   const tools = page.locator('.toolbar .editing-tools');
   const coarse = [
@@ -381,27 +373,23 @@ test("toolbarMode 'hide': the toolbar controls give way while any panel is expan
   const expectCoarse = async (count) => {
     for (const control of coarse) await expect(control).toHaveCount(count);
   };
-  // Every panel collapsed: the controls are there.
+  const fineTune = page.locator('.fine-tune-toggle');
+  // openCompare showed fine tuning: both pages have their panel, so the controls are gone.
+  await expect(fineTune).toHaveAttribute('aria-pressed', 'true');
+  await expectCoarse(0);
+  // Fine tuning hidden: the controls are there.
+  await fineTune.click();
+  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   await expectCoarse(1);
+  // Shown again: gone again.
+  await fineTune.click();
+  await expectCoarse(0);
 
-  const primaryToggle = page.locator('.compare-transform-bar.is-primary .compare-transform-toggle');
-  const compareToggle = page.locator('.compare-transform-bar.is-compare .compare-transform-toggle');
-  await compareToggle.click();
-  await expectCoarse(0);
-  await primaryToggle.click();
-  await expectCoarse(0);
-  // One panel still expanded: still hidden.
-  await compareToggle.click();
-  await expectCoarse(0);
-  // Every panel collapsed again: back.
-  await primaryToggle.click();
-  await expectCoarse(1);
-
-  // Outside compare mode the key has no effect.
-  await primaryToggle.click();
-  await expectCoarse(0);
+  // Outside compare mode the key has no effect, also while fine tuning stays shown.
   await page.locator('.compare-button').click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toHaveCount(0);
+  await expect(fineTune).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.compare-transform-bar')).toHaveCount(1);
   await expectCoarse(1);
 });
 
@@ -421,7 +409,6 @@ test('dragging an adjusted page moves the stage without redrawing either page ca
   // Both pages adjusted, so both are drawn on a canvas.
   for (const pane of ['primary', 'compare']) {
     const paneBar = page.locator(`.compare-transform-bar.is-${pane}`);
-    await paneBar.locator('.compare-transform-toggle').click();
     const brightness = paneBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness });
     await brightness.fill('120');
     await brightness.press('Enter');

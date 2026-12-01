@@ -21,9 +21,9 @@ async function openCompare(page, session = undefined) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  // Fine tuning shown: both compared pages have their panel.
   await page.locator('.fine-tune-toggle').click();
-  await page.locator('.compare-transform-bar.is-primary .compare-transform-toggle').click();
-  await page.locator('.compare-transform-bar.is-compare .compare-transform-toggle').click();
+  await expect(page.locator('.compare-transform-bar .compare-transform-controls')).toHaveCount(2);
 }
 
 /** @param {import('@playwright/test').Page} page */
@@ -121,7 +121,6 @@ test('curtain view: both pages show the same colour as side by side after calibr
   const side = {};
   for (const pane of /** @type {const} */ (['primary', 'compare'])) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    await bar.locator('.compare-transform-toggle').click();
     await setImageAdjustment(bar, adjustments[pane]);
     await expect(page.locator(`.document-pane-frame.is-${pane}-pane canvas`)).toHaveCount(1);
   }

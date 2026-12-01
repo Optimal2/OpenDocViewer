@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 17. Line count: 7794. JSDoc symbol count: 158.
+File count: 17. Line count: 7796. JSDoc symbol count: 160.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -46,7 +46,7 @@ Symbols:
 
 ## src/components/DocumentViewer/CompareTransformControls.jsx
 
-Compare toolbar for one compared page: a disclosure button with a short summary, which expands into one panel for everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image ad
+Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
 
 Exports: `CompareTransformControls`
 
@@ -56,6 +56,7 @@ Symbols:
 
 - `toSignedRotation` (function) - Rotation shown signed in \(\-180, 180\] so a small counter\-clockwise tilt reads as −0,1 and not 359,9.
 - `TransformNumberField` (function) - Numeric text field with locale\-aware parsing; keeps a draft while focused.
+- `ResetButton` (function) - Icon\-only reset: of one group \(quiet, last in its frame\) or of everything \( all , marked\).
 - `CompareTransformControls` (function) - No description.
 - `CompareTransformControls~setImage` (function) - No description.
 
@@ -109,13 +110,14 @@ OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane
 
 Exports: `DocumentViewerRender`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`, `src/contexts/readAloudContext.js`, `src/components/ReadAloudMenuItem.jsx`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`, `src/contexts/readAloudContext.js`
 
 Symbols:
 
 - `ViewerPaneKey` (typedef) - No description.
 - `ViewerContextMenuState` (typedef) - No description.
 - `getPageSelectionContext` (function) - No description.
+- `FINE_TUNE_LEAVE_MS` (constant) - How long a hidden fine\-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.
 - `isPaneInteractiveTarget` (function) - No description.
 - `isPannableViewport` (function) - No description.
 - `isPointerOnViewportScrollbar` (function) - No description.
@@ -124,7 +126,6 @@ Symbols:
 - `isAtScrollBottom` (function) - No description.
 - `preventDefaultIfCancelable` (function) - No description.
 - `DocumentViewerRender` (function) - DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.
-- `DocumentViewerRender~handleTransformWheel` (constant) - Ctrl/Cmd\+wheel over a pane whose fine\-tuning bar is expanded: ±1 % page scale per notch.
 
 ## src/components/DocumentViewer/DocumentViewerThumbnails.jsx
 

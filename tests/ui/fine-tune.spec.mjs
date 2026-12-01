@@ -148,3 +148,201 @@ test('site capability disables fine tuning and advanced views while simple compa
   await expect(bars(page)).toHaveCount(0);
   await expect(page.locator('.compare-curtain-button, .compare-overlay-open')).toHaveCount(0);
 });
+
+/** The panel's groups by accessible name, each with the reset it ends in. */
+const GROUP_RESETS = [
+  ['Zoom', 'Reset zoom (100 %)'],
+  ['Position', 'Reset position (X and Y to 0)'],
+  ['Rotation', 'Reset rotation (0°)'],
+  ['Image', 'Reset image (brightness, contrast, color)'],
+];
+const RESET_ALL = 'Reset all (layout and image)';
+
+/**
+ * Where the panel's parts are and how they are drawn.
+ * @param {import('@playwright/test').Locator} bar
+ */
+function panelLayout(bar) {
+  return bar.evaluate((node) => {
+    const box = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height };
+    };
+    const controls = node.querySelector('.compare-transform-controls');
+    const all = controls.querySelector('.compare-transform-reset.is-all');
+    return {
+      bar: box(node),
+      controls: box(controls),
+      clipTop: node.parentElement.getBoundingClientRect().top,
+      groups: [...controls.querySelectorAll('.compare-transform-group')].map((group) => {
+        const style = getComputedStyle(group);
+        const reset = group.lastElementChild;
+        return {
+          name: group.getAttribute('aria-label'),
+          ...box(group),
+          border: `${style.borderTopWidth} ${style.borderTopStyle}`,
+          tallestControl: Math.max(...[...group.querySelectorAll('button, input[type="text"]')].map((element) => element.getBoundingClientRect().height)),
+          resetIsLast: reset.matches('button.compare-transform-reset:not(.is-all)'),
+          resetLabel: reset.getAttribute('aria-label'),
+          resetText: reset.textContent,
+        };
+      }),
+      all: { ...box(all), label: all.getAttribute('aria-label'), text: all.textContent, framed: !!all.closest('.compare-transform-group') },
+    };
+  });
+}
+
+test('the panel has no switch of its own; each group is framed and ends with its icon reset, without taller rows', async ({ page }) => {
+  await loadSession(page);
+  await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  await toggle(page).click();
+  const bar = bars(page);
+  // The toolbar toggle is the one switch: no disclosure button and no summary in the panel.
+  await expect(bar.locator('.compare-transform-toggle, .compare-transform-summary')).toHaveCount(0);
+  await expect(bar.locator('.compare-transform-controls')).toBeVisible();
+  // Measure the panel at rest: it slides a few pixels while it eases in.
+  await bar.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+
+  // In a window too narrow for one row the panel wraps: the image group is not on the first row.
+  // The widths are set here, far from the point where the row breaks, since that point depends
+  // on the machine's fonts.
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect.poll(async () => {
+    const layout = await panelLayout(bar);
+    return layout.groups[3].top > layout.groups[0].bottom;
+  }).toBe(true);
+  const wrapped = await panelLayout(bar);
+  expect(wrapped.groups.map((group) => [group.name, group.resetLabel])).toEqual(GROUP_RESETS);
+  for (const group of wrapped.groups) {
+    expect(group.border, group.name).toBe('1px solid');
+    expect(group.resetIsLast, group.name).toBe(true);
+    // An icon named by its tooltip: no label text is drawn.
+    expect(group.resetText, group.name).toBe('restart_alt');
+    expect(group.tallestControl, group.name).toBe(28);
+    // The frame lies inside the container that clips the panel.
+    expect(group.top, group.name).toBeGreaterThanOrEqual(wrapped.clipTop);
+  }
+  const image = wrapped.groups[3];
+  expect(image.top).toBeGreaterThan(wrapped.groups[0].bottom);
+  // The reset of everything stands outside the frames and wraps together with the last group:
+  // it is on that group's row, to the right of it, never on a row of its own.
+  expect(wrapped.all).toMatchObject({ label: RESET_ALL, text: 'restart_alt', framed: false, height: 28 });
+  expect(wrapped.all.top).toBeGreaterThan(image.top);
+  expect(wrapped.all.bottom).toBeLessThan(image.bottom);
+  expect(wrapped.all.left).toBeGreaterThan(image.right);
+
+  // In a wide window everything is on one row, and the frames add nothing to its height: the
+  // row is as high as the bare 28 px controls, with 3 px of room above it for the frames.
+  await page.setViewportSize({ width: 1700, height: 900 });
+  await expect.poll(async () => {
+    const layout = await panelLayout(bar);
+    return layout.all.top - layout.groups[0].top;
+  }).toBe(3);
+  const single = await panelLayout(bar);
+  for (const group of single.groups) expect(group.top, group.name).toBe(single.groups[0].top);
+  expect(single.controls.height).toBe(28);
+  expect(single.bar.height).toBe(31);
+  expect(single.groups[0].height).toBe(34);
+});
+
+test('each group resets itself and nothing else; the reset of everything clears what is left', async ({ page }) => {
+  await loadSession(page);
+  await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  await toggle(page).click();
+  const bar = bars(page);
+  const reset = (name) => bar.getByRole('button', { name, exact: true });
+  const names = {
+    zoom: 'Page zoom in percent',
+    dx: 'Horizontal offset in pixels',
+    dy: 'Vertical offset in pixels',
+    rotation: 'Rotation in degrees',
+    brightness: 'Brightness in percent (100 = unchanged)',
+  };
+  const values = async () => {
+    const out = {};
+    for (const [key, name] of Object.entries(names)) out[key] = await field(bar, name).inputValue();
+    return out;
+  };
+  // Nothing adjusted: nothing to reset.
+  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeDisabled();
+
+  for (const [key, value] of [['zoom', '103.5'], ['dx', '12'], ['dy', '-7'], ['rotation', '2.3'], ['brightness', '130']]) {
+    await field(bar, names[key]).fill(value);
+    await field(bar, names[key]).press('Enter');
+  }
+  await expect.poll(values).toEqual({ zoom: '103.5', dx: '12.0', dy: '-7.0', rotation: '2.3', brightness: '130' });
+  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeEnabled();
+
+  await reset('Reset position (X and Y to 0)').click();
+  await expect.poll(values).toEqual({ zoom: '103.5', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
+  await expect(reset('Reset position (X and Y to 0)')).toBeDisabled();
+
+  await reset('Reset zoom (100 %)').click();
+  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
+
+  await reset('Reset image (brightness, contrast, color)').click();
+  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '100' });
+  // The page is still turned: the reset of everything is what is left to press.
+  await expect(reset('Reset rotation (0°)')).toBeEnabled();
+  await expect(reset(RESET_ALL)).toBeEnabled();
+
+  await reset(RESET_ALL).click();
+  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '0.0', brightness: '100' });
+  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeDisabled();
+});
+
+test('the panel eases in and out when it is shown and hidden, and not at all with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await loadSession(page);
+  const frame = page.locator('.document-pane-frame.is-single-pane');
+  await expect(frame.locator('img[data-page-number]')).toBeVisible();
+  // Note what the panel looks like at the moment it starts to leave: it is gone 110 ms later.
+  await page.evaluate(() => {
+    window.__odvLeavingPanels = [];
+    new MutationObserver(() => {
+      const leaving = document.querySelector('.compare-transform-bar.is-leaving');
+      if (!leaving || window.__odvLeavingPanels.length > 0) return;
+      const style = getComputedStyle(leaving.querySelector('.compare-transform-controls'));
+      // Out of the flow: the page below is already at the top of the pane, where it ends up.
+      const container = leaving.parentElement;
+      const pane = container.querySelector('.document-pane-frame');
+      window.__odvLeavingPanels.push({
+        animation: style.animationName,
+        duration: style.animationDuration,
+        inert: leaving.hasAttribute('inert'),
+        position: getComputedStyle(leaving).position,
+        pageBelowTop: Math.round(pane.getBoundingClientRect().top - container.getBoundingClientRect().top),
+      });
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
+
+  await toggle(page).click();
+  const controls = bars(page).locator('.compare-transform-controls');
+  await expect(controls).toHaveCSS('animation-name', 'odv-fine-tune-in');
+  // Quick: well under a quarter of a second, so nobody waits for it.
+  await expect(controls).toHaveCSS('animation-duration', '0.14s');
+  await expect(controls).toHaveCSS('opacity', '1');
+  await expect(frame).toHaveClass(/is-transform-active/);
+  // Shown, the panel is in the flow and the page lies below it.
+  const pageBelowTop = () => frame.evaluate((node) => Math.round(node.getBoundingClientRect().top - node.parentElement.getBoundingClientRect().top));
+  expect(await pageBelowTop()).toBeGreaterThan(28);
+
+  await toggle(page).click();
+  // Hidden takes effect at once for the page's gestures and for its place: the leaving panel
+  // fades out over the page instead of holding it down, and is gone a moment later.
+  await expect(frame).not.toHaveClass(/is-transform-active/);
+  await expect(bars(page)).toHaveCount(0);
+  expect(await page.evaluate(() => window.__odvLeavingPanels)).toEqual([
+    { animation: 'odv-fine-tune-out', duration: '0.11s', inert: true, position: 'absolute', pageBelowTop: 0 },
+  ]);
+  expect(await pageBelowTop()).toBe(0);
+
+  // Reduced motion: no animation in, and no lingering panel on the way out.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { window.__odvLeavingPanels = []; });
+  await toggle(page).click();
+  await expect(controls).toHaveCSS('animation-name', 'none');
+  await toggle(page).click();
+  await expect(bars(page)).toHaveCount(0);
+  expect(await page.evaluate(() => window.__odvLeavingPanels)).toEqual([]);
+});

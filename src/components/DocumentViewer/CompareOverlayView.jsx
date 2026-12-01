@@ -484,6 +484,7 @@ const CompareOverlayView = ({
               transform={target === 'primary' ? transformA : transformB}
               imageProperties={target === 'primary' ? imagePropertiesA : imagePropertiesB}
               imageHandlers={imageHandlers}
+              collapsible
               expanded={barsExpanded[target]}
               onExpandedChange={(expanded) => setBarsExpanded((current) => ({ ...current, [target]: expanded }))}
               onAction={onTransformAction}

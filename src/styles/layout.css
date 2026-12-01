@@ -1283,9 +1283,78 @@
   align-items: center;
 }
 
-.compare-transform-controls { gap: 6px 12px; }
-.compare-transform-group { gap: 4px; }
+/* Wrapped rows of framed groups keep a few pixels between their frames. */
+.compare-transform-controls { gap: 10px 6px; }
 .compare-transform-field { gap: 2px; }
+
+/* One hairline frame per kind of adjustment (zoom, position, rotation, image). The frame's own
+   height is taken back by the negative block margin, so a row of framed groups takes the height
+   of the bare 28 px controls: the frame separates, it does not make the rows taller. The panel's
+   container clips at its top edge, hence the 3 px of room above the first row. */
+.compare-transform-bar { padding-top: 3px; }
+
+.compare-transform-group {
+  gap: 4px;
+  margin-block: -3px;
+  padding: 2px 4px;
+  border: 1px solid color-mix(in srgb, var(--odv-transform-accent) 32%, var(--odv-border) 68%);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--odv-transform-accent) 4%, transparent 96%);
+}
+
+/* The last group together with the reset of everything: they wrap as one, so the reset never
+   stands on a row of its own. The group inside may still wrap its own contents in a narrow pane. */
+.compare-transform-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.compare-transform-tail > .compare-transform-group { min-width: 0; }
+.compare-transform-tail > .compare-transform-reset { flex: none; }
+
+/* The panel eases in when it is shown and out when it is hidden; short enough not to be waited
+   for. The page below takes its new height at once in both directions: only the controls
+   move. The leaving time equals FINE_TUNE_LEAVE_MS in DocumentViewerRender.jsx, which unmounts
+   the panel after it. */
+@keyframes odv-fine-tune-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes odv-fine-tune-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+.compare-transform-controls {
+  animation: odv-fine-tune-in 140ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* A leaving panel is out of the flow (its container is positioned): the page takes the freed
+   height at once, and the controls fade out over its top edge instead of holding the page
+   down until they are gone. */
+.compare-transform-bar.is-leaving {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.compare-transform-bar.is-leaving .compare-transform-controls {
+  animation: odv-fine-tune-out 110ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-transform-controls,
+  .compare-transform-bar.is-leaving .compare-transform-controls {
+    animation: none;
+  }
+}
 
 .compare-transform-field input {
   box-sizing: border-box;
@@ -1333,15 +1402,29 @@
   outline-offset: 2px;
 }
 
+/* The reset of one group: last in its frame and quiet, a bare icon until it is pointed at. */
 .compare-transform-bar .odv-btn.compare-transform-reset {
-  padding: 0 10px;
-  line-height: 1;
-  white-space: nowrap;
+  border-color: transparent;
+  background: transparent;
+}
+
+.compare-transform-bar .odv-btn.compare-transform-reset:not(:disabled):hover,
+.compare-transform-bar .odv-btn.compare-transform-reset:not(:disabled):focus-visible {
+  background: color-mix(in srgb, var(--canvas-background-color) 78%, var(--odv-transform-accent) 22%);
+}
+
+.compare-transform-bar .odv-btn.compare-transform-reset:disabled {
+  color: color-mix(in srgb, var(--text-color) 38%, transparent 62%);
+}
+
+/* The reset of everything stands outside the frames and keeps the buttons' own outline. */
+.compare-transform-bar .odv-btn.compare-transform-reset.is-all {
+  border-color: color-mix(in srgb, var(--odv-transform-accent) 40%, transparent 60%);
+  background: color-mix(in srgb, var(--canvas-background-color) 92%, var(--odv-transform-accent) 8%);
 }
 
 .compare-transform-bar .odv-btn.compare-transform-reset.is-all:not(:disabled) {
   border-color: var(--odv-transform-accent);
-  font-weight: 600;
 }
 
 /* Overlay view of the compare mode (CompareOverlayView.jsx): full surface, own toolbar. */

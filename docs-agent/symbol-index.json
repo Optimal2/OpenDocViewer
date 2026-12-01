@@ -6315,7 +6315,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 218,
+    "line": 216,
     "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
     "params": [
       {
@@ -6353,7 +6353,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 629,
+    "line": 624,
     "description": "Handle brightness slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6378,7 +6378,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 643,
+    "line": 638,
     "description": "Handle contrast slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6403,7 +6403,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 665,
+    "line": 660,
     "description": "",
     "params": [
       {
@@ -6428,7 +6428,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 346,
+    "line": 341,
     "description": "",
     "params": [
       {
@@ -6448,7 +6448,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 338,
+    "line": 333,
     "description": "",
     "params": [
       {
@@ -6468,7 +6468,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 678,
+    "line": 673,
     "description": "",
     "params": [
       {
@@ -6493,7 +6493,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 657,
+    "line": 652,
     "description": "",
     "params": [
       {
@@ -6537,7 +6537,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 205,
+    "line": 203,
     "description": "",
     "params": [
       {
@@ -6562,7 +6562,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 195,
+    "line": 193,
     "description": "",
     "params": [
       {
@@ -6587,7 +6587,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 166,
+    "line": 164,
     "description": "Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.",
     "params": [],
     "returns": [],
@@ -6600,7 +6600,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 168,
+    "line": 166,
     "description": "Epsilon for considering zoom ≈ 100% (0.5%).",
     "params": [],
     "returns": [],
@@ -6638,7 +6638,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 164,
+    "line": 162,
     "description": "Range (±) around 100% where sliders snap back to the neutral value.",
     "params": [],
     "returns": [],
@@ -6651,7 +6651,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 687,
+    "line": 682,
     "description": "",
     "params": [
       {
@@ -9703,7 +9703,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 182,
+    "line": 221,
     "description": "",
     "params": [
       {
@@ -9737,16 +9737,28 @@
         "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp."
       },
       {
+        "name": "props.collapsible",
+        "type": "boolean",
+        "optional": true,
+        "description": "The panel has its own disclosure button (overlay and curtain views). Without it the controls are always shown and expanded is not read."
+      },
+      {
         "name": "props.expanded",
         "type": "boolean",
-        "optional": false,
-        "description": ""
+        "optional": true,
+        "description": "With collapsible : whether the controls are shown."
       },
       {
         "name": "props.onExpandedChange",
         "type": "function",
         "optional": false,
-        "description": ""
+        "description": "With collapsible : the disclosure was pressed."
+      },
+      {
+        "name": "props.leaving",
+        "type": "boolean",
+        "optional": true,
+        "description": "The panel is being hidden: it plays its leaving animation and is inert."
       },
       {
         "name": "props.onAction",
@@ -9764,13 +9776,62 @@
     "examples": 0
   },
   {
+    "id": "ResetButton",
+    "name": "ResetButton",
+    "longname": "ResetButton",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
+    "line": 176,
+    "description": "Icon-only reset: of one group (quiet, last in its frame) or of everything ( all , marked).",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.label",
+        "type": "string",
+        "optional": false,
+        "description": "Tooltip and accessible name; says what is reset."
+      },
+      {
+        "name": "props.disabled",
+        "type": "boolean",
+        "optional": false,
+        "description": "Nothing to clear."
+      },
+      {
+        "name": "props.all",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onClick",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "CompareTransformControls~setImage",
     "name": "setImage",
     "longname": "CompareTransformControls~setImage",
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 209,
+    "line": 249,
     "description": "",
     "params": [
       {
@@ -9790,7 +9851,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 44,
+    "line": 48,
     "description": "Rotation shown signed in (-180, 180] so a small counter-clockwise tilt reads as −0,1 and not 359,9.",
     "params": [
       {
@@ -9815,7 +9876,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 67,
+    "line": 71,
     "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
     "params": [
       {
@@ -10050,7 +10111,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 509,
+    "line": 502,
     "description": "",
     "params": [
       {
@@ -10075,7 +10136,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 384,
+    "line": 377,
     "description": "",
     "params": [],
     "returns": [
@@ -10093,7 +10154,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 377,
+    "line": 370,
     "description": "",
     "params": [
       {
@@ -10113,7 +10174,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 355,
+    "line": 348,
     "description": "Overview row activation: show the document's first page and keep the overview open.",
     "params": [],
     "returns": [],
@@ -10126,7 +10187,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 388,
+    "line": 381,
     "description": "",
     "params": [
       {
@@ -10146,7 +10207,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 302,
+    "line": 295,
     "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
     "params": [
       {
@@ -10177,7 +10238,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 677,
+    "line": 660,
     "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
     "params": [],
     "returns": [],
@@ -10190,7 +10251,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 219,
+    "line": 218,
     "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
     "params": [
       {
@@ -10402,18 +10463,6 @@
         "type": "function",
         "optional": false,
         "description": ""
-      },
-      {
-        "name": "props.transformBarsExpanded",
-        "type": "Object",
-        "optional": true,
-        "description": "Expanded state of the two per-pane panels when the parent owns it (the main toolbar reads it for compare.adjust.toolbarMode)."
-      },
-      {
-        "name": "props.onTransformBarExpandedChange",
-        "type": "function",
-        "optional": false,
-        "description": "Setter paired with transformBarsExpanded ; without both the renderer keeps the state itself."
       }
     ],
     "returns": [
@@ -10425,13 +10474,26 @@
     "examples": 0
   },
   {
+    "id": "FINE_TUNE_LEAVE_MS",
+    "name": "FINE_TUNE_LEAVE_MS",
+    "longname": "FINE_TUNE_LEAVE_MS",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
+    "line": 82,
+    "description": "How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "getPageSelectionContext",
     "name": "getPageSelectionContext",
     "longname": "getPageSelectionContext",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 64,
+    "line": 65,
     "description": "",
     "params": [
       {
@@ -10462,7 +10524,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 136,
+    "line": 139,
     "description": "",
     "params": [
       {
@@ -10493,7 +10555,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 685,
+    "line": 668,
     "description": "",
     "params": [
       {
@@ -10513,7 +10575,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 887,
+    "line": 870,
     "description": "",
     "params": [
       {
@@ -10533,7 +10595,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 915,
+    "line": 898,
     "description": "",
     "params": [
       {
@@ -10570,7 +10632,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 498,
+    "line": 481,
     "description": "",
     "params": [
       {
@@ -10601,7 +10663,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 881,
+    "line": 864,
     "description": "",
     "params": [
       {
@@ -10621,8 +10683,8 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 353,
-    "description": "Ctrl/Cmd+wheel over a pane whose fine-tuning bar is expanded: ±1 % page scale per notch.",
+    "line": 336,
+    "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.",
     "params": [
       {
         "name": "event",
@@ -10652,7 +10714,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 156,
+    "line": 159,
     "description": "",
     "params": [
       {
@@ -10677,7 +10739,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 148,
+    "line": 151,
     "description": "",
     "params": [
       {
@@ -10702,7 +10764,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 85,
+    "line": 88,
     "description": "",
     "params": [
       {
@@ -10727,7 +10789,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 98,
+    "line": 101,
     "description": "",
     "params": [
       {
@@ -10752,7 +10814,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 109,
+    "line": 112,
     "description": "",
     "params": [
       {
@@ -10783,7 +10845,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 958,
+    "line": 941,
     "description": "",
     "params": [
       {
@@ -10803,7 +10865,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 167,
+    "line": 170,
     "description": "",
     "params": [
       {
@@ -10828,7 +10890,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1050,
+    "line": 1033,
     "description": "",
     "params": [
       {
@@ -10853,7 +10915,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1073,
+    "line": 1056,
     "description": "",
     "params": [
       {
@@ -10878,7 +10940,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 48,
+    "line": 49,
     "description": "",
     "params": [],
     "returns": [],
@@ -10891,7 +10953,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 44,
+    "line": 45,
     "description": "",
     "params": [],
     "returns": [],
@@ -11097,7 +11159,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerToolbar.jsx",
-    "line": 123,
+    "line": 122,
     "description": "Renders the toolbar for the document viewer by delegating to .",
     "params": [
       {
@@ -20205,6 +20267,55 @@
       {
         "type": "Object.<string, *>",
         "description": "Map of sourceKey to PdfSignatureReport."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "module.exports",
+    "name": "exports",
+    "longname": "module.exports",
+    "kind": "function",
+    "scope": "static",
+    "file": "src/hooks/usePresence.js",
+    "line": 29,
+    "description": "",
+    "params": [
+      {
+        "name": "shown",
+        "type": "boolean",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "leaveMs",
+        "type": "number",
+        "optional": false,
+        "description": "How long the leaving animation takes."
+      }
+    ],
+    "returns": [
+      {
+        "type": "Object",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "skipsMotion",
+    "name": "skipsMotion",
+    "longname": "skipsMotion",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/hooks/usePresence.js",
+    "line": 15,
+    "description": "",
+    "params": [],
+    "returns": [
+      {
+        "type": "boolean",
+        "description": "true when leaving should not be animated."
       }
     ],
     "examples": 0

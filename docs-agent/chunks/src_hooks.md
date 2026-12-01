@@ -1,6 +1,6 @@
 # OpenDocViewer / src/hooks
 
-File count: 11. Line count: 1869. JSDoc symbol count: 60.
+File count: 12. Line count: 1918. JSDoc symbol count: 62.
 
 ## src/hooks/useAcceleratingHoldRepeat.js
 
@@ -159,6 +159,17 @@ Symbols:
 - `module:hooks/usePdfSignatureReports` (module) - Browser PDF signature inspection.
 - `module:hooks/usePdfSignatureReports~isPdfPage` (function) - No description.
 - `module:hooks/usePdfSignatureReports` (function) - No description.
+
+## src/hooks/usePresence.js
+
+Keeps something mounted for a moment after it is hidden, so that it can be animated out.
+
+Exports: `usePresence`
+
+Symbols:
+
+- `skipsMotion` (function) - No description.
+- `module.exports` (function) - No description.
 
 ## src/hooks/useReadAloud.js
 

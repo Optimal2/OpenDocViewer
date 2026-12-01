@@ -1290,8 +1290,10 @@ independently when the master capability is enabled.
 
 This switch is distinct from the session's **Fine tuning** toolbar selection. Ordinary panels start
 hidden; the selection survives mode changes and hides only controls/gestures, preserving edits.
-Overlay and curtain always open their own per-image controls expanded and never write their
-visibility into the ordinary viewer selection. `compare.adjust.toolbarMode` only mirrors/hides
+The ordinary panels have no switch of their own: the toolbar button alone shows and hides them.
+Overlay and curtain always open their own per-image controls expanded, each with a disclosure
+button of its own (those views have no toolbar toggle), and never write their visibility into
+the ordinary viewer selection. `compare.adjust.toolbarMode` only mirrors/hides
 coarse image controls in compare mode; it is neither a capability nor a visibility preference.
 
 Configuration loads before React mounts; installations apply changes by reloading the viewer.
@@ -1308,7 +1310,7 @@ meanwhile:
 
 | Key | Default | Values |
 | --- | --- | --- |
-| `compare.adjust.toolbarMode` | `'mirror'` | `'mirror'`: the toolbar controls stay, change the same page state as the panel and show the target page's current values (a value chip on brightness and contrast, the reset marked while there is anything to reset). `'hide'`: the toolbar controls are hidden while any shown page's panel is expanded and return when every panel is collapsed. |
+| `compare.adjust.toolbarMode` | `'mirror'` | `'mirror'`: the toolbar controls stay, change the same page state as the panel and show the target page's current values (a value chip on brightness and contrast, the reset marked while there is anything to reset). `'hide'`: the toolbar controls are hidden while fine tuning is shown (the toolbar's **Fine tuning** button) and return when it is hidden. |
 
 `getCompareAdjustToolbarMode()` validates the value at runtime: it is trimmed and lower-cased, and
 a missing or unknown value falls back to `'mirror'`. `odv.site.config.js` overrides the default

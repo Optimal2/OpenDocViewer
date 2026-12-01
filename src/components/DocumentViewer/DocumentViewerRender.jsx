@@ -36,6 +36,7 @@ import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss } from '../../util
 import { needsCanvas } from '../../utils/imageAdjustments.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 import { hasActiveModalDialog, isEditableTarget } from './hooks/useViewerEffects.js';
+import usePresence from '../../hooks/usePresence.js';
 import { bundleDocumentHasMetadata } from '../../utils/documentMetadata.js';
 import KeyTips from '../KeyTips.jsx';
 import ReadAloudContext from '../../contexts/readAloudContext.js';
@@ -77,6 +78,8 @@ function getPageSelectionContext(allPages, originalPageNumber) {
 const EDGE_SCROLL_DIRECTION_PREVIOUS = 'previous';
 const EDGE_SCROLL_DIRECTION_NEXT = 'next';
 const PAN_POINTER_MOVE_THRESHOLD_PX = 3;
+/** How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long. */
+const FINE_TUNE_LEAVE_MS = 110;
 
 /**
  * @param {*} target
@@ -210,10 +213,6 @@ function preventDefaultIfCancelable(event) {
  * @param {function(number): boolean=} props.onHideDocumentFromSelection
  * @param {function(number): boolean=} [props.onOpenDocumentMetadata]
  * @param {function(): void=} props.closeCompare
- * @param {{ primary:boolean, compare:boolean }=} props.transformBarsExpanded Expanded state of the two
- *   per-pane panels when the parent owns it (the main toolbar reads it for compare.adjust.toolbarMode).
- * @param {function(('primary'|'compare'), boolean): void=} props.onTransformBarExpandedChange Setter
- *   paired with `transformBarsExpanded`; without both the renderer keeps the state itself.
  * @returns {React.ReactElement}
  */
 const DocumentViewerRender = ({
@@ -254,11 +253,12 @@ const DocumentViewerRender = ({
   onHideDocumentFromSelection,
   onOpenDocumentMetadata,
   closeCompare,
-  transformBarsExpanded: controlledTransformBarsExpanded,
-  onTransformBarExpandedChange,
 }) => {
   const { t } = useTranslation('common');
+  // Shown: the panels are there and drag and Ctrl+wheel on a page change its transform. The
+  // panels stay mounted a moment longer than that, to be animated out (styles/layout.css).
   const fineTuneShown = fineTuneVisible && isFineTuneEnabled();
+  const fineTunePanels = usePresence(fineTuneShown, FINE_TUNE_LEAVE_MS);
   const { bundle } = useContext(ViewerContext);
   // Null unless OCR and read-aloud are on (ReadAloudProvider is mounted by DocumentViewer).
   const readAloud = useContext(ReadAloudContext);
@@ -295,15 +295,6 @@ const DocumentViewerRender = ({
     /** @type {Record<ViewerPaneKey, boolean>} */ ({ primary: false, compare: false })
   );
   const [activePanPane, setActivePanPane] = useState(/** @type {(ViewerPaneKey|null)} */ (null));
-  // Expanded fine-tuning bars; an expanded pane turns drag and Ctrl+wheel into transform changes.
-  const [ownTransformBarsExpanded, setOwnTransformBarsExpanded] = useState(
-    /** @type {Record<ViewerPaneKey, boolean>} */ ({ primary: false, compare: false })
-  );
-  const isTransformBarStateControlled = !!controlledTransformBarsExpanded
-    && typeof onTransformBarExpandedChange === 'function';
-  const transformBarsExpanded = isTransformBarStateControlled
-    ? controlledTransformBarsExpanded
-    : ownTransformBarsExpanded;
   const transformDragRef = useRef(/** @type {(null|{
     pane: ViewerPaneKey,
     pointerId: number,
@@ -317,13 +308,13 @@ const DocumentViewerRender = ({
     moved: boolean,
     captured: boolean
   })} */ (null));
-  const transformPropsRef = useRef({ primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown, transformBarsExpanded });
-  transformPropsRef.current = { primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown, transformBarsExpanded };
+  const transformPropsRef = useRef({ primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown });
+  transformPropsRef.current = { primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown };
 
-  const isTransformPaneActive = useCallback((pane) => {
+  // Both panes follow the one toolbar toggle; `pane` only says which page a gesture is over.
+  const isTransformPaneActive = useCallback(() => {
     const current = transformPropsRef.current;
     return !!current.fineTuneShown && isFineTuneEnabled()
-      && !!current.transformBarsExpanded[pane]
       && typeof current.onCompareTransformAction === 'function';
   }, []);
 
@@ -334,18 +325,10 @@ const DocumentViewerRender = ({
     drag.stage.style.transform = buildCompareTransformCss(drag.transform) || 'none';
     try { drag.captureElement?.releasePointerCapture?.(drag.pointerId); } catch {}
     setActivePanPane(null);
-  }, [fineTuneShown, transformBarsExpanded, isTransformPaneActive]);
-
-  const setTransformBarExpanded = useCallback((pane, expanded) => {
-    if (isTransformBarStateControlled) {
-      onTransformBarExpandedChange(pane, expanded);
-      return;
-    }
-    setOwnTransformBarsExpanded((current) => (current[pane] === expanded ? current : { ...current, [pane]: expanded }));
-  }, [isTransformBarStateControlled, onTransformBarExpandedChange]);
+  }, [fineTuneShown, isTransformPaneActive]);
 
   /**
-   * Ctrl/Cmd+wheel over a pane whose fine-tuning bar is expanded: ±1 % page scale per notch.
+   * Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.
    * @param {WheelEvent} event
    * @param {ViewerPaneKey} pane
    * @returns {boolean} true when the event was consumed.
@@ -1026,8 +1009,8 @@ const DocumentViewerRender = ({
   // stage; both panes keep laying out at the shared base zoom.
   const primarySurfaceTransform = buildCompareTransformCss(primaryTransform);
   const compareSurfaceTransform = isComparing ? buildCompareTransformCss(compareTransform) : '';
-  const primaryTransformActive = fineTuneShown && transformBarsExpanded.primary && typeof onCompareTransformAction === 'function';
-  const compareTransformActive = fineTuneShown && transformBarsExpanded.compare && typeof onCompareTransformAction === 'function';
+  const primaryTransformActive = fineTuneShown && typeof onCompareTransformAction === 'function';
+  const compareTransformActive = primaryTransformActive;
   const normalizedActivePane = isComparing && activePane === 'compare' ? 'compare' : 'primary';
   const normalizedEffectivePane = isComparing && effectivePane === 'compare' ? 'compare' : 'primary';
   const canHidePageFromSelection = !!selectionPanelEnabled && typeof onHidePageFromSelection === 'function';
@@ -1120,14 +1103,13 @@ const DocumentViewerRender = ({
           className={isComparing ? 'document-render-container-comparison' : 'document-render-container-single'}
           style={{ position: 'relative' }}
         >
-          {fineTuneShown && typeof onCompareTransformAction === 'function' && (
+          {fineTunePanels.mounted && typeof onCompareTransformAction === 'function' && (
             <CompareTransformControls
               pane="primary"
               transform={primaryTransform}
               imageProperties={primaryImageProperties}
               imageHandlers={compareImageHandlers}
-              expanded={transformBarsExpanded.primary}
-              onExpandedChange={(expanded) => setTransformBarExpanded('primary', expanded)}
+              leaving={fineTunePanels.leaving}
               onAction={onCompareTransformAction}
             />
           )}
@@ -1183,14 +1165,13 @@ const DocumentViewerRender = ({
         {/* RIGHT / COMPARE PANE */}
         {isComparing && comparePageNumber !== null && (
           <div className="document-render-container-comparison" style={{ position: 'relative' }}>
-            {fineTuneShown && typeof onCompareTransformAction === 'function' && (
+            {fineTunePanels.mounted && typeof onCompareTransformAction === 'function' && (
               <CompareTransformControls
                 pane="compare"
                 transform={compareTransform}
                 imageProperties={compareImageProperties}
                 imageHandlers={compareImageHandlers}
-                expanded={transformBarsExpanded.compare}
-                onExpandedChange={(expanded) => setTransformBarExpanded('compare', expanded)}
+                leaving={fineTunePanels.leaving}
                 onAction={onCompareTransformAction}
               />
             )}
@@ -1402,11 +1383,6 @@ DocumentViewerRender.propTypes = {
   onHideDocumentFromSelection: PropTypes.func,
   onOpenDocumentMetadata: PropTypes.func,
   closeCompare: PropTypes.func,
-  transformBarsExpanded: PropTypes.shape({
-    primary: PropTypes.bool,
-    compare: PropTypes.bool,
-  }),
-  onTransformBarExpandedChange: PropTypes.func,
 };
 
 export default React.memo(DocumentViewerRender);

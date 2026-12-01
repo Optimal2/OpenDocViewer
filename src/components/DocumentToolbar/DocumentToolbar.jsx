@@ -156,8 +156,6 @@ import { loadOcrModule } from '../../utils/ocrLoader.js';
  * @property {function(): void=} openCompareOverlay Opens the overlay view of the two compared pages.
  * @property {boolean=} compareCalibrated True when the overlay view has calibrated the two pages.
  * @property {function(): void=} openCompareCurtain Opens the curtain view of the calibrated pages.
- * @property {{ primary:boolean, compare:boolean }=} compareAdjustPanelsExpanded Which compare panes have
- *   their adjustment panel (CompareTransformControls) expanded; drives `compare.adjust.toolbarMode: 'hide'`.
  */
 
 /** Range (±) around 100% where sliders snap back to the neutral value. */
@@ -291,7 +289,6 @@ const DocumentToolbar = ({
   openCompareOverlay,
   compareCalibrated = false,
   openCompareCurtain,
-  compareAdjustPanelsExpanded = undefined,
   fineTuneVisible = false,
   onToggleFineTune,
 }) => {
@@ -316,12 +313,10 @@ const DocumentToolbar = ({
   const isCtrlPressed = navigationModifierState.ctrl;
   const compareTargetAvailable = typeof setComparePageNumber === 'function' && totalPages > 0;
   const comparePaneVisible = compareTargetAvailable && isComparing && Number.isFinite(comparePageNumber);
-  // compare.adjust.toolbarMode 'hide': the coarse image controls give way while ANY shown pane's
-  // panel is expanded - not only the pane the toolbar targets, which flips with Shift and the active
-  // pane and would make the controls flicker. Outside compare mode the key has no effect.
-  const anyComparePanelExpanded = !!compareAdjustPanelsExpanded?.primary
-    || (comparePaneVisible && !!compareAdjustPanelsExpanded?.compare);
-  const hideCoarseAdjustments = !!isComparing && anyComparePanelExpanded
+  // compare.adjust.toolbarMode 'hide': the coarse image controls give way while fine tuning is
+  // shown, since every displayed page then has a panel (CompareTransformControls) that holds
+  // them. Outside compare mode the key has no effect.
+  const hideCoarseAdjustments = !!isComparing && !!fineTuneVisible && isFineTuneEnabled()
     && getCompareAdjustToolbarMode() === 'hide';
 
   useEffect(() => {
@@ -1634,10 +1629,6 @@ DocumentToolbar.propTypes = {
   openCompareOverlay: PropTypes.func,
   compareCalibrated: PropTypes.bool,
   openCompareCurtain: PropTypes.func,
-  compareAdjustPanelsExpanded: PropTypes.shape({
-    primary: PropTypes.bool,
-    compare: PropTypes.bool,
-  }),
 };
 
 export default React.memo(DocumentToolbar);

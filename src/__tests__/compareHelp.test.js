@@ -62,20 +62,29 @@ describe('help dialog entries for the compare views', () => {
     expect(sv).not.toBe(en);
   });
 
-  it.each(['en', 'sv'])('%s: the fine-tune entry describes one panel with the three resets as labelled in the UI', (lng) => {
+  it.each(['en', 'sv'])('%s: the fine-tune entry names the toolbar button, the full reset and the overlay disclosure as labelled in the UI', (lng) => {
     const fineTune = locales[lng].help.sections.compare.fineTune;
     const panel = locales[lng].compareTransform;
-    for (const label of [panel.resetAll, panel.resetLayout, panel.resetImage, panel.toggle]) {
+    // The toolbar button that shows the panels, the reset of everything, and the disclosure
+    // button that only the overlay and curtain views have.
+    for (const label of [locales[lng].toolbar.fineTune.label, panel.resetAll, panel.toggle]) {
       expect(fineTune).toContain(label);
     }
     expect(fineTune).toContain(lng === 'sv' ? '4,6° → 94,6°' : '4.6° → 94.6°');
+    // The resets of the groups are icons: the entry does not quote labels that are not drawn,
+    // and the separate reset of the whole layout is gone.
+    expect(panel.resetLayout).toBeUndefined();
+    expect(fineTune).not.toMatch(/three resets|tre återställningar|Reset layout|Återställ läge \(zoom/);
+    for (const key of ['resetZoom', 'resetPosition', 'resetRotation', 'resetImage']) {
+      expect(typeof panel[key]).toBe('string');
+    }
     // The old wording described a bar for zoom, position and rotation only.
     expect(fineTune).not.toMatch(/Fine-tune bar|en rad Finjustera/);
   });
 
   it.each(['en', 'sv'])('%s: the adjustments entry qualifies the toolbar controls for compare.adjust.toolbarMode hide', (lng) => {
     const body = locales[lng].help.sections.adjustments.body;
-    const toggle = locales[lng].compareTransform.toggle;
+    const toggle = locales[lng].toolbar.fineTune.label;
     expect(body).toContain("compare.adjust.toolbarMode: 'hide'");
     expect(body).toContain(toggle);
     expect(body).toContain(lng === 'sv' ? 'Utanför jämförelsevyn finns' : 'Outside compare mode,');

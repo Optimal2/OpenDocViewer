@@ -261,7 +261,7 @@
         print: { enabled: false }
       },
       // 'mirror' (default) keeps the coarse image controls live in compare mode; 'hide' hides them
-      // while any shown page's fine-tuning panel is expanded. No effect outside compare mode.
+      // while fine tuning is shown (the toolbar's Fine tuning button). No effect outside compare mode.
       // adjust: { toolbarMode: 'mirror' }
     },
 

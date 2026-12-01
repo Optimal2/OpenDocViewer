@@ -214,20 +214,13 @@ const DocumentViewer = () => {
   const signatureOverviewOpenerRef = useRef(null);
   const [printSelectionZoomPercent] = useState(120);
   const [printSelectionToolbarState, setPrintSelectionToolbarState] = useState(null);
-  // Expanded per-pane adjustment panels: the renderer shows them, the main toolbar reads them for
-  // compare.adjust.toolbarMode 'hide'.
-  const [compareAdjustPanelsExpanded, setCompareAdjustPanelsExpanded] = useState({ primary: false, compare: false });
+  // The toolbar's Fine tuning toggle shows the adjustment panel of every displayed page at once;
+  // the toolbar reads the same flag for compare.adjust.toolbarMode 'hide'.
   const [fineTuneVisible, setFineTuneVisible] = useState(false);
   const fineTuneEnabled = isFineTuneEnabled();
   const toggleFineTune = useCallback(() => {
     if (!isFineTuneEnabled()) return;
     setFineTuneVisible((visible) => !visible);
-    setCompareAdjustPanelsExpanded({ primary: true, compare: true });
-  }, []);
-  const visibleAdjustPanels = fineTuneEnabled && fineTuneVisible
-    ? compareAdjustPanelsExpanded : { primary: false, compare: false };
-  const setCompareAdjustPanelExpanded = useCallback((pane, expanded) => {
-    setCompareAdjustPanelsExpanded((current) => (current[pane] === expanded ? current : { ...current, [pane]: expanded }));
   }, []);
   const metadataUiEnabled = useMemo(() => isDocumentMetadataUiEnabled(getRuntimeConfig()), []);
   const edgeScrollPageTurnConfig = useMemo(() => getViewerEdgeScrollPageTurnConfig(getRuntimeConfig()), []);
@@ -667,7 +660,6 @@ const DocumentViewer = () => {
         openCompareOverlay={openCompareOverlay}
         compareCalibrated={compareCalibrated}
         openCompareCurtain={openCompareCurtain}
-        compareAdjustPanelsExpanded={visibleAdjustPanels}
         fineTuneVisible={fineTuneEnabled && fineTuneVisible}
         onToggleFineTune={toggleFineTune}
       />
@@ -806,8 +798,6 @@ const DocumentViewer = () => {
             onHideDocumentFromSelection={hideDocumentFromSelection}
             onOpenDocumentMetadata={metadataUiEnabled ? openDocumentMetadataForOriginalIndex : undefined}
             closeCompare={closeCompare}
-            transformBarsExpanded={compareAdjustPanelsExpanded}
-            onTransformBarExpandedChange={setCompareAdjustPanelExpanded}
           />
         )}
       </div>
