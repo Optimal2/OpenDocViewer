@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 17. Line count: 7796. JSDoc symbol count: 160.
+File count: 17. Line count: 7863. JSDoc symbol count: 163.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -180,6 +180,8 @@ Local imports: `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`
 Symbols:
 
 - `module:useCompareTransforms` (module) - File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer\-side access to the free per\-page compare transform kept in the viewer context \(utils/compareTransform.js,...
+- `module:useCompareTransforms~EMPTY_PAGE_TRANSFORMS` (constant) - The page\-transform map of a pane without transformed pages.
+- `module:useCompareTransforms~sameTransformMap` (function) - No description.
 - `module:useCompareTransforms.useCompareTransforms` (function) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomLeft` (constant) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomRight` (constant) - No description.
@@ -197,6 +199,7 @@ Symbols:
 
 - `module:usePaneImageAdjustments` (module) - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-pane image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
 - `module:usePaneImageAdjustments.DEFAULT_IMAGE_ADJUSTMENTS` (constant) - Neutral per\-page image adjustment state.
+- `module:usePaneImageAdjustments~EMPTY_PAGE_ADJUSTMENTS` (constant) - The stored pages of a pane without any.
 - `module:usePaneImageAdjustments~normalizeTarget` (function) - No description.
 - `module:usePaneImageAdjustments~readPercent200` (function) - No description.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments` (function) - No description.
@@ -206,7 +209,6 @@ Symbols:
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~handleGrayscaleChange` (constant) - No description.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~handleInvertChange` (constant) - Accepts a checkbox event \( target.checked \), a \{ target: \{ value \} \} event or a plain value.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~clearImageAdjustments` (constant) - Image only; the transform is kept.
-- `module:usePaneImageAdjustments.usePaneImageAdjustments~restoreImageAdjustments` (constant) - Restore both panes' stored image fields \(brightness, contrast, grayscale, invert\) from a saved \{ primary, compare \} ; the transform, and with it the quarter turn, is not touched.
 
 ## src/components/DocumentViewer/hooks/useViewerEffects.js
 
@@ -269,7 +271,7 @@ Primary viewer\-state hook.
 
 Exports: `normalizeCustomPrintSelectionState`, `useDocumentViewer`
 
-Local imports: `src/utils/pdfResolutionRuntime.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`, `src/utils/compareTransform.js`, `src/components/DocumentViewer/hooks/useCompareTransforms.js`, `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js`, `src/components/DocumentViewer/hooks/useCompareOverlay.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`
+Local imports: `src/utils/pdfResolutionRuntime.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`, `src/utils/compareTransform.js`, `src/utils/pageEdits.js`, `src/components/DocumentViewer/hooks/useCompareTransforms.js`, `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js`, `src/components/DocumentViewer/hooks/useCompareOverlay.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`
 
 Symbols:
 

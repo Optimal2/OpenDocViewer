@@ -33,6 +33,7 @@ import { handlePdfCompareCurtain, handlePdfCompareOverlay } from '../printPdf.js
 import * as printUtils from '../printUtils.js';
 import { buildImageFilter, needsCanvas } from '../imageAdjustments.js';
 import renderSource from '../../components/DocumentRender.jsx?raw';
+import rasterSource from '../pageEditRaster.js?raw';
 import paneRenderSource from '../../components/DocumentViewer/DocumentViewerRender.jsx?raw';
 import overlaySource from '../../components/DocumentViewer/CompareOverlayView.jsx?raw';
 import curtainSource from '../../components/DocumentViewer/CompareCurtainView.jsx?raw';
@@ -401,15 +402,17 @@ describe('grayscale and invert reach all three print paths through the filtered 
   });
 
   it('the canvas draw sizes the canvas, then sets the colour filter, then draws the page', () => {
+    // The draw is shared with the multi-page print's raster (utils/pageEditRaster.js); the renderer calls it.
+    expect(renderSource).toContain('drawPageSurface(canvas, image, {');
     // Assigning canvas.width/height resets the 2D state, ctx.filter included: the resize must come first.
-    const filterAt = renderSource.indexOf('ctx.filter = buildImageFilter(imageProperties);');
+    const filterAt = rasterSource.indexOf('ctx.filter = buildImageFilter(imageProperties);');
     expect(filterAt).toBeGreaterThan(0);
-    const drawAt = renderSource.indexOf('ctx.drawImage(image,', filterAt);
+    const drawAt = rasterSource.indexOf('ctx.drawImage(image,', filterAt);
     expect(drawAt).toBeGreaterThan(filterAt);
     const resize = 'canvas.height = requestedCanvasSize.height;';
-    const resizeAt = renderSource.lastIndexOf(resize, filterAt);
+    const resizeAt = rasterSource.lastIndexOf(resize, filterAt);
     expect(resizeAt).toBeGreaterThan(0);
-    expect(renderSource.slice(resizeAt + resize.length, drawAt)).not.toMatch(/\bcanvas\.(?:width|height)\s*=[^=]/);
+    expect(rasterSource.slice(resizeAt + resize.length, drawAt)).not.toMatch(/\bcanvas\.(?:width|height)\s*=[^=]/);
   });
 
   it('every compare view enables the canvas from the same image properties it draws with', () => {

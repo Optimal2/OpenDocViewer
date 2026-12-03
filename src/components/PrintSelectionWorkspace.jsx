@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { getPublicAssetUrl } from '../utils/publicAssetUrl.js';
 import { resolveLocalizedValue } from '../utils/localizedValue.js';
 import { isSafeImageSrc } from '../utils/printSanitize.js';
+import { describePageEdit } from '../utils/pageEdits.js';
 
 const MIN_THUMBNAIL_PERCENT = 70;
 const DEFAULT_THUMBNAIL_PERCENT = 120;
@@ -814,6 +815,7 @@ const PrintSelectionWorkspace = ({
   onToolbarStateChange,
   onSave,
   onCancel,
+  pageEdits = null,
 }) => {
   const { t, i18n } = useTranslation('common');
   const totalPages = Array.isArray(allPages) ? allPages.length : 0;
@@ -1936,6 +1938,16 @@ const PrintSelectionWorkspace = ({
       removeIndexes([originalIndex]);
     };
 
+    // The page's session edits (utils/pageEdits.js): the tile shows the page as it is printed.
+    const edit = describePageEdit(pageEdits?.get(originalIndex + 1));
+    const editSideways = edit.quarterTurn === 90 || edit.quarterTurn === 270;
+    const editStyle = edit.quarterTurn !== 0 || edit.filter
+      ? {
+          ...(edit.quarterTurn !== 0 ? { transform: `rotate(${edit.quarterTurn}deg)` } : {}),
+          ...(edit.filter ? { filter: edit.filter } : {}),
+        }
+      : undefined;
+
     // The tile is a button, and a button must not contain another control (WCAG 4.1.2). The
     // "Show page" button is therefore the tile's sibling inside a frame, and layout.css places it
     // over the top right corner of the tile's image. The frame carries what the two share: the
@@ -1981,7 +1993,21 @@ const PrintSelectionWorkspace = ({
                 <span className="print-selection-metric-badge-value">{metric.value}</span>
               </span>
             ))}
-            <img src={safeImageUrl} alt="" draggable={false} />
+            <img
+              src={safeImageUrl}
+              alt=""
+              draggable={false}
+              className={editSideways ? 'is-sideways' : undefined}
+              style={editStyle}
+            />
+            {edit.edited ? (
+              <span
+                className="print-selection-edited-badge"
+                title={t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page: it is printed as adjusted' })}
+              >
+                <span className="material-icons" aria-hidden="true">tune</span>
+              </span>
+            ) : null}
             {item.loading ? (
               <span className="print-selection-loading" aria-hidden="true">
                 <span className="material-icons">hourglass_empty</span>
@@ -2016,6 +2042,7 @@ const PrintSelectionWorkspace = ({
     hideIncludedLeftPages,
     leftSelectedSet,
     openLightbox,
+    pageEdits,
     pulseIndex,
     removeIndexes,
     rightSelectedSet,
@@ -2497,6 +2524,7 @@ const PrintSelectionWorkspace = ({
 
 PrintSelectionWorkspace.propTypes = {
   allPages: PropTypes.arrayOf(PropTypes.object).isRequired,
+  pageEdits: PropTypes.instanceOf(Map),
   bundle: PropTypes.object,
   initialSequence: PropTypes.arrayOf(PropTypes.number).isRequired,
   documentHeaderTemplate: PropTypes.oneOfType([PropTypes.string, PropTypes.object]).isRequired,

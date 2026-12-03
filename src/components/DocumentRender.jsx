@@ -37,7 +37,7 @@ import {
 } from '../utils/zoomUtils.js';
 import { getDocumentLoadingConfig } from '../utils/documentLoadingConfig.js';
 import { clampRenderSurfaceSize } from '../utils/renderSurfaceBounds.js';
-import { buildImageFilter } from '../utils/imageAdjustments.js';
+import { drawPageSurface } from '../utils/pageEditRaster.js';
 import { composePagePrintCanvas } from '../utils/printCore.js';
 import { isIdentityCompareTransform } from '../utils/compareTransform.js';
 
@@ -112,6 +112,8 @@ function isBlobAssetUrl(url) {
  * @param {function(): void=} props.onToggleFitZoomMode
  * @param {function({ requestedPageNumber:number, displayedPageNumber:number, pending:boolean, blockingLoading:boolean, hasError:boolean }): void=} props.onDisplayStateChange
  * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page frame.
+ * @param {Map<number, Object>=} props.pageEdits Session edits by original page number (utils/pageEdits.js);
+ *   the pages this pane hands to a multi-page print carry them. Only the primary pane passes it.
  * @param {string=} props.surfaceTransform CSS transform for the page stage (compare view, see
  *   utils/compareTransform.js); applied around the page centre without re-rasterising the page.
  * @returns {React.ReactElement}
@@ -133,6 +135,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     onDisplayStateChange = NOOP,
     surfaceTransform = '',
     pageTransform,
+    pageEdits = null,
   },
   ref
 ) {
@@ -410,34 +413,18 @@ const DocumentRender = React.forwardRef(function DocumentRender(
    */
   const drawImageOnCanvas = useCallback((image) => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || !image) return;
-
-    const sourceWidth = Math.max(1, Number(image.naturalWidth || currentPage?.realWidth || 0) || 1);
-    const sourceHeight = Math.max(1, Number(image.naturalHeight || currentPage?.realHeight || 0) || 1);
-    const rotation = normalizedRotation;
-    const rotated = rotation === 90 || rotation === 270;
-    const requestedCanvasSize = clampRenderSurfaceSize(
-      rotated ? sourceHeight : sourceWidth,
-      rotated ? sourceWidth : sourceHeight
-    );
-    const drawScale = requestedCanvasSize.scale;
-    const drawWidth = Math.max(1, Math.floor(sourceWidth * drawScale));
-    const drawHeight = Math.max(1, Math.floor(sourceHeight * drawScale));
-
-    canvas.width = requestedCanvasSize.width;
-    canvas.height = requestedCanvasSize.height;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate((rotation * Math.PI) / 180);
-    ctx.filter = buildImageFilter(imageProperties);
-    ctx.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
-    ctx.restore();
+    // The shared draw (utils/pageEditRaster.js): the multi-page print rasters an edited page that
+    // is not on screen with the same function, so both show the same pixels.
+    const size = drawPageSurface(canvas, image, {
+      rotation: normalizedRotation,
+      imageProperties,
+      fallbackWidth: currentPage?.realWidth,
+      fallbackHeight: currentPage?.realHeight,
+    });
+    if (!size) return;
     setCanvasRenderSize({
-      width: canvas.width,
-      height: canvas.height,
+      width: size.width,
+      height: size.height,
       pageIndex: displayedAssetRef.current.pageIndex,
       url: String(displayedAssetRef.current.url || image.currentSrc || image.src || ''),
     });
@@ -1010,6 +997,12 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     });
   }, [blockingLoading, displayedPageNumber, onDisplayStateChange, pageNumber, showErrorState, transitionPending]);
 
+  // No object at all for an unedited session: the provider then returns the source pages as before.
+  const printEditOptions = useMemo(
+    () => (pageEdits && pageEdits.size > 0 ? { pageEdits, zoom } : undefined),
+    [pageEdits, zoom]
+  );
+
   const imperativeHandle = useMemo(() => ({
     updateImageSourceAndFit() {
       if (imgRef.current?.complete) {
@@ -1052,8 +1045,9 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     },
     // The returned URLs are leased: the caller owns them and must call
     // releasePrintableDataUrls(urls) when done, or the blobs stay pinned.
+    // Edited pages come back as rasters with their edits (ViewerProvider.getPrintablePageUrls).
     async getAllPrintableDataUrls(pageIndexes) {
-      return getPrintablePageUrls(pageIndexes);
+      return getPrintablePageUrls(pageIndexes, printEditOptions);
     },
     releasePrintableDataUrls(urls) {
       if (typeof releasePrintablePageUrls === 'function') releasePrintablePageUrls(urls);
@@ -1064,7 +1058,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     // Backward-compatible alias for older print callers; prefer getAllPrintableDataUrls().
     // Same lease contract: the caller must call releasePrintableDataUrls(urls) when done.
     async exportAllPagesAsDataUrls(pageIndexes) {
-      return getPrintablePageUrls(pageIndexes);
+      return getPrintablePageUrls(pageIndexes, printEditOptions);
     },
   }), [
     drawImageOnCanvas,
@@ -1077,6 +1071,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     isCanvasEnabled,
     onRender,
     pageTransform,
+    printEditOptions,
     setZoom,
     zoom,
   ]);

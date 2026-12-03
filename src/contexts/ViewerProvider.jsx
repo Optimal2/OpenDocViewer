@@ -51,6 +51,7 @@ import {
   selectCompareTransform,
 } from '../utils/compareTransform.js';
 import { INITIAL_COMPARE_OVERLAY_STATE, compareOverlayReducer } from '../utils/compareOverlay.js';
+import { renderEditedPageBlob } from '../utils/pageEditRaster.js';
 
 
 /**
@@ -2455,12 +2456,44 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
 
   /**
    * @param {Array<number>=} pageIndexes
+   * @param {Object=} options
+   * @param {Map<number, Object>=} options.pageEdits Session edits by original page number
+   *   (utils/pageEdits.js). An edited page comes back as a raster with its edits instead of its
+   *   source image; without the option, or with an empty map, nothing differs from before.
+   * @param {number=} options.zoom Base zoom of the view the edits were made in.
    * @returns {Promise<Array<string>>}
    */
-  const getPrintablePageUrls = useCallback(async (pageIndexes) => {
+  const getPrintablePageUrls = useCallback(async (pageIndexes, options) => {
     const indexes = Array.isArray(pageIndexes) && pageIndexes.length > 0
       ? pageIndexes
       : allPagesRef.current.map((_, index) => index);
+    const pageEdits = options?.pageEdits && options.pageEdits.size > 0 ? options.pageEdits : null;
+
+    /**
+     * Swap a leased source URL for a leased raster of the edited page. A page whose raster
+     * fails keeps its source, so the print is complete and that page shows the archive original.
+     * @param {number} pageIndex
+     * @param {string} sourceUrl
+     * @returns {Promise<string>}
+     */
+    const withPageEdit = async (pageIndex, sourceUrl) => {
+      const edit = pageEdits ? pageEdits.get(pageIndex + 1) : null;
+      if (!edit) return sourceUrl;
+      try {
+        const blob = await renderEditedPageBlob(sourceUrl, edit, { zoom: options?.zoom });
+        const editedUrl = createTrackedObjectUrl(blob);
+        ephemeralPrintUrlsRef.current.add(editedUrl);
+        leasePrintablePageUrl(editedUrl);
+        releasePrintablePageUrls([sourceUrl]);
+        return editedUrl;
+      } catch (e) {
+        logger.warn('Failed to raster the page edits for print; the page prints unedited', {
+          pageIndex,
+          error: String(e?.message || e),
+        });
+        return sourceUrl;
+      }
+    };
 
     /** @type {Array<string>} */
     const urls = [];
@@ -2475,7 +2508,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
         if (page.fullSizeUrl && page.fullSizeStatus === 1) {
           touchPageAsset(pageIndex, 'full');
           leasePrintablePageUrl(page.fullSizeUrl);
-          urls.push(page.fullSizeUrl);
+          urls.push(await withPageEdit(pageIndex, page.fullSizeUrl));
           continue;
         }
 
@@ -2499,7 +2532,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
             const url = createTrackedObjectUrl(blob, { sourceFormat: imageMetadata?.sourceFormat });
             ephemeralPrintUrlsRef.current.add(url);
             leasePrintablePageUrl(url);
-            urls.push(url);
+            urls.push(await withPageEdit(pageIndex, url));
           }
         } catch (e) {
           logger.warn('Failed to resolve print asset for page', {
@@ -2514,7 +2547,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     }
 
     return urls;
-  }, [leasePrintablePageUrl, persistRenderedAsset, renderPageBlob, syncPrintActivity, touchPageAsset]);
+  }, [leasePrintablePageUrl, persistRenderedAsset, releasePrintablePageUrls, renderPageBlob, syncPrintActivity, touchPageAsset]);
 
   useEffect(() => {
     syncRendererPdfPageCount();

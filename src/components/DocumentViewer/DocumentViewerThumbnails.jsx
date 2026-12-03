@@ -50,6 +50,7 @@ const DocumentViewerThumbnails = ({
   selectForCompare,
   isComparing = false,
   comparePageNumber = null,
+  pageEdits = null,
   activePane = 'primary',
   navigationModifierState,
   selectionPanelEnabled,
@@ -172,6 +173,7 @@ const DocumentViewerThumbnails = ({
         selectForCompare={selectForCompare}
         isComparing={isComparing}
         comparePageNumber={comparePageNumber}
+        pageEdits={pageEdits}
         activePane={activePane}
         navigationModifierState={navigationModifierState}
         selectionPanelEnabled={selectionPanelEnabled}
@@ -201,6 +203,7 @@ DocumentViewerThumbnails.propTypes = {
   selectForCompare: PropTypes.func,
   isComparing: PropTypes.bool,
   comparePageNumber: PropTypes.oneOfType([PropTypes.number, PropTypes.oneOf([null])]),
+  pageEdits: PropTypes.instanceOf(Map),
   activePane: PropTypes.oneOf(['primary', 'compare']),
   navigationModifierState: PropTypes.shape({
     shift: PropTypes.bool.isRequired,

@@ -6,6 +6,8 @@
  * the cache and starts a new PDF generation run.
  */
 
+import { pageEditsSignature } from './pageEdits.js';
+
 /**
  * @param {*} value
  * @returns {string}
@@ -67,6 +69,9 @@ export function normalizePdfPrintCachePageNumbers(pageNumbers = []) {
  * Compare the content-affecting print settings that determine whether an existing
  * generated PDF can be reused. `printAction` is intentionally excluded because
  * printing and saving the same prepared PDF use identical PDF bytes.
+ * `options.pageEdits` (utils/pageEdits.js) are the session edits the pages are printed with. The
+ * edits of the pages in the job are part of the key, so a PDF built before an edit is not handed
+ * out after it, while an edit to a page outside the job leaves the entry valid.
  * @param {*} detail
  * @param {Array<number>=} pageNumbers
  * @param {*=} options
@@ -75,10 +80,12 @@ export function normalizePdfPrintCachePageNumbers(pageNumbers = []) {
 export function getPdfPrintCacheKey(detail, pageNumbers = [], options = {}) {
   const cacheOptions = getPdfPrintCacheKeyOptions(options);
   const ignoreLanguage = cacheOptions.languageMode === 'ignore';
+  const pages = normalizePdfPrintCachePageNumbers(pageNumbers);
   return JSON.stringify({
     languageMode: cacheOptions.languageMode,
     pageScope: detail?.activeScope === 'compare-both' ? 'compare-both' : 'pages',
-    pages: normalizePdfPrintCachePageNumbers(pageNumbers),
+    pages,
+    pageEdits: pageEditsSignature(options?.pageEdits, pages),
     reason: ignoreLanguage ? '' : stablePrintText(detail?.reason),
     reasonValue: stablePrintText(detail?.reasonSelection?.value),
     reasonFreeText: stablePrintText(detail?.reasonSelection?.freeText),
@@ -91,10 +98,9 @@ export function getPdfPrintCacheKey(detail, pageNumbers = [], options = {}) {
 }
 
 /**
- * Active-page PDF output is based on the current rendered surface, including transient
- * client-side edits such as rotation, brightness and contrast. It must not be reused
- * as a later print cache entry because the same page number can represent different
- * output bytes after those view edits change.
+ * Active-page PDF output is a capture of the surface on screen. It is not reused as a later
+ * print cache entry; the multi-page outputs are, keyed with their pages' session edits
+ * (see getPdfPrintCacheKey).
  * @param {*} detail
  * @returns {boolean}
  */

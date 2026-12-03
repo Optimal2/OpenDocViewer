@@ -740,6 +740,35 @@
   object-fit: contain;
 }
 
+/* A page turned a quarter (utils/pageEdits.js): the image is bounded by the stage's sides swapped,
+   so it fits the stage once turned. */
+.print-selection-tile-stage img.is-sideways {
+  max-width: calc(var(--print-selection-thumb-size, 92px) * 1.36);
+  max-height: var(--print-selection-thumb-size, 92px);
+}
+
+/* An adjusted page: it is printed as adjusted. Bottom right, the corner no other badge uses. */
+.print-selection-edited-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 7px;
+  background: var(--primary-color-active);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.print-selection-edited-badge .material-icons {
+  font-size: 13px;
+  line-height: 1;
+}
+
 .print-selection-loading,
 .print-selection-included-overlay {
   position: absolute;
@@ -2465,6 +2494,17 @@ canvas {
   background: var(--thumbnail-compare-color);
 }
 
+/* An adjusted page (utils/pageEdits.js): the page is printed as adjusted. */
+.thumbnail-selection-badge.edited {
+  padding: 0 1px;
+  background: var(--primary-color-active);
+}
+
+.thumbnail-selection-badge.edited .material-icons {
+  font-size: 13px;
+  line-height: 1;
+}
+
 .thumbnail-overlay-badge {
   position: absolute;
   z-index: 4;
@@ -2610,6 +2650,20 @@ canvas {
   object-fit: contain;
   object-position: center;
   border-radius: var(--border-radius);
+}
+
+/* A page turned a quarter: the image box takes the stage's height as its width and the stage's
+   width as its height, so the turned box fills the stage and the page is fitted inside it. */
+.thumbnail-image-stage.has-sideways-page {
+  container-type: size;
+}
+
+.thumbnail.is-sideways {
+  flex: 0 0 auto;
+  width: 100cqh;
+  height: 100cqw;
+  max-width: none;
+  max-height: none;
 }
 
 .thumbnail-placeholder {

@@ -2,9 +2,9 @@
 
 ## Coverage
 
-- Files: 225
-- Source lines: 76510
-- JSDoc symbols: 2252
+- Files: 227
+- Source lines: 76964
+- JSDoc symbols: 2272
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -13,10 +13,10 @@
 
 - `src/logging/systemLogger.js`: 46 incoming local imports
 - `src/utils/runtimeConfig.js`: 38 incoming local imports
+- `src/utils/compareTransform.js`: 15 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
-- `src/utils/compareTransform.js`: 13 incoming local imports
-- `src/utils/imageAdjustments.js`: 9 incoming local imports
+- `src/utils/imageAdjustments.js`: 10 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
@@ -24,24 +24,24 @@
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports
 - `src/utils/pdfSignatureStatus.js`: 6 incoming local imports
 - `src/utils/publicAssetUrl.js`: 6 incoming local imports
+- `src/utils/pageEdits.js`: 5 incoming local imports
 - `src/utils/pdfSignatureDocuments.js`: 5 incoming local imports
-- `src/utils/supportDiagnostics.js`: 5 incoming local imports
 
 ## Largest Files
 
-- `src/contexts/ViewerProvider.jsx`: 2956 lines
+- `src/contexts/ViewerProvider.jsx`: 2989 lines
+- `src/components/PrintSelectionWorkspace.jsx`: 2539 lines
 - `src/utils/printPdf.js`: 2531 lines
-- `src/components/PrintSelectionWorkspace.jsx`: 2511 lines
 - `src/components/DocumentLoader/DocumentLoader.js`: 2198 lines
-- `src/components/DocumentViewer/useDocumentViewer.js`: 1925 lines
+- `src/components/DocumentViewer/useDocumentViewer.js`: 1936 lines
+- `src/components/DocumentThumbnailList.jsx`: 1636 lines
 - `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1621 lines
-- `src/components/DocumentThumbnailList.jsx`: 1606 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
 - `src/PerformanceMonitor.jsx`: 1421 lines
-- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1389 lines
+- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1392 lines
 - `src/utils/runtimeConfig.js`: 1311 lines
 - `src/utils/renderDecodeBenchmark.js`: 1212 lines
-- `src/components/DocumentRender.jsx`: 1211 lines
+- `src/components/DocumentRender.jsx`: 1206 lines
 - `src/utils/documentLoadingConfig.js`: 1100 lines
 - `src/utils/printCore.js`: 1058 lines
 

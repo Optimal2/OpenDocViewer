@@ -183,9 +183,10 @@ import { createContext } from 'react';
  * @property {function(number, ('full'|'thumbnail')): void} touchPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} pinPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} unpinPageAsset
- * @property {function(Array.<number>=): Promise<Array.<string>>} getPrintablePageUrls
+ * @property {function(Array.<number>=, { pageEdits:(Map<number, Object>|undefined), zoom:(number|undefined) }=): Promise<Array.<string>>} getPrintablePageUrls
  *   Every returned URL is leased: the caller must pass it to releasePrintablePageUrls
- *   when the print flow ends, or superseded blobs are never revoked.
+ *   when the print flow ends, or superseded blobs are never revoked. With `pageEdits`
+ *   (utils/pageEdits.js) an edited page comes back as a raster with its edits.
  * @property {function((Array.<string>|string)): void} releasePrintablePageUrls
  *   Release URLs previously acquired through getPrintablePageUrls when the print flow ends
  *   (completed or cancelled), so superseded page URLs can be revoked without leaking.

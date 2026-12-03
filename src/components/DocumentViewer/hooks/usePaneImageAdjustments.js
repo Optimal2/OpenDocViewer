@@ -36,6 +36,9 @@ export const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
   invert: false,
 });
 
+/** The stored pages of a pane without any. Never mutated. */
+const EMPTY_PAGE_ADJUSTMENTS = new Map();
+
 /**
  * @param {*} target
  * @returns {('primary'|'compare')}
@@ -71,6 +74,8 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
     ? stored.primary.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS : DEFAULT_IMAGE_ADJUSTMENTS;
   const compareImageAdjustments = stored.sessionKey === sessionKey
     ? stored.compare.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS : DEFAULT_IMAGE_ADJUSTMENTS;
+  // The primary pane's stored pages, for the surfaces away from the large view (utils/pageEdits.js).
+  const primaryPageImageAdjustments = stored.sessionKey === sessionKey ? stored.primary : EMPTY_PAGE_ADJUSTMENTS;
   const updatePane = useCallback((pane, update) => {
     const key = pane === 'compare' ? compareKey : primaryKey;
     setStored((previous) => {
@@ -167,6 +172,7 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
   return {
     primaryImageAdjustments,
     compareImageAdjustments,
+    primaryPageImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,

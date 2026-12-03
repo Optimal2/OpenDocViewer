@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 22. Line count: 8675. JSDoc symbol count: 121.
+File count: 22. Line count: 8728. JSDoc symbol count: 121.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -55,7 +55,7 @@ OpenDocViewer — Active page renderer.
 
 Exports: `DocumentRender`
 
-Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/ImageRenderer.jsx`, `src/components/CanvasRenderer.jsx`, `src/components/LoadingMessage.jsx`, `src/components/OcrTextLayer.jsx`, `src/utils/ocrPageKey.js`, `src/utils/zoomUtils.js`, `src/utils/documentLoadingConfig.js`, `src/utils/renderSurfaceBounds.js`, `src/utils/imageAdjustments.js`, `src/utils/printCore.js`
+Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/ImageRenderer.jsx`, `src/components/CanvasRenderer.jsx`, `src/components/LoadingMessage.jsx`, `src/components/OcrTextLayer.jsx`, `src/utils/ocrPageKey.js`, `src/utils/zoomUtils.js`, `src/utils/documentLoadingConfig.js`, `src/utils/renderSurfaceBounds.js`, `src/utils/pageEditRaster.js`, `src/utils/printCore.js`
 
 Symbols:
 
@@ -89,7 +89,7 @@ OpenDocViewer — Deterministic thumbnail strip.
 
 Exports: `resolveRowHeaderAndShell`, `DocumentThumbnailList`
 
-Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/LoadingSpinner.jsx`, `src/utils/documentLoadingConfig.js`, `src/utils/publicAssetUrl.js`, `src/utils/documentMetadata.js`, `src/utils/pdfSignatureStatus.js`, `src/utils/pdfSignatureDocuments.js`, `src/utils/runtimeConfig.js`, `src/components/SignatureStatusBadge.jsx`
+Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/LoadingSpinner.jsx`, `src/utils/documentLoadingConfig.js`, `src/utils/publicAssetUrl.js`, `src/utils/documentMetadata.js`, `src/utils/pdfSignatureStatus.js`, `src/utils/pdfSignatureDocuments.js`, `src/utils/runtimeConfig.js`, `src/utils/pageEdits.js`, `src/components/SignatureStatusBadge.jsx`
 
 Symbols:
 
@@ -180,7 +180,7 @@ Full\-window print\-selection workspace.
 
 Exports: `PrintSelectionWorkspace`
 
-Local imports: `src/utils/publicAssetUrl.js`, `src/utils/localizedValue.js`, `src/utils/printSanitize.js`
+Local imports: `src/utils/publicAssetUrl.js`, `src/utils/localizedValue.js`, `src/utils/printSanitize.js`, `src/utils/pageEdits.js`
 
 Symbols:
 

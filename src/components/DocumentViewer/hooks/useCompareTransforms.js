@@ -13,10 +13,29 @@ import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react
 import ViewerContext from '../../../contexts/viewerContext.js';
 import {
   INITIAL_COMPARE_TRANSFORM_STATE,
+  isIdentityCompareTransform,
   selectCompareTransform,
 } from '../../../utils/compareTransform.js';
 
 const NOOP_DISPATCH = () => {};
+/** The page-transform map of a pane without transformed pages. Never mutated. */
+const EMPTY_PAGE_TRANSFORMS = new Map();
+
+/**
+ * @param {Map<*, Object>} a
+ * @param {Map<*, Object>} b
+ * @returns {boolean} Whether both maps hold equal transforms for the same pages.
+ */
+function sameTransformMap(a, b) {
+  if (a.size !== b.size) return false;
+  for (const [key, transform] of b) {
+    const other = a.get(key);
+    if (!other) return false;
+    if (other === transform) continue;
+    if (other.scale !== transform.scale || other.dx !== transform.dx || other.dy !== transform.dy || other.rotation !== transform.rotation) return false;
+  }
+  return true;
+}
 
 /**
  * @param {boolean} isComparing Whether compare mode is active.
@@ -26,6 +45,7 @@ const NOOP_DISPATCH = () => {};
  * @param {*=} pages.sessionKey Bundle identity; replacing it clears saved page calibrations.
  * @returns {{
  *   primaryTransform: { scale:number, dx:number, dy:number, rotation:number },
+ *   primaryPageTransforms: Map<*, { scale:number, dx:number, dy:number, rotation:number }>,
  *   compareTransform: { scale:number, dx:number, dy:number, rotation:number },
  *   dispatchCompareTransform: function(Object): void,
  *   postZoomLeft: number,
@@ -53,6 +73,24 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey, sess
     : (sameSession && pages.current[pane].get(key)) || INITIAL_COMPARE_TRANSFORM_STATE[pane];
   const primaryTransform = resolve('primary', primaryKey);
   const compareTransform = resolve('compare', compareKey);
+
+  // Every page of the primary pane that is off the identity transform, the shown page included,
+  // for the surfaces away from the large view (thumbnails, multi-page print: utils/pageEdits.js).
+  // During the render right after a navigation the page just left is not in the bank yet (the
+  // layout effect below stores it), so it is read from the live state here. The map keeps its
+  // identity while its content is the same, so it is safe as a memo dependency.
+  const primaryPagesRef = useRef(EMPTY_PAGE_TRANSFORMS);
+  const collected = new Map();
+  if (sameSession) {
+    pages.current.primary.forEach((transform, key) => collected.set(key, transform));
+    if (binding.current.primaryKey != null) collected.set(binding.current.primaryKey, selectCompareTransform(state, 'primary'));
+  }
+  if (primaryKey != null) collected.set(primaryKey, primaryTransform);
+  collected.forEach((transform, key) => { if (isIdentityCompareTransform(transform)) collected.delete(key); });
+  const primaryPageTransforms = sameTransformMap(primaryPagesRef.current, collected)
+    ? primaryPagesRef.current
+    : (collected.size > 0 ? collected : EMPTY_PAGE_TRANSFORMS);
+  useLayoutEffect(() => { primaryPagesRef.current = primaryPageTransforms; }, [primaryPageTransforms]);
 
   useLayoutEffect(() => {
     const previous = binding.current;
@@ -90,11 +128,12 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey, sess
   return useMemo(() => ({
     primaryTransform,
     compareTransform,
+    primaryPageTransforms,
     dispatchCompareTransform: dispatch,
     postZoomLeft: primaryTransform.scale,
     postZoomRight: compareTransform.scale,
     bumpPostZoomLeft,
     bumpPostZoomRight,
     resetPostZoom,
-  }), [bumpPostZoomLeft, bumpPostZoomRight, compareTransform, dispatch, primaryTransform, resetPostZoom]);
+  }), [bumpPostZoomLeft, bumpPostZoomRight, compareTransform, dispatch, primaryPageTransforms, primaryTransform, resetPostZoom]);
 }

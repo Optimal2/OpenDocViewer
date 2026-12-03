@@ -16,6 +16,7 @@ import {
   getPdfPrintCacheKeyOptions,
   isFullSessionPageSequence,
 } from '../../utils/pdfPrintCacheKey.js';
+import { pageEditsSignature } from '../../utils/pageEdits.js';
 
 const EMPTY_PREBUILD_STATUS = Object.freeze({
   state: 'off',
@@ -133,6 +134,8 @@ function createSessionPageNumbers(pageCount) {
  * @param {number} args.sessionTotalPages
  * @param {{current:*}} args.documentRenderRef
  * @param {function(Object): Object} args.makePrintOptions
+ * @param {(Map<number, Object>|null)=} args.pageEdits Session edits by original page number (utils/pageEdits.js).
+ *   The prebuilt PDFs carry them, so a changed edit discards the prebuilt set and builds it again.
  * @param {string=} args.language
  * @param {boolean=} args.paused
  * @returns {{status:{state:string,completed:number,total:number,error:string,paused:boolean}, getCachedBlob:function(Object, Array<number>=, number=): (Blob|null), cancel:function(): void}}
@@ -143,6 +146,7 @@ export default function usePdfPrebuildAllPages({
   sessionTotalPages,
   documentRenderRef,
   makePrintOptions,
+  pageEdits = null,
   language = '',
   paused = false,
 }) {
@@ -167,9 +171,10 @@ export default function usePdfPrebuildAllPages({
         ? initialLanguageRef.current
         : (language || 'current'));
   const pdfPrintCacheKeyOptions = useMemo(
-    () => getPdfPrintCacheKeyOptions(getRuntimeConfig()),
-    []
+    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits }),
+    [pageEdits]
   );
+  const pageEditsKey = useMemo(() => pageEditsSignature(pageEdits), [pageEdits]);
 
   useEffect(() => {
     makePrintOptionsRef.current = makePrintOptions;
@@ -235,6 +240,7 @@ export default function usePdfPrebuildAllPages({
       pageCount,
       language: prebuildLanguageDependency,
       variants: plan.variants.map((variant) => variant?.key || ''),
+      pageEdits: pageEditsKey,
     });
     if (planKeyRef.current !== planKey) {
       cacheRef.current = new Map();
@@ -347,6 +353,7 @@ export default function usePdfPrebuildAllPages({
   }, [
     documentRenderRef,
     isDocumentLoading,
+    pageEditsKey,
     paused,
     pdfPrintCacheKeyOptions,
     prebuildLanguageContext,

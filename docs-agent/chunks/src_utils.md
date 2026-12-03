@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 72. Line count: 25280. JSDoc symbol count: 1056.
+File count: 74. Line count: 25562. JSDoc symbol count: 1072.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -564,6 +564,44 @@ Symbols:
 - `PageAssetWorkerPool#allocateTaskId` (function) - No description.
 - `PageAssetWorkerPool#pump` (function) - No description.
 
+## src/utils/pageEditRaster.js
+
+File: src/utils/pageEditRaster.js Draws a page with its session edits \(utils/pageEdits.js\).
+
+Exports: `drawPageSurface`, `renderEditedPageBlob`
+
+Local imports: `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/printCore.js`, `src/utils/printSanitize.js`, `src/utils/renderSurfaceBounds.js`
+
+Symbols:
+
+- `module:pageEditRaster` (module) - File: src/utils/pageEditRaster.js Draws a page with its session edits \(utils/pageEdits.js\).
+- `module:pageEditRaster.drawPageSurface` (function) - Size the canvas for the turned page and draw the page into it with its image filter.
+- `module:pageEditRaster~loadPageImage` (function) - No description.
+- `module:pageEditRaster~canvasToPngBlob` (function) - No description.
+- `module:pageEditRaster~releaseCanvas` (function) - Free a canvas' backing store without waiting for garbage collection.
+- `module:pageEditRaster.renderEditedPageBlob` (function) - Raster a page with its edits, as the active\-page print does for the page on screen: the quarter turn and the image filter drawn into the page surface, then the rest of the transfo...
+
+## src/utils/pageEdits.js
+
+File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
+
+Exports: `EMPTY_PAGE_EDITS`, `buildPageEdits`, `pageEditKey`, `pageEditsSignature`, `samePageEdits`, `describePageEdit`
+
+Local imports: `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
+
+Symbols:
+
+- `module:pageEdits` (module) - File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
+- `module:pageEdits~PageEdit` (typedef) - No description.
+- `module:pageEdits~PageEdits` (typedef) - Edited pages by original page number.
+- `module:pageEdits.EMPTY_PAGE_EDITS` (constant) - The page\-edit map of a session without edits.
+- `module:pageEdits~toPageNumber` (function) - No description.
+- `module:pageEdits.buildPageEdits` (function) - Join the two per\-page stores into one map of edited pages.
+- `module:pageEdits.pageEditKey` (function) - One edit as a stable string: equal strings mean the same printed and shown page.
+- `module:pageEdits.pageEditsSignature` (function) - The edits of a set of pages as one string, for cache keys and effect dependencies.
+- `module:pageEdits.samePageEdits` (function) - No description.
+- `module:pageEdits.describePageEdit` (function) - What a small copy of the page \(a thumbnail\) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform \(zoom, position, fine angle\) is only fl...
+
 ## src/utils/pdfBenchmark.js
 
 Opt\-in generated\-PDF benchmark tooling.
@@ -651,6 +689,8 @@ Generated\-PDF cache key helpers.
 
 Exports: `normalizePdfPrintCacheLanguageMode`, `getPdfPrintCacheKeyOptions`, `isPdfPrintCacheLanguageIgnored`, `normalizePdfPrintCachePageNumbers`, `getPdfPrintCacheKey`, `canReuseGeneratedPdfPrint`, `isFullSessionPageSequence`
 
+Local imports: `src/utils/pageEdits.js`
+
 Symbols:
 
 - `stablePrintText` (function) - No description.
@@ -659,7 +699,7 @@ Symbols:
 - `isPdfPrintCacheLanguageIgnored` (function) - No description.
 - `normalizePdfPrintCachePageNumbers` (function) - No description.
 - `getPdfPrintCacheKey` (function) - Compare the content\-affecting print settings that determine whether an existing generated PDF can be reused.
-- `canReuseGeneratedPdfPrint` (function) - Active\-page PDF output is based on the current rendered surface, including transient client\-side edits such as rotation, brightness and contrast.
+- `canReuseGeneratedPdfPrint` (function) - Active\-page PDF output is a capture of the surface on screen.
 - `isFullSessionPageSequence` (function) - No description.
 
 ## src/utils/pdfResolution.js

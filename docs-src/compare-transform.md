@@ -185,8 +185,29 @@ pane (and Shift), as before.
   the current fine transform inside the original page frame (white outside content, clipped at page
   edges). Base zoom converts CSS offsets to raster pixels; quarter turns and filters are already
   drawn. Panel visibility does not affect output. Overlay/curtain composition continues to read
-  raw `getActiveCanvas()` and applies transforms once in the shared stage frame. Range/all-page
-  printing intentionally prints source assets without session edits, as before.
+  raw `getActiveCanvas()` and applies transforms once in the shared stage frame.
+- Multi-page printing (all pages, a range, a sequence, the selection; HTML and PDF) carries the
+  primary pane's edits of every page in the job, also for pages that are not on screen. The
+  renderer hands its page-edit map to `getPrintablePageUrls` (`ViewerProvider.jsx`), which swaps an
+  edited page's source image for a raster made by `renderEditedPageBlob`
+  (`utils/pageEditRaster.js`). That raster uses the same draw as the large view's canvas
+  (`drawPageSurface`) and the same page-frame composition as the active-page print
+  (`composePagePrintCanvas`), so a page prints the same whichever print scope includes it. An
+  unedited page is not touched: it is handed out as its source image, and a session without
+  edits takes the code path it took before. A page whose raster fails is printed from its source
+  and a warning is logged. The transform's offsets are CSS pixels, so the raster uses the view's
+  current base zoom, as the page would show if the user went to it now.
+- The thumbnails and the tiles of the print selection view show the primary pane's edits: the
+  quarter turn and the image filter are applied to the small image with CSS, and a marker says
+  the page is adjusted (`describePageEdit`). Zoom, position and a fine angle are only marked.
+- The compare pane's edits are its own. They reach the two-page and composed compare prints, not
+  the thumbnails and not a multi-page print, also when both panes show the same page.
+
+`utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the primary pane's
+transformed pages (`primaryPageTransforms`), `usePaneImageAdjustments` its stored image
+adjustments (`primaryPageImageAdjustments`), and `useDocumentViewer` joins them into
+`primaryPageEdits`, a map of the edited pages by original page number. The map is the shared
+empty map while nothing is edited and keeps its identity while its content is unchanged.
 
 ### Input behaviour
 

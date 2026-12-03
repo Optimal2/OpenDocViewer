@@ -1,0 +1,100 @@
+// File: tests/ui/page-edits-follow.spec.mjs
+/**
+ * A page's session edits away from the large view, in a real browser (utils/pageEdits.js): after
+ * a page is turned and the user has moved to another page, its thumbnail is turned and marked,
+ * and a print of all pages carries the turn for that page and for no other.
+ *
+ * The print is read where it ends: the hidden print frame. `window.print` is replaced in every
+ * frame, and the replacement reports the sizes of the page images the frame was given.
+ */
+import { test, expect } from '@playwright/test';
+import { loadSession } from './fixtureSession.mjs';
+
+/** Record what a print frame holds instead of opening the browser's print dialog. */
+async function capturePrintFrames(page) {
+  await page.addInitScript(() => {
+    window.print = () => {
+      window.top.__odvPrinted = Array.from(document.images)
+        .filter((image) => image.closest('.odv-print-page, body') && image.naturalWidth > 0)
+        .map((image) => ({ width: image.naturalWidth, height: image.naturalHeight }));
+    };
+  });
+}
+
+test('a turned page keeps its turn in its thumbnail and in a print of all pages after the user has left it', async ({ page }) => {
+  await capturePrintFrames(page);
+  await loadSession(page);
+  const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
+  await expect(image).toBeVisible();
+  const natural = await image.evaluate((node) => ({ width: node.naturalWidth, height: node.naturalHeight }));
+  expect(natural.height).toBeGreaterThan(natural.width);
+
+  const firstStage = page.locator('#thumbnail-1 .thumbnail-image-stage');
+  const secondStage = page.locator('#thumbnail-2 .thumbnail-image-stage');
+  await expect(firstStage.locator('img.thumbnail')).toBeVisible();
+  await expect(firstStage.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
+  const uprightBox = await firstStage.locator('img.thumbnail').boundingBox();
+
+  // The installed browser may start the viewer in Swedish; both names are accepted.
+  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await expect(page.locator('.document-pane-frame.is-single-pane canvas[data-page-number]')).toBeVisible();
+
+  // The shown page's thumbnail follows at once.
+  await expect(firstStage.locator('img.thumbnail')).toHaveClass(/is-sideways/);
+  await expect(firstStage.locator('.thumbnail-selection-badge.edited')).toBeVisible();
+
+  // Leave the page: its thumbnail stays turned and marked, the next page's is untouched.
+  await page.locator('#thumbnail-2').click();
+  await expect(page.locator('#thumbnail-2')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.document-pane-frame.is-single-pane canvas[data-page-number]')).toHaveCount(0);
+  const turned = firstStage.locator('img.thumbnail');
+  await expect(turned).toHaveClass(/is-sideways/);
+  await expect(turned).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');
+  await expect(firstStage.locator('.thumbnail-selection-badge.edited')).toBeVisible();
+  await expect(page.locator('#thumbnail-1')).toHaveAttribute('aria-label', /(adjusted|justerad)$/);
+  await expect(secondStage.locator('img.thumbnail')).not.toHaveClass(/is-sideways/);
+  await expect(secondStage.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
+  await expect(page.locator('#thumbnail-2')).not.toHaveAttribute('aria-label', /(adjusted|justerad)$/);
+
+  // The turned image box has the stage's sides swapped, so on screen it covers the stage as the
+  // upright one did, and nothing of it is cut off.
+  const stageBox = await firstStage.boundingBox();
+  const turnedBox = await turned.boundingBox();
+  expect(Math.abs(turnedBox.width - uprightBox.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(turnedBox.height - uprightBox.height)).toBeLessThanOrEqual(2);
+  expect(turnedBox.x).toBeGreaterThanOrEqual(stageBox.x - 1);
+  expect(turnedBox.y).toBeGreaterThanOrEqual(stageBox.y - 1);
+
+  // Print all pages from page 2.
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('all');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);
+  const printed = await page.evaluate(() => window.__odvPrinted);
+  // Page 1 lies down: its axes are swapped. Pages 2 to 4 are the upright source pages.
+  expect(printed[0]).toEqual({ width: natural.height, height: natural.width });
+  printed.slice(1).forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
+});
+
+test('without edits a print of all pages hands out the source pages and no thumbnail is marked', async ({ page }) => {
+  await capturePrintFrames(page);
+  await loadSession(page);
+  const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
+  await expect(image).toBeVisible();
+  await expect(page.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
+  await expect(page.locator('img.thumbnail.is-sideways')).toHaveCount(0);
+  await expect(page.locator('.thumbnail-image-stage.has-sideways-page')).toHaveCount(0);
+
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('all');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);
+  const printed = await page.evaluate(() => window.__odvPrinted);
+  printed.forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
+});

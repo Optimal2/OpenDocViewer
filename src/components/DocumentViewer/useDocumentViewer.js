@@ -35,6 +35,7 @@ import {
   setDefaultZoomModePreference,
 } from '../../utils/viewerPreferences.js';
 import { splitTransformRotation } from '../../utils/compareTransform.js';
+import { buildPageEdits } from '../../utils/pageEdits.js';
 import { useCompareTransforms } from './hooks/useCompareTransforms.js';
 import { usePaneImageAdjustments } from './hooks/usePaneImageAdjustments.js';
 import { useCompareOverlay } from './hooks/useCompareOverlay.js';
@@ -868,6 +869,7 @@ export function useDocumentViewer() {
   const {
     primaryTransform,
     compareTransform,
+    primaryPageTransforms,
     dispatchCompareTransform,
     postZoomLeft,
     postZoomRight,
@@ -885,6 +887,7 @@ export function useDocumentViewer() {
   const {
     primaryImageAdjustments,
     compareImageAdjustments,
+    primaryPageImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,
@@ -914,6 +917,13 @@ export function useDocumentViewer() {
     imageAdjustments: { primary: primaryImageAdjustments, compare: compareImageAdjustments },
     onRestoreImageAdjustments: restoreImageAdjustments,
   });
+
+  // The primary pane's edited pages by original page number: what the thumbnails show and what a
+  // multi-page print carries. The compare pane keeps its own edits and is not part of it.
+  const primaryPageEdits = useMemo(
+    () => buildPageEdits(primaryPageTransforms, primaryPageImageAdjustments),
+    [primaryPageImageAdjustments, primaryPageTransforms]
+  );
 
   const primaryQuarterTurn = splitTransformRotation(primaryTransform.rotation).quarterTurn;
   const compareQuarterTurn = splitTransformRotation(compareTransform.rotation).quarterTurn;
@@ -1824,6 +1834,7 @@ export function useDocumentViewer() {
     customPrintSelectionSequence: normalizedCustomPrintSelectionSequence,
     initialPrintSelectionWorkspaceSequence,
     primaryImageProperties,
+    primaryPageEdits,
     compareImageProperties,
     isExpanded,
     thumbnailWidth,

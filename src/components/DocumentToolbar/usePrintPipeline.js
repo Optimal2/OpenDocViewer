@@ -135,6 +135,8 @@ export function normalizeToolbarPageNumber(value, totalPages, fallbackPage = 1) 
  * @property {{ current:* }} documentRenderRef
  * @property {{ current:* }} compareRef
  * @property {{ current:* }} viewerContainerRef
+ * @property {(Map<number, Object>|null)=} pageEdits Session edits by original page number (utils/pageEdits.js).
+ *   The renderer applies them to the pages it hands out; here they key the generated-PDF cache.
  * @property {boolean=} isPrintDialogOpen
  * @property {function(): void=} openPrintDialog
  * @property {function(): void=} closePrintDialog
@@ -168,6 +170,7 @@ export default function usePrintPipeline({
   documentRenderRef,
   compareRef,
   viewerContainerRef,
+  pageEdits = null,
   isPrintDialogOpen = false,
   openPrintDialog,
   closePrintDialog,
@@ -178,9 +181,9 @@ export default function usePrintPipeline({
   const pdfStartTimeoutRef = useRef(/** @type {number|null} */ (null));
   const pdfRunSeqRef = useRef(0);
   const pdfBackgroundModeRef = useRef(false);
-  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number> }|null} */ (null));
-  // Generated PDF blobs are kept for the current loaded document session. Active-page
-  // output is intentionally excluded because it includes transient visual edit state.
+  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, cacheKeyOptions:Object }|null} */ (null));
+  // Generated PDF blobs are kept for the current loaded document session, keyed with the edits of
+  // their pages. Active-page output is excluded: it is a capture of the surface on screen.
   const pdfPrintCacheRef = useRef(/** @type {Map<string, { blob:Blob, detail:Object, filename:string, total:number, createdAt:number }>} */ (new Map()));
   const [lastPdfPrintInfo, setLastPdfPrintInfo] = useState(/** @type {{ total:number, createdAt:number, detail:Object }|null} */ (null));
   // The compare view the open dialog prints (null: the toolbar's own print).
@@ -366,18 +369,20 @@ export default function usePrintPipeline({
   }, [memoryPressureStage]);
 
   const pdfPrintCacheKeyOptions = useMemo(
-    () => getPdfPrintCacheKeyOptions(getRuntimeConfig()),
-    []
+    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits }),
+    [pageEdits]
   );
 
-  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null) => {
+  // `cacheKeyOptions` are the options of the moment the PDF was started: a page edited while a
+  // minimized generation runs must not file the finished PDF under the newer edits.
+  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null, cacheKeyOptions = pdfPrintCacheKeyOptions) => {
     if (!(blob instanceof Blob) || detail?.printBackend !== 'pdf') return;
     const pageTotal = Math.max(1, Math.floor(Number(total) || resolvePrintPageCount(detail) || 1));
     const createdAt = Date.now();
     const settingsDetail = { ...(detail || {}) };
     if (canReuseGeneratedPdfPrint(detail)) {
       const cachePageNumbers = Array.isArray(pageNumbers) ? pageNumbers : resolvePrintPageNumbers(detail);
-      const cacheKey = getPdfPrintCacheKey(detail, cachePageNumbers, pdfPrintCacheKeyOptions);
+      const cacheKey = getPdfPrintCacheKey(detail, cachePageNumbers, cacheKeyOptions);
       pdfPrintCacheRef.current.set(cacheKey, {
         blob,
         detail: settingsDetail,
@@ -411,6 +416,7 @@ export default function usePrintPipeline({
     sessionTotalPages,
     documentRenderRef,
     makePrintOptions,
+    pageEdits,
     language: i18n?.language || '',
     paused: pdfProgress.open && !pdfProgress.error && pdfProgress.phase !== 'cancelled',
   });
@@ -438,15 +444,16 @@ export default function usePrintPipeline({
     pageNumbers,
     total,
     minimized = false,
+    cacheKeyOptions = undefined,
   }) => {
     try {
       if (action === 'download') {
         setPdfProgress({ open: true, action, phase: 'downloading', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions);
         downloadPdfBlob(blob, filename);
       } else {
         setPdfProgress({ open: true, action, phase: 'opening-preview', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions);
         await printPdfBlob(blob);
       }
       window.setTimeout(resetPdfProgress, 1800);
@@ -559,6 +566,7 @@ export default function usePrintPipeline({
         });
         return;
       }
+      const cacheKeyOptions = pdfPrintCacheKeyOptions;
       const runSeq = pdfRunSeqRef.current + 1;
       pdfRunSeqRef.current = runSeq;
       pendingPdfOutputRef.current = null;
@@ -619,6 +627,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                cacheKeyOptions,
               };
               setPdfProgress({
                 open: true,
@@ -641,6 +650,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                cacheKeyOptions,
               });
             } else {
               void executePreparedPdfOutput({
@@ -650,6 +660,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                cacheKeyOptions,
               });
             }
           })
@@ -695,7 +706,7 @@ export default function usePrintPipeline({
     if (detail.mode === 'advanced' && Array.isArray(detail.sequence) && detail.sequence.length) {
       handlePrintSequence(documentRenderRef, detail.sequence, commonOpts);
     }
-  }, [compareRef, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, resetPdfProgress, resolvePrintPageCount, resolvePrintPageNumbers, sessionTotalPages, visibleOriginalPageNumbers]);
+  }, [compareRef, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, resetPdfProgress, resolvePrintPageCount, resolvePrintPageNumbers, sessionTotalPages, visibleOriginalPageNumbers]);
 
   const clearComposedTarget = useCallback(() => {
     composedTargetRef.current = null;

@@ -34,6 +34,7 @@ import { bundleDocumentHasMetadata } from '../utils/documentMetadata.js';
 import { reportHasSignatures } from '../utils/pdfSignatureStatus.js';
 import { getPageSignatureDocumentKey } from '../utils/pdfSignatureDocuments.js';
 import { isSignatureThumbnailPageBadgeEnabled } from '../utils/runtimeConfig.js';
+import { describePageEdit } from '../utils/pageEdits.js';
 import SignatureStatusBadge from './SignatureStatusBadge.jsx';
 
 /**
@@ -46,6 +47,7 @@ import SignatureStatusBadge from './SignatureStatusBadge.jsx';
  * @property {boolean} isPrimarySelected
  * @property {boolean} isCompareSelected
  * @property {boolean} isCompareMode
+ * @property {(Object|null)=} pageEdit The page's session edits (utils/pageEdits.js), null when unedited.
  * @property {boolean} preferFullAssetPreview
  * @property {number} totalPages
  * @property {boolean} documentGroupingActive
@@ -439,9 +441,20 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
   documentSignatures = null,
   onOpenSignatures,
   documentHeaderHidden = false,
+  pageEdit = null,
 }) {
   const { t } = useTranslation('common');
   const visiblePageNumber = index + 1;
+  // The page's session edits (utils/pageEdits.js): the thumbnail is turned and filtered like the
+  // page, and a marker says the page is adjusted. An unedited page gets neither style nor marker.
+  const edit = describePageEdit(pageEdit);
+  const editSideways = edit.quarterTurn === 90 || edit.quarterTurn === 270;
+  const editStyle = edit.quarterTurn !== 0 || edit.filter
+    ? {
+        ...(edit.quarterTurn !== 0 ? { transform: `rotate(${edit.quarterTurn}deg)` } : {}),
+        ...(edit.filter ? { filter: edit.filter } : {}),
+      }
+    : undefined;
   const originalPageNumber = getSessionPageIndex(page, index) + 1;
   const rowId = `thumbnail-${visiblePageNumber}`;
   const forceVisibleFullAsset = !!preferFullAssetPreview
@@ -485,9 +498,12 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
         ? t('thumbnails.goToPageLeftPane', { page: visiblePageNumber, defaultValue: `Go to page ${visiblePageNumber} (left pane)` })
         : t('thumbnails.goToPage', { page: visiblePageNumber, defaultValue: `Go to page ${visiblePageNumber}` });
 
-  const rowTitle = documentContext.hasMultipleDocuments
+  const locationTitle = documentContext.hasMultipleDocuments
     ? `${navigationTitle} — ${metricTitles.combinedTitle}`
     : navigationTitle;
+  const rowTitle = edit.edited
+    ? `${locationTitle} — ${t('thumbnails.editedLabel', { defaultValue: 'adjusted' })}`
+    : locationTitle;
 
   return (
     <div
@@ -525,7 +541,7 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
           aria-current={isFocusedSelected ? 'page' : undefined}
         >
           <div
-            className={`thumbnail-image-stage ${thumbnailStatus === 0 ? 'is-loading' : ''}`}
+            className={`thumbnail-image-stage ${thumbnailStatus === 0 ? 'is-loading' : ''}${editSideways ? ' has-sideways-page' : ''}`}
             style={{ height: `${imageStageHeight}px` }}
           >
             {metricBadges.map((metric) => (
@@ -539,9 +555,17 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
               </span>
             ))}
 
-            {isCompareMode && (isPrimarySelected || isCompareSelected) ? (
+            {edit.edited || (isCompareMode && (isPrimarySelected || isCompareSelected)) ? (
               <div className="thumbnail-selection-badges overlay-corner" aria-hidden="true">
-                {isPrimarySelected ? (
+                {edit.edited ? (
+                  <span
+                    className="thumbnail-selection-badge edited"
+                    title={t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page: it is printed as adjusted' })}
+                  >
+                    <span className="material-icons" aria-hidden="true">tune</span>
+                  </span>
+                ) : null}
+                {isCompareMode && isPrimarySelected ? (
                   <span
                     className="thumbnail-selection-badge primary"
                     title={t('thumbnails.leftPaneBadgeTooltip', { defaultValue: 'Left pane in compare view' })}
@@ -549,7 +573,7 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
                     {t('thumbnails.leftPaneBadgeShort', { defaultValue: 'L' })}
                   </span>
                 ) : null}
-                {isCompareSelected ? (
+                {isCompareMode && isCompareSelected ? (
                   <span
                     className="thumbnail-selection-badge compare"
                     title={t('thumbnails.rightPaneBadgeTooltip', { defaultValue: 'Right pane in compare view' })}
@@ -580,7 +604,8 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
                   page: visiblePageNumber,
                   defaultValue: `Page ${visiblePageNumber}`,
                 })}
-                className="thumbnail"
+                className={editSideways ? 'thumbnail is-sideways' : 'thumbnail'}
+                style={editStyle}
                 decoding="async"
                 draggable={false}
                 onLoad={() => onImageLoad(getSessionPageIndex(page, index), usesFullAsset ? 'full' : 'thumbnail')}
@@ -638,6 +663,7 @@ export function resolveRowHeaderAndShell(listNode, pageIndex) {
  * @param {function(number, Object=): void} [props.selectForCompare]
  * @param {boolean=} props.isComparing
  * @param {(number|null)=} props.comparePageNumber - Original 1-based compare page number.
+ * @param {(Map<number, Object>|null)=} props.pageEdits - Session edits by original page number (utils/pageEdits.js).
  * @param {'primary'|'compare'=} props.activePane
  * @param {{ shift:boolean, ctrl:boolean }=} props.navigationModifierState - Omitted in the compact thumbnail-only view; defaults to no modifier pressed.
  * @param {boolean=} props.selectionPanelEnabled
@@ -658,6 +684,7 @@ const DocumentThumbnailList = React.memo(function DocumentThumbnailList({
   selectForCompare,
   isComparing = false,
   comparePageNumber = null,
+  pageEdits = null,
   activePane = 'primary',
   navigationModifierState = { shift: false, ctrl: false },
   selectionPanelEnabled = false,
@@ -1368,6 +1395,7 @@ const DocumentThumbnailList = React.memo(function DocumentThumbnailList({
         isPrimarySelected={originalPageNumber === pageNumber}
         isCompareSelected={!!isComparing && originalPageNumber === comparePageNumber}
         isCompareMode={!!isComparing}
+        pageEdit={pageEdits?.get(originalPageNumber) || null}
         preferFullAssetPreview={preferredFullPreviewIndexes.has(index)}
         totalPages={totalCount}
         documentGroupingActive={documentGroupingActive}
@@ -1553,6 +1581,7 @@ ThumbnailRow.propTypes = {
   isFocusedSelected: PropTypes.bool.isRequired,
   isPrimarySelected: PropTypes.bool.isRequired,
   isCompareSelected: PropTypes.bool.isRequired,
+  pageEdit: PropTypes.object,
   isCompareMode: PropTypes.bool.isRequired,
   preferFullAssetPreview: PropTypes.bool.isRequired,
   totalPages: PropTypes.number.isRequired,
@@ -1589,6 +1618,7 @@ DocumentThumbnailList.propTypes = {
   selectForCompare: PropTypes.func,
   isComparing: PropTypes.bool,
   comparePageNumber: PropTypes.number,
+  pageEdits: PropTypes.instanceOf(Map),
   activePane: PropTypes.oneOf(['primary', 'compare']),
   navigationModifierState: PropTypes.shape({
     shift: PropTypes.bool.isRequired,
