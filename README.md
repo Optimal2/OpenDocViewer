@@ -293,6 +293,7 @@ Runtime config is loaded before the React application starts. `src/app/bootConfi
 The config covers areas such as:
 
 - diagnostics (`showPerfOverlay`, `exposeStackTraces`)
+  The performance overlay can be collapsed to a small button, and the browser remembers that choice.
 - i18n defaults and cache-busted translation loading; a configured `i18n.default` in `odv.site.config.js` wins over browser/OS language detection
 - viewer defaults (zoom mode, edge-scroll page turn, problem notice wording)
 - print options (method defaults, headers/footers, watermarks, orientation, generated-PDF worker settings)
@@ -455,6 +456,7 @@ OpenDocViewer/
 - **If print output differs from the viewer** — check whether the current page is rendered via canvas or plain image; inspect `src/utils/printCore.js` and `src/utils/printDom.js`.
 - **If Firefox shows console warnings such as `Unable to check <input pattern=...>`** — treat them as browser-specific validation noise first; OpenDocViewer is primarily validated for Chromium browsers (Edge/Chrome).
 - **If the performance overlay shows no heap numbers** — heap metrics rely on Chromium's `performance.memory` API; non-Chromium browsers such as Firefox will show `N/A` instead of heap usage values.
+  You can collapse the overlay to a small button, and the browser remembers your choice.
 
 ## License
 

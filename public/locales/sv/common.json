@@ -672,6 +672,9 @@
   },
   "perf": {
     "title": "OpenDocViewer · Prestanda",
+    "collapse": "Fäll ihop diagnostikpanelen",
+    "expand": "Fäll ut diagnostikpanelen",
+    "collapsedButton": "Prestanda",
     "fpsLabel": "FPS:",
     "cpuCores": "· CPU: {count} kärnor",
     "ramApprox": "· RAM≈{gb}GB",

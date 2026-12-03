@@ -66,6 +66,8 @@
     // UI & diagnostics
     // =========================================================================
     exposeStackTraces: false,
+    // Set to true to make the performance overlay available by default.
+    // Users can collapse it to a small button, and the browser remembers their choice.
     showPerfOverlay: false,
     theme: {
       // Theme used while the browser has no stored theme choice: "system" (default, follows the

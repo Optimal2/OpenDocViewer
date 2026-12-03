@@ -257,6 +257,8 @@
   var ACTIVE_CONFIG = {
     // UI & diagnostics
     exposeStackTraces: toBool(existing.exposeStackTraces, false),
+    // Set to true to make the performance overlay available by default.
+    // Users can collapse it to a small button, and the browser remembers their choice.
     showPerfOverlay:   toBool(existing.showPerfOverlay,   false),
     metadata: {
       // Controls user-facing document metadata overlays and metadata context-menu actions.

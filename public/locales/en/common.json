@@ -672,6 +672,9 @@
   },
   "perf": {
     "title": "OpenDocViewer · Perf",
+    "collapse": "Collapse performance overlay",
+    "expand": "Expand performance overlay",
+    "collapsedButton": "Perf",
     "fpsLabel": "FPS:",
     "cpuCores": "· CPU: {count}c",
     "ramApprox": "· RAM≈{gb}GB",

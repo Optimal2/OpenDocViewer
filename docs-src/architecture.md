@@ -430,6 +430,7 @@ Delivery:
   (`src/utils/supportDiagnostics.js`). It contains the site-config status, the merged top-level keys
   and the effective PDF resolution policy (`docs-src/deploy-ops.md`). `?perf=1` or `showPerfOverlay`
   shows the performance overlay.
+  Users can collapse it to a small button, and the browser remembers their choice.
 - **Upgrade.** Replace the application files. Keep `odv.site.config.js` and `help/site/`.
   Re-check the site file against the new sample with `tools/site-config-generator/` (`check`).
   `index.html`, `odv.config.js` and `odv.site.config.js` are served with `no-store` so a new version
@@ -509,7 +510,8 @@ The sections below describe the code inside the browser in more detail.
    - renders the demo launcher when no host payload exists
 6. `src/app/OpenDocViewer.jsx`
    - wires `ViewerProvider`, the optional performance overlay (`showPerfOverlay` or `?perf=1`)
-     and the mobile breakpoint (`window.innerWidth < 600`)
+     and the mobile breakpoint (`window.innerWidth < 600`).
+     The overlay can be collapsed to a small button, and the browser remembers that choice.
 7. `src/components/DocumentConsumerWrapper.jsx`
    - lazy-loads `DocumentLoader`, `DocumentViewer` and `DocumentThumbnailList`
    - bridges loader state into viewer state; below the mobile breakpoint it renders the
@@ -717,7 +719,8 @@ the archived page image without adjustments.
 - `ViewerProblemNotice.jsx` shows configurable problem notices and can request a session reset
   through a `CustomEvent` (same-origin parent) or `postMessage` (cross-origin parent, allowed
   origin only)
-- `PerformanceMonitor.jsx` is the opt-in performance HUD
+- `PerformanceMonitor.jsx` is the opt-in performance HUD.
+  Users can collapse it to a small button, and the browser remembers their choice.
 
 ## Native verification
 
