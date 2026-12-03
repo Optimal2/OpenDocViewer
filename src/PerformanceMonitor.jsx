@@ -17,11 +17,29 @@
  *   - Cleans up all timers and rAF handlers on unmount.
  */
 
-import React, { useState, useEffect, useRef, useCallback, useContext, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useContext, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import ViewerContext from './contexts/viewerContext.js';
 import { formatBytes } from './utils/documentLoadingConfig.js';
+import { readPerfOverlayCollapsed, storePerfOverlayCollapsed } from './utils/perfOverlayCollapsedPreference.js';
+
+const overlayCornerStyle = {
+  position: 'fixed',
+  bottom: 0,
+  right: 0,
+  zIndex: 2147483646,
+};
+
+const smallButtonStyle = {
+  font: 'inherit',
+  color: '#fff',
+  background: 'rgba(255,255,255,0.12)',
+  border: '1px solid rgba(255,255,255,0.18)',
+  borderRadius: '4px',
+  padding: '2px 6px',
+  cursor: 'pointer',
+};
 
 /**
  * @typedef {Object} MemorySnapshot
@@ -406,15 +424,61 @@ function downloadText(filename, text) {
 }
 
 /**
- * PerformanceMonitor component.
- * Renders nothing unless showPerfOverlay=true in runtime config.
+ * Performance overlay, mounted by the viewer when diagnostics are enabled.
  *
  * @param {Object} props
  * @param {*} [props.bundle]
  * @param {(Object|null)} [props.bootstrapDebugInfo]
- * @returns {(React.ReactElement|null)}
+ * @returns {React.ReactElement}
  */
 const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
+  const { t } = useTranslation('common');
+  const [collapsed, setCollapsed] = useState(readPerfOverlayCollapsed);
+  const toggleButtonRef = useRef(null);
+  const restoreToggleFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!restoreToggleFocus.current) return;
+    restoreToggleFocus.current = false;
+    toggleButtonRef.current?.focus({ preventScroll: true });
+  }, [collapsed]);
+
+  const changeCollapsed = (nextCollapsed) => {
+    const storedCollapsed = storePerfOverlayCollapsed(nextCollapsed);
+    if (storedCollapsed === collapsed) return;
+    restoreToggleFocus.current = true;
+    setCollapsed(storedCollapsed);
+  };
+
+  if (collapsed) {
+    const expandLabel = t('perf.expand', { defaultValue: 'Expand performance overlay' });
+    return (
+      <button
+        ref={toggleButtonRef}
+        type="button"
+        onClick={() => changeCollapsed(false)}
+        style={{ ...smallButtonStyle, ...overlayCornerStyle, background: '#333', fontSize: '12px' }}
+        aria-label={expandLabel}
+        aria-expanded={false}
+        title={expandLabel}
+      >
+        {t('perf.collapsedButton', { defaultValue: 'Perf' })}
+      </button>
+    );
+  }
+
+  return (
+    <PerformancePanel
+      bundle={bundle}
+      bootstrapDebugInfo={bootstrapDebugInfo}
+      onCollapse={() => changeCollapsed(true)}
+      toggleButtonRef={toggleButtonRef}
+    />
+  );
+};
+
+/** Expanded diagnostics and the samplers that feed them. */
+const PerformancePanel = ({ bundle, bootstrapDebugInfo, onCollapse, toggleButtonRef }) => {
   const { t } = useTranslation('common');
   const {
     allPages,
@@ -463,6 +527,7 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
   const rafRef = useRef(undefined);
   const lastFrameTime = useRef(undefined);
   const smaWindow = useRef([]);
+  const isActive = useRef(false);
   const copyResetTimerRef = useRef(undefined);
   const copyPerfResetTimerRef = useRef(undefined);
   const downloadResetTimerRef = useRef(undefined);
@@ -512,6 +577,7 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
   }, []);
 
   useEffect(() => {
+    isActive.current = true;
     rafRef.current = requestAnimationFrame(tick);
     const memoryTimerId = setInterval(updateMemory, 1000);
     const clockTimerId = setInterval(() => setClockNow(Date.now()), 250);
@@ -519,7 +585,8 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
     setClockNow(Date.now());
 
     return () => {
-      try { if (rafRef.current) cancelAnimationFrame(rafRef.current); } catch {}
+      isActive.current = false;
+      try { if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current); } catch {}
       try { if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current); } catch {}
       try { if (copyPerfResetTimerRef.current) clearTimeout(copyPerfResetTimerRef.current); } catch {}
       try { if (downloadResetTimerRef.current) clearTimeout(downloadResetTimerRef.current); } catch {}
@@ -754,6 +821,7 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
 
   const onCopyMetadata = useCallback(async () => {
     const ok = await copyText(hostPayloadPretty);
+    if (!isActive.current) return;
     setCopyState(ok ? 'copied' : 'failed');
     try {
       if (copyResetTimerRef.current) clearTimeout(copyResetTimerRef.current);
@@ -776,6 +844,7 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
 
   const onCopyPerfSnapshot = useCallback(async () => {
     const ok = await copyText(overlaySnapshotText);
+    if (!isActive.current) return;
     setCopyPerfState(ok ? 'copied' : 'failed');
     try {
       if (copyPerfResetTimerRef.current) clearTimeout(copyPerfResetTimerRef.current);
@@ -786,13 +855,10 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
   }, [overlaySnapshotText]);
 
   const wrapStyle = {
-    position: 'fixed',
-    bottom: 0,
-    right: 0,
+    ...overlayCornerStyle,
     padding: '10px 12px',
     backgroundColor: 'rgba(0, 0, 0, 0.68)',
     color: '#fff',
-    zIndex: 2147483646,
     maxWidth: '420px',
     overflowY: 'auto',
     maxHeight: '60vh',
@@ -803,23 +869,15 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
     boxShadow: '0 0 0 1px rgba(255,255,255,0.08), 0 6px 24px rgba(0,0,0,0.35)',
     backdropFilter: 'blur(2px)',
   };
-  const h3Style = { margin: 0, fontSize: '12px', letterSpacing: '0.02em', opacity: 0.9 };
+  const h3Style = { margin: '0 auto 0 0', fontSize: '12px', letterSpacing: '0.02em', opacity: 0.9 };
   const sectionStyle = { margin: '6px 0' };
   const labelStyle = { opacity: 0.8 };
   const valueStyle = { fontWeight: 700 };
-  const smallButtonStyle = {
-    font: 'inherit',
-    color: '#fff',
-    background: 'rgba(255,255,255,0.12)',
-    border: '1px solid rgba(255,255,255,0.18)',
-    borderRadius: '4px',
-    padding: '2px 6px',
-    cursor: 'pointer',
-  };
+  const collapseLabel = t('perf.collapse', { defaultValue: 'Collapse performance overlay' });
 
   return (
     <div style={wrapStyle} role="status" aria-live="polite" aria-atomic="true">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
         <h3 style={h3Style}>{t('perf.title')}</h3>
         <button
           type="button"
@@ -832,6 +890,17 @@ const PerformanceMonitor = ({ bundle = null, bootstrapDebugInfo = null }) => {
             : copyPerfState === 'failed'
               ? t('perf.copyFailedLabel', { defaultValue: 'Copy failed' })
               : t('perf.copySnapshot', { defaultValue: 'Copy' })}
+        </button>
+        <button
+          ref={toggleButtonRef}
+          type="button"
+          onClick={onCollapse}
+          style={smallButtonStyle}
+          aria-label={collapseLabel}
+          aria-expanded={true}
+          title={collapseLabel}
+        >
+          −
         </button>
       </div>
 
@@ -1340,6 +1409,12 @@ PerformanceMonitor.propTypes = {
       retainedDocumentCount: PropTypes.number,
     }),
   }),
+};
+
+PerformancePanel.propTypes = {
+  ...PerformanceMonitor.propTypes,
+  onCollapse: PropTypes.func.isRequired,
+  toggleButtonRef: PropTypes.shape({ current: PropTypes.any }).isRequired,
 };
 
 export default PerformanceMonitor;
