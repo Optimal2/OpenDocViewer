@@ -234,6 +234,7 @@ files.
 | Shared OMP theme | `localStorage` and a cookie (`src/utils/ompThemePreference.js`) | JSON | User's browser. |
 | Language and locale version | `localStorage` keys `i18nextLng` and `ODV_I18N_VERSION` (`src/i18n.js`) | String | User's browser. |
 | Benchmark results | `localStorage` (`src/utils/supportDiagnostics.js`) | JSON | Only when the opt-in benchmark tools run. |
+| Performance overlay collapsed state | `localStorage` key `ODV_PERF_OVERLAY_COLLAPSED` (`src/utils/perfOverlayCollapsedPreference.js`) | `'true'` or `'false'` | User's browser. Only written when the user collapses or expands the overlay; blocked storage keeps it expanded. |
 | System log | `server/logs/ingestion-YYYY-MM-DD.log` | NDJSON, one record per line | Operator. Pruned after `LOG_RETENTION_DAYS` (default 14). |
 | Print log | `server/logs/print-YYYY-MM-DD.log` | NDJSON | Operator. Same retention. |
 | Access and error logs | `server/logs/access-*.log`, `server/logs/error-*.log` | Apache combined format (morgan) and NDJSON | Operator. Same retention. |
