@@ -136,6 +136,7 @@ function createSessionPageNumbers(pageCount) {
  * @param {function(Object): Object} args.makePrintOptions
  * @param {(Map<number, Object>|null)=} args.pageEdits Session edits by original page number (utils/pageEdits.js).
  *   The prebuilt PDFs carry them, so a changed edit discards the prebuilt set and builds it again.
+ * @param {(number|null)=} args.pageEditsZoom Base zoom of the view while a page is moved, else null.
  * @param {string=} args.language
  * @param {boolean=} args.paused
  * @returns {{status:{state:string,completed:number,total:number,error:string,paused:boolean}, getCachedBlob:function(Object, Array<number>=, number=): (Blob|null), cancel:function(): void}}
@@ -147,6 +148,7 @@ export default function usePdfPrebuildAllPages({
   documentRenderRef,
   makePrintOptions,
   pageEdits = null,
+  pageEditsZoom = null,
   language = '',
   paused = false,
 }) {
@@ -171,10 +173,10 @@ export default function usePdfPrebuildAllPages({
         ? initialLanguageRef.current
         : (language || 'current'));
   const pdfPrintCacheKeyOptions = useMemo(
-    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits }),
-    [pageEdits]
+    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits, pageEditsZoom }),
+    [pageEdits, pageEditsZoom]
   );
-  const pageEditsKey = useMemo(() => pageEditsSignature(pageEdits), [pageEdits]);
+  const pageEditsKey = useMemo(() => pageEditsSignature(pageEdits, null, pageEditsZoom), [pageEdits, pageEditsZoom]);
 
   useEffect(() => {
     makePrintOptionsRef.current = makePrintOptions;

@@ -808,7 +808,7 @@
         "body": "Outside compare mode, rotation, brightness, contrast, and reset are always in the toolbar. In compare mode, an installation can set compare.adjust.toolbarMode: 'hide'; they then give way while Fine tuning is shown, since its panels hold all of them. Brightness and contrast open from their icons. The viewer keeps using fast image rendering until you actually apply a real adjustment. Only then does that pane switch to canvas rendering.",
         "primary": "Adjustments target the active pane.",
         "compare": "Hold Shift in compare mode to temporarily target the opposite pane.",
-        "reset": "Adjustments belong to the page. They stay when you move to another page, and the thumbnail shows the page turned and adjusted with a marker. When you print several pages and one of them is adjusted, the print dialog asks whether the adjustments follow; Active page always prints the page as shown. Nothing is saved to the archive.",
+        "reset": "Adjustments belong to the page. They stay when you move to another page, and the thumbnail shows the page turned and adjusted with a marker. When you print several pages and one of them is adjusted, the print dialog asks whether the adjustments follow; Active page always prints the page as shown. In compare mode it is the left pane's adjustments that the thumbnail shows and that follow when several pages are printed. Nothing is saved to the archive.",
         "shortcut": "Use Ctrl + Arrow Left and Ctrl + Arrow Right to rotate the targeted pane."
       },
       "settings": {

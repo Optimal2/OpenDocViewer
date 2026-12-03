@@ -25,6 +25,7 @@ import userLog from '../../logging/userLogger.js';
 import logger from '../../logging/systemLogger.js';
 import { handlePrint, handlePrintAll, handlePrintCurrentComparison, handlePrintCompareOverlay, handlePrintCompareCurtain, handlePrintRange, handlePrintSequence, handlePdfOutput, handlePdfCurrent, handlePdfCurrentComparison, handlePdfCompareOverlay, handlePdfCompareCurtain, downloadPdfBlob, printPdfBlob } from '../../utils/printUtils.js';
 import usePdfPrebuildAllPages from './usePdfPrebuildAllPages.js';
+import { pageEditsDependOnZoom } from '../../utils/pageEdits.js';
 import { getRuntimeConfig, isCompareOverlayEnabled, isCompareCurtainEnabled, isCompareOverlayPrintEnabled, isCompareCurtainPrintEnabled } from '../../utils/runtimeConfig.js';
 import {
   canReuseGeneratedPdfPrint,
@@ -137,6 +138,7 @@ export function normalizeToolbarPageNumber(value, totalPages, fallbackPage = 1) 
  * @property {{ current:* }} viewerContainerRef
  * @property {(Map<number, Object>|null)=} pageEdits Session edits by original page number (utils/pageEdits.js).
  *   The renderer applies them to the pages it hands out; here they key the generated-PDF cache.
+ * @property {number=} pageEditsZoom Base zoom of the view, which the raster of a moved page depends on.
  * @property {boolean=} isPrintDialogOpen
  * @property {function(): void=} openPrintDialog
  * @property {function(): void=} closePrintDialog
@@ -171,6 +173,7 @@ export default function usePrintPipeline({
   compareRef,
   viewerContainerRef,
   pageEdits = null,
+  pageEditsZoom = 1,
   isPrintDialogOpen = false,
   openPrintDialog,
   closePrintDialog,
@@ -385,9 +388,12 @@ export default function usePrintPipeline({
     }
   }, [memoryPressureStage]);
 
+  // The zoom only counts while a page is moved; otherwise it stays out, so zooming an unedited
+  // or merely turned document changes neither the cache keys nor the prebuilt set.
+  const cacheKeyZoom = pageEditsDependOnZoom(pageEdits) ? pageEditsZoom : null;
   const pdfPrintCacheKeyOptions = useMemo(
-    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits }),
-    [pageEdits]
+    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits, pageEditsZoom: cacheKeyZoom }),
+    [cacheKeyZoom, pageEdits]
   );
 
   // `cacheKeyOptions` are the options of the moment the PDF was started: a page edited while a
@@ -434,6 +440,7 @@ export default function usePrintPipeline({
     documentRenderRef,
     makePrintOptions,
     pageEdits,
+    pageEditsZoom: cacheKeyZoom,
     language: i18n?.language || '',
     paused: pdfProgress.open && !pdfProgress.error && pdfProgress.phase !== 'cancelled',
   });

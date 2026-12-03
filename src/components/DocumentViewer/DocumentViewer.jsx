@@ -474,6 +474,7 @@ const DocumentViewer = () => {
     compareRef,
     viewerContainerRef,
     pageEdits: primaryPageEdits,
+    pageEditsZoom: zoom,
     isPrintDialogOpen,
     openPrintDialog,
     closePrintDialog,

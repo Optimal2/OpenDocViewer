@@ -24,8 +24,8 @@ Source commit: not embedded
 ## Stats
 
 - Source files: 227
-- Source lines: 77058
-- JSDoc symbols: 2273
+- Source lines: 77096
+- JSDoc symbols: 2275
 - Files with JSDoc: 221
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -40,10 +40,10 @@ Source commit: not embedded
 - `src/utils/imageAdjustments.js` - File: src/utils/imageAdjustments.js Per\-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws.
 - `src/logging/systemLogger.js` - src/logging/systemLogger.js OpenDocViewer — Frontend Logging Controller \(ESM\) \- Provide a small, dependency\-light logging facade for the browser app.
 - `src/utils/pdfSignatureStatus.js` - Signature UI status helpers for browser integrity.
+- `src/utils/pageEdits.js` - File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
 - `src/utils/pdfResolution.js` - Pure, per\-page PDF display resolution policy shared by browser and worker renderers.
 - `src/utils/printPdf.js` - OpenDocViewer — Generated PDF print backend.
 - `src/utils/supportDiagnostics.js` - Support diagnostics helpers for opt\-in troubleshooting tools.
-- `src/utils/pdfSignatureDocuments.js` - Per\-document aggregation of PDF signature reports.
 
 ## Agent Notes
 

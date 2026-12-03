@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 227,
-    "sourceLineCount": 77058,
-    "docletCount": 2273,
+    "sourceLineCount": 77096,
+    "docletCount": 2275,
     "documentedFileCount": 221,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -609,6 +609,15 @@
       "summaryConfidence": "high"
     },
     {
+      "path": "src/utils/pageEdits.js",
+      "score": 103,
+      "lines": 160,
+      "incomingLocalImports": 6,
+      "doclets": 12,
+      "summary": "File: src/utils/pageEdits.js A page's session edits as one value: its transform (utils/compareTransform.js, whose rotation carries the 90-degree turns) and its image adjustment (u...",
+      "summaryConfidence": "high"
+    },
+    {
       "path": "src/utils/pdfResolution.js",
       "score": 100,
       "lines": 133,
@@ -642,15 +651,6 @@
       "incomingLocalImports": 5,
       "doclets": 11,
       "summary": "Per-document aggregation of PDF signature reports.",
-      "summaryConfidence": "high"
-    },
-    {
-      "path": "src/utils/pageEdits.js",
-      "score": 95,
-      "lines": 133,
-      "incomingLocalImports": 5,
-      "doclets": 10,
-      "summary": "File: src/utils/pageEdits.js A page's session edits as one value: its transform (utils/compareTransform.js, whose rotation carries the 90-degree turns) and its image adjustment (u...",
       "summaryConfidence": "high"
     },
     {
@@ -766,7 +766,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintPipeline.js",
             "score": 66,
-            "lines": 831,
+            "lines": 838,
             "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF..."
           },
           {
@@ -802,7 +802,7 @@
           {
             "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
             "score": 40,
-            "lines": 374,
+            "lines": 376,
             "summary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants."
           },
           {
@@ -1298,7 +1298,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8607,
+      "lineCount": 8616,
       "docletCount": 125,
       "importantFiles": [
         {
@@ -1313,7 +1313,7 @@
         {
           "path": "src/components/DocumentToolbar/usePrintPipeline.js",
           "score": 66,
-          "lines": 831,
+          "lines": 838,
           "incomingLocalImports": 2,
           "doclets": 21,
           "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF...",
@@ -1358,7 +1358,7 @@
         {
           "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
           "score": 40,
-          "lines": 374,
+          "lines": 376,
           "incomingLocalImports": 1,
           "doclets": 8,
           "summary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants.",
@@ -1378,7 +1378,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 17,
-      "lineCount": 7863,
+      "lineCount": 7864,
       "docletCount": 163,
       "importantFiles": [
         {
@@ -1447,7 +1447,7 @@
         {
           "path": "src/components/DocumentViewer/DocumentViewer.jsx",
           "score": 38,
-          "lines": 853,
+          "lines": 854,
           "incomingLocalImports": 1,
           "doclets": 6,
           "summary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -1984,8 +1984,8 @@
     {
       "name": "src/utils",
       "fileCount": 74,
-      "lineCount": 25571,
-      "docletCount": 1072,
+      "lineCount": 25599,
+      "docletCount": 1074,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -2042,21 +2042,21 @@
           "summaryConfidence": "high"
         },
         {
+          "path": "src/utils/pageEdits.js",
+          "score": 103,
+          "lines": 160,
+          "incomingLocalImports": 6,
+          "doclets": 12,
+          "summary": "File: src/utils/pageEdits.js A page's session edits as one value: its transform (utils/compareTransform.js, whose rotation carries the 90-degree turns) and its image adjustment (u...",
+          "summaryConfidence": "high"
+        },
+        {
           "path": "src/utils/pdfResolution.js",
           "score": 100,
           "lines": 133,
           "incomingLocalImports": 6,
           "doclets": 7,
           "summary": "Pure, per-page PDF display resolution policy shared by browser and worker renderers.",
-          "summaryConfidence": "high"
-        },
-        {
-          "path": "src/utils/printPdf.js",
-          "score": 98,
-          "lines": 2535,
-          "incomingLocalImports": 3,
-          "doclets": 101,
-          "summary": "OpenDocViewer — Generated PDF print backend.",
           "summaryConfidence": "high"
         }
       ]
@@ -18306,7 +18306,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "lines": 374,
+      "lines": 376,
       "extension": ".js",
       "jsdocBlockCount": 11,
       "sourceSummary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants.",
@@ -18381,7 +18381,7 @@
         {
           "name": "usePdfPrebuildAllPages",
           "kind": "default",
-          "line": 143
+          "line": 144
         }
       ],
       "declarations": [
@@ -18428,12 +18428,12 @@
         {
           "name": "usePdfPrebuildAllPages",
           "kind": "function",
-          "line": 143
+          "line": 144
         },
         {
           "name": "options",
           "kind": "object",
-          "line": 286
+          "line": 288
         }
       ],
       "parseError": null,
@@ -18656,7 +18656,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 143,
+          "line": 144,
           "description": "",
           "params": [
             {
@@ -18700,6 +18700,12 @@
               "type": "Map<number, Object>|null",
               "optional": true,
               "description": "Session edits by original page number (utils/pageEdits.js). The prebuilt PDFs carry them, so a changed edit discards the prebuilt set and b..."
+            },
+            {
+              "name": "args.pageEditsZoom",
+              "type": "number|null",
+              "optional": true,
+              "description": "Base zoom of the view while a page is moved, else null."
             },
             {
               "name": "args.language",
@@ -18807,7 +18813,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "lines": 831,
+      "lines": 838,
       "extension": ".js",
       "jsdocBlockCount": 29,
       "sourceSummary": "The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF decision, the PDF caches and the PDF progress state.",
@@ -18878,6 +18884,14 @@
           "kind": "static"
         },
         {
+          "source": "../../utils/pageEdits.js",
+          "specifiers": [
+            "pageEditsDependOnZoom"
+          ],
+          "line": 28,
+          "kind": "static"
+        },
+        {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
             "getRuntimeConfig",
@@ -18886,7 +18900,7 @@
             "isCompareOverlayPrintEnabled",
             "isCompareCurtainPrintEnabled"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static"
         },
         {
@@ -18896,7 +18910,7 @@
             "getPdfPrintCacheKey",
             "getPdfPrintCacheKeyOptions"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static"
         }
       ],
@@ -18904,64 +18918,64 @@
         {
           "name": "EMPTY_PDF_PROGRESS",
           "kind": "variable",
-          "line": 35
+          "line": 36
         },
         {
           "name": "isComposedCompareDetail",
           "kind": "function",
-          "line": 66
+          "line": 67
         },
         {
           "name": "normalizeToolbarPageNumber",
           "kind": "function",
-          "line": 78
+          "line": 79
         },
         {
           "name": "usePrintPipeline",
           "kind": "default",
-          "line": 151
+          "line": 153
         }
       ],
       "declarations": [
         {
           "name": "canPrintComposedView",
           "kind": "function",
-          "line": 47
+          "line": 48
         },
         {
           "name": "isPdfAbortError",
           "kind": "function",
-          "line": 56
+          "line": 57
         },
         {
           "name": "isComposedCompareDetail",
           "kind": "function",
-          "line": 66
+          "line": 67
         },
         {
           "name": "normalizeToolbarPageNumber",
           "kind": "function",
-          "line": 78
+          "line": 79
         },
         {
           "name": "usePrintPipeline",
           "kind": "function",
-          "line": 151
+          "line": 153
         },
         {
           "name": "settingsDetail",
           "kind": "object",
-          "line": 399
+          "line": 405
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 518
+          "line": 525
         },
         {
           "name": "pdfOpts",
           "kind": "object",
-          "line": 595
+          "line": 602
         }
       ],
       "parseError": null,
@@ -18992,7 +19006,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 41,
+          "line": 42,
           "description": "Compare views that print as one composed page, with their print helpers.",
           "params": [],
           "returns": [],
@@ -19005,7 +19019,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 47,
+          "line": 48,
           "description": "Read capability at use time, including delayed submits from a stale dialog.",
           "params": [],
           "returns": [],
@@ -19018,7 +19032,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 56,
+          "line": 57,
           "description": "",
           "params": [
             {
@@ -19043,7 +19057,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 66,
+          "line": 67,
           "description": "True for the dialog detail of a compare-view print ( activeScope compare-overlay / compare-curtain ): both compared pages composed onto one page.",
           "params": [
             {
@@ -19068,7 +19082,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 78,
+          "line": 79,
           "description": "Clamp a page number to the visible page range.",
           "params": [
             {
@@ -19105,7 +19119,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 86,
+          "line": 87,
           "description": "Detail payload emitted by the print dialog.",
           "params": [],
           "returns": [],
@@ -19118,7 +19132,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 106,
+          "line": 107,
           "description": "A compare view asking the shared dialog to print it as one page.",
           "params": [],
           "returns": [],
@@ -19131,7 +19145,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 115,
+          "line": 116,
           "description": "",
           "params": [],
           "returns": [],
@@ -19144,7 +19158,7 @@
           "kind": "function",
           "scope": null,
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 151,
+          "line": 153,
           "description": "The single print pipeline shared by the toolbar and the compare views.",
           "params": [
             {
@@ -19169,7 +19183,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 211,
+          "line": 214,
           "description": "Build a compact &quot;pages&quot; descriptor for logging.",
           "params": [
             {
@@ -19194,7 +19208,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 232,
+          "line": 235,
           "description": "Estimate the number of pages the user is about to print.",
           "params": [
             {
@@ -19219,7 +19233,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 254,
+          "line": 257,
           "description": "Resolve page metadata objects aligned with the printed page sequence.",
           "params": [
             {
@@ -19244,7 +19258,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 268,
+          "line": 271,
           "description": "",
           "params": [
             {
@@ -19269,7 +19283,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 304,
+          "line": 307,
           "description": "",
           "params": [
             {
@@ -19294,7 +19308,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 335,
+          "line": 338,
           "description": "Fire-and-forget user print log.",
           "params": [
             {
@@ -19319,7 +19333,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 361,
+          "line": 364,
           "description": "How many pages of a print scope carry session edits (utils/pageEdits.js).",
           "params": [
             {
@@ -19344,7 +19358,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 549,
+          "line": 556,
           "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
           "params": [
             {
@@ -19375,7 +19389,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 749,
+          "line": 756,
           "description": "Handle the dialog submit event and dispatch the correct print action.",
           "params": [
             {
@@ -19400,7 +19414,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 769,
+          "line": 776,
           "description": "Toolbar entry: the dialog for the viewer's own pages.",
           "params": [],
           "returns": [],
@@ -19413,7 +19427,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 779,
+          "line": 786,
           "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
           "params": [
             {
@@ -19484,6 +19498,15 @@
           "resolved": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js"
         },
         {
+          "source": "../../utils/pageEdits.js",
+          "specifiers": [
+            "pageEditsDependOnZoom"
+          ],
+          "line": 28,
+          "kind": "static",
+          "resolved": "src/utils/pageEdits.js"
+        },
+        {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
             "getRuntimeConfig",
@@ -19492,7 +19515,7 @@
             "isCompareOverlayPrintEnabled",
             "isCompareCurtainPrintEnabled"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         },
@@ -19503,7 +19526,7 @@
             "getPdfPrintCacheKey",
             "getPdfPrintCacheKeyOptions"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static",
           "resolved": "src/utils/pdfPrintCacheKey.js"
         }
@@ -22292,7 +22315,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "lines": 853,
+      "lines": 854,
       "extension": ".jsx",
       "jsdocBlockCount": 8,
       "sourceSummary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -22519,7 +22542,7 @@
         {
           "name": "DocumentViewer",
           "kind": "default",
-          "line": 852
+          "line": 853
         }
       ],
       "declarations": [
@@ -22546,7 +22569,7 @@
         {
           "name": "allowNativeContextMenu",
           "kind": "function",
-          "line": 504
+          "line": 505
         }
       ],
       "parseError": null,
@@ -22664,7 +22687,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 504,
+          "line": 505,
           "description": "",
           "params": [
             {
@@ -66357,9 +66380,9 @@
     },
     {
       "path": "src/utils/pageEdits.js",
-      "lines": 133,
+      "lines": 160,
       "extension": ".js",
-      "jsdocBlockCount": 11,
+      "jsdocBlockCount": 13,
       "sourceSummary": "A page's session edits as one value: its transform (utils/compareTransform.js, whose rotation carries the 90-degree turns) and its image adjustment (utils/imageAdjustments.js).",
       "imports": [
         {
@@ -66401,19 +66424,24 @@
           "line": 76
         },
         {
+          "name": "pageEditsDependOnZoom",
+          "kind": "function",
+          "line": 98
+        },
+        {
           "name": "pageEditsSignature",
           "kind": "function",
-          "line": 91
+          "line": 116
         },
         {
           "name": "samePageEdits",
           "kind": "function",
-          "line": 109
+          "line": 136
         },
         {
           "name": "describePageEdit",
           "kind": "function",
-          "line": 122
+          "line": 149
         }
       ],
       "declarations": [
@@ -66433,19 +66461,29 @@
           "line": 76
         },
         {
+          "name": "editHasOffset",
+          "kind": "function",
+          "line": 90
+        },
+        {
+          "name": "pageEditsDependOnZoom",
+          "kind": "function",
+          "line": 98
+        },
+        {
           "name": "pageEditsSignature",
           "kind": "function",
-          "line": 91
+          "line": 116
         },
         {
           "name": "samePageEdits",
           "kind": "function",
-          "line": 109
+          "line": 136
         },
         {
           "name": "describePageEdit",
           "kind": "function",
-          "line": 122
+          "line": 149
         }
       ],
       "parseError": null,
@@ -66588,13 +66626,63 @@
           "examples": 0
         },
         {
+          "id": "module:pageEdits~editHasOffset",
+          "name": "editHasOffset",
+          "longname": "module:pageEdits~editHasOffset",
+          "kind": "function",
+          "scope": "inner",
+          "file": "src/utils/pageEdits.js",
+          "line": 90,
+          "description": "Whether the edit moves the page.",
+          "params": [
+            {
+              "name": "edit",
+              "type": "PageEdit|null|undefined",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "module:pageEdits.pageEditsDependOnZoom",
+          "name": "pageEditsDependOnZoom",
+          "longname": "module:pageEdits.pageEditsDependOnZoom",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/pageEdits.js",
+          "line": 98,
+          "description": "",
+          "params": [
+            {
+              "name": "pageEdits",
+              "type": "PageEdits|null|undefined",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": "Whether any edited page is moved, so that its print depends on the base zoom."
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "module:pageEdits.pageEditsSignature",
           "name": "pageEditsSignature",
           "longname": "module:pageEdits.pageEditsSignature",
           "kind": "function",
           "scope": "static",
           "file": "src/utils/pageEdits.js",
-          "line": 91,
+          "line": 116,
           "description": "The edits of a set of pages as one string, for cache keys and effect dependencies.",
           "params": [
             {
@@ -66608,6 +66696,12 @@
               "type": "Array<number>|null",
               "optional": true,
               "description": "Original page numbers; omitted or null means every edited page."
+            },
+            {
+              "name": "zoom",
+              "type": "number|null",
+              "optional": true,
+              "description": "Base zoom of the view the pages are rastered at; 1 when not given."
             }
           ],
           "returns": [
@@ -66625,7 +66719,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/pageEdits.js",
-          "line": 109,
+          "line": 136,
           "description": "",
           "params": [
             {
@@ -66656,7 +66750,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/pageEdits.js",
-          "line": 122,
+          "line": 149,
           "description": "What a small copy of the page (a thumbnail) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform (zoom, position, fine angle) is only fl...",
           "params": [
             {
@@ -66702,8 +66796,8 @@
         }
       ],
       "packageImports": [],
-      "incomingLocalImports": 5,
-      "importanceScore": 95,
+      "incomingLocalImports": 6,
+      "importanceScore": 103,
       "summary": "File: src/utils/pageEdits.js A page's session edits as one value: its transform (utils/compareTransform.js, whose rotation carries the 90-degree turns) and its image adjustment (u...",
       "summaryConfidence": "high",
       "summarySource": "module-doclet"
@@ -69226,7 +69320,7 @@
     },
     {
       "path": "src/utils/pdfPrintCacheKey.js",
-      "lines": 125,
+      "lines": 126,
       "extension": ".js",
       "jsdocBlockCount": 9,
       "sourceSummary": "Generated-PDF cache key helpers.",
@@ -69264,17 +69358,17 @@
         {
           "name": "getPdfPrintCacheKey",
           "kind": "function",
-          "line": 82
+          "line": 83
         },
         {
           "name": "canReuseGeneratedPdfPrint",
           "kind": "function",
-          "line": 109
+          "line": 110
         },
         {
           "name": "isFullSessionPageSequence",
           "kind": "function",
-          "line": 118
+          "line": 119
         }
       ],
       "declarations": [
@@ -69306,17 +69400,17 @@
         {
           "name": "getPdfPrintCacheKey",
           "kind": "function",
-          "line": 82
+          "line": 83
         },
         {
           "name": "canReuseGeneratedPdfPrint",
           "kind": "function",
-          "line": 109
+          "line": 110
         },
         {
           "name": "isFullSessionPageSequence",
           "kind": "function",
-          "line": 118
+          "line": 119
         }
       ],
       "parseError": null,
@@ -69457,7 +69551,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 82,
+          "line": 83,
           "description": "Compare the content-affecting print settings that determine whether an existing generated PDF can be reused.",
           "params": [
             {
@@ -69494,7 +69588,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 109,
+          "line": 110,
           "description": "Active-page PDF output is a capture of the surface on screen.",
           "params": [
             {
@@ -69519,7 +69613,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 118,
+          "line": 119,
           "description": "",
           "params": [
             {
@@ -102621,7 +102715,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 143,
+      "line": 144,
       "description": "",
       "params": [
         {
@@ -102665,6 +102759,12 @@
           "type": "Map<number, Object>|null",
           "optional": true,
           "description": "Session edits by original page number (utils/pageEdits.js). The prebuilt PDFs carry them, so a changed edit discards the prebuilt set and b..."
+        },
+        {
+          "name": "args.pageEditsZoom",
+          "type": "number|null",
+          "optional": true,
+          "description": "Base zoom of the view while a page is moved, else null."
         },
         {
           "name": "args.language",
@@ -102849,7 +102949,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 47,
+      "line": 48,
       "description": "Read capability at use time, including delayed submits from a stale dialog.",
       "params": [],
       "returns": [],
@@ -102862,7 +102962,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 41,
+      "line": 42,
       "description": "Compare views that print as one composed page, with their print helpers.",
       "params": [],
       "returns": [],
@@ -102875,7 +102975,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 106,
+      "line": 107,
       "description": "A compare view asking the shared dialog to print it as one page.",
       "params": [],
       "returns": [],
@@ -102888,7 +102988,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 361,
+      "line": 364,
       "description": "How many pages of a print scope carry session edits (utils/pageEdits.js).",
       "params": [
         {
@@ -102913,7 +103013,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 549,
+      "line": 556,
       "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
       "params": [
         {
@@ -102944,7 +103044,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 749,
+      "line": 756,
       "description": "Handle the dialog submit event and dispatch the correct print action.",
       "params": [
         {
@@ -102969,7 +103069,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 66,
+      "line": 67,
       "description": "True for the dialog detail of a compare-view print ( activeScope compare-overlay / compare-curtain ): both compared pages composed onto one page.",
       "params": [
         {
@@ -102994,7 +103094,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 56,
+      "line": 57,
       "description": "",
       "params": [
         {
@@ -103019,7 +103119,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 304,
+      "line": 307,
       "description": "",
       "params": [
         {
@@ -103044,7 +103144,7 @@
       "kind": "function",
       "scope": null,
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 151,
+      "line": 153,
       "description": "The single print pipeline shared by the toolbar and the compare views.",
       "params": [
         {
@@ -103069,7 +103169,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 78,
+      "line": 79,
       "description": "Clamp a page number to the visible page range.",
       "params": [
         {
@@ -103106,7 +103206,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 779,
+      "line": 786,
       "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
       "params": [
         {
@@ -103131,7 +103231,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 769,
+      "line": 776,
       "description": "Toolbar entry: the dialog for the viewer's own pages.",
       "params": [],
       "returns": [],
@@ -103144,7 +103244,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 115,
+      "line": 116,
       "description": "",
       "params": [],
       "returns": [],
@@ -103157,7 +103257,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 86,
+      "line": 87,
       "description": "Detail payload emitted by the print dialog.",
       "params": [],
       "returns": [],
@@ -103170,7 +103270,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 254,
+      "line": 257,
       "description": "Resolve page metadata objects aligned with the printed page sequence.",
       "params": [
         {
@@ -103195,7 +103295,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 232,
+      "line": 235,
       "description": "Estimate the number of pages the user is about to print.",
       "params": [
         {
@@ -103220,7 +103320,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 268,
+      "line": 271,
       "description": "",
       "params": [
         {
@@ -103245,7 +103345,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 335,
+      "line": 338,
       "description": "Fire-and-forget user print log.",
       "params": [
         {
@@ -103270,7 +103370,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 211,
+      "line": 214,
       "description": "Build a compact &quot;pages&quot; descriptor for logging.",
       "params": [
         {
@@ -104627,7 +104727,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 504,
+      "line": 505,
       "description": "",
       "params": [
         {
@@ -131211,7 +131311,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/pageEdits.js",
-      "line": 122,
+      "line": 149,
       "description": "What a small copy of the page (a thumbnail) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform (zoom, position, fine angle) is only fl...",
       "params": [
         {
@@ -131224,6 +131324,31 @@
       "returns": [
         {
           "type": "Object",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:pageEdits~editHasOffset",
+      "name": "editHasOffset",
+      "longname": "module:pageEdits~editHasOffset",
+      "kind": "function",
+      "scope": "inner",
+      "file": "src/utils/pageEdits.js",
+      "line": 90,
+      "description": "Whether the edit moves the page.",
+      "params": [
+        {
+          "name": "edit",
+          "type": "PageEdit|null|undefined",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
           "description": ""
         }
       ],
@@ -131307,13 +131432,38 @@
       "examples": 0
     },
     {
+      "id": "module:pageEdits.pageEditsDependOnZoom",
+      "name": "pageEditsDependOnZoom",
+      "longname": "module:pageEdits.pageEditsDependOnZoom",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/pageEdits.js",
+      "line": 98,
+      "description": "",
+      "params": [
+        {
+          "name": "pageEdits",
+          "type": "PageEdits|null|undefined",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": "Whether any edited page is moved, so that its print depends on the base zoom."
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "module:pageEdits.pageEditsSignature",
       "name": "pageEditsSignature",
       "longname": "module:pageEdits.pageEditsSignature",
       "kind": "function",
       "scope": "static",
       "file": "src/utils/pageEdits.js",
-      "line": 91,
+      "line": 116,
       "description": "The edits of a set of pages as one string, for cache keys and effect dependencies.",
       "params": [
         {
@@ -131327,6 +131477,12 @@
           "type": "Array<number>|null",
           "optional": true,
           "description": "Original page numbers; omitted or null means every edited page."
+        },
+        {
+          "name": "zoom",
+          "type": "number|null",
+          "optional": true,
+          "description": "Base zoom of the view the pages are rastered at; 1 when not given."
         }
       ],
       "returns": [
@@ -131344,7 +131500,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/pageEdits.js",
-      "line": 109,
+      "line": 136,
       "description": "",
       "params": [
         {
@@ -133170,7 +133326,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 109,
+      "line": 110,
       "description": "Active-page PDF output is a capture of the surface on screen.",
       "params": [
         {
@@ -133195,7 +133351,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 82,
+      "line": 83,
       "description": "Compare the content-affecting print settings that determine whether an existing generated PDF can be reused.",
       "params": [
         {
@@ -133257,7 +133413,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 118,
+      "line": 119,
       "description": "",
       "params": [
         {

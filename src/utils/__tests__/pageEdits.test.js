@@ -5,6 +5,7 @@ import {
   buildPageEdits,
   describePageEdit,
   pageEditKey,
+  pageEditsDependOnZoom,
   pageEditsSignature,
   samePageEdits,
 } from '../pageEdits.js';
@@ -68,6 +69,23 @@ describe('pageEditsSignature', () => {
     expect(pageEditKey(null)).toBe('');
   });
 
+  it('carries the base zoom for a moved page only', () => {
+    const turned = buildPageEdits(new Map([[2, { ...IDENTITY, rotation: 90 }], [3, { ...IDENTITY, scale: 1.5 }]]), new Map([[4, { ...NEUTRAL, invert: true }]]));
+    expect(pageEditsDependOnZoom(turned)).toBe(false);
+    expect(pageEditsSignature(turned, null, 0.5)).toBe(pageEditsSignature(turned, null, 2));
+    expect(pageEditsSignature(turned, null, 0.5)).toBe(pageEditsSignature(turned));
+
+    const moved = buildPageEdits(new Map([[2, { ...IDENTITY, rotation: 90 }], [5, { ...IDENTITY, dx: 40 }]]), null);
+    expect(pageEditsDependOnZoom(moved)).toBe(true);
+    expect(pageEditsSignature(moved, null, 0.5)).not.toBe(pageEditsSignature(moved, null, 2));
+    // Only the moved page's part differs, so a job without it keeps its key.
+    expect(pageEditsSignature(moved, [1, 2], 0.5)).toBe(pageEditsSignature(moved, [1, 2], 2));
+    // No zoom given is the raster's own default, 1.
+    expect(pageEditsSignature(moved)).toBe(pageEditsSignature(moved, null, 1));
+    expect(pageEditsDependOnZoom(EMPTY_PAGE_EDITS)).toBe(false);
+    expect(pageEditsDependOnZoom(null)).toBe(false);
+  });
+
   it('samePageEdits compares content, not identity', () => {
     const again = buildPageEdits(
       new Map([[7, { ...IDENTITY, scale: 1.5 }], [2, { ...IDENTITY, rotation: 90 }]]),
@@ -124,6 +142,14 @@ describe('getPdfPrintCacheKey with page edits', () => {
     });
     expect(turned).not.toBe(plain);
     expect(turnedMore).not.toBe(turned);
+  });
+
+  it('differs with the base zoom when a page of the job is moved, and not otherwise', () => {
+    const moved = buildPageEdits(new Map([[2, { ...IDENTITY, dy: -12 }]]), null);
+    const at = (pageEdits, pageEditsZoom, pages = [1, 2, 3]) => getPdfPrintCacheKey(detail, pages, { ...options, pageEdits, pageEditsZoom });
+    expect(at(moved, 0.5)).not.toBe(at(moved, 2));
+    expect(at(moved, 0.5, [1, 3])).toBe(at(moved, 2, [1, 3]));
+    expect(at(edits, 0.5)).toBe(at(edits, 2));
   });
 
   it('is the key of the unedited pages when the job leaves the edits out', () => {

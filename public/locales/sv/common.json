@@ -808,7 +808,7 @@
         "body": "Utanför jämförelsevyn finns rotation, ljus, kontrast och återställning alltid i verktygsfältet. I jämförelsevyn kan en installation ställa in compare.adjust.toolbarMode: 'hide'; då döljs de medan Finjustering visas, eftersom panelerna innehåller allt det. Ljus och kontrast öppnas från sina ikoner. Viewern använder snabb bildrendering tills du gör en faktisk justering. Först då växlar den aktuella panelen över till canvas-rendering.",
         "primary": "Justeringar avser den aktiva vyn.",
         "compare": "Håll nere Shift i jämförelsevy för att tillfälligt rikta justeringar mot motsatt vy.",
-        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, och miniatyren visar sidan vriden och justerad med en markering. När du skriver ut flera sidor och någon av dem är justerad frågar utskriftsdialogen om justeringarna ska följa med; Aktiv sida skriver alltid ut sidan som den visas. Ingenting sparas i arkivet.",
+        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, och miniatyren visar sidan vriden och justerad med en markering. När du skriver ut flera sidor och någon av dem är justerad frågar utskriftsdialogen om justeringarna ska följa med; Aktiv sida skriver alltid ut sidan som den visas. I jämförelsevyn är det vänstra vyns justeringar som miniatyren visar och som följer med när flera sidor skrivs ut. Ingenting sparas i arkivet.",
         "shortcut": "Använd Ctrl + pil vänster och Ctrl + pil höger för att rotera den riktade vyn."
       },
       "settings": {

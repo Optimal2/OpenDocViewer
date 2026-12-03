@@ -196,7 +196,9 @@ pane (and Shift), as before.
   unedited page is not touched: it is handed out as its source image, and a session without
   edits takes the code path it took before. A page whose raster fails is printed from its source
   and a warning is logged. The transform's offsets are CSS pixels, so the raster uses the view's
-  current base zoom, as the page would show if the user went to it now.
+  current base zoom, as the page would show if the user went to it now. The generated-PDF cache
+  key therefore carries the base zoom for a moved page (`pageEditsSignature`), and only for a
+  moved page, so zooming an unedited or merely turned document keeps its cached PDFs.
 - The user can leave the edits out. When the pages a multi-page print is set to include an
   edited page, the print dialog shows **Include my adjustments** with the number of adjusted
   pages (`usePrintRangeDialog.js`: `adjustedPageCount`, counted by `usePrintPipeline`'s

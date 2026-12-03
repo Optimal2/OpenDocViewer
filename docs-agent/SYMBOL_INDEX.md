@@ -314,32 +314,32 @@
 | <code>module.exports</code> | member | <code>src/components/DocumentToolbar/ThemeToggleButton.jsx:60</code> | Exported ThemeToggleButton component. |
 | <code>createSessionPageNumbers</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:126</code> |  |
 | <code>createVariantDetail</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:79</code> |  |
-| <code>module.exports</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:143</code> |  |
+| <code>module.exports</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:144</code> |  |
 | <code>isAbortError</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:44</code> |  |
 | <code>isCacheableAllPagesRequest</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:64</code> |  |
 | <code>normalizePdfOrientation</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:52</code> |  |
 | <code>runLimited</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:104</code> | Run async work with bounded concurrency. |
 | <code>throwIfAborted</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:33</code> |  |
-| <code>module:usePrintPipeline~canPrintComposedView</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:47</code> | Read capability at use time, including delayed submits from a stale dialog. |
-| <code>module:usePrintPipeline~COMPOSED_VIEW_PRINTERS</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:41</code> | Compare views that print as one composed page, with their print helpers. |
-| <code>module:usePrintPipeline~ComposedPrintTarget</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:106</code> | A compare view asking the shared dialog to print it as one page. |
-| <code>module:usePrintPipeline~usePrintPipeline~countAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:361</code> | How many pages of a print scope carry session edits \(utils/pageEdits.js\). |
-| <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:549</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
-| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:749</code> | Handle the dialog submit event and dispatch the correct print action. |
-| <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:66</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
-| <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:56</code> |  |
-| <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:304</code> |  |
-| <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:151</code> | The single print pipeline shared by the toolbar and the compare views. |
-| <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:78</code> | Clamp a page number to the visible page range. |
-| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:779</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
-| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:769</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
-| <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:115</code> |  |
-| <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:86</code> | Detail payload emitted by the print dialog. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageContexts</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:254</code> | Resolve page metadata objects aligned with the printed page sequence. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageCount</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:232</code> | Estimate the number of pages the user is about to print. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageNumbers</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:268</code> |  |
-| <code>module:usePrintPipeline~usePrintPipeline~submitUserPrintLog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:335</code> | Fire-and-forget user print log. |
-| <code>module:usePrintPipeline~usePrintPipeline~toPagesString</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:211</code> | Build a compact &amp;quot;pages&amp;quot; descriptor for logging. |
+| <code>module:usePrintPipeline~canPrintComposedView</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:48</code> | Read capability at use time, including delayed submits from a stale dialog. |
+| <code>module:usePrintPipeline~COMPOSED_VIEW_PRINTERS</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:42</code> | Compare views that print as one composed page, with their print helpers. |
+| <code>module:usePrintPipeline~ComposedPrintTarget</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:107</code> | A compare view asking the shared dialog to print it as one page. |
+| <code>module:usePrintPipeline~usePrintPipeline~countAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:364</code> | How many pages of a print scope carry session edits \(utils/pageEdits.js\). |
+| <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:556</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
+| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:756</code> | Handle the dialog submit event and dispatch the correct print action. |
+| <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:67</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
+| <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:57</code> |  |
+| <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:307</code> |  |
+| <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:153</code> | The single print pipeline shared by the toolbar and the compare views. |
+| <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:79</code> | Clamp a page number to the visible page range. |
+| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:786</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
+| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:776</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
+| <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:116</code> |  |
+| <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:87</code> | Detail payload emitted by the print dialog. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageContexts</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:257</code> | Resolve page metadata objects aligned with the printed page sequence. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageCount</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:235</code> | Estimate the number of pages the user is about to print. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageNumbers</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:271</code> |  |
+| <code>module:usePrintPipeline~usePrintPipeline~submitUserPrintLog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:338</code> | Fire-and-forget user print log. |
+| <code>module:usePrintPipeline~usePrintPipeline~toPagesString</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:214</code> | Build a compact &amp;quot;pages&amp;quot; descriptor for logging. |
 | <code>module:usePrintPipeline</code> | module | <code>src/components/DocumentToolbar/usePrintPipeline.js:2</code> | File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF... |
 | <code>usePrintRangeController~composePrintFormat</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:374</code> |  |
 | <code>usePrintRangeController~composeReason</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:393</code> |  |
@@ -380,7 +380,7 @@
 | <code>COLLAPSE_DELAY_MS</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:40</code> | Delay before the zone collapses after the pointer/focus has left, so it does not flicker. |
 | <code>CompareZoomOverlay</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:58</code> | CompareZoomOverlay Parent owns the factor and clamping; this component only owns the expanded/collapsed state. |
 | <code>isKeyboardFocus</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:46</code> |  |
-| <code>&lt;anonymous&gt;~allowNativeContextMenu</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:504</code> |  |
+| <code>&lt;anonymous&gt;~allowNativeContextMenu</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:505</code> |  |
 | <code>&lt;anonymous&gt;~hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:378</code> |  |
 | <code>&lt;anonymous&gt;~isEditableTarget</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:371</code> |  |
 | <code>DocumentViewer~navigateToSignatureDocument</code> | constant | <code>src/components/DocumentViewer/DocumentViewer.jsx:349</code> | Overview row activation: show the document&#39;s first page and keep the overview open. |
@@ -1534,14 +1534,16 @@
 | <code>module:pageEditRaster~releaseCanvas</code> | function | <code>src/utils/pageEditRaster.js:103</code> | Free a canvas&#39; backing store without waiting for garbage collection. |
 | <code>module:pageEditRaster.renderEditedPageBlob</code> | function | <code>src/utils/pageEditRaster.js:122</code> | Raster a page with its edits, as the active-page print does for the page on screen: the quarter turn and the image filter drawn into the page surface, then the rest of the transfo... |
 | <code>module:pageEdits.buildPageEdits</code> | function | <code>src/utils/pageEdits.js:53</code> | Join the two per-page stores into one map of edited pages. |
-| <code>module:pageEdits.describePageEdit</code> | function | <code>src/utils/pageEdits.js:122</code> | What a small copy of the page \(a thumbnail\) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform \(zoom, position, fine angle\) is only fl... |
+| <code>module:pageEdits.describePageEdit</code> | function | <code>src/utils/pageEdits.js:149</code> | What a small copy of the page \(a thumbnail\) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform \(zoom, position, fine angle\) is only fl... |
+| <code>module:pageEdits~editHasOffset</code> | function | <code>src/utils/pageEdits.js:90</code> | Whether the edit moves the page. |
 | <code>module:pageEdits.EMPTY_PAGE_EDITS</code> | constant | <code>src/utils/pageEdits.js:33</code> | The page-edit map of a session without edits. |
 | <code>module:pageEdits~PageEdit</code> | typedef | <code>src/utils/pageEdits.js:24</code> |  |
 | <code>module:pageEdits.pageEditKey</code> | function | <code>src/utils/pageEdits.js:76</code> | One edit as a stable string: equal strings mean the same printed and shown page. |
 | <code>module:pageEdits</code> | module | <code>src/utils/pageEdits.js:2</code> | File: src/utils/pageEdits.js A page&#39;s session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90-degree turns\) and its image adjustment \(u... |
 | <code>module:pageEdits~PageEdits</code> | typedef | <code>src/utils/pageEdits.js:30</code> | Edited pages by original page number. |
-| <code>module:pageEdits.pageEditsSignature</code> | function | <code>src/utils/pageEdits.js:91</code> | The edits of a set of pages as one string, for cache keys and effect dependencies. |
-| <code>module:pageEdits.samePageEdits</code> | function | <code>src/utils/pageEdits.js:109</code> |  |
+| <code>module:pageEdits.pageEditsDependOnZoom</code> | function | <code>src/utils/pageEdits.js:98</code> |  |
+| <code>module:pageEdits.pageEditsSignature</code> | function | <code>src/utils/pageEdits.js:116</code> | The edits of a set of pages as one string, for cache keys and effect dependencies. |
+| <code>module:pageEdits.samePageEdits</code> | function | <code>src/utils/pageEdits.js:136</code> |  |
 | <code>module:pageEdits~toPageNumber</code> | function | <code>src/utils/pageEdits.js:41</code> |  |
 | <code>addBatchSizeCandidate</code> | function | <code>src/utils/pdfBenchmark.js:156</code> | Keep a batch-size list ordered and unique. |
 | <code>addPhaseDuration</code> | function | <code>src/utils/pdfBenchmark.js:570</code> |  |
@@ -1603,10 +1605,10 @@
 | <code>resolveOptionPrintText</code> | function | <code>src/utils/pdfPrebuildPlan.js:117</code> | Resolve the string that should be used on physical print output for an option. |
 | <code>resolvePrebuildPdfOrientation</code> | function | <code>src/utils/pdfPrebuildPlan.js:99</code> |  |
 | <code>resolveVariantLanguageContext</code> | function | <code>src/utils/pdfPrebuildPlan.js:263</code> |  |
-| <code>canReuseGeneratedPdfPrint</code> | function | <code>src/utils/pdfPrintCacheKey.js:109</code> | Active-page PDF output is a capture of the surface on screen. |
-| <code>getPdfPrintCacheKey</code> | function | <code>src/utils/pdfPrintCacheKey.js:82</code> | Compare the content-affecting print settings that determine whether an existing generated PDF can be reused. |
+| <code>canReuseGeneratedPdfPrint</code> | function | <code>src/utils/pdfPrintCacheKey.js:110</code> | Active-page PDF output is a capture of the surface on screen. |
+| <code>getPdfPrintCacheKey</code> | function | <code>src/utils/pdfPrintCacheKey.js:83</code> | Compare the content-affecting print settings that determine whether an existing generated PDF can be reused. |
 | <code>getPdfPrintCacheKeyOptions</code> | function | <code>src/utils/pdfPrintCacheKey.js:33</code> |  |
-| <code>isFullSessionPageSequence</code> | function | <code>src/utils/pdfPrintCacheKey.js:118</code> |  |
+| <code>isFullSessionPageSequence</code> | function | <code>src/utils/pdfPrintCacheKey.js:119</code> |  |
 | <code>isPdfPrintCacheLanguageIgnored</code> | function | <code>src/utils/pdfPrintCacheKey.js:54</code> |  |
 | <code>normalizePdfPrintCacheLanguageMode</code> | function | <code>src/utils/pdfPrintCacheKey.js:23</code> |  |
 | <code>normalizePdfPrintCachePageNumbers</code> | function | <code>src/utils/pdfPrintCacheKey.js:62</code> |  |

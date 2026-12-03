@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 22. Line count: 8607. JSDoc symbol count: 125.
+File count: 22. Line count: 8616. JSDoc symbol count: 125.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -290,7 +290,7 @@ File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline 
 
 Exports: `EMPTY_PDF_PROGRESS`, `isComposedCompareDetail`, `normalizeToolbarPageNumber`, `usePrintPipeline`
 
-Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/utils/printUtils.js`, `src/components/DocumentToolbar/usePdfPrebuildAllPages.js`, `src/utils/runtimeConfig.js`, `src/utils/pdfPrintCacheKey.js`
+Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/utils/printUtils.js`, `src/components/DocumentToolbar/usePdfPrebuildAllPages.js`, `src/utils/pageEdits.js`, `src/utils/runtimeConfig.js`, `src/utils/pdfPrintCacheKey.js`
 
 Symbols:
 

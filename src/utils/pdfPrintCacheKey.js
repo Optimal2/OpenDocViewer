@@ -73,7 +73,8 @@ export function normalizePdfPrintCachePageNumbers(pageNumbers = []) {
  * edits of the pages in the job are part of the key, so a PDF built before an edit is not handed
  * out after it, while an edit to a page outside the job leaves the entry valid. A job that leaves
  * the edits out (`detail.includePageEdits === false`) has the key of the unedited pages, which is
- * what it prints.
+ * what it prints. `options.pageEditsZoom` is the view's base zoom: it is part of the key for a
+ * moved page, whose raster depends on it.
  * @param {*} detail
  * @param {Array<number>=} pageNumbers
  * @param {*=} options
@@ -87,7 +88,7 @@ export function getPdfPrintCacheKey(detail, pageNumbers = [], options = {}) {
     languageMode: cacheOptions.languageMode,
     pageScope: detail?.activeScope === 'compare-both' ? 'compare-both' : 'pages',
     pages,
-    pageEdits: detail?.includePageEdits === false ? '' : pageEditsSignature(options?.pageEdits, pages),
+    pageEdits: detail?.includePageEdits === false ? '' : pageEditsSignature(options?.pageEdits, pages, options?.pageEditsZoom),
     reason: ignoreLanguage ? '' : stablePrintText(detail?.reason),
     reasonValue: stablePrintText(detail?.reasonSelection?.value),
     reasonFreeText: stablePrintText(detail?.reasonSelection?.freeText),

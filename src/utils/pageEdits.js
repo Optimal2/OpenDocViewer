@@ -81,14 +81,39 @@ export function pageEditKey(edit) {
 }
 
 /**
+ * Whether the edit moves the page. A position offset is kept in CSS pixels, so its raster depends
+ * on the base zoom of the view (utils/pageEditRaster.js); no other field of an edit does.
+ *
+ * @param {(PageEdit|null|undefined)} edit
+ * @returns {boolean}
+ */
+function editHasOffset(edit) {
+  return !!edit?.transform && (edit.transform.dx !== 0 || edit.transform.dy !== 0);
+}
+
+/**
+ * @param {(PageEdits|null|undefined)} pageEdits
+ * @returns {boolean} Whether any edited page is moved, so that its print depends on the base zoom.
+ */
+export function pageEditsDependOnZoom(pageEdits) {
+  if (!pageEdits || pageEdits.size === 0) return false;
+  for (const edit of pageEdits.values()) {
+    if (editHasOffset(edit)) return true;
+  }
+  return false;
+}
+
+/**
  * The edits of a set of pages as one string, for cache keys and effect dependencies. Pages
  * outside the set do not count, so an edit to one page leaves a cached output of other pages valid.
+ * A moved page's part also carries the base zoom, since its raster differs with it.
  *
  * @param {(PageEdits|null|undefined)} pageEdits
  * @param {(Array<number>|null)=} pageNumbers  Original page numbers; omitted or null means every edited page.
+ * @param {(number|null)=} zoom  Base zoom of the view the pages are rastered at; 1 when not given.
  * @returns {string} '' when none of the pages is edited.
  */
-export function pageEditsSignature(pageEdits, pageNumbers = null) {
+export function pageEditsSignature(pageEdits, pageNumbers = null, zoom = null) {
   if (!pageEdits || pageEdits.size === 0) return '';
   const wanted = Array.isArray(pageNumbers)
     ? new Set(pageNumbers.map(toPageNumber).filter((value) => value != null))
@@ -96,7 +121,9 @@ export function pageEditsSignature(pageEdits, pageNumbers = null) {
   const parts = [];
   Array.from(pageEdits.keys()).sort((a, b) => a - b).forEach((pageNumber) => {
     if (wanted && !wanted.has(pageNumber)) return;
-    parts.push(`${pageNumber}:${pageEditKey(pageEdits.get(pageNumber))}`);
+    const edit = pageEdits.get(pageNumber);
+    const zoomPart = editHasOffset(edit) ? `@${Number(zoom) > 0 ? Number(zoom) : 1}` : '';
+    parts.push(`${pageNumber}:${pageEditKey(edit)}${zoomPart}`);
   });
   return parts.join('|');
 }

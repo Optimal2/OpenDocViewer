@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 74. Line count: 25571. JSDoc symbol count: 1072.
+File count: 74. Line count: 25599. JSDoc symbol count: 1074.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -585,7 +585,7 @@ Symbols:
 
 File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
 
-Exports: `EMPTY_PAGE_EDITS`, `buildPageEdits`, `pageEditKey`, `pageEditsSignature`, `samePageEdits`, `describePageEdit`
+Exports: `EMPTY_PAGE_EDITS`, `buildPageEdits`, `pageEditKey`, `pageEditsDependOnZoom`, `pageEditsSignature`, `samePageEdits`, `describePageEdit`
 
 Local imports: `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
 
@@ -598,6 +598,8 @@ Symbols:
 - `module:pageEdits~toPageNumber` (function) - No description.
 - `module:pageEdits.buildPageEdits` (function) - Join the two per\-page stores into one map of edited pages.
 - `module:pageEdits.pageEditKey` (function) - One edit as a stable string: equal strings mean the same printed and shown page.
+- `module:pageEdits~editHasOffset` (function) - Whether the edit moves the page.
+- `module:pageEdits.pageEditsDependOnZoom` (function) - No description.
 - `module:pageEdits.pageEditsSignature` (function) - The edits of a set of pages as one string, for cache keys and effect dependencies.
 - `module:pageEdits.samePageEdits` (function) - No description.
 - `module:pageEdits.describePageEdit` (function) - What a small copy of the page \(a thumbnail\) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform \(zoom, position, fine angle\) is only fl...
