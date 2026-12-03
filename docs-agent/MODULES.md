@@ -179,7 +179,7 @@ File count: 24. Line count: 5114. JSDoc symbol count: 213.
 
 ## src/PerformanceMonitor.jsx
 
-File count: 1. Line count: 1346. JSDoc symbol count: 20.
+File count: 1. Line count: 1421. JSDoc symbol count: 21.
 
 - `src/PerformanceMonitor.jsx` - src/PerformanceMonitor.jsx OpenDocViewer — Lightweight Performance HUD \- Provide optional, low\-impact visibility into runtime performance and viewer state.
 
@@ -197,7 +197,7 @@ File count: 1. Line count: 102. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 71. Line count: 25251. JSDoc symbol count: 1053.
+File count: 72. Line count: 25280. JSDoc symbol count: 1056.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

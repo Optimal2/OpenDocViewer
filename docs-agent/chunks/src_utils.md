@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 71. Line count: 25251. JSDoc symbol count: 1053.
+File count: 72. Line count: 25280. JSDoc symbol count: 1056.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -853,6 +853,18 @@ Symbols:
 - `escapeMetaName` (function) - No description.
 - `readRuntimeBooleanFlag` (function) - Resolve a boolean flag from \(precedence order\): window.
 - `isPerformanceOverlayEnabled` (function) - Determine whether the diagnostics/performance overlay is enabled.
+
+## src/utils/perfOverlayCollapsedPreference.js
+
+Browser\-local preference for the optional performance overlay.
+
+Exports: `PERF_OVERLAY_COLLAPSED_STORAGE_KEY`, `readPerfOverlayCollapsed`, `storePerfOverlayCollapsed`
+
+Symbols:
+
+- `PERF_OVERLAY_COLLAPSED_STORAGE_KEY` (constant) - Browser\-local preference for the optional performance overlay.
+- `readPerfOverlayCollapsed` (function) - Read the saved preference, defaulting to expanded if storage is unavailable.
+- `storePerfOverlayCollapsed` (function) - Save the preference and return the collapsed state to use.
 
 ## src/utils/printCore.js
 

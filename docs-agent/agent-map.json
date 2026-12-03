@@ -93,15 +93,15 @@
     "sourceDirty": null
   },
   "stats": {
-    "fileCount": 224,
-    "sourceLineCount": 76406,
-    "docletCount": 2248,
-    "documentedFileCount": 218,
+    "fileCount": 225,
+    "sourceLineCount": 76510,
+    "docletCount": 2252,
+    "documentedFileCount": 219,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 7869
+    "estimatedSourceTokens": 7895
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -1933,15 +1933,15 @@
     {
       "name": "src/PerformanceMonitor.jsx",
       "fileCount": 1,
-      "lineCount": 1346,
-      "docletCount": 20,
+      "lineCount": 1421,
+      "docletCount": 21,
       "importantFiles": [
         {
           "path": "src/PerformanceMonitor.jsx",
           "score": 48,
-          "lines": 1346,
+          "lines": 1421,
           "incomingLocalImports": 1,
-          "doclets": 20,
+          "doclets": 21,
           "summary": "src/PerformanceMonitor.jsx OpenDocViewer — Lightweight Performance HUD - Provide optional, low-impact visibility into runtime performance and viewer state.",
           "summaryConfidence": "high"
         }
@@ -1983,9 +1983,9 @@
     },
     {
       "name": "src/utils",
-      "fileCount": 71,
-      "lineCount": 25251,
-      "docletCount": 1053,
+      "fileCount": 72,
+      "lineCount": 25280,
+      "docletCount": 1056,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -53634,9 +53634,9 @@
     },
     {
       "path": "src/PerformanceMonitor.jsx",
-      "lines": 1346,
+      "lines": 1421,
       "extension": ".jsx",
-      "jsdocBlockCount": 23,
+      "jsdocBlockCount": 24,
       "sourceSummary": "src/PerformanceMonitor.jsx OpenDocViewer — Lightweight Performance HUD - Provide optional, low-impact visibility into runtime performance and viewer state.",
       "imports": [
         {
@@ -53645,6 +53645,7 @@
             "React",
             "useState",
             "useEffect",
+            "useLayoutEffect",
             "useRef",
             "useCallback",
             "useContext",
@@ -53684,155 +53685,179 @@
           ],
           "line": 24,
           "kind": "static"
+        },
+        {
+          "source": "./utils/perfOverlayCollapsedPreference.js",
+          "specifiers": [
+            "readPerfOverlayCollapsed",
+            "storePerfOverlayCollapsed"
+          ],
+          "line": 25,
+          "kind": "static"
         }
       ],
       "exports": [
         {
           "name": "PerformanceMonitor",
           "kind": "default",
-          "line": 1345
+          "line": 1420
         }
       ],
       "declarations": [
         {
-          "name": "toMB",
-          "kind": "function",
-          "line": 37
-        },
-        {
-          "name": "formatDuration",
-          "kind": "function",
-          "line": 46
-        },
-        {
-          "name": "formatMilliseconds",
-          "kind": "function",
-          "line": 60
-        },
-        {
-          "name": "formatRate",
-          "kind": "function",
-          "line": 66
-        },
-        {
-          "name": "formatPhaseTiming",
-          "kind": "function",
-          "line": 73
-        },
-        {
-          "name": "getBrowserLabel",
-          "kind": "function",
-          "line": 80
-        },
-        {
-          "name": "analyzePageIntegrity",
-          "kind": "function",
-          "line": 103
-        },
-        {
-          "name": "formatTtl",
-          "kind": "function",
-          "line": 182
-        },
-        {
-          "name": "formatCacheScope",
-          "kind": "function",
-          "line": 194
-        },
-        {
-          "name": "resolveElapsedMs",
-          "kind": "function",
-          "line": 207
-        },
-        {
-          "name": "describeValueType",
-          "kind": "function",
-          "line": 218
-        },
-        {
-          "name": "isPlainObject",
-          "kind": "function",
-          "line": 228
-        },
-        {
-          "name": "sanitizeForOverlay",
-          "kind": "function",
-          "line": 242
-        },
-        {
-          "name": "out",
+          "name": "overlayCornerStyle",
           "kind": "object",
-          "line": 248
-        },
-        {
-          "name": "safePrettyStringify",
-          "kind": "function",
-          "line": 268
-        },
-        {
-          "name": "getPayloadTopLevelCount",
-          "kind": "function",
-          "line": 285
-        },
-        {
-          "name": "getCaseIdCount",
-          "kind": "function",
-          "line": 295
-        },
-        {
-          "name": "countBundleMetaFields",
-          "kind": "function",
-          "line": 305
-        },
-        {
-          "name": "summarizeBundleSources",
-          "kind": "function",
-          "line": 318
-        },
-        {
-          "name": "copyText",
-          "kind": "function",
-          "line": 349
-        },
-        {
-          "name": "downloadText",
-          "kind": "function",
-          "line": 387
-        },
-        {
-          "name": "PerformanceMonitor",
-          "kind": "component",
-          "line": 417
-        },
-        {
-          "name": "wrapStyle",
-          "kind": "object",
-          "line": 788
-        },
-        {
-          "name": "h3Style",
-          "kind": "object",
-          "line": 806
-        },
-        {
-          "name": "sectionStyle",
-          "kind": "object",
-          "line": 807
-        },
-        {
-          "name": "labelStyle",
-          "kind": "object",
-          "line": 808
-        },
-        {
-          "name": "valueStyle",
-          "kind": "object",
-          "line": 809
+          "line": 27
         },
         {
           "name": "smallButtonStyle",
           "kind": "object",
-          "line": 810
+          "line": 34
+        },
+        {
+          "name": "toMB",
+          "kind": "function",
+          "line": 55
+        },
+        {
+          "name": "formatDuration",
+          "kind": "function",
+          "line": 64
+        },
+        {
+          "name": "formatMilliseconds",
+          "kind": "function",
+          "line": 78
+        },
+        {
+          "name": "formatRate",
+          "kind": "function",
+          "line": 84
+        },
+        {
+          "name": "formatPhaseTiming",
+          "kind": "function",
+          "line": 91
+        },
+        {
+          "name": "getBrowserLabel",
+          "kind": "function",
+          "line": 98
+        },
+        {
+          "name": "analyzePageIntegrity",
+          "kind": "function",
+          "line": 121
+        },
+        {
+          "name": "formatTtl",
+          "kind": "function",
+          "line": 200
+        },
+        {
+          "name": "formatCacheScope",
+          "kind": "function",
+          "line": 212
+        },
+        {
+          "name": "resolveElapsedMs",
+          "kind": "function",
+          "line": 225
+        },
+        {
+          "name": "describeValueType",
+          "kind": "function",
+          "line": 236
+        },
+        {
+          "name": "isPlainObject",
+          "kind": "function",
+          "line": 246
+        },
+        {
+          "name": "sanitizeForOverlay",
+          "kind": "function",
+          "line": 260
+        },
+        {
+          "name": "out",
+          "kind": "object",
+          "line": 266
+        },
+        {
+          "name": "safePrettyStringify",
+          "kind": "function",
+          "line": 286
+        },
+        {
+          "name": "getPayloadTopLevelCount",
+          "kind": "function",
+          "line": 303
+        },
+        {
+          "name": "getCaseIdCount",
+          "kind": "function",
+          "line": 313
+        },
+        {
+          "name": "countBundleMetaFields",
+          "kind": "function",
+          "line": 323
+        },
+        {
+          "name": "summarizeBundleSources",
+          "kind": "function",
+          "line": 336
+        },
+        {
+          "name": "copyText",
+          "kind": "function",
+          "line": 367
+        },
+        {
+          "name": "downloadText",
+          "kind": "function",
+          "line": 405
+        },
+        {
+          "name": "PerformanceMonitor",
+          "kind": "component",
+          "line": 434
+        },
+        {
+          "name": "changeCollapsed",
+          "kind": "function",
+          "line": 446
+        },
+        {
+          "name": "PerformancePanel",
+          "kind": "component",
+          "line": 481
+        },
+        {
+          "name": "wrapStyle",
+          "kind": "object",
+          "line": 857
+        },
+        {
+          "name": "h3Style",
+          "kind": "object",
+          "line": 872
+        },
+        {
+          "name": "sectionStyle",
+          "kind": "object",
+          "line": 873
+        },
+        {
+          "name": "labelStyle",
+          "kind": "object",
+          "line": 874
+        },
+        {
+          "name": "valueStyle",
+          "kind": "object",
+          "line": 875
         }
       ],
       "parseError": null,
@@ -53848,7 +53873,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 26,
+          "line": 44,
           "description": "",
           "params": [],
           "returns": [],
@@ -53861,7 +53886,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 37,
+          "line": 55,
           "description": "",
           "params": [
             {
@@ -53886,7 +53911,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 46,
+          "line": 64,
           "description": "",
           "params": [
             {
@@ -53911,7 +53936,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 103,
+          "line": 121,
           "description": "Check the flat viewer page list for ordering mistakes that would be user-visible.",
           "params": [
             {
@@ -53936,7 +53961,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 182,
+          "line": 200,
           "description": "",
           "params": [
             {
@@ -53961,7 +53986,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 194,
+          "line": 212,
           "description": "",
           "params": [
             {
@@ -53986,7 +54011,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 207,
+          "line": 225,
           "description": "",
           "params": [
             {
@@ -54023,7 +54048,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 218,
+          "line": 236,
           "description": "",
           "params": [
             {
@@ -54048,7 +54073,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 228,
+          "line": 246,
           "description": "",
           "params": [
             {
@@ -54073,7 +54098,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 242,
+          "line": 260,
           "description": "Redact auth-like values before showing transport payloads in the diagnostics HUD.",
           "params": [
             {
@@ -54104,7 +54129,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 268,
+          "line": 286,
           "description": "",
           "params": [
             {
@@ -54129,7 +54154,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 285,
+          "line": 303,
           "description": "",
           "params": [
             {
@@ -54154,7 +54179,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 295,
+          "line": 313,
           "description": "",
           "params": [
             {
@@ -54179,7 +54204,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 305,
+          "line": 323,
           "description": "",
           "params": [
             {
@@ -54204,7 +54229,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 318,
+          "line": 336,
           "description": "",
           "params": [
             {
@@ -54229,7 +54254,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 349,
+          "line": 367,
           "description": "Copy best-effort text to clipboard without throwing.",
           "params": [
             {
@@ -54254,7 +54279,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 387,
+          "line": 405,
           "description": "Download best-effort text as a local file without throwing.",
           "params": [
             {
@@ -54285,8 +54310,8 @@
           "kind": "function",
           "scope": "global",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 417,
-          "description": "PerformanceMonitor component.",
+          "line": 434,
+          "description": "Performance overlay, mounted by the viewer when diagnostics are enabled.",
           "params": [
             {
               "name": "props",
@@ -54309,20 +54334,33 @@
           ],
           "returns": [
             {
-              "type": "React.ReactElement|null",
+              "type": "React.ReactElement",
               "description": ""
             }
           ],
           "examples": 0
         },
         {
-          "id": "PerformanceMonitor~tick",
+          "id": "PerformancePanel",
+          "name": "PerformancePanel",
+          "longname": "PerformancePanel",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/PerformanceMonitor.jsx",
+          "line": 481,
+          "description": "Expanded diagnostics and the samplers that feed them.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "PerformancePanel~tick",
           "name": "tick",
-          "longname": "PerformanceMonitor~tick",
+          "longname": "PerformancePanel~tick",
           "kind": "constant",
           "scope": "inner",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 475,
+          "line": 540,
           "description": "",
           "params": [
             {
@@ -54341,13 +54379,13 @@
           "examples": 0
         },
         {
-          "id": "PerformanceMonitor~updateMemory",
+          "id": "PerformancePanel~updateMemory",
           "name": "updateMemory",
-          "longname": "PerformanceMonitor~updateMemory",
+          "longname": "PerformancePanel~updateMemory",
           "kind": "constant",
           "scope": "inner",
           "file": "src/PerformanceMonitor.jsx",
-          "line": 494,
+          "line": 559,
           "description": "",
           "params": [],
           "returns": [
@@ -54378,6 +54416,16 @@
           "line": 24,
           "kind": "static",
           "resolved": "src/utils/documentLoadingConfig.js"
+        },
+        {
+          "source": "./utils/perfOverlayCollapsedPreference.js",
+          "specifiers": [
+            "readPerfOverlayCollapsed",
+            "storePerfOverlayCollapsed"
+          ],
+          "line": 25,
+          "kind": "static",
+          "resolved": "src/utils/perfOverlayCollapsedPreference.js"
         }
       ],
       "packageImports": [
@@ -54387,6 +54435,7 @@
             "React",
             "useState",
             "useEffect",
+            "useLayoutEffect",
             "useRef",
             "useCallback",
             "useContext",
@@ -73616,6 +73665,114 @@
       "incomingLocalImports": 2,
       "importanceScore": 40,
       "summary": "Shared runtime toggle helpers for optional diagnostics UI.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
+      "path": "src/utils/perfOverlayCollapsedPreference.js",
+      "lines": 29,
+      "extension": ".js",
+      "jsdocBlockCount": 3,
+      "sourceSummary": "Browser-local preference for the optional performance overlay.",
+      "imports": [],
+      "exports": [
+        {
+          "name": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+          "kind": "variable",
+          "line": 2
+        },
+        {
+          "name": "readPerfOverlayCollapsed",
+          "kind": "function",
+          "line": 8
+        },
+        {
+          "name": "storePerfOverlayCollapsed",
+          "kind": "function",
+          "line": 21
+        }
+      ],
+      "declarations": [
+        {
+          "name": "readPerfOverlayCollapsed",
+          "kind": "function",
+          "line": 8
+        },
+        {
+          "name": "storePerfOverlayCollapsed",
+          "kind": "function",
+          "line": 21
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+          "name": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+          "longname": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/utils/perfOverlayCollapsedPreference.js",
+          "line": 2,
+          "description": "Browser-local preference for the optional performance overlay.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "readPerfOverlayCollapsed",
+          "name": "readPerfOverlayCollapsed",
+          "longname": "readPerfOverlayCollapsed",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/perfOverlayCollapsedPreference.js",
+          "line": 8,
+          "description": "Read the saved preference, defaulting to expanded if storage is unavailable.",
+          "params": [],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "storePerfOverlayCollapsed",
+          "name": "storePerfOverlayCollapsed",
+          "longname": "storePerfOverlayCollapsed",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/perfOverlayCollapsedPreference.js",
+          "line": 21,
+          "description": "Save the preference and return the collapsed state to use.",
+          "params": [
+            {
+              "name": "collapsed",
+              "type": "boolean",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": "The requested state on success, or expanded on failure."
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/utils",
+      "localImports": [],
+      "packageImports": [],
+      "incomingLocalImports": 1,
+      "importanceScore": 32,
+      "summary": "Browser-local preference for the optional performance overlay.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -121507,7 +121664,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 103,
+      "line": 121,
       "description": "Check the flat viewer page list for ordering mistakes that would be user-visible.",
       "params": [
         {
@@ -121532,7 +121689,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 349,
+      "line": 367,
       "description": "Copy best-effort text to clipboard without throwing.",
       "params": [
         {
@@ -121557,7 +121714,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 305,
+      "line": 323,
       "description": "",
       "params": [
         {
@@ -121582,7 +121739,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 218,
+      "line": 236,
       "description": "",
       "params": [
         {
@@ -121607,7 +121764,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 387,
+      "line": 405,
       "description": "Download best-effort text as a local file without throwing.",
       "params": [
         {
@@ -121638,7 +121795,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 194,
+      "line": 212,
       "description": "",
       "params": [
         {
@@ -121663,7 +121820,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 46,
+      "line": 64,
       "description": "",
       "params": [
         {
@@ -121688,7 +121845,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 182,
+      "line": 200,
       "description": "",
       "params": [
         {
@@ -121713,7 +121870,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 295,
+      "line": 313,
       "description": "",
       "params": [
         {
@@ -121738,7 +121895,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 285,
+      "line": 303,
       "description": "",
       "params": [
         {
@@ -121763,7 +121920,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 228,
+      "line": 246,
       "description": "",
       "params": [
         {
@@ -121788,7 +121945,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 26,
+      "line": 44,
       "description": "",
       "params": [],
       "returns": [],
@@ -121801,8 +121958,8 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 417,
-      "description": "PerformanceMonitor component.",
+      "line": 434,
+      "description": "Performance overlay, mounted by the viewer when diagnostics are enabled.",
       "params": [
         {
           "name": "props",
@@ -121825,10 +121982,23 @@
       ],
       "returns": [
         {
-          "type": "React.ReactElement|null",
+          "type": "React.ReactElement",
           "description": ""
         }
       ],
+      "examples": 0
+    },
+    {
+      "id": "PerformancePanel",
+      "name": "PerformancePanel",
+      "longname": "PerformancePanel",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/PerformanceMonitor.jsx",
+      "line": 481,
+      "description": "Expanded diagnostics and the samplers that feed them.",
+      "params": [],
+      "returns": [],
       "examples": 0
     },
     {
@@ -121838,7 +122008,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 207,
+      "line": 225,
       "description": "",
       "params": [
         {
@@ -121875,7 +122045,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 268,
+      "line": 286,
       "description": "",
       "params": [
         {
@@ -121900,7 +122070,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 242,
+      "line": 260,
       "description": "Redact auth-like values before showing transport payloads in the diagnostics HUD.",
       "params": [
         {
@@ -121931,7 +122101,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 318,
+      "line": 336,
       "description": "",
       "params": [
         {
@@ -121950,13 +122120,13 @@
       "examples": 0
     },
     {
-      "id": "PerformanceMonitor~tick",
+      "id": "PerformancePanel~tick",
       "name": "tick",
-      "longname": "PerformanceMonitor~tick",
+      "longname": "PerformancePanel~tick",
       "kind": "constant",
       "scope": "inner",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 475,
+      "line": 540,
       "description": "",
       "params": [
         {
@@ -121981,7 +122151,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 37,
+      "line": 55,
       "description": "",
       "params": [
         {
@@ -122000,13 +122170,13 @@
       "examples": 0
     },
     {
-      "id": "PerformanceMonitor~updateMemory",
+      "id": "PerformancePanel~updateMemory",
       "name": "updateMemory",
-      "longname": "PerformanceMonitor~updateMemory",
+      "longname": "PerformancePanel~updateMemory",
       "kind": "constant",
       "scope": "inner",
       "file": "src/PerformanceMonitor.jsx",
-      "line": 494,
+      "line": 559,
       "description": "",
       "params": [],
       "returns": [
@@ -134723,6 +134893,62 @@
         {
           "type": "boolean",
           "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+      "name": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+      "longname": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/utils/perfOverlayCollapsedPreference.js",
+      "line": 2,
+      "description": "Browser-local preference for the optional performance overlay.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "readPerfOverlayCollapsed",
+      "name": "readPerfOverlayCollapsed",
+      "longname": "readPerfOverlayCollapsed",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/perfOverlayCollapsedPreference.js",
+      "line": 8,
+      "description": "Read the saved preference, defaulting to expanded if storage is unavailable.",
+      "params": [],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "storePerfOverlayCollapsed",
+      "name": "storePerfOverlayCollapsed",
+      "longname": "storePerfOverlayCollapsed",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/perfOverlayCollapsedPreference.js",
+      "line": 21,
+      "description": "Save the preference and return the collapsed state to use.",
+      "params": [
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": "The requested state on success, or expanded on failure."
         }
       ],
       "examples": 0

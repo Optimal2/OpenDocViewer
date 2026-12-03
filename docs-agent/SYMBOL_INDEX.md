@@ -1155,26 +1155,27 @@
 | <code>OCR_WINDOW_AHEAD</code> | constant | <code>src/ocr/window.js:16</code> | Pages queued after each focus page. |
 | <code>OCR_WINDOW_BEHIND</code> | constant | <code>src/ocr/window.js:18</code> | Pages queued before each focus page. |
 | <code>planOcrWindow</code> | function | <code>src/ocr/window.js:45</code> | Ordered page indexes to process: focus pages first, then the pages after them \(nearest first\), then the pages before them; with wholeDocument , then every remaining page, from the... |
-| <code>analyzePageIntegrity</code> | function | <code>src/PerformanceMonitor.jsx:103</code> | Check the flat viewer page list for ordering mistakes that would be user-visible. |
-| <code>copyText</code> | function | <code>src/PerformanceMonitor.jsx:349</code> | Copy best-effort text to clipboard without throwing. |
-| <code>countBundleMetaFields</code> | function | <code>src/PerformanceMonitor.jsx:305</code> |  |
-| <code>describeValueType</code> | function | <code>src/PerformanceMonitor.jsx:218</code> |  |
-| <code>downloadText</code> | function | <code>src/PerformanceMonitor.jsx:387</code> | Download best-effort text as a local file without throwing. |
-| <code>formatCacheScope</code> | function | <code>src/PerformanceMonitor.jsx:194</code> |  |
-| <code>formatDuration</code> | function | <code>src/PerformanceMonitor.jsx:46</code> |  |
-| <code>formatTtl</code> | function | <code>src/PerformanceMonitor.jsx:182</code> |  |
-| <code>getCaseIdCount</code> | function | <code>src/PerformanceMonitor.jsx:295</code> |  |
-| <code>getPayloadTopLevelCount</code> | function | <code>src/PerformanceMonitor.jsx:285</code> |  |
-| <code>isPlainObject</code> | function | <code>src/PerformanceMonitor.jsx:228</code> |  |
-| <code>MemorySnapshot</code> | typedef | <code>src/PerformanceMonitor.jsx:26</code> |  |
-| <code>PerformanceMonitor</code> | function | <code>src/PerformanceMonitor.jsx:417</code> | PerformanceMonitor component. |
-| <code>resolveElapsedMs</code> | function | <code>src/PerformanceMonitor.jsx:207</code> |  |
-| <code>safePrettyStringify</code> | function | <code>src/PerformanceMonitor.jsx:268</code> |  |
-| <code>sanitizeForOverlay</code> | function | <code>src/PerformanceMonitor.jsx:242</code> | Redact auth-like values before showing transport payloads in the diagnostics HUD. |
-| <code>summarizeBundleSources</code> | function | <code>src/PerformanceMonitor.jsx:318</code> |  |
-| <code>PerformanceMonitor~tick</code> | constant | <code>src/PerformanceMonitor.jsx:475</code> |  |
-| <code>toMB</code> | function | <code>src/PerformanceMonitor.jsx:37</code> |  |
-| <code>PerformanceMonitor~updateMemory</code> | constant | <code>src/PerformanceMonitor.jsx:494</code> |  |
+| <code>analyzePageIntegrity</code> | function | <code>src/PerformanceMonitor.jsx:121</code> | Check the flat viewer page list for ordering mistakes that would be user-visible. |
+| <code>copyText</code> | function | <code>src/PerformanceMonitor.jsx:367</code> | Copy best-effort text to clipboard without throwing. |
+| <code>countBundleMetaFields</code> | function | <code>src/PerformanceMonitor.jsx:323</code> |  |
+| <code>describeValueType</code> | function | <code>src/PerformanceMonitor.jsx:236</code> |  |
+| <code>downloadText</code> | function | <code>src/PerformanceMonitor.jsx:405</code> | Download best-effort text as a local file without throwing. |
+| <code>formatCacheScope</code> | function | <code>src/PerformanceMonitor.jsx:212</code> |  |
+| <code>formatDuration</code> | function | <code>src/PerformanceMonitor.jsx:64</code> |  |
+| <code>formatTtl</code> | function | <code>src/PerformanceMonitor.jsx:200</code> |  |
+| <code>getCaseIdCount</code> | function | <code>src/PerformanceMonitor.jsx:313</code> |  |
+| <code>getPayloadTopLevelCount</code> | function | <code>src/PerformanceMonitor.jsx:303</code> |  |
+| <code>isPlainObject</code> | function | <code>src/PerformanceMonitor.jsx:246</code> |  |
+| <code>MemorySnapshot</code> | typedef | <code>src/PerformanceMonitor.jsx:44</code> |  |
+| <code>PerformanceMonitor</code> | function | <code>src/PerformanceMonitor.jsx:434</code> | Performance overlay, mounted by the viewer when diagnostics are enabled. |
+| <code>PerformancePanel</code> | function | <code>src/PerformanceMonitor.jsx:481</code> | Expanded diagnostics and the samplers that feed them. |
+| <code>resolveElapsedMs</code> | function | <code>src/PerformanceMonitor.jsx:225</code> |  |
+| <code>safePrettyStringify</code> | function | <code>src/PerformanceMonitor.jsx:286</code> |  |
+| <code>sanitizeForOverlay</code> | function | <code>src/PerformanceMonitor.jsx:260</code> | Redact auth-like values before showing transport payloads in the diagnostics HUD. |
+| <code>summarizeBundleSources</code> | function | <code>src/PerformanceMonitor.jsx:336</code> |  |
+| <code>PerformancePanel~tick</code> | constant | <code>src/PerformanceMonitor.jsx:540</code> |  |
+| <code>toMB</code> | function | <code>src/PerformanceMonitor.jsx:55</code> |  |
+| <code>PerformancePanel~updateMemory</code> | constant | <code>src/PerformanceMonitor.jsx:559</code> |  |
 | <code>PORTABLE_BUNDLE_SCHEMA_VERSION</code> | constant | <code>src/schemas/portableBundle.js:29</code> | Schema version of this portable bundle definition. |
 | <code>PortableDocumentBundle</code> | typedef | <code>src/schemas/portableBundle.js:65</code> | A portable bundle groups a session and an array of document entries. |
 | <code>PortableDocumentEntry</code> | typedef | <code>src/schemas/portableBundle.js:53</code> | A single document entry containing one or more files. |
@@ -1729,6 +1730,9 @@
 | <code>escapeMetaName</code> | function | <code>src/utils/performanceOverlayFlag.js:14</code> |  |
 | <code>isPerformanceOverlayEnabled</code> | function | <code>src/utils/performanceOverlayFlag.js:72</code> | Determine whether the diagnostics/performance overlay is enabled. |
 | <code>readRuntimeBooleanFlag</code> | function | <code>src/utils/performanceOverlayFlag.js:34</code> | Resolve a boolean flag from \(precedence order\): window. |
+| <code>PERF_OVERLAY_COLLAPSED_STORAGE_KEY</code> | constant | <code>src/utils/perfOverlayCollapsedPreference.js:2</code> | Browser-local preference for the optional performance overlay. |
+| <code>readPerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:8</code> | Read the saved preference, defaulting to expanded if storage is unavailable. |
+| <code>storePerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:21</code> | Save the preference and return the collapsed state to use. |
 | <code>beginComposedPage</code> | function | <code>src/utils/printCore.js:614</code> | Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet. |
 | <code>collectAllPrintableDataUrlsFromDom</code> | function | <code>src/utils/printCore.js:787</code> | Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list. |
 | <code>CompareCurtainPrintView</code> | typedef | <code>src/utils/printCore.js:445</code> | View state of the curtain view needed to print it \(utils/compareCurtain.js\). |

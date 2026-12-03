@@ -1,6 +1,6 @@
 # OpenDocViewer / src/PerformanceMonitor.jsx
 
-File count: 1. Line count: 1346. JSDoc symbol count: 20.
+File count: 1. Line count: 1421. JSDoc symbol count: 21.
 
 ## src/PerformanceMonitor.jsx
 
@@ -8,7 +8,7 @@ src/PerformanceMonitor.jsx OpenDocViewer — Lightweight Performance HUD \- Prov
 
 Exports: `PerformanceMonitor`
 
-Local imports: `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`
+Local imports: `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`, `src/utils/perfOverlayCollapsedPreference.js`
 
 Symbols:
 

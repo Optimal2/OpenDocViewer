@@ -28474,7 +28474,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 103,
+    "line": 121,
     "description": "Check the flat viewer page list for ordering mistakes that would be user-visible.",
     "params": [
       {
@@ -28499,7 +28499,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 349,
+    "line": 367,
     "description": "Copy best-effort text to clipboard without throwing.",
     "params": [
       {
@@ -28524,7 +28524,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 305,
+    "line": 323,
     "description": "",
     "params": [
       {
@@ -28549,7 +28549,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 218,
+    "line": 236,
     "description": "",
     "params": [
       {
@@ -28574,7 +28574,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 387,
+    "line": 405,
     "description": "Download best-effort text as a local file without throwing.",
     "params": [
       {
@@ -28605,7 +28605,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 194,
+    "line": 212,
     "description": "",
     "params": [
       {
@@ -28630,7 +28630,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 46,
+    "line": 64,
     "description": "",
     "params": [
       {
@@ -28655,7 +28655,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 182,
+    "line": 200,
     "description": "",
     "params": [
       {
@@ -28680,7 +28680,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 295,
+    "line": 313,
     "description": "",
     "params": [
       {
@@ -28705,7 +28705,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 285,
+    "line": 303,
     "description": "",
     "params": [
       {
@@ -28730,7 +28730,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 228,
+    "line": 246,
     "description": "",
     "params": [
       {
@@ -28755,7 +28755,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 26,
+    "line": 44,
     "description": "",
     "params": [],
     "returns": [],
@@ -28768,8 +28768,8 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 417,
-    "description": "PerformanceMonitor component.",
+    "line": 434,
+    "description": "Performance overlay, mounted by the viewer when diagnostics are enabled.",
     "params": [
       {
         "name": "props",
@@ -28792,10 +28792,23 @@
     ],
     "returns": [
       {
-        "type": "React.ReactElement|null",
+        "type": "React.ReactElement",
         "description": ""
       }
     ],
+    "examples": 0
+  },
+  {
+    "id": "PerformancePanel",
+    "name": "PerformancePanel",
+    "longname": "PerformancePanel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/PerformanceMonitor.jsx",
+    "line": 481,
+    "description": "Expanded diagnostics and the samplers that feed them.",
+    "params": [],
+    "returns": [],
     "examples": 0
   },
   {
@@ -28805,7 +28818,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 207,
+    "line": 225,
     "description": "",
     "params": [
       {
@@ -28842,7 +28855,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 268,
+    "line": 286,
     "description": "",
     "params": [
       {
@@ -28867,7 +28880,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 242,
+    "line": 260,
     "description": "Redact auth-like values before showing transport payloads in the diagnostics HUD.",
     "params": [
       {
@@ -28898,7 +28911,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 318,
+    "line": 336,
     "description": "",
     "params": [
       {
@@ -28917,13 +28930,13 @@
     "examples": 0
   },
   {
-    "id": "PerformanceMonitor~tick",
+    "id": "PerformancePanel~tick",
     "name": "tick",
-    "longname": "PerformanceMonitor~tick",
+    "longname": "PerformancePanel~tick",
     "kind": "constant",
     "scope": "inner",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 475,
+    "line": 540,
     "description": "",
     "params": [
       {
@@ -28948,7 +28961,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 37,
+    "line": 55,
     "description": "",
     "params": [
       {
@@ -28967,13 +28980,13 @@
     "examples": 0
   },
   {
-    "id": "PerformanceMonitor~updateMemory",
+    "id": "PerformancePanel~updateMemory",
     "name": "updateMemory",
-    "longname": "PerformanceMonitor~updateMemory",
+    "longname": "PerformancePanel~updateMemory",
     "kind": "constant",
     "scope": "inner",
     "file": "src/PerformanceMonitor.jsx",
-    "line": 494,
+    "line": 559,
     "description": "",
     "params": [],
     "returns": [
@@ -41690,6 +41703,62 @@
       {
         "type": "boolean",
         "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+    "name": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+    "longname": "PERF_OVERLAY_COLLAPSED_STORAGE_KEY",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/utils/perfOverlayCollapsedPreference.js",
+    "line": 2,
+    "description": "Browser-local preference for the optional performance overlay.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "readPerfOverlayCollapsed",
+    "name": "readPerfOverlayCollapsed",
+    "longname": "readPerfOverlayCollapsed",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/perfOverlayCollapsedPreference.js",
+    "line": 8,
+    "description": "Read the saved preference, defaulting to expanded if storage is unavailable.",
+    "params": [],
+    "returns": [
+      {
+        "type": "boolean",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "storePerfOverlayCollapsed",
+    "name": "storePerfOverlayCollapsed",
+    "longname": "storePerfOverlayCollapsed",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/perfOverlayCollapsedPreference.js",
+    "line": 21,
+    "description": "Save the preference and return the collapsed state to use.",
+    "params": [
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "boolean",
+        "description": "The requested state on success, or expanded on failure."
       }
     ],
     "examples": 0
