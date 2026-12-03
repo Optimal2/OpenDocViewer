@@ -215,6 +215,11 @@
     },
     "close": "Stäng",
     "subtitleUnified": "Välj vad som ska skrivas ut och fyll i eventuella utskriftsuppgifter.",
+    "pageEdits": {
+      "label": "Ta med mina justeringar",
+      "hintOn": "Justerade sidor i utskriften: {count}. De skrivs ut vridna och justerade, som miniatyrerna visar dem.",
+      "hintOff": "Justerade sidor i utskriften: {count}. De skrivs ut som de är i arkivet."
+    },
     "methodHeader": "Utskriftsmetod",
     "methodLabel": "Metod",
     "reuseLastPrint": {
@@ -549,7 +554,7 @@
     "leftPaneBadgeShort": "V",
     "rightPaneBadgeShort": "H",
     "editedLabel": "justerad",
-    "editedBadgeTooltip": "Justerad sida: den skrivs ut som den är justerad",
+    "editedBadgeTooltip": "Justerad sida. Utskriftsdialogen frågar om justeringen ska följa med.",
     "leftPaneBadgeTooltip": "Vänster sida i jämförelsevy",
     "rightPaneBadgeTooltip": "Höger sida i jämförelsevy",
     "documentBoundaryEndTitle": "Slut på dokumentpaketet",
@@ -803,7 +808,7 @@
         "body": "Utanför jämförelsevyn finns rotation, ljus, kontrast och återställning alltid i verktygsfältet. I jämförelsevyn kan en installation ställa in compare.adjust.toolbarMode: 'hide'; då döljs de medan Finjustering visas, eftersom panelerna innehåller allt det. Ljus och kontrast öppnas från sina ikoner. Viewern använder snabb bildrendering tills du gör en faktisk justering. Först då växlar den aktuella panelen över till canvas-rendering.",
         "primary": "Justeringar avser den aktiva vyn.",
         "compare": "Håll nere Shift i jämförelsevy för att tillfälligt rikta justeringar mot motsatt vy.",
-        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, miniatyren visar sidan vriden och justerad med en markering, och sidan skrivs ut så, också när du skriver ut flera sidor. Ingenting sparas i arkivet.",
+        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, och miniatyren visar sidan vriden och justerad med en markering. När du skriver ut flera sidor och någon av dem är justerad frågar utskriftsdialogen om justeringarna ska följa med; Aktiv sida skriver alltid ut sidan som den visas. Ingenting sparas i arkivet.",
         "shortcut": "Använd Ctrl + pil vänster och Ctrl + pil höger för att rotera den riktade vyn."
       },
       "settings": {

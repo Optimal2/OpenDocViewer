@@ -747,7 +747,7 @@
   max-height: var(--print-selection-thumb-size, 92px);
 }
 
-/* An adjusted page: it is printed as adjusted. Bottom right, the corner no other badge uses. */
+/* An adjusted page, as on the thumbnails. Bottom right, the corner no other badge uses. */
 .print-selection-edited-badge {
   position: absolute;
   right: 2px;
@@ -2494,7 +2494,8 @@ canvas {
   background: var(--thumbnail-compare-color);
 }
 
-/* An adjusted page (utils/pageEdits.js): the page is printed as adjusted. */
+/* An adjusted page (utils/pageEdits.js). A multi-page print carries the adjustment unless the
+   user leaves it out in the print dialog. */
 .thumbnail-selection-badge.edited {
   padding: 0 1px;
   background: var(--primary-color-active);

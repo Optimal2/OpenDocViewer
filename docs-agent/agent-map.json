@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 227,
-    "sourceLineCount": 76964,
-    "docletCount": 2272,
+    "sourceLineCount": 77058,
+    "docletCount": 2273,
     "documentedFileCount": 221,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -620,7 +620,7 @@
     {
       "path": "src/utils/printPdf.js",
       "score": 98,
-      "lines": 2531,
+      "lines": 2535,
       "incomingLocalImports": 3,
       "doclets": 101,
       "summary": "OpenDocViewer — Generated PDF print backend.",
@@ -656,7 +656,7 @@
     {
       "path": "src/utils/printCore.js",
       "score": 94,
-      "lines": 1058,
+      "lines": 1061,
       "incomingLocalImports": 4,
       "doclets": 39,
       "summary": "Core print coordinator for the frontend.",
@@ -766,7 +766,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintPipeline.js",
             "score": 66,
-            "lines": 813,
+            "lines": 831,
             "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF..."
           },
           {
@@ -776,16 +776,16 @@
             "summary": "Runs OCR for the pages near the viewer's focus and exposes the outcomes per page."
           },
           {
+            "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
+            "score": 58,
+            "lines": 723,
+            "summary": "Hook + helpers for PrintRangeDialog."
+          },
+          {
             "path": "src/components/DocumentViewer/useDocumentViewer.js",
             "score": 58,
             "lines": 1936,
             "summary": "Primary viewer-state hook."
-          },
-          {
-            "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-            "score": 57,
-            "lines": 683,
-            "summary": "Hook + helpers for PrintRangeDialog."
           },
           {
             "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
@@ -1121,13 +1121,13 @@
     {
       "name": "src/components",
       "fileCount": 22,
-      "lineCount": 8728,
+      "lineCount": 8729,
       "docletCount": 121,
       "importantFiles": [
         {
           "path": "src/components/DocumentRender.jsx",
           "score": 63,
-          "lines": 1206,
+          "lines": 1207,
           "incomingLocalImports": 3,
           "doclets": 26,
           "summary": "OpenDocViewer — Active page renderer.",
@@ -1298,8 +1298,8 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8523,
-      "docletCount": 124,
+      "lineCount": 8607,
+      "docletCount": 125,
       "importantFiles": [
         {
           "path": "src/components/DocumentToolbar/printRangeDialogHelpers.js",
@@ -1313,16 +1313,16 @@
         {
           "path": "src/components/DocumentToolbar/usePrintPipeline.js",
           "score": 66,
-          "lines": 813,
+          "lines": 831,
           "incomingLocalImports": 2,
-          "doclets": 20,
+          "doclets": 21,
           "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF...",
           "summaryConfidence": "high"
         },
         {
           "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "score": 57,
-          "lines": 683,
+          "score": 58,
+          "lines": 723,
           "incomingLocalImports": 1,
           "doclets": 15,
           "summary": "Hook + helpers for PrintRangeDialog.",
@@ -1984,7 +1984,7 @@
     {
       "name": "src/utils",
       "fileCount": 74,
-      "lineCount": 25562,
+      "lineCount": 25571,
       "docletCount": 1072,
       "importantFiles": [
         {
@@ -2053,7 +2053,7 @@
         {
           "path": "src/utils/printPdf.js",
           "score": 98,
-          "lines": 2531,
+          "lines": 2535,
           "incomingLocalImports": 3,
           "doclets": 101,
           "summary": "OpenDocViewer — Generated PDF print backend.",
@@ -10399,7 +10399,7 @@
     },
     {
       "path": "src/components/DocumentRender.jsx",
-      "lines": 1206,
+      "lines": 1207,
       "extension": ".jsx",
       "jsdocBlockCount": 36,
       "sourceSummary": "OpenDocViewer — Active page renderer.",
@@ -10540,7 +10540,7 @@
         {
           "name": "DocumentRender",
           "kind": "default",
-          "line": 1205
+          "line": 1206
         }
       ],
       "declarations": [
@@ -16837,7 +16837,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/PrintRangeDialog.jsx",
-      "lines": 566,
+      "lines": 592,
       "extension": ".jsx",
       "jsdocBlockCount": 2,
       "sourceSummary": "Unified print dialog with a single print-method selector and shared print-details section.",
@@ -18807,9 +18807,9 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "lines": 813,
+      "lines": 831,
       "extension": ".js",
-      "jsdocBlockCount": 28,
+      "jsdocBlockCount": 29,
       "sourceSummary": "The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF decision, the PDF caches and the PDF progress state.",
       "imports": [
         {
@@ -18951,17 +18951,17 @@
         {
           "name": "settingsDetail",
           "kind": "object",
-          "line": 382
+          "line": 399
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 501
+          "line": 518
         },
         {
           "name": "pdfOpts",
           "kind": "object",
-          "line": 578
+          "line": 595
         }
       ],
       "parseError": null,
@@ -19294,7 +19294,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 332,
+          "line": 335,
           "description": "Fire-and-forget user print log.",
           "params": [
             {
@@ -19313,13 +19313,38 @@
           "examples": 0
         },
         {
+          "id": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
+          "name": "countAdjustedPages",
+          "longname": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
+          "kind": "constant",
+          "scope": "inner",
+          "file": "src/components/DocumentToolbar/usePrintPipeline.js",
+          "line": 361,
+          "description": "How many pages of a print scope carry session edits (utils/pageEdits.js).",
+          "params": [
+            {
+              "name": "detail",
+              "type": "PrintSubmitDetail",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
           "name": "dispatchPrintRequest",
           "longname": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 532,
+          "line": 549,
           "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
           "params": [
             {
@@ -19350,7 +19375,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 732,
+          "line": 749,
           "description": "Handle the dialog submit event and dispatch the correct print action.",
           "params": [
             {
@@ -19375,7 +19400,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 752,
+          "line": 769,
           "description": "Toolbar entry: the dialog for the viewer's own pages.",
           "params": [],
           "returns": [],
@@ -19388,7 +19413,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 762,
+          "line": 779,
           "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
           "params": [
             {
@@ -19513,7 +19538,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "lines": 683,
+      "lines": 723,
       "extension": ".js",
       "jsdocBlockCount": 22,
       "sourceSummary": "Hook + helpers for PrintRangeDialog.",
@@ -19590,39 +19615,39 @@
         {
           "name": "usePrintRangeController",
           "kind": "function",
-          "line": 64
+          "line": 66
         }
       ],
       "declarations": [
         {
           "name": "usePrintRangeController",
           "kind": "function",
-          "line": 64
+          "line": 66
         },
         {
           "name": "isInside",
           "kind": "function",
-          "line": 234
+          "line": 240
         },
         {
           "name": "isBackdrop",
           "kind": "function",
-          "line": 235
+          "line": 241
         },
         {
           "name": "blockPointer",
           "kind": "function",
-          "line": 236
+          "line": 242
         },
         {
           "name": "handleEscape",
           "kind": "function",
-          "line": 253
+          "line": 259
         },
         {
           "name": "common",
           "kind": "object",
-          "line": 450
+          "line": 478
         }
       ],
       "parseError": null,
@@ -19653,7 +19678,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 64,
+          "line": 66,
           "description": "Hook that encapsulates state, derived values, effects and handlers for PrintRangeDialog.",
           "params": [
             {
@@ -19735,6 +19760,12 @@
               "description": "Compare view printed as one composed page."
             },
             {
+              "name": "params.countAdjustedPages",
+              "type": "function",
+              "optional": false,
+              "description": "How many pages of a print scope ( { mode, allScope, from, to, sequence } ) carry session edits (usePrintPipeline)."
+            },
+            {
               "name": "params.t",
               "type": "function",
               "optional": false,
@@ -19757,7 +19788,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 270,
+          "line": 276,
           "description": "",
           "params": [
             {
@@ -19782,7 +19813,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 282,
+          "line": 288,
           "description": "",
           "params": [
             {
@@ -19813,7 +19844,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 291,
+          "line": 297,
           "description": "",
           "params": [],
           "returns": [
@@ -19831,7 +19862,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 303,
+          "line": 309,
           "description": "",
           "params": [],
           "returns": [
@@ -19849,7 +19880,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 368,
+          "line": 374,
           "description": "",
           "params": [],
           "returns": [
@@ -19867,7 +19898,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 387,
+          "line": 393,
           "description": "",
           "params": [],
           "returns": [
@@ -19885,7 +19916,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 410,
+          "line": 416,
           "description": "",
           "params": [],
           "returns": [
@@ -19903,7 +19934,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 430,
+          "line": 456,
           "description": "Compose and validate the print payload for the current dialog state.",
           "params": [
             {
@@ -19928,7 +19959,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 501,
+          "line": 537,
           "description": "",
           "params": [
             {
@@ -19953,7 +19984,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 514,
+          "line": 550,
           "description": "",
           "params": [],
           "returns": [
@@ -19971,7 +20002,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 517,
+          "line": 553,
           "description": "",
           "params": [],
           "returns": [
@@ -19989,7 +20020,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 522,
+          "line": 558,
           "description": "",
           "params": [],
           "returns": [
@@ -20007,7 +20038,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 533,
+          "line": 569,
           "description": "Restore the dialog state from the latest successfully prepared print.",
           "params": [
             {
@@ -20085,7 +20116,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 57,
+      "importanceScore": 58,
       "summary": "Hook + helpers for PrintRangeDialog.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -69195,7 +69226,7 @@
     },
     {
       "path": "src/utils/pdfPrintCacheKey.js",
-      "lines": 123,
+      "lines": 125,
       "extension": ".js",
       "jsdocBlockCount": 9,
       "sourceSummary": "Generated-PDF cache key helpers.",
@@ -69233,17 +69264,17 @@
         {
           "name": "getPdfPrintCacheKey",
           "kind": "function",
-          "line": 80
+          "line": 82
         },
         {
           "name": "canReuseGeneratedPdfPrint",
           "kind": "function",
-          "line": 107
+          "line": 109
         },
         {
           "name": "isFullSessionPageSequence",
           "kind": "function",
-          "line": 116
+          "line": 118
         }
       ],
       "declarations": [
@@ -69275,17 +69306,17 @@
         {
           "name": "getPdfPrintCacheKey",
           "kind": "function",
-          "line": 80
+          "line": 82
         },
         {
           "name": "canReuseGeneratedPdfPrint",
           "kind": "function",
-          "line": 107
+          "line": 109
         },
         {
           "name": "isFullSessionPageSequence",
           "kind": "function",
-          "line": 116
+          "line": 118
         }
       ],
       "parseError": null,
@@ -69426,7 +69457,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 80,
+          "line": 82,
           "description": "Compare the content-affecting print settings that determine whether an existing generated PDF can be reused.",
           "params": [
             {
@@ -69463,7 +69494,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 107,
+          "line": 109,
           "description": "Active-page PDF output is a capture of the surface on screen.",
           "params": [
             {
@@ -69488,7 +69519,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/pdfPrintCacheKey.js",
-          "line": 116,
+          "line": 118,
           "description": "",
           "params": [
             {
@@ -74716,7 +74747,7 @@
     },
     {
       "path": "src/utils/printCore.js",
-      "lines": 1058,
+      "lines": 1061,
       "extension": ".js",
       "jsdocBlockCount": 61,
       "sourceSummary": "Core print coordinator for the frontend.",
@@ -74826,17 +74857,17 @@
         {
           "name": "handlePrintAll",
           "kind": "function",
-          "line": 893
+          "line": 896
         },
         {
           "name": "handlePrintSequence",
           "kind": "function",
-          "line": 975
+          "line": 978
         },
         {
           "name": "handlePrintRange",
           "kind": "function",
-          "line": 1055
+          "line": 1058
         }
       ],
       "declarations": [
@@ -74988,22 +75019,22 @@
         {
           "name": "resolveAllPageDataUrls",
           "kind": "function",
-          "line": 859
+          "line": 861
         },
         {
           "name": "handlePrintAll",
           "kind": "function",
-          "line": 893
+          "line": 896
         },
         {
           "name": "handlePrintSequence",
           "kind": "function",
-          "line": 975
+          "line": 978
         },
         {
           "name": "handlePrintRange",
           "kind": "function",
-          "line": 1055
+          "line": 1058
         }
       ],
       "parseError": null,
@@ -75977,7 +76008,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 859,
+          "line": 861,
           "description": "Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.",
           "params": [
             {
@@ -75991,6 +76022,12 @@
               "type": "Object|undefined",
               "optional": false,
               "description": ""
+            },
+            {
+              "name": "includePageEdits",
+              "type": "boolean",
+              "optional": true,
+              "description": "False asks the renderer for the source pages, without the user's session edits (utils/pageEdits.js). The second argument is only passed the..."
             }
           ],
           "returns": [
@@ -76008,7 +76045,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 893,
+          "line": 896,
           "description": "Print all available pages in viewer order.",
           "params": [
             {
@@ -76039,7 +76076,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 975,
+          "line": 978,
           "description": "Print an explicit page sequence such as 3,1,2 .",
           "params": [
             {
@@ -76076,7 +76113,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 1055,
+          "line": 1058,
           "description": "Print an inclusive page range.",
           "params": [
             {
@@ -77283,7 +77320,7 @@
     },
     {
       "path": "src/utils/printPdf.js",
-      "lines": 2531,
+      "lines": 2535,
       "extension": ".js",
       "jsdocBlockCount": 109,
       "sourceSummary": "OpenDocViewer — Generated PDF print backend.",
@@ -77416,42 +77453,42 @@
         {
           "name": "collectPrintablePdfSources",
           "kind": "function",
-          "line": 2246
+          "line": 2250
         },
         {
           "name": "releasePrintablePdfSources",
           "kind": "function",
-          "line": 2260
+          "line": 2264
         },
         {
           "name": "createPdfFromDocumentHandle",
           "kind": "function",
-          "line": 2286
+          "line": 2290
         },
         {
           "name": "handlePdfOutput",
           "kind": "function",
-          "line": 2303
+          "line": 2307
         },
         {
           "name": "handlePdfCurrent",
           "kind": "function",
-          "line": 2411
+          "line": 2415
         },
         {
           "name": "handlePdfCurrentComparison",
           "kind": "function",
-          "line": 2442
+          "line": 2446
         },
         {
           "name": "handlePdfCompareOverlay",
           "kind": "function",
-          "line": 2514
+          "line": 2518
         },
         {
           "name": "handlePdfCompareCurtain",
           "kind": "function",
-          "line": 2528
+          "line": 2532
         }
       ],
       "declarations": [
@@ -77943,82 +77980,82 @@
         {
           "name": "getSelectedPrintableDataUrls",
           "kind": "function",
-          "line": 2168
+          "line": 2170
         },
         {
           "name": "collectPrintablePdfSources",
           "kind": "function",
-          "line": 2246
+          "line": 2250
         },
         {
           "name": "releasePrintablePdfSources",
           "kind": "function",
-          "line": 2260
+          "line": 2264
         },
         {
           "name": "pageNumberToIndex",
           "kind": "function",
-          "line": 2273
+          "line": 2277
         },
         {
           "name": "createPdfFromDocumentHandle",
           "kind": "function",
-          "line": 2286
+          "line": 2290
         },
         {
           "name": "handlePdfOutput",
           "kind": "function",
-          "line": 2303
+          "line": 2307
         },
         {
           "name": "printableSourceFromElement",
           "kind": "function",
-          "line": 2324
+          "line": 2328
         },
         {
           "name": "imageElementUrl",
           "kind": "function",
-          "line": 2350
+          "line": 2354
         },
         {
           "name": "canvasToPngDataUrl",
           "kind": "function",
-          "line": 2361
+          "line": 2365
         },
         {
           "name": "canvasToBlob",
           "kind": "function",
-          "line": 2375
+          "line": 2379
         },
         {
           "name": "blobToDataUrl",
           "kind": "function",
-          "line": 2390
+          "line": 2394
         },
         {
           "name": "handlePdfCurrent",
           "kind": "function",
-          "line": 2411
+          "line": 2415
         },
         {
           "name": "handlePdfCurrentComparison",
           "kind": "function",
-          "line": 2442
+          "line": 2446
         },
         {
           "name": "pdfComposedComparison",
           "kind": "function",
-          "line": 2483
+          "line": 2487
         },
         {
           "name": "handlePdfCompareOverlay",
           "kind": "function",
-          "line": 2514
+          "line": 2518
         },
         {
           "name": "handlePdfCompareCurtain",
           "kind": "function",
-          "line": 2528
+          "line": 2532
         }
       ],
       "parseError": null,
@@ -80534,7 +80571,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2168,
+          "line": 2170,
           "description": "Read printable page image URLs from the document renderer.",
           "params": [
             {
@@ -80554,6 +80591,12 @@
               "type": "AbortSignal",
               "optional": true,
               "description": ""
+            },
+            {
+              "name": "includePageEdits",
+              "type": "boolean",
+              "optional": true,
+              "description": "False asks the renderer for the source pages, without the user's session edits (utils/pageEdits.js). The second argument is only passed the..."
             }
           ],
           "returns": [
@@ -80571,7 +80614,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2235,
+          "line": 2239,
           "description": "Exact lease entries behind each array returned by collectPrintablePdfSources, so releasePrintablePdfSources releases what was leased rather than one per occurrence.",
           "params": [],
           "returns": [],
@@ -80584,7 +80627,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2246,
+          "line": 2250,
           "description": "Collect printable page image URLs without creating or opening a PDF.",
           "params": [
             {
@@ -80621,7 +80664,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2260,
+          "line": 2264,
           "description": "Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them (prebuild/benchmark keep the URLs only while rendering).",
           "params": [
             {
@@ -80652,7 +80695,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2273,
+          "line": 2277,
           "description": "Convert a 1-based printable page number into the matching 0-based data URL index.",
           "params": [
             {
@@ -80683,7 +80726,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2286,
+          "line": 2290,
           "description": "",
           "params": [
             {
@@ -80720,7 +80763,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2303,
+          "line": 2307,
           "description": "",
           "params": [
             {
@@ -80757,7 +80800,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2324,
+          "line": 2328,
           "description": "Extract a safe printable image source from an already-rendered canvas or image element.",
           "params": [
             {
@@ -80782,7 +80825,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2350,
+          "line": 2354,
           "description": "Read the URL an surface currently displays (empty for any other element).",
           "params": [
             {
@@ -80807,7 +80850,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2361,
+          "line": 2365,
           "description": "Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available.",
           "params": [
             {
@@ -80832,7 +80875,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2375,
+          "line": 2379,
           "description": "",
           "params": [
             {
@@ -80863,7 +80906,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2390,
+          "line": 2394,
           "description": "",
           "params": [
             {
@@ -80888,7 +80931,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2411,
+          "line": 2415,
           "description": "Generate/print/download a PDF from the currently rendered active page surface.",
           "params": [
             {
@@ -80919,7 +80962,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2442,
+          "line": 2446,
           "description": "Generate/print/download a two-page PDF from the currently rendered comparison surfaces.",
           "params": [
             {
@@ -80956,7 +80999,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2483,
+          "line": 2487,
           "description": "Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page.",
           "params": [
             {
@@ -81011,7 +81054,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2514,
+          "line": 2518,
           "description": "Generate/print/download a ONE-page PDF of the overlay view: page B over page A (or swapped) at the current opacity, each page with its own compare transform.",
           "params": [
             {
@@ -81054,7 +81097,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2528,
+          "line": 2532,
           "description": "Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform.",
           "params": [
             {
@@ -102839,13 +102882,38 @@
       "examples": 0
     },
     {
+      "id": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
+      "name": "countAdjustedPages",
+      "longname": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
+      "kind": "constant",
+      "scope": "inner",
+      "file": "src/components/DocumentToolbar/usePrintPipeline.js",
+      "line": 361,
+      "description": "How many pages of a print scope carry session edits (utils/pageEdits.js).",
+      "params": [
+        {
+          "name": "detail",
+          "type": "PrintSubmitDetail",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
       "name": "dispatchPrintRequest",
       "longname": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 532,
+      "line": 549,
       "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
       "params": [
         {
@@ -102876,7 +102944,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 732,
+      "line": 749,
       "description": "Handle the dialog submit event and dispatch the correct print action.",
       "params": [
         {
@@ -103038,7 +103106,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 762,
+      "line": 779,
       "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
       "params": [
         {
@@ -103063,7 +103131,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 752,
+      "line": 769,
       "description": "Toolbar entry: the dialog for the viewer's own pages.",
       "params": [],
       "returns": [],
@@ -103177,7 +103245,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 332,
+      "line": 335,
       "description": "Fire-and-forget user print log.",
       "params": [
         {
@@ -103240,7 +103308,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 368,
+      "line": 374,
       "description": "",
       "params": [],
       "returns": [
@@ -103258,7 +103326,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 387,
+      "line": 393,
       "description": "",
       "params": [],
       "returns": [
@@ -103276,7 +103344,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 430,
+      "line": 456,
       "description": "Compose and validate the print payload for the current dialog state.",
       "params": [
         {
@@ -103301,7 +103369,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 410,
+      "line": 416,
       "description": "",
       "params": [],
       "returns": [
@@ -103319,7 +103387,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 282,
+      "line": 288,
       "description": "",
       "params": [
         {
@@ -103350,7 +103418,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 270,
+      "line": 276,
       "description": "",
       "params": [
         {
@@ -103388,7 +103456,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 533,
+      "line": 569,
       "description": "Restore the dialog state from the latest successfully prepared print.",
       "params": [
         {
@@ -103413,7 +103481,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 522,
+      "line": 558,
       "description": "",
       "params": [],
       "returns": [
@@ -103431,7 +103499,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 514,
+      "line": 550,
       "description": "",
       "params": [],
       "returns": [
@@ -103449,7 +103517,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 517,
+      "line": 553,
       "description": "",
       "params": [],
       "returns": [
@@ -103467,7 +103535,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 501,
+      "line": 537,
       "description": "",
       "params": [
         {
@@ -103492,7 +103560,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 64,
+      "line": 66,
       "description": "Hook that encapsulates state, derived values, effects and handlers for PrintRangeDialog.",
       "params": [
         {
@@ -103574,6 +103642,12 @@
           "description": "Compare view printed as one composed page."
         },
         {
+          "name": "params.countAdjustedPages",
+          "type": "function",
+          "optional": false,
+          "description": "How many pages of a print scope ( { mode, allScope, from, to, sequence } ) carry session edits (usePrintPipeline)."
+        },
+        {
           "name": "params.t",
           "type": "function",
           "optional": false,
@@ -103596,7 +103670,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 291,
+      "line": 297,
       "description": "",
       "params": [],
       "returns": [
@@ -103614,7 +103688,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 303,
+      "line": 309,
       "description": "",
       "params": [],
       "returns": [
@@ -133096,7 +133170,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 107,
+      "line": 109,
       "description": "Active-page PDF output is a capture of the surface on screen.",
       "params": [
         {
@@ -133121,7 +133195,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 80,
+      "line": 82,
       "description": "Compare the content-affecting print settings that determine whether an existing generated PDF can be reused.",
       "params": [
         {
@@ -133183,7 +133257,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/pdfPrintCacheKey.js",
-      "line": 116,
+      "line": 118,
       "description": "",
       "params": [
         {
@@ -136794,7 +136868,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 893,
+      "line": 896,
       "description": "Print all available pages in viewer order.",
       "params": [
         {
@@ -136948,7 +137022,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 1055,
+      "line": 1058,
       "description": "Print an inclusive page range.",
       "params": [
         {
@@ -136991,7 +137065,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 975,
+      "line": 978,
       "description": "Print an explicit page sequence such as 3,1,2 .",
       "params": [
         {
@@ -137391,7 +137465,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 859,
+      "line": 861,
       "description": "Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.",
       "params": [
         {
@@ -137405,6 +137479,12 @@
           "type": "Object|undefined",
           "optional": false,
           "description": ""
+        },
+        {
+          "name": "includePageEdits",
+          "type": "boolean",
+          "optional": true,
+          "description": "False asks the renderer for the source pages, without the user's session edits (utils/pageEdits.js). The second argument is only passed the..."
         }
       ],
       "returns": [
@@ -138485,7 +138565,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2390,
+      "line": 2394,
       "description": "",
       "params": [
         {
@@ -138584,7 +138664,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2375,
+      "line": 2379,
       "description": "",
       "params": [
         {
@@ -138615,7 +138695,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2361,
+      "line": 2365,
       "description": "Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available.",
       "params": [
         {
@@ -138665,7 +138745,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2235,
+      "line": 2239,
       "description": "Exact lease entries behind each array returned by collectPrintablePdfSources, so releasePrintablePdfSources releases what was leased rather than one per occurrence.",
       "params": [],
       "returns": [],
@@ -138678,7 +138758,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2246,
+      "line": 2250,
       "description": "Collect printable page image URLs without creating or opening a PDF.",
       "params": [
         {
@@ -138795,7 +138875,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2286,
+      "line": 2290,
       "description": "",
       "params": [
         {
@@ -139524,7 +139604,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2168,
+      "line": 2170,
       "description": "Read printable page image URLs from the document renderer.",
       "params": [
         {
@@ -139544,6 +139624,12 @@
           "type": "AbortSignal",
           "optional": true,
           "description": ""
+        },
+        {
+          "name": "includePageEdits",
+          "type": "boolean",
+          "optional": true,
+          "description": "False asks the renderer for the source pages, without the user's session edits (utils/pageEdits.js). The second argument is only passed the..."
         }
       ],
       "returns": [
@@ -139561,7 +139647,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2528,
+      "line": 2532,
       "description": "Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform.",
       "params": [
         {
@@ -139604,7 +139690,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2514,
+      "line": 2518,
       "description": "Generate/print/download a ONE-page PDF of the overlay view: page B over page A (or swapped) at the current opacity, each page with its own compare transform.",
       "params": [
         {
@@ -139647,7 +139733,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2411,
+      "line": 2415,
       "description": "Generate/print/download a PDF from the currently rendered active page surface.",
       "params": [
         {
@@ -139678,7 +139764,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2442,
+      "line": 2446,
       "description": "Generate/print/download a two-page PDF from the currently rendered comparison surfaces.",
       "params": [
         {
@@ -139715,7 +139801,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2303,
+      "line": 2307,
       "description": "",
       "params": [
         {
@@ -139783,7 +139869,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2350,
+      "line": 2354,
       "description": "Read the URL an surface currently displays (empty for any other element).",
       "params": [
         {
@@ -140415,7 +140501,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2273,
+      "line": 2277,
       "description": "Convert a 1-based printable page number into the matching 0-based data URL index.",
       "params": [
         {
@@ -140521,7 +140607,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2483,
+      "line": 2487,
       "description": "Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page.",
       "params": [
         {
@@ -140654,7 +140740,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2324,
+      "line": 2328,
       "description": "Extract a safe printable image source from an already-rendered canvas or image element.",
       "params": [
         {
@@ -140735,7 +140821,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2260,
+      "line": 2264,
       "description": "Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them (prebuild/benchmark keep the URLs only while rendering).",
       "params": [
         {

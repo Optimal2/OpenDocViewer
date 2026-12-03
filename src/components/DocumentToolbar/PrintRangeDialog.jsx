@@ -48,6 +48,7 @@ export default function PrintRangeDialog({
   selectionIncludedCount = 0,
   sessionTotalPages = totalPages,
   composedView = null,
+  countAdjustedPages = null,
 }) {
   const { t, i18n } = useTranslation('common');
   const ctrl = usePrintRangeController({
@@ -63,6 +64,7 @@ export default function PrintRangeDialog({
     selectionIncludedCount,
     sessionTotalPages,
     composedView,
+    countAdjustedPages,
     t,
     i18n,
   });
@@ -243,6 +245,29 @@ export default function PrintRangeDialog({
             </div>
             {ctrl.restrictToActivePage && !ctrl.composedView ? (
               <div className="odv-prd-hint" role="note">{ctrl.loadingHint}</div>
+            ) : null}
+            {/* Only when the pages to print include pages the user has adjusted (rotation, image,
+                fine tuning): the choice between printing them adjusted and as in the archive. */}
+            {ctrl.adjustedPageCount > 0 ? (
+              <label className="odv-prd-checkRow odv-prd-pageEdits" data-odv-print-page-edits="">
+                <input
+                  type="checkbox"
+                  checked={!!ctrl.includePageEdits}
+                  onChange={(event) => ctrl.setIncludePageEdits(event.target.checked)}
+                />
+                <span>{t('printDialog.pageEdits.label', { defaultValue: 'Include my adjustments' })}</span>
+                <span className="odv-prd-hint" role="status" aria-live="polite">
+                  {ctrl.includePageEdits
+                    ? t('printDialog.pageEdits.hintOn', {
+                      count: ctrl.adjustedPageCount,
+                      defaultValue: `Adjusted pages in this print: ${ctrl.adjustedPageCount}. They are printed turned and adjusted, as the thumbnails show them.`,
+                    })
+                    : t('printDialog.pageEdits.hintOff', {
+                      count: ctrl.adjustedPageCount,
+                      defaultValue: `Adjusted pages in this print: ${ctrl.adjustedPageCount}. They are printed as they are in the archive.`,
+                    })}
+                </span>
+              </label>
             ) : null}
           </section>
 
@@ -558,6 +583,7 @@ PrintRangeDialog.propTypes = {
   comparePageNumber: PropTypes.number,
   isComparing: PropTypes.bool,
   composedView: PropTypes.oneOf(['overlay', 'curtain', null]),
+  countAdjustedPages: PropTypes.func,
   hasActiveSelection: PropTypes.bool,
   selectionSequenceLocked: PropTypes.bool,
   selectionIncludedCount: PropTypes.number,

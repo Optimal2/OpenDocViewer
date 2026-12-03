@@ -2162,10 +2162,12 @@ function releasePrintableDataUrls(documentRenderRef, urls) {
  * @param {{ current: * }} documentRenderRef
  * @param {Array<number>=} pageNumbers 1-based page numbers in desired PDF order.
  * @param {AbortSignal=} signal
+ * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
+ *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
  * @returns {Promise<{ urls: Array<string>, leased: Array<string> }>} `urls` in PDF order and
  *   `leased`, the exact lease entries the flow now holds (release those, not `urls`).
  */
-async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal) {
+async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal, includePageEdits = true) {
   throwIfAborted(signal);
   const handle = documentRenderRef?.current;
   const preferredGetUrls = handle?.getAllPrintableDataUrls;
@@ -2188,7 +2190,9 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
     : null;
   const shouldRequestSelectedUrls = !!requestedIndexes && getUrls.length >= 1;
   try {
-    allUrls = await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined);
+    allUrls = includePageEdits === false
+      ? await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined, { includePageEdits: false })
+      : await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined);
   } catch (error) {
     const methodName = typeof preferredGetUrls === 'function'
       ? 'getAllPrintableDataUrls'
@@ -2284,7 +2288,7 @@ function pageNumberToIndex(pageNumber, pageCount) {
  * @returns {Promise<Blob>}
  */
 export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers, options = {}) {
-  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal);
+  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   try {
     return await createPrintPdfBlob(selected, options);
   } finally {
@@ -2302,7 +2306,7 @@ export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers
  */
 export async function handlePdfOutput(documentRenderRef, pageNumbers, options = {}) {
   throwIfAborted(options.signal);
-  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal);
+  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   const selectedCount = selected.length;
   try {
     const blob = await createPrintPdfBlob(selected, options);

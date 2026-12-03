@@ -197,6 +197,15 @@ pane (and Shift), as before.
   edits takes the code path it took before. A page whose raster fails is printed from its source
   and a warning is logged. The transform's offsets are CSS pixels, so the raster uses the view's
   current base zoom, as the page would show if the user went to it now.
+- The user can leave the edits out. When the pages a multi-page print is set to include an
+  edited page, the print dialog shows **Include my adjustments** with the number of adjusted
+  pages (`usePrintRangeDialog.js`: `adjustedPageCount`, counted by `usePrintPipeline`'s
+  `countAdjustedPages`). It is ticked every time the dialog opens, so the print matches the
+  thumbnails; unticked, the submit detail carries `includePageEdits: false`, the print helpers ask
+  the renderer for the source pages (`getAllPrintableDataUrls(indexes, { includePageEdits: false })`)
+  and the generated-PDF cache key is the one of the unedited pages. The choice is not shown for
+  the active-page scopes, which print the surface on screen, nor when no page of the job is edited;
+  the detail then has no such field.
 - The thumbnails and the tiles of the print selection view show the primary pane's edits: the
   quarter turn and the image filter are applied to the small image with CSS, and a marker says
   the page is adjusted (`describePageEdit`). Zoom, position and a fine angle are only marked.

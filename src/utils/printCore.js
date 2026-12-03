@@ -854,14 +854,17 @@ function releasePrintableDataUrls(documentRenderRef, urls) {
  *
  * @param {{ current: (DocumentRenderHandle|null) }} documentRenderRef
  * @param {{ current: HTMLElement|null }|undefined} viewerContainerRef
+ * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
+ *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
  * @returns {Promise<Array<string>>}
  */
-async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef) {
+async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits = true) {
   const anyHandle = /** @type {*} */ (documentRenderRef?.current);
+  const urlArgs = includePageEdits === false ? [undefined, { includePageEdits: false }] : [];
 
   try {
     if (anyHandle && typeof anyHandle.exportAllPagesAsDataUrls === 'function') {
-      const arr = await anyHandle.exportAllPagesAsDataUrls();
+      const arr = await anyHandle.exportAllPagesAsDataUrls(...urlArgs);
       if (Array.isArray(arr) && arr.length) return arr.filter((s) => typeof s === 'string' && s);
     }
   } catch (e) {
@@ -870,7 +873,7 @@ async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef) {
 
   try {
     if (anyHandle && typeof anyHandle.getAllPrintableDataUrls === 'function') {
-      const arr = await anyHandle.getAllPrintableDataUrls();
+      const arr = await anyHandle.getAllPrintableDataUrls(...urlArgs);
       if (Array.isArray(arr) && arr.length) return arr.filter((s) => typeof s === 'string' && s);
     }
   } catch (e) {
@@ -893,9 +896,9 @@ async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef) {
 export async function handlePrintAll(documentRenderRef, options = {}) {
   logger.info('handlePrintAll invoked');
 
-  const { printDelayMs = 0, viewerContainerRef, pageRange, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [] } = options;
+  const { printDelayMs = 0, viewerContainerRef, pageRange, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true } = options;
 
-  const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef);
+  const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!dataUrls.length) {
     logger.error('No printable pages found for Print All');
     return;
@@ -973,9 +976,9 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
  * @returns {Promise<void>}
  */
 export async function handlePrintSequence(documentRenderRef, sequence, options = {}) {
-  const { printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [] } = options || {};
+  const { printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true } = options || {};
 
-  const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef);
+  const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!Array.isArray(sequence) || !sequence.length) {
     logger.error('handlePrintSequence: empty sequence');
     releasePrintableDataUrls(documentRenderRef, dataUrls);

@@ -58,6 +58,8 @@ export {
  * @param {number=} params.selectionIncludedCount
  * @param {number=} params.sessionTotalPages
  * @param {('overlay'|'curtain'|null)=} params.composedView Compare view printed as one composed page.
+ * @param {function(Object): number=} params.countAdjustedPages How many pages of a print scope
+ *   (`{ mode, allScope, from, to, sequence }`) carry session edits (usePrintPipeline).
  * @param {function(string, Object=): string} params.t
  * @param {any} params.i18n
  */
@@ -74,6 +76,7 @@ export function usePrintRangeController({
   selectionIncludedCount = 0,
   sessionTotalPages = totalPages,
   composedView = null,
+  countAdjustedPages = null,
   t,
   i18n,
 }) {
@@ -148,6 +151,8 @@ export function usePrintRangeController({
   const [printFormatChecked, setPrintFormatChecked] = useState(defaultPrintFormatChecked);
   const [pdfAutoOrientationChecked, setPdfAutoOrientationChecked] = useState(pdfOrientationDefaultAuto);
   const [printBackend, setPrintBackend] = useState(/** @type {'html'|'pdf'} */ (defaultPrintBackend));
+  // "Include my adjustments": on each time the dialog opens, so the print matches the thumbnails.
+  const [includePageEdits, setIncludePageEdits] = useState(true);
 
   const [error, setError] = useState('');
   const dialogRef = useRef(/** @type {(HTMLFormElement|null)} */ (null));
@@ -202,6 +207,7 @@ export function usePrintRangeController({
     setPrintFormatChecked(defaultPrintFormatChecked);
     setPdfAutoOrientationChecked(pdfOrientationDefaultAuto);
     setPrintBackend(defaultPrintBackend);
+    setIncludePageEdits(true);
     setError('');
   }, [canPrintSelectionScope, defaultPrintBackend, defaultPrintFormatChecked, defaultPrintMode, defaultReason, isOpen, pdfOrientationDefaultAuto, sequenceLockedToSelection, totalPages]);
 
@@ -422,6 +428,26 @@ export function usePrintRangeController({
     ? (pdfAutoOrientationChecked ? 'auto' : pdfOrientationFixedMode)
     : pdfOrientationDefaultMode;
 
+  // The pages the dialog is set to print, without validating or reporting anything: only to
+  // count the adjusted ones among them. Null while the range or the custom pages are not valid.
+  const adjustedPageCount = useMemo(() => {
+    if (typeof countAdjustedPages !== 'function' || composedView || restrictToActivePage || printMode === 'active') return 0;
+    let scope = null;
+    if (printMode === 'all' || sequenceLockedToSelection) {
+      scope = { mode: 'all', allScope: canPrintSelectionScope ? allScope : 'session' };
+    } else if (printMode === 'range') {
+      const from = Math.floor(Number(fromValue));
+      const to = Math.floor(Number(toValue));
+      if (Number.isFinite(from) && Number.isFinite(to) && from > 0 && to > 0) {
+        scope = from > to ? { mode: 'advanced', sequence: makeDescendingSequence(from, to) } : { mode: 'range', from, to };
+      }
+    } else {
+      const parsed = parsePrintSequence(customText, totalPages);
+      if (parsed?.ok && parsed.sequence?.length) scope = { mode: 'advanced', sequence: parsed.sequence };
+    }
+    return scope ? Math.max(0, Number(countAdjustedPages(scope)) || 0) : 0;
+  }, [allScope, canPrintSelectionScope, composedView, countAdjustedPages, customText, fromValue, makeDescendingSequence, printMode, restrictToActivePage, sequenceLockedToSelection, toValue, totalPages]);
+
   /**
    * Compose and validate the print payload for the current dialog state.
    * @param {'print'|'download'} action
@@ -447,7 +473,15 @@ export function usePrintRangeController({
       }
       backend = 'pdf';
     }
-    const common = { ...extras(), pdfOrientation: currentPdfOrientation, printBackend: backend, printAction: action };
+    // The field is only present when the user has left the adjustments out of a print that has
+    // adjusted pages; every other payload is the one it was before the choice existed.
+    const common = {
+      ...extras(),
+      pdfOrientation: currentPdfOrientation,
+      printBackend: backend,
+      printAction: action,
+      ...(adjustedPageCount > 0 && !includePageEdits ? { includePageEdits: false } : {}),
+    };
 
     if (restrictToActivePage) return { mode: 'active', activeScope: 'primary', ...common };
     if (printMode === 'active') return { mode: 'active', activeScope: isComparing ? activeScope : 'primary', ...common };
@@ -475,11 +509,13 @@ export function usePrintRangeController({
     return { mode: 'advanced', sequence, ...common };
   }, [
     activeScope,
+    adjustedPageCount,
     canPrintSelectionScope,
     allScope,
     customText,
     extras,
     currentPdfOrientation,
+    includePageEdits,
     isComparing,
     makeDescendingSequence,
     printHtmlEnabled,
@@ -576,6 +612,7 @@ export function usePrintRangeController({
     setPrintFormatChecked(!!restoredFormatValue && !!checkboxPrintFormatOption);
     setPdfAutoOrientationChecked(normalizePdfOrientationMode(detail.pdfOrientation, pdfOrientationDefaultMode) === 'auto');
     setPrintBackend(detail.printBackend === 'pdf' && printPdfEnabled ? 'pdf' : defaultPrintBackend);
+    setIncludePageEdits(detail.includePageEdits !== false);
   }, [
     canPrintSelectionScope,
     checkboxPrintFormatOption,
@@ -622,6 +659,9 @@ export function usePrintRangeController({
     setPdfAutoOrientationChecked,
     printBackend,
     setPrintBackend,
+    adjustedPageCount,
+    includePageEdits,
+    setIncludePageEdits,
     pdfPrintEnabled: printPdfEnabled,
     printHtmlEnabled,
     pdfDownloadEnabled,

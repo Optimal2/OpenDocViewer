@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 22. Line count: 8728. JSDoc symbol count: 121.
+File count: 22. Line count: 8729. JSDoc symbol count: 121.
 
 ## src/components/CanvasRenderer.jsx
 

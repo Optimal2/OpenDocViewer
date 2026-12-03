@@ -560,7 +560,7 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
                 {edit.edited ? (
                   <span
                     className="thumbnail-selection-badge edited"
-                    title={t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page: it is printed as adjusted' })}
+                    title={t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page. The print dialog asks whether the adjustment follows.' })}
                   >
                     <span className="material-icons" aria-hidden="true">tune</span>
                   </span>

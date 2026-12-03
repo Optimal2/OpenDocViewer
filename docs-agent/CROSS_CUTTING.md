@@ -15,10 +15,10 @@ This index groups files by source-derived roles and risky source patterns. Treat
 ### Hooks
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` (123 lines) - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
-- `src/components/DocumentToolbar/usePrintPipeline.js` (813 lines) - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
+- `src/components/DocumentToolbar/usePrintPipeline.js` (831 lines) - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
 - `src/hooks/useOcrTextLayers.js` (553 lines) - Runs OCR for the pages near the viewer's focus and exposes the outcomes per page.
+- `src/components/DocumentToolbar/usePrintRangeDialog.js` (723 lines) - Hook \+ helpers for PrintRangeDialog.
 - `src/components/DocumentViewer/useDocumentViewer.js` (1936 lines) - Primary viewer\-state hook.
-- `src/components/DocumentToolbar/usePrintRangeDialog.js` (683 lines) - Hook \+ helpers for PrintRangeDialog.
 - `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js` (187 lines) - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-pane image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
 - `src/hooks/useNavigationModifierState.js` (109 lines) - Shared modifier\-key state for navigation and compare\-aware viewer actions.
 - `src/components/DocumentToolbar/usePdfPrebuildAllPages.js` (374 lines) - Background prebuild/cache for configured "all pages" generated\-PDF variants.

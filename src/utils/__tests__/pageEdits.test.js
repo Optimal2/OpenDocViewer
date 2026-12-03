@@ -125,4 +125,12 @@ describe('getPdfPrintCacheKey with page edits', () => {
     expect(turned).not.toBe(plain);
     expect(turnedMore).not.toBe(turned);
   });
+
+  it('is the key of the unedited pages when the job leaves the edits out', () => {
+    const plain = getPdfPrintCacheKey(detail, [1, 2, 3], options);
+    const leftOut = getPdfPrintCacheKey({ ...detail, includePageEdits: false }, [1, 2, 3], { ...options, pageEdits: edits });
+    expect(leftOut).toBe(plain);
+    // Only an explicit false leaves them out.
+    expect(getPdfPrintCacheKey({ ...detail, includePageEdits: true }, [1, 2, 3], { ...options, pageEdits: edits })).not.toBe(plain);
+  });
 });

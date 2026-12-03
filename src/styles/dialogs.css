@@ -201,6 +201,8 @@
 .odv-prd-checkRow { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: start; font-size: 14px; }
 .odv-prd-checkRow input[type="checkbox"] { margin-top: 2px; }
 .odv-prd-checkRow .odv-prd-hint { grid-column: 2; }
+/* "Include my adjustments": set off from the print method's row above it. */
+.odv-prd-pageEdits { margin-top: 10px; }
 
 .odv-prd-fieldCol { display: grid; gap: 14px; margin-top: 4px; }
 .odv-prd-inlineOptionsRow { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }

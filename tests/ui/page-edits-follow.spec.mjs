@@ -2,7 +2,8 @@
 /**
  * A page's session edits away from the large view, in a real browser (utils/pageEdits.js): after
  * a page is turned and the user has moved to another page, its thumbnail is turned and marked,
- * and a print of all pages carries the turn for that page and for no other.
+ * and a print of all pages carries the turn for that page and for no other. The print dialog
+ * offers to leave the adjustments out, and only when the pages to print include an adjusted one.
  *
  * The print is read where it ends: the hidden print frame. `window.print` is replaced in every
  * frame, and the replacement reports the sizes of the page images the frame was given.
@@ -65,11 +66,24 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   expect(turnedBox.x).toBeGreaterThanOrEqual(stageBox.x - 1);
   expect(turnedBox.y).toBeGreaterThanOrEqual(stageBox.y - 1);
 
-  // Print all pages from page 2.
+  // Print all pages from page 2. The dialog says one page is adjusted and includes it by default;
+  // for the active page, which is not adjusted and is printed as shown anyway, it asks nothing.
   await page.locator('.toolbar > button.odv-btn--with-status-led').click();
   const dialog = page.locator('[role="dialog"][aria-modal="true"]');
   await expect(dialog).toBeVisible();
+  const choice = dialog.locator('[data-odv-print-page-edits]');
+  await dialog.locator('select').first().selectOption('active');
+  await expect(choice).toHaveCount(0);
   await dialog.locator('select').first().selectOption('all');
+  await expect(choice).toBeVisible();
+  await expect(choice.locator('input[type="checkbox"]')).toBeChecked();
+  await expect(choice.locator('.odv-prd-hint')).toContainText(': 1.');
+  // A range without the adjusted page asks nothing either.
+  await dialog.locator('select').first().selectOption('range');
+  await dialog.locator('select[aria-label]').nth(1).selectOption('2');
+  await expect(choice).toHaveCount(0);
+  await dialog.locator('select').first().selectOption('all');
+  await expect(choice).toBeVisible();
   await dialog.locator('button[type="submit"]').click();
 
   await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);
@@ -77,6 +91,37 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   // Page 1 lies down: its axes are swapped. Pages 2 to 4 are the upright source pages.
   expect(printed[0]).toEqual({ width: natural.height, height: natural.width });
   printed.slice(1).forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
+});
+
+test('with "Include my adjustments" unticked a print of all pages hands out the source pages', async ({ page }) => {
+  await capturePrintFrames(page);
+  await loadSession(page);
+  await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
+  await page.locator('#thumbnail-2').click();
+  await expect(page.locator('#thumbnail-2')).toHaveAttribute('aria-current', 'page');
+
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('all');
+  const choice = dialog.locator('[data-odv-print-page-edits]');
+  await choice.locator('input[type="checkbox"]').uncheck();
+  await expect(choice.locator('.odv-prd-hint')).toContainText(': 1.');
+  await dialog.locator('button[type="submit"]').click();
+
+  await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);
+  const printed = await page.evaluate(() => window.__odvPrinted);
+  printed.forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
+  // The page itself is still turned: the choice is about this print only.
+  await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
+
+  // The choice is ticked again the next time the dialog opens.
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('all');
+  await expect(choice.locator('input[type="checkbox"]')).toBeChecked();
 });
 
 test('without edits a print of all pages hands out the source pages and no thumbnail is marked', async ({ page }) => {
@@ -92,6 +137,7 @@ test('without edits a print of all pages hands out the source pages and no thumb
   const dialog = page.locator('[role="dialog"][aria-modal="true"]');
   await expect(dialog).toBeVisible();
   await dialog.locator('select').first().selectOption('all');
+  await expect(dialog.locator('[data-odv-print-page-edits]')).toHaveCount(0);
   await dialog.locator('button[type="submit"]').click();
 
   await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);

@@ -1045,9 +1045,10 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     },
     // The returned URLs are leased: the caller owns them and must call
     // releasePrintableDataUrls(urls) when done, or the blobs stay pinned.
-    // Edited pages come back as rasters with their edits (ViewerProvider.getPrintablePageUrls).
-    async getAllPrintableDataUrls(pageIndexes) {
-      return getPrintablePageUrls(pageIndexes, printEditOptions);
+    // Edited pages come back as rasters with their edits (ViewerProvider.getPrintablePageUrls),
+    // unless the caller asks for the source pages with `{ includePageEdits: false }`.
+    async getAllPrintableDataUrls(pageIndexes, options) {
+      return getPrintablePageUrls(pageIndexes, options?.includePageEdits === false ? undefined : printEditOptions);
     },
     releasePrintableDataUrls(urls) {
       if (typeof releasePrintablePageUrls === 'function') releasePrintablePageUrls(urls);
@@ -1057,8 +1058,8 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     },
     // Backward-compatible alias for older print callers; prefer getAllPrintableDataUrls().
     // Same lease contract: the caller must call releasePrintableDataUrls(urls) when done.
-    async exportAllPagesAsDataUrls(pageIndexes) {
-      return getPrintablePageUrls(pageIndexes, printEditOptions);
+    async exportAllPagesAsDataUrls(pageIndexes, options) {
+      return getPrintablePageUrls(pageIndexes, options?.includePageEdits === false ? undefined : printEditOptions);
     },
   }), [
     drawImageOnCanvas,
