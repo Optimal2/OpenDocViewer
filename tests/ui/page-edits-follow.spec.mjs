@@ -77,7 +77,8 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   await dialog.locator('select').first().selectOption('all');
   await expect(choice).toBeVisible();
   await expect(choice.locator('input[type="checkbox"]')).toBeChecked();
-  await expect(choice.locator('.odv-prd-hint')).toContainText(': 1.');
+  // The label is the list of adjusted pages, here page 1 alone.
+  await expect(choice).toHaveText(/: 1$/);
   // A range without the adjusted page asks nothing either.
   await dialog.locator('select').first().selectOption('range');
   await dialog.locator('select[aria-label]').nth(1).selectOption('2');
@@ -93,7 +94,7 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   printed.slice(1).forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
 });
 
-test('with "Include my adjustments" unticked a print of all pages hands out the source pages', async ({ page }) => {
+test('with "Adjusted pages" unticked a print of all pages hands out the source pages', async ({ page }) => {
   await capturePrintFrames(page);
   await loadSession(page);
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
@@ -108,7 +109,7 @@ test('with "Include my adjustments" unticked a print of all pages hands out the 
   await dialog.locator('select').first().selectOption('all');
   const choice = dialog.locator('[data-odv-print-page-edits]');
   await choice.locator('input[type="checkbox"]').uncheck();
-  await expect(choice.locator('.odv-prd-hint')).toContainText(': 1.');
+  await expect(choice).toHaveText(/: 1$/);
   await dialog.locator('button[type="submit"]').click();
 
   await expect.poll(() => page.evaluate(() => (Array.isArray(window.__odvPrinted) ? window.__odvPrinted.length : 0))).toBe(4);

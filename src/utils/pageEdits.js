@@ -129,6 +129,37 @@ export function pageEditsSignature(pageEdits, pageNumbers = null, zoom = null) {
 }
 
 /**
+ * Page numbers as a short sorted list for a label: a run of three or more is joined with an en
+ * dash ("5–7"), and a list of more than `maxParts` parts ends in "+N" for the N pages left out.
+ *
+ * @param {(Array<number>|null|undefined)} pageNumbers
+ * @param {number=} maxParts  Most parts (single pages or runs) shown before the rest is counted.
+ * @returns {{ text:string, full:string, hidden:number }} `full` is the list without the cut.
+ */
+export function formatPageNumberList(pageNumbers, maxParts = 8) {
+  const sorted = Array.from(new Set((Array.isArray(pageNumbers) ? pageNumbers : []).map(toPageNumber).filter((value) => value != null)))
+    .sort((a, b) => a - b);
+  /** @type {Array<{ text:string, count:number }>} */
+  const parts = [];
+  for (let i = 0; i < sorted.length;) {
+    let j = i;
+    while (j + 1 < sorted.length && sorted[j + 1] === sorted[j] + 1) j += 1;
+    if (j - i >= 2) {
+      parts.push({ text: `${sorted[i]}\u2013${sorted[j]}`, count: j - i + 1 });
+      i = j + 1;
+    } else {
+      parts.push({ text: String(sorted[i]), count: 1 });
+      i += 1;
+    }
+  }
+  const full = parts.map((part) => part.text).join(', ');
+  const limit = Math.max(1, Math.floor(Number(maxParts) || 0));
+  if (parts.length <= limit) return { text: full, full, hidden: 0 };
+  const hidden = parts.slice(limit).reduce((sum, part) => sum + part.count, 0);
+  return { text: `${parts.slice(0, limit).map((part) => part.text).join(', ')} +${hidden}`, full, hidden };
+}
+
+/**
  * @param {(PageEdits|null|undefined)} a
  * @param {(PageEdits|null|undefined)} b
  * @returns {boolean} Whether both maps hold the same edits for the same pages.

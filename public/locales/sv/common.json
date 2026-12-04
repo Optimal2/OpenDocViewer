@@ -216,9 +216,8 @@
     "close": "Stäng",
     "subtitleUnified": "Välj vad som ska skrivas ut och fyll i eventuella utskriftsuppgifter.",
     "pageEdits": {
-      "label": "Ta med mina justeringar",
-      "hintOn": "Justerade sidor i utskriften: {count}. De skrivs ut vridna och justerade, som miniatyrerna visar dem.",
-      "hintOff": "Justerade sidor i utskriften: {count}. De skrivs ut som de är i arkivet."
+      "label": "Justerade sidor: {pages}",
+      "tooltip": "Justerade sidor: {pages}. Ikryssad: de skrivs ut vridna och justerade, som miniatyrerna visar dem. Avkryssad: de skrivs ut som de är i arkivet."
     },
     "methodHeader": "Utskriftsmetod",
     "methodLabel": "Metod",

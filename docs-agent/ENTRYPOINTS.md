@@ -49,7 +49,7 @@
 - `src/utils/imageAdjustments.js`: 10 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
-- `src/utils/pageEdits.js`: 6 incoming local imports
+- `src/utils/pageEdits.js`: 7 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
 - `src/utils/pdfResolution.js`: 6 incoming local imports
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports

@@ -4,6 +4,7 @@ import {
   EMPTY_PAGE_EDITS,
   buildPageEdits,
   describePageEdit,
+  formatPageNumberList,
   pageEditKey,
   pageEditsDependOnZoom,
   pageEditsSignature,
@@ -94,6 +95,29 @@ describe('pageEditsSignature', () => {
     expect(samePageEdits(edits, again)).toBe(true);
     expect(samePageEdits(edits, EMPTY_PAGE_EDITS)).toBe(false);
     expect(samePageEdits(edits, buildPageEdits(new Map([[2, { ...IDENTITY, rotation: 90 }], [7, { ...IDENTITY, scale: 1.4 }]]), null))).toBe(false);
+  });
+});
+
+describe('formatPageNumberList', () => {
+  it('sorts, drops repeats and joins a run of three or more with an en dash', () => {
+    expect(formatPageNumberList([5, 9, 1])).toEqual({ text: '1, 5, 9', full: '1, 5, 9', hidden: 0 });
+    expect(formatPageNumberList([7, 5, 6, 1, 9, 5]).text).toBe('1, 5–7, 9');
+    // Two neighbours are as short written out.
+    expect(formatPageNumberList([2, 3]).text).toBe('2, 3');
+    expect(formatPageNumberList([]).text).toBe('');
+    expect(formatPageNumberList(null).text).toBe('');
+    expect(formatPageNumberList([0, -2, 'x', 4]).text).toBe('4');
+  });
+
+  it('cuts a long list and counts the pages left out', () => {
+    const odd = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+    expect(formatPageNumberList(odd)).toEqual({
+      text: '1, 3, 5, 7, 9, 11, 13, 15 +2',
+      full: '1, 3, 5, 7, 9, 11, 13, 15, 17, 19',
+      hidden: 2,
+    });
+    // A run left out counts every page of it.
+    expect(formatPageNumberList([1, 3, 10, 11, 12, 13], 2)).toEqual({ text: '1, 3 +4', full: '1, 3, 10–13', hidden: 4 });
   });
 });
 

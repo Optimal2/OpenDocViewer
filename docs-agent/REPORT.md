@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 227
-- Source lines: 77096
-- JSDoc symbols: 2275
+- Source lines: 77144
+- JSDoc symbols: 2277
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -19,7 +19,7 @@
 - `src/utils/imageAdjustments.js`: 10 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
-- `src/utils/pageEdits.js`: 6 incoming local imports
+- `src/utils/pageEdits.js`: 7 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
 - `src/utils/pdfResolution.js`: 6 incoming local imports
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports

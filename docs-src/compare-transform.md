@@ -200,9 +200,11 @@ pane (and Shift), as before.
   key therefore carries the base zoom for a moved page (`pageEditsSignature`), and only for a
   moved page, so zooming an unedited or merely turned document keeps its cached PDFs.
 - The user can leave the edits out. When the pages a multi-page print is set to include an
-  edited page, the print dialog shows **Include my adjustments** with the number of adjusted
-  pages (`usePrintRangeDialog.js`: `adjustedPageCount`, counted by `usePrintPipeline`'s
-  `countAdjustedPages`). It is ticked every time the dialog opens, so the print matches the
+  edited page, the print dialog shows a checkbox whose label is the list of those pages,
+  **Adjusted pages: 1, 5–7, 9** (`usePrintRangeDialog.js`: `adjustedPages`, listed by
+  `usePrintPipeline`'s `listAdjustedPages` and shortened by `formatPageNumberList`; what the
+  tick means is in the tooltip). A page is named by the number the thumbnails show. It is
+  ticked every time the dialog opens, so the print matches the
   thumbnails; unticked, the submit detail carries `includePageEdits: false`, the print helpers ask
   the renderer for the source pages (`getAllPrintableDataUrls(indexes, { includePageEdits: false })`)
   and the generated-PDF cache key is the one of the unedited pages. The choice is not shown for

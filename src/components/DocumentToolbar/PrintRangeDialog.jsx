@@ -10,6 +10,7 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { usePrintRangeController } from './usePrintRangeDialog.js';
 import { resolvePrintFieldLabel } from './printFieldLabels.js';
+import { formatPageNumberList } from '../../utils/pageEdits.js';
 
 /**
  * Structured payload returned to the caller on submit.
@@ -48,7 +49,7 @@ export default function PrintRangeDialog({
   selectionIncludedCount = 0,
   sessionTotalPages = totalPages,
   composedView = null,
-  countAdjustedPages = null,
+  listAdjustedPages = null,
 }) {
   const { t, i18n } = useTranslation('common');
   const ctrl = usePrintRangeController({
@@ -64,7 +65,7 @@ export default function PrintRangeDialog({
     selectionIncludedCount,
     sessionTotalPages,
     composedView,
-    countAdjustedPages,
+    listAdjustedPages,
     t,
     i18n,
   });
@@ -83,6 +84,8 @@ export default function PrintRangeDialog({
       { value: 'custom', label: t('printDialog.modes.custom', { defaultValue: 'Custom pages' }) },
     ];
   }, [ctrl.selectionSequenceLocked, t]);
+
+  const adjustedPageList = useMemo(() => formatPageNumberList(ctrl.adjustedPages), [ctrl.adjustedPages]);
 
   const summaryText = useMemo(() => {
     if (ctrl.composedView) {
@@ -247,25 +250,27 @@ export default function PrintRangeDialog({
               <div className="odv-prd-hint" role="note">{ctrl.loadingHint}</div>
             ) : null}
             {/* Only when the pages to print include pages the user has adjusted (rotation, image,
-                fine tuning): the choice between printing them adjusted and as in the archive. */}
+                fine tuning): the choice between printing them adjusted and as in the archive. The
+                label is the list of those pages; what the tick means is in the tooltip. */}
             {ctrl.adjustedPageCount > 0 ? (
-              <label className="odv-prd-checkRow odv-prd-pageEdits" data-odv-print-page-edits="">
+              <label
+                className="odv-prd-checkRow odv-prd-pageEdits"
+                data-odv-print-page-edits=""
+                title={t('printDialog.pageEdits.tooltip', {
+                  pages: adjustedPageList.full,
+                  defaultValue: `Adjusted pages: ${adjustedPageList.full}. Ticked: printed turned and adjusted, as the thumbnails show them. Unticked: printed as they are in the archive.`,
+                })}
+              >
                 <input
                   type="checkbox"
                   checked={!!ctrl.includePageEdits}
                   onChange={(event) => ctrl.setIncludePageEdits(event.target.checked)}
                 />
-                <span>{t('printDialog.pageEdits.label', { defaultValue: 'Include my adjustments' })}</span>
-                <span className="odv-prd-hint" role="status" aria-live="polite">
-                  {ctrl.includePageEdits
-                    ? t('printDialog.pageEdits.hintOn', {
-                      count: ctrl.adjustedPageCount,
-                      defaultValue: `Adjusted pages in this print: ${ctrl.adjustedPageCount}. They are printed turned and adjusted, as the thumbnails show them.`,
-                    })
-                    : t('printDialog.pageEdits.hintOff', {
-                      count: ctrl.adjustedPageCount,
-                      defaultValue: `Adjusted pages in this print: ${ctrl.adjustedPageCount}. They are printed as they are in the archive.`,
-                    })}
+                <span>
+                  {t('printDialog.pageEdits.label', {
+                    pages: adjustedPageList.text,
+                    defaultValue: `Adjusted pages: ${adjustedPageList.text}`,
+                  })}
                 </span>
               </label>
             ) : null}
@@ -583,7 +588,7 @@ PrintRangeDialog.propTypes = {
   comparePageNumber: PropTypes.number,
   isComparing: PropTypes.bool,
   composedView: PropTypes.oneOf(['overlay', 'curtain', null]),
-  countAdjustedPages: PropTypes.func,
+  listAdjustedPages: PropTypes.func,
   hasActiveSelection: PropTypes.bool,
   selectionSequenceLocked: PropTypes.bool,
   selectionIncludedCount: PropTypes.number,

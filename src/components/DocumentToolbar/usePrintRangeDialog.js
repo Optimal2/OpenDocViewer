@@ -18,6 +18,9 @@ import {
 } from './printRangeDialogHelpers.js';
 import { usePrintRangeConfig } from './hooks/usePrintRangeConfig.js';
 
+/** No adjusted pages; one array so that the dialog's memo keeps its identity. */
+const NO_ADJUSTED_PAGES = Object.freeze([]);
+
 export {
   ensureODVPrintCSS,
   getCfg,
@@ -58,8 +61,8 @@ export {
  * @param {number=} params.selectionIncludedCount
  * @param {number=} params.sessionTotalPages
  * @param {('overlay'|'curtain'|null)=} params.composedView Compare view printed as one composed page.
- * @param {function(Object): number=} params.countAdjustedPages How many pages of a print scope
- *   (`{ mode, allScope, from, to, sequence }`) carry session edits (usePrintPipeline).
+ * @param {function(Object): Array<number>=} params.listAdjustedPages The pages of a print scope
+ *   (`{ mode, allScope, from, to, sequence }`) that carry session edits (usePrintPipeline).
  * @param {function(string, Object=): string} params.t
  * @param {any} params.i18n
  */
@@ -76,7 +79,7 @@ export function usePrintRangeController({
   selectionIncludedCount = 0,
   sessionTotalPages = totalPages,
   composedView = null,
-  countAdjustedPages = null,
+  listAdjustedPages = null,
   t,
   i18n,
 }) {
@@ -429,9 +432,9 @@ export function usePrintRangeController({
     : pdfOrientationDefaultMode;
 
   // The pages the dialog is set to print, without validating or reporting anything: only to
-  // count the adjusted ones among them. Null while the range or the custom pages are not valid.
-  const adjustedPageCount = useMemo(() => {
-    if (typeof countAdjustedPages !== 'function' || composedView || restrictToActivePage || printMode === 'active') return 0;
+  // list the adjusted ones among them. Empty while the range or the custom pages are not valid.
+  const adjustedPages = useMemo(() => {
+    if (typeof listAdjustedPages !== 'function' || composedView || restrictToActivePage || printMode === 'active') return NO_ADJUSTED_PAGES;
     let scope = null;
     if (printMode === 'all' || sequenceLockedToSelection) {
       scope = { mode: 'all', allScope: canPrintSelectionScope ? allScope : 'session' };
@@ -445,8 +448,11 @@ export function usePrintRangeController({
       const parsed = parsePrintSequence(customText, totalPages);
       if (parsed?.ok && parsed.sequence?.length) scope = { mode: 'advanced', sequence: parsed.sequence };
     }
-    return scope ? Math.max(0, Number(countAdjustedPages(scope)) || 0) : 0;
-  }, [allScope, canPrintSelectionScope, composedView, countAdjustedPages, customText, fromValue, makeDescendingSequence, printMode, restrictToActivePage, sequenceLockedToSelection, toValue, totalPages]);
+    const listed = scope ? listAdjustedPages(scope) : null;
+    return Array.isArray(listed) && listed.length > 0 ? listed : NO_ADJUSTED_PAGES;
+  }, [allScope, canPrintSelectionScope, composedView, listAdjustedPages, customText, fromValue, makeDescendingSequence, printMode, restrictToActivePage, sequenceLockedToSelection, toValue, totalPages]);
+
+  const adjustedPageCount = adjustedPages.length;
 
   /**
    * Compose and validate the print payload for the current dialog state.
@@ -660,6 +666,7 @@ export function usePrintRangeController({
     printBackend,
     setPrintBackend,
     adjustedPageCount,
+    adjustedPages,
     includePageEdits,
     setIncludePageEdits,
     pdfPrintEnabled: printPdfEnabled,

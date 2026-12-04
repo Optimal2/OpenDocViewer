@@ -7661,7 +7661,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/PrintRangeDialog.jsx",
-    "line": 14,
+    "line": 15,
     "description": "Structured payload returned to the caller on submit.",
     "params": [],
     "returns": [],
@@ -8717,38 +8717,13 @@
     "examples": 0
   },
   {
-    "id": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
-    "name": "countAdjustedPages",
-    "longname": "module:usePrintPipeline~usePrintPipeline~countAdjustedPages",
-    "kind": "constant",
-    "scope": "inner",
-    "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 364,
-    "description": "How many pages of a print scope carry session edits (utils/pageEdits.js).",
-    "params": [
-      {
-        "name": "detail",
-        "type": "PrintSubmitDetail",
-        "optional": false,
-        "description": ""
-      }
-    ],
-    "returns": [
-      {
-        "type": "number",
-        "description": ""
-      }
-    ],
-    "examples": 0
-  },
-  {
     "id": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
     "name": "dispatchPrintRequest",
     "longname": "module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest",
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 556,
+    "line": 561,
     "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
     "params": [
       {
@@ -8779,7 +8754,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 756,
+    "line": 761,
     "description": "Handle the dialog submit event and dispatch the correct print action.",
     "params": [
       {
@@ -8842,6 +8817,31 @@
     "returns": [
       {
         "type": "boolean",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "module:usePrintPipeline~usePrintPipeline~listAdjustedPages",
+    "name": "listAdjustedPages",
+    "longname": "module:usePrintPipeline~usePrintPipeline~listAdjustedPages",
+    "kind": "constant",
+    "scope": "inner",
+    "file": "src/components/DocumentToolbar/usePrintPipeline.js",
+    "line": 366,
+    "description": "The pages of a print scope that carry session edits (utils/pageEdits.js), ascending.",
+    "params": [
+      {
+        "name": "detail",
+        "type": "PrintSubmitDetail",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "Array.<number>",
         "description": ""
       }
     ],
@@ -8941,7 +8941,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 786,
+    "line": 791,
     "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
     "params": [
       {
@@ -8966,7 +8966,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 776,
+    "line": 781,
     "description": "Toolbar entry: the dialog for the viewer's own pages.",
     "params": [],
     "returns": [],
@@ -9143,7 +9143,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 374,
+    "line": 377,
     "description": "",
     "params": [],
     "returns": [
@@ -9161,7 +9161,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 393,
+    "line": 396,
     "description": "",
     "params": [],
     "returns": [
@@ -9179,7 +9179,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 456,
+    "line": 462,
     "description": "Compose and validate the print payload for the current dialog state.",
     "params": [
       {
@@ -9204,7 +9204,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 416,
+    "line": 419,
     "description": "",
     "params": [],
     "returns": [
@@ -9222,7 +9222,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 288,
+    "line": 291,
     "description": "",
     "params": [
       {
@@ -9247,13 +9247,26 @@
     "examples": 0
   },
   {
+    "id": "NO_ADJUSTED_PAGES",
+    "name": "NO_ADJUSTED_PAGES",
+    "longname": "NO_ADJUSTED_PAGES",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
+    "line": 22,
+    "description": "No adjusted pages; one array so that the dialog's memo keeps its identity.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "usePrintRangeController~onDialogKeyDown",
     "name": "onDialogKeyDown",
     "longname": "usePrintRangeController~onDialogKeyDown",
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 276,
+    "line": 279,
     "description": "",
     "params": [
       {
@@ -9278,7 +9291,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 27,
+    "line": 30,
     "description": "Structured payload returned to the caller on submit.",
     "params": [],
     "returns": [],
@@ -9291,7 +9304,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 569,
+    "line": 575,
     "description": "Restore the dialog state from the latest successfully prepared print.",
     "params": [
       {
@@ -9316,7 +9329,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 558,
+    "line": 564,
     "description": "",
     "params": [],
     "returns": [
@@ -9334,7 +9347,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 550,
+    "line": 556,
     "description": "",
     "params": [],
     "returns": [
@@ -9352,7 +9365,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 553,
+    "line": 559,
     "description": "",
     "params": [],
     "returns": [
@@ -9370,7 +9383,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 537,
+    "line": 543,
     "description": "",
     "params": [
       {
@@ -9395,7 +9408,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 66,
+    "line": 69,
     "description": "Hook that encapsulates state, derived values, effects and handlers for PrintRangeDialog.",
     "params": [
       {
@@ -9477,10 +9490,10 @@
         "description": "Compare view printed as one composed page."
       },
       {
-        "name": "params.countAdjustedPages",
+        "name": "params.listAdjustedPages",
         "type": "function",
         "optional": false,
-        "description": "How many pages of a print scope ( { mode, allScope, from, to, sequence } ) carry session edits (usePrintPipeline)."
+        "description": "The pages of a print scope ( { mode, allScope, from, to, sequence } ) that carry session edits (usePrintPipeline)."
       },
       {
         "name": "params.t",
@@ -9505,7 +9518,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 297,
+    "line": 300,
     "description": "",
     "params": [],
     "returns": [
@@ -9523,7 +9536,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-    "line": 309,
+    "line": 312,
     "description": "",
     "params": [],
     "returns": [
@@ -37046,7 +37059,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/pageEdits.js",
-    "line": 149,
+    "line": 180,
     "description": "What a small copy of the page (a thumbnail) can show of an edit: the quarter turn and the image filter are exact, the rest of the transform (zoom, position, fine angle) is only fl...",
     "params": [
       {
@@ -37100,6 +37113,37 @@
     "description": "The page-edit map of a session without edits.",
     "params": [],
     "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "module:pageEdits.formatPageNumberList",
+    "name": "formatPageNumberList",
+    "longname": "module:pageEdits.formatPageNumberList",
+    "kind": "function",
+    "scope": "static",
+    "file": "src/utils/pageEdits.js",
+    "line": 139,
+    "description": "Page numbers as a short sorted list for a label: a run of three or more is joined with an en dash (&quot;5–7&quot;), and a list of more than maxParts parts ends in &quot;+N&quot;...",
+    "params": [
+      {
+        "name": "pageNumbers",
+        "type": "Array<number>|null|undefined",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "maxParts",
+        "type": "number",
+        "optional": true,
+        "description": "Most parts (single pages or runs) shown before the rest is counted."
+      }
+    ],
+    "returns": [
+      {
+        "type": "Object",
+        "description": "full is the list without the cut."
+      }
+    ],
     "examples": 0
   },
   {
@@ -37235,7 +37279,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/pageEdits.js",
-    "line": 136,
+    "line": 167,
     "description": "",
     "params": [
       {

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 22. Line count: 8616. JSDoc symbol count: 125.
+File count: 22. Line count: 8633. JSDoc symbol count: 126.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -191,7 +191,7 @@ Unified print dialog with a single print\-method selector and shared print\-deta
 
 Exports: `PrintRangeDialog`
 
-Local imports: `src/components/DocumentToolbar/usePrintRangeDialog.js`, `src/components/DocumentToolbar/printFieldLabels.js`
+Local imports: `src/components/DocumentToolbar/usePrintRangeDialog.js`, `src/components/DocumentToolbar/printFieldLabels.js`, `src/utils/pageEdits.js`
 
 Symbols:
 
@@ -317,6 +317,7 @@ Local imports: `src/utils/printUtils.js`, `src/utils/localizedValue.js`, `src/co
 
 Symbols:
 
+- `NO_ADJUSTED_PAGES` (constant) - No adjusted pages; one array so that the dialog's memo keeps its identity.
 - `PrintSubmitDetail` (typedef) - Structured payload returned to the caller on submit.
 - `usePrintRangeController` (function) - Hook that encapsulates state, derived values, effects and handlers for PrintRangeDialog.
 - `usePrintRangeController~onDialogKeyDown` (constant) - No description.
@@ -328,7 +329,6 @@ Symbols:
 - `usePrintRangeController~extras` (constant) - No description.
 - `usePrintRangeController~composeSubmitDetail` (constant) - Compose and validate the print payload for the current dialog state.
 - `usePrintRangeController~submitWithBackend` (constant) - No description.
-- `usePrintRangeController~submitPrintDirect` (constant) - No description.
 
 ## src/components/DocumentToolbar/ZoomButtons.jsx
 

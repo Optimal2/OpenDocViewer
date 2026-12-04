@@ -215,9 +215,8 @@
     },
     "close": "Close",
     "pageEdits": {
-      "label": "Include my adjustments",
-      "hintOn": "Adjusted pages in this print: {count}. They are printed turned and adjusted, as the thumbnails show them.",
-      "hintOff": "Adjusted pages in this print: {count}. They are printed as they are in the archive."
+      "label": "Adjusted pages: {pages}",
+      "tooltip": "Adjusted pages: {pages}. Ticked: printed turned and adjusted, as the thumbnails show them. Unticked: printed as they are in the archive."
     },
     "subtitleUnified": "Choose what to print and fill in any print details.",
     "methodHeader": "Print method",

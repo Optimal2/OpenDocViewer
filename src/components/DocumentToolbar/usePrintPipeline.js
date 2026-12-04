@@ -355,17 +355,22 @@ export default function usePrintPipeline({
   }, [bundle, resolvePrintPageCount, toPagesString]);
 
   /**
-   * How many pages of a print scope carry session edits (utils/pageEdits.js). The dialog shows its
-   * "Include my adjustments" choice only when this is above zero. The active-page scopes count as
-   * none: they print the surface on screen, which the user is looking at.
+   * The pages of a print scope that carry session edits (utils/pageEdits.js), ascending. The
+   * dialog shows its "Adjusted pages" choice only when there is one, and lists them. A page is
+   * named by the number the thumbnails show: its place in the selection when the selection is
+   * what is printed, its page number otherwise. The active-page scopes have none: they print the
+   * surface on screen, which the user is looking at.
    * @param {PrintSubmitDetail} detail
-   * @returns {number}
+   * @returns {Array<number>}
    */
-  const countAdjustedPages = useCallback((detail) => {
-    if (!pageEdits || pageEdits.size === 0 || !detail || detail.mode === 'active') return 0;
+  const listAdjustedPages = useCallback((detail) => {
+    if (!pageEdits || pageEdits.size === 0 || !detail || detail.mode === 'active') return [];
+    const bySelection = detail.mode === 'all' && detail.allScope === 'selection';
     const adjusted = new Set();
-    resolvePrintPageNumbers(detail).forEach((pageNumber) => { if (pageEdits.has(pageNumber)) adjusted.add(pageNumber); });
-    return adjusted.size;
+    resolvePrintPageNumbers(detail).forEach((pageNumber, index) => {
+      if (pageEdits.has(pageNumber)) adjusted.add(bySelection ? index + 1 : pageNumber);
+    });
+    return Array.from(adjusted).sort((a, b) => a - b);
   }, [pageEdits, resolvePrintPageNumbers]);
 
   const pdfPrintSessionKey = useMemo(() => {
@@ -815,8 +820,8 @@ export default function usePrintPipeline({
     selectionSequenceLocked: printSelectionSequenceLocked,
     selectionIncludedCount,
     sessionTotalPages,
-    countAdjustedPages,
-  }), [closeDialog, compareNavigationPageDisplay, comparePaneVisible, composedView, countAdjustedPages, handlePrintSubmit, hasActiveSelection, isComparing, isDocumentLoading, isPrintDialogOpen, lastPdfPrintInfo, pageNumberDisplay, printSelectionSequenceLocked, selectionIncludedCount, sessionTotalPages, totalPagesDisplay]);
+    listAdjustedPages,
+  }), [closeDialog, compareNavigationPageDisplay, comparePaneVisible, composedView, listAdjustedPages, handlePrintSubmit, hasActiveSelection, isComparing, isDocumentLoading, isPrintDialogOpen, lastPdfPrintInfo, pageNumberDisplay, printSelectionSequenceLocked, selectionIncludedCount, sessionTotalPages, totalPagesDisplay]);
 
   return {
     dialogProps,
