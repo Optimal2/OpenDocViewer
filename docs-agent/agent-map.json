@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 230,
-    "sourceLineCount": 77875,
+    "sourceLineCount": 77885,
     "docletCount": 2284,
     "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
@@ -1388,7 +1388,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 20,
-      "lineCount": 8576,
+      "lineCount": 8586,
       "docletCount": 172,
       "importantFiles": [
         {
@@ -1421,7 +1421,7 @@
         {
           "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
           "score": 49,
-          "lines": 1501,
+          "lines": 1510,
           "incomingLocalImports": 1,
           "doclets": 23,
           "summary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -22146,7 +22146,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "lines": 435,
+      "lines": 436,
       "extension": ".jsx",
       "jsdocBlockCount": 10,
       "sourceSummary": "The pane's quick adjustments, tucked behind a ring at the top-left of the pane.",
@@ -22201,7 +22201,7 @@
         {
           "name": "CompareZoomOverlay",
           "kind": "default",
-          "line": 434
+          "line": 435
         }
       ],
       "declarations": [
@@ -23061,9 +23061,9 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "lines": 1501,
+      "lines": 1510,
       "extension": ".jsx",
-      "jsdocBlockCount": 42,
+      "jsdocBlockCount": 43,
       "sourceSummary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
       "imports": [
         {
@@ -23216,7 +23216,7 @@
         {
           "name": "DocumentViewerRender",
           "kind": "default",
-          "line": 1500
+          "line": 1509
         }
       ],
       "declarations": [
@@ -23268,87 +23268,87 @@
         {
           "name": "apply",
           "kind": "function",
-          "line": 434
+          "line": 442
         },
         {
           "name": "tick",
           "kind": "function",
-          "line": 454
+          "line": 462
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 578
+          "line": 586
         },
         {
           "name": "listenerOptions",
           "kind": "object",
-          "line": 599
+          "line": 607
         },
         {
           "name": "removeOptions",
           "kind": "object",
-          "line": 600
+          "line": 608
         },
         {
           "name": "listener",
           "kind": "function",
-          "line": 610
+          "line": 618
         },
         {
           "name": "handleResize",
           "kind": "function",
-          "line": 648
+          "line": 656
         },
         {
           "name": "contextMenuItems",
           "kind": "function",
-          "line": 673
+          "line": 681
         },
         {
           "name": "handleContextMenuKeyDown",
           "kind": "function",
-          "line": 681
+          "line": 689
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 877
+          "line": 885
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 883
+          "line": 891
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 954
+          "line": 962
         },
         {
           "name": "renderEdgeScrollIndicator",
           "kind": "component",
-          "line": 1046
+          "line": 1054
         },
         {
           "name": "toggleImagePanel",
           "kind": "function",
-          "line": 1076
+          "line": 1084
         },
         {
           "name": "closeImagePanel",
           "kind": "function",
-          "line": 1087
+          "line": 1095
         },
         {
           "name": "renderImageButton",
           "kind": "component",
-          "line": 1104
+          "line": 1116
         },
         {
           "name": "renderPaneSelector",
           "kind": "component",
-          "line": 1146
+          "line": 1155
         }
       ],
       "parseError": null,
@@ -23850,7 +23850,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 349,
+          "line": 357,
           "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.",
           "params": [
             {
@@ -23881,7 +23881,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 494,
+          "line": 502,
           "description": "",
           "params": [
             {
@@ -23912,7 +23912,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 673,
+          "line": 681,
           "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
           "params": [],
           "returns": [],
@@ -23925,7 +23925,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 681,
+          "line": 689,
           "description": "",
           "params": [
             {
@@ -23945,7 +23945,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 877,
+          "line": 885,
           "description": "",
           "params": [
             {
@@ -23965,7 +23965,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 883,
+          "line": 891,
           "description": "",
           "params": [
             {
@@ -23985,7 +23985,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 911,
+          "line": 919,
           "description": "",
           "params": [
             {
@@ -24022,7 +24022,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 954,
+          "line": 962,
           "description": "",
           "params": [
             {
@@ -24042,7 +24042,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1046,
+          "line": 1054,
           "description": "",
           "params": [
             {
@@ -24067,7 +24067,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1076,
+          "line": 1084,
           "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
           "params": [
             {
@@ -24098,7 +24098,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1104,
+          "line": 1116,
           "description": "",
           "params": [
             {
@@ -105636,7 +105636,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 673,
+      "line": 681,
       "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
       "params": [],
       "returns": [],
@@ -105953,7 +105953,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 681,
+      "line": 689,
       "description": "",
       "params": [
         {
@@ -105973,7 +105973,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 883,
+      "line": 891,
       "description": "",
       "params": [
         {
@@ -105993,7 +105993,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 911,
+      "line": 919,
       "description": "",
       "params": [
         {
@@ -106030,7 +106030,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 494,
+      "line": 502,
       "description": "",
       "params": [
         {
@@ -106061,7 +106061,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 877,
+      "line": 885,
       "description": "",
       "params": [
         {
@@ -106081,7 +106081,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 349,
+      "line": 357,
       "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.",
       "params": [
         {
@@ -106243,7 +106243,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 954,
+      "line": 962,
       "description": "",
       "params": [
         {
@@ -106288,7 +106288,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1046,
+      "line": 1054,
       "description": "",
       "params": [
         {
@@ -106313,7 +106313,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1104,
+      "line": 1116,
       "description": "",
       "params": [
         {
@@ -106338,7 +106338,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1076,
+      "line": 1084,
       "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
       "params": [
         {

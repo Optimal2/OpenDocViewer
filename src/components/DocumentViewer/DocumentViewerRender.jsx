@@ -308,6 +308,14 @@ const DocumentViewerRender = ({
     /** @type {({ pane:ViewerPaneKey, anchor:{ left:number, top:number } }|null)} */ (null)
   );
   const imagePanelOpenerRef = useRef(/** @type {(HTMLElement|null)} */ (null));
+  // With the compare pane gone, a panel that adjusted it adjusts the page that is left. The state
+  // follows in an effect; the derived pane covers the render in between.
+  const hasComparePane = isComparing && comparePageNumber !== null;
+  const imagePanelPane = imagePanel ? (hasComparePane ? imagePanel.pane : 'primary') : null;
+  useEffect(() => {
+    if (hasComparePane) return;
+    setImagePanel((current) => (current && current.pane !== 'primary' ? { ...current, pane: 'primary' } : current));
+  }, [hasComparePane]);
   const transformDragRef = useRef(/** @type {(null|{
     pane: ViewerPaneKey,
     pointerId: number,
@@ -1086,9 +1094,13 @@ const DocumentViewerRender = ({
 
   const closeImagePanel = () => {
     setImagePanel(null);
-    const opener = imagePanelOpenerRef.current;
+    // The button that opened the panel is gone when its pane closed under it: the button of the
+    // page that is left stands in.
+    const opener = imagePanelOpenerRef.current?.isConnected
+      ? imagePanelOpenerRef.current
+      : /** @type {HTMLElement|null} */ (primaryPaneRef.current?.querySelector('[data-odv-image-button]') || null);
     imagePanelOpenerRef.current = null;
-    if (!opener?.isConnected) return;
+    if (!opener) return;
     opener.focus?.({ preventScroll: true });
     // A collapsed zone has the button tucked away, where it cannot take focus: the zone's ring,
     // its first control, takes it then.
@@ -1103,7 +1115,7 @@ const DocumentViewerRender = ({
    */
   const renderImageButton = (pane) => {
     if (!compareImageHandlers || !isFineTuneEnabled()) return null;
-    const open = imagePanel?.pane === pane;
+    const open = imagePanelPane === pane;
     const adjusted = hasImageAdjustment(pane === 'compare' ? compareImageProperties : primaryImageProperties);
     const label = !isComparing
       ? t('imagePanel.open', { defaultValue: 'Image: brightness, contrast, grayscale and invert' })
@@ -1139,9 +1151,6 @@ const DocumentViewerRender = ({
 
   // The ring of the one shown page's zone is filled while that page has any adjustment.
   const primaryAdjusted = !isIdentityCompareTransform(primaryTransform) || hasImageAdjustment(primaryImageProperties);
-
-  // With the compare pane gone, a panel that adjusted it adjusts the page that is left.
-  const imagePanelPane = imagePanel ? (isComparing && comparePageNumber !== null ? imagePanel.pane : 'primary') : null;
 
   const renderPaneSelector = (pane) => {
     const isComparePane = pane === 'compare';
@@ -1326,7 +1335,7 @@ const DocumentViewerRender = ({
       {imagePanelPane && compareImageHandlers ? (
         <ImageAdjustPanel
           pane={imagePanelPane}
-          showPaneName={isComparing && comparePageNumber !== null}
+          showPaneName={hasComparePane}
           imageProperties={imagePanelPane === 'compare' ? compareImageProperties : primaryImageProperties}
           imageHandlers={compareImageHandlers}
           anchor={imagePanel?.anchor}

@@ -401,6 +401,7 @@ const CompareZoomOverlay = ({
               onPointerMove={handleMovePointerMove}
               onPointerUp={finishMove}
               onPointerCancel={finishMove}
+              onLostPointerCapture={finishMove}
             >
               <span className="material-icons" aria-hidden="true">open_with</span>
             </button>

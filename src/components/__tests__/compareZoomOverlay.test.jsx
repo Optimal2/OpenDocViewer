@@ -154,6 +154,12 @@ describe('CompareZoomOverlay', () => {
     await pointer(move, 'pointermove', { clientX: 40, clientY: 30 });
     await pointer(move, 'pointerup', { clientX: 40, clientY: 30 });
     expect(onAction).toHaveBeenLastCalledWith({ type: 'set', target: 'primary', transform: { dx: 20, dy: 6 } });
+
+    // A capture lost without a release ends the move just the same.
+    await pointer(move, 'pointerdown', { clientX: 10, clientY: 10 });
+    expect(move.classList.contains('is-moving')).toBe(true);
+    await pointer(move, 'lostpointercapture', { clientX: 10, clientY: 10 });
+    expect(move.classList.contains('is-moving')).toBe(false);
     await cleanup();
   });
 });

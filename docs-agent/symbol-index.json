@@ -10621,7 +10621,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 673,
+    "line": 681,
     "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
     "params": [],
     "returns": [],
@@ -10938,7 +10938,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 681,
+    "line": 689,
     "description": "",
     "params": [
       {
@@ -10958,7 +10958,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 883,
+    "line": 891,
     "description": "",
     "params": [
       {
@@ -10978,7 +10978,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 911,
+    "line": 919,
     "description": "",
     "params": [
       {
@@ -11015,7 +11015,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 494,
+    "line": 502,
     "description": "",
     "params": [
       {
@@ -11046,7 +11046,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 877,
+    "line": 885,
     "description": "",
     "params": [
       {
@@ -11066,7 +11066,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 349,
+    "line": 357,
     "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.",
     "params": [
       {
@@ -11228,7 +11228,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 954,
+    "line": 962,
     "description": "",
     "params": [
       {
@@ -11273,7 +11273,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1046,
+    "line": 1054,
     "description": "",
     "params": [
       {
@@ -11298,7 +11298,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1104,
+    "line": 1116,
     "description": "",
     "params": [
       {
@@ -11323,7 +11323,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1076,
+    "line": 1084,
     "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
     "params": [
       {

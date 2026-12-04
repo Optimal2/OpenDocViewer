@@ -208,6 +208,28 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await compareZone.hover();
   await button(page, 'compare').click();
   await expect(panel(page)).toHaveCount(0);
+
+  // Compare mode closed under a panel that adjusts the right page: the panel adjusts the page
+  // that is left, that page's button is the open one, and Escape hands focus to its zone.
+  await compareZone.hover();
+  await button(page, 'compare').click();
+  await expect(panel(page)).toHaveAttribute('data-odv-image-panel', 'compare');
+  await page.locator('.toolbar .compare-button').click();
+  await expect(zones).toHaveCount(1);
+  await expect(panel(page)).toHaveAttribute('data-odv-image-panel', 'primary');
+  await expect(button(page, 'primary')).toHaveAttribute('aria-expanded', 'true');
+  await expect(value(page, 'brightness')).toHaveValue('100');
+  await slider(page, 'brightness').focus();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.locator('.compare-zoom-zone.is-primary button').first()).toBeFocused();
+  // The same button opens and closes it again with one press each.
+  await page.locator('.compare-zoom-zone.is-primary').hover();
+  await button(page, 'primary').click();
+  await expect(panel(page)).toHaveCount(1);
+  await page.locator('.compare-zoom-zone.is-primary').hover();
+  await button(page, 'primary').click();
+  await expect(panel(page)).toHaveCount(0);
 });
 
 test('the fine-tuning panel of the ordinary viewer has no image group, and its reset of everything clears the image', async ({ page }) => {
