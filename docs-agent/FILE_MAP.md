@@ -35,7 +35,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentThumbnailList.jsx</code> | 1636 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
 | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx</code> | 717 | 1 | 3 | high | Small About dialog for version/build/support information. |
 | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx</code> | 199 | 1 | 2 | high | The limits of the &quot;Custom size&quot; fit \(the 1:X button\): the largest share of the window width, of the window height and of the page&#39;s actual size the page may take. |
-| <code>src/components/DocumentToolbar/DocumentToolbar.jsx</code> | 1621 | 1 | 19 | high | Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry. |
+| <code>src/components/DocumentToolbar/DocumentToolbar.jsx</code> | 1625 | 1 | 19 | high | Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry. |
 | <code>src/components/DocumentToolbar/HelpMenuButton.jsx</code> | 118 | 1 | 2 | high | Toolbar help menu with entries for the manual and About dialog. |
 | <code>src/components/DocumentToolbar/HelpOverlayDialog.jsx</code> | 233 | 0 | 2 | high | Full-screen help overlay for OpenDocViewer. |
 | <code>src/components/DocumentToolbar/hooks/usePrintRangeConfig.js</code> | 165 | 1 | 2 | high | Runtime-configuration derivation for PrintRangeDialog. |

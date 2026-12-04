@@ -212,10 +212,13 @@
   color: var(--text-color);
 }
 
-.print-selection-toolbar-end-actions {
+/* Leave, save and reset: the first group of the workspace toolbar, never squeezed by the
+   controls after it (those scroll sideways instead). */
+.print-selection-toolbar-exit-actions {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex: 0 0 auto;
 }
 
 .print-selection-reset-draft-action {

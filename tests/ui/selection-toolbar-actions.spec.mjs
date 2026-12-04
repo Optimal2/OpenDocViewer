@@ -1,7 +1,9 @@
 // File: tests/ui/selection-toolbar-actions.spec.mjs
 /**
- * The actions at the end of the print selection workspace's toolbar
- * (src/components/DocumentToolbar/DocumentToolbar.jsx): reset, "Save" and "Leave". Save and
+ * The actions at the start of the print selection workspace's toolbar
+ * (src/components/DocumentToolbar/DocumentToolbar.jsx): "Leave", "Save" and reset. They come
+ * first, before a separator and the workspace's other controls, so the way out of the workspace
+ * is where the button that opened it was. Save and
  * Leave hold an icon and a text. They are laid out as a centred row like the undo and redo
  * buttons beside them: left to the inline flow, the icon rode 2 px above the middle of the
  * button, the text sat below it, and nothing separated the two.
@@ -54,8 +56,27 @@ test('the workspace toolbar\'s Save and Leave hold their icon and text on one ce
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
   await page.getByRole('button', { name: 'Page selection', exact: true }).click();
-  const actions = page.locator('.print-selection-toolbar-end-actions');
+  const actions = page.locator('.print-selection-toolbar-exit-actions');
   await expect(actions).toBeVisible();
+
+  // The group is the toolbar's first child, in the order Leave, Save, reset, and a separator
+  // parts it from the controls after it.
+  const order = await page.locator('.toolbar--selection-workspace').evaluate((toolbar) => {
+    const first = toolbar.firstElementChild;
+    const names = ['leave', 'save', 'reset-draft'];
+    return {
+      firstIsExitGroup: first.classList.contains('print-selection-toolbar-exit-actions'),
+      buttons: Array.from(first.querySelectorAll('button')).map((button) => names.find((name) => button.classList.contains(`print-selection-${name}-action`))),
+      next: first.nextElementSibling?.className || '',
+      after: first.nextElementSibling?.nextElementSibling?.className || '',
+    };
+  });
+  expect(order).toEqual({
+    firstIsExitGroup: true,
+    buttons: ['leave', 'save', 'reset-draft'],
+    next: 'separator',
+    after: 'print-selection-toolbar-controls',
+  });
 
   for (const name of ['print-selection-save-action', 'print-selection-leave-action']) {
     const button = actions.locator(`.${name}`);

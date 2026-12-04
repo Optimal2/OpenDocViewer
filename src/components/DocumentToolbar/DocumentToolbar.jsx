@@ -928,6 +928,44 @@ const DocumentToolbar = ({
 
     return (
       <div className="toolbar toolbar--selection-workspace" role="toolbar" aria-label={t('toolbar.aria.documentControls')}>
+        {/* Leave, save and reset come first, where the button that opened the workspace is in the
+            ordinary toolbar, so the way out is where the way in was. */}
+        <div className="print-selection-toolbar-exit-actions">
+          <button
+            type="button"
+            className="print-selection-secondary print-selection-leave-action"
+            onClick={() => state.onLeaveWorkspace?.()}
+            title={t('printSelectionWorkspace.leaveEditingTitle', { defaultValue: 'Leave selection editing.' })}
+            aria-label={t('printSelectionWorkspace.leaveEditingTitle', { defaultValue: 'Leave selection editing.' })}
+          >
+            <span className="material-icons" aria-hidden="true">exit_to_app</span>
+            {t('printSelectionWorkspace.leaveEditing', { defaultValue: 'Leave' })}
+          </button>
+          <button
+            type="button"
+            className="print-selection-primary print-selection-save-action"
+            onClick={() => state.onSaveDraftChange?.()}
+            disabled={!state.canSaveDraftChange}
+            title={t('printSelectionWorkspace.saveChangesTitle', { defaultValue: 'Save the current page selection without leaving edit mode.' })}
+            aria-label={t('printSelectionWorkspace.saveChangesTitle', { defaultValue: 'Save the current page selection without leaving edit mode.' })}
+          >
+            <span className="material-icons" aria-hidden="true">save</span>
+            {t('printSelectionWorkspace.save', { defaultValue: 'Save' })}
+          </button>
+          <button
+            type="button"
+            className="print-selection-secondary print-selection-reset-draft-action"
+            onClick={() => state.onResetDraftChanges?.()}
+            disabled={!state.canResetDraftChanges}
+            title={state.resetDraftChangesTitle || t('printSelectionWorkspace.resetDraftChangesTitle', { defaultValue: 'Discard unsaved changes and return to the latest saved page selection.' })}
+            aria-label={state.resetDraftChangesTitle || t('printSelectionWorkspace.resetDraftChangesTitle', { defaultValue: 'Discard unsaved changes and return to the latest saved page selection.' })}
+          >
+            <span className="material-icons" aria-hidden="true">restart_alt</span>
+          </button>
+        </div>
+
+        {printSelectionWorkspaceToolbarState ? <div className="separator" /> : null}
+
         {printSelectionWorkspaceToolbarState ? (
           <div className="print-selection-toolbar-controls">
             <div className="print-selection-mode-toggle" aria-label={t('printSelectionWorkspace.modeLabel', { defaultValue: 'Mode' })}>
@@ -1023,40 +1061,6 @@ const DocumentToolbar = ({
         ) : null}
 
         <div className="toolbar-spacer" />
-
-        <div className="toolbar-end-actions print-selection-toolbar-end-actions">
-          <button
-            type="button"
-            className="print-selection-secondary print-selection-reset-draft-action"
-            onClick={() => state.onResetDraftChanges?.()}
-            disabled={!state.canResetDraftChanges}
-            title={state.resetDraftChangesTitle || t('printSelectionWorkspace.resetDraftChangesTitle', { defaultValue: 'Discard unsaved changes and return to the latest saved page selection.' })}
-            aria-label={state.resetDraftChangesTitle || t('printSelectionWorkspace.resetDraftChangesTitle', { defaultValue: 'Discard unsaved changes and return to the latest saved page selection.' })}
-          >
-            <span className="material-icons" aria-hidden="true">restart_alt</span>
-          </button>
-          <button
-            type="button"
-            className="print-selection-primary print-selection-save-action"
-            onClick={() => state.onSaveDraftChange?.()}
-            disabled={!state.canSaveDraftChange}
-            title={t('printSelectionWorkspace.saveChangesTitle', { defaultValue: 'Save the current page selection without leaving edit mode.' })}
-            aria-label={t('printSelectionWorkspace.saveChangesTitle', { defaultValue: 'Save the current page selection without leaving edit mode.' })}
-          >
-            <span className="material-icons" aria-hidden="true">save</span>
-            {t('printSelectionWorkspace.save', { defaultValue: 'Save' })}
-          </button>
-          <button
-            type="button"
-            className="print-selection-secondary print-selection-leave-action"
-            onClick={() => state.onLeaveWorkspace?.()}
-            title={t('printSelectionWorkspace.leaveEditingTitle', { defaultValue: 'Leave selection editing.' })}
-            aria-label={t('printSelectionWorkspace.leaveEditingTitle', { defaultValue: 'Leave selection editing.' })}
-          >
-            <span className="material-icons" aria-hidden="true">exit_to_app</span>
-            {t('printSelectionWorkspace.leaveEditing', { defaultValue: 'Leave' })}
-          </button>
-        </div>
 
         <ManualOverlayDialog
           isOpen={isManualDialogOpen}
