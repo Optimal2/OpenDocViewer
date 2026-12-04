@@ -1234,7 +1234,7 @@ overview button (a status badge with a count, outside the groups).
   is at the floor: the split-menu arrows that were (24 px wide under a mouse) went with the
   settings dialog.
 - Text on buttons keeps at least 4.5:1 contrast against the button colour in both densities.
-- Compare-mode zoom controls (tucked behind each pane's marker ring) use 28 x 28 px buttons.
+- The controls of a pane's zone (tucked behind the ring at its top-left corner) use 28 x 28 px buttons.
 - `tests/ui/toolbar-density.spec.mjs` asserts the button minimums, equal widths within a group,
   contrast, the visible keyboard focus ring and both toolbar heights.
 

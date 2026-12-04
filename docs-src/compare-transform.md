@@ -153,15 +153,34 @@ With `prefers-reduced-motion: reduce` nothing is animated and nothing lingers. I
 curtain views the controls ease in the same way when a panel's disclosure expands them; they
 collapse at once.
 
+### The pane's zone
+
+Each pane of the ordinary viewer has a zone at its top-left corner
+(`components/DocumentViewer/CompareZoomOverlay.jsx`). At rest it is a ring; pointing at it,
+keyboard focus or a tap unfolds a column of quick adjustments for that pane's page, and it folds
+again when the pointer and focus have left, or on Escape:
+
+- zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1);
+- rotate left and right by 90° (`rotate`, which keeps the fine residual);
+- a move control: dragged, the page follows the pointer (`set` of `dx`/`dy`, once per animation
+  frame, a screen move of N px being N / scale); with focus it takes the arrow keys (1 px,
+  Shift: 10 px) and is left alone by the viewer's own shortcuts;
+- the image button, see [The image panel](#the-image-panel).
+
+In compare mode the ring is the pane marker ring, which also selects the pane. With one page
+shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it and is filled
+while the page has any adjustment. The zone repeats what the fine-tuning panel holds in coarser
+steps; the panel keeps all of its groups. With `isFineTuneEnabled()` false the zone is only the
+pane marker ring in compare mode, and nothing with one page shown.
+
 ### The image panel
 
 In the ordinary viewer the image adjustments are in a floating panel
-(`components/DocumentViewer/ImageAdjustPanel.jsx`), opened from an image button at the
-top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`):
+(`components/DocumentViewer/ImageAdjustPanel.jsx`), opened from an image button in the zone at
+the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`):
 
-- With one page shown the button stands alone in the corner (`.pane-image-zone`), as faint at
-  rest as a pane marker ring. In compare mode it is the last control of each pane's zone, under
-  the marker ring and the zoom controls (`CompareZoomOverlay`'s `extra`), and shows with them.
+- The button is the last control of the pane's zone (`CompareZoomOverlay`'s `extra`), see
+  [The pane's zone](#the-panes-zone), and shows with the zone's other controls.
   The button is filled while the panel is open for its pane or its page's image is adjusted.
 - The button belongs to the fine-tuning capability: with `isFineTuneEnabled()` false there is
   none, as there was no image group before.

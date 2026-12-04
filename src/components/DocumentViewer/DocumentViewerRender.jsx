@@ -38,7 +38,7 @@ import CompareZoomOverlay from './CompareZoomOverlay.jsx';
 import CompareTransformControls from './CompareTransformControls.jsx';
 import ImageAdjustPanel from './ImageAdjustPanel.jsx';
 import ViewerContext from '../../contexts/viewerContext.js';
-import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss } from '../../utils/compareTransform.js';
+import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss, isIdentityCompareTransform } from '../../utils/compareTransform.js';
 import { hasImageAdjustment, needsCanvas } from '../../utils/imageAdjustments.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 import { hasActiveModalDialog, isEditableTarget } from './hooks/useViewerEffects.js';
@@ -1090,8 +1090,8 @@ const DocumentViewerRender = ({
     imagePanelOpenerRef.current = null;
     if (!opener?.isConnected) return;
     opener.focus?.({ preventScroll: true });
-    // In compare mode the button is tucked away with the zoom controls and cannot take focus:
-    // the pane's ring, the first control of its zone, takes it then.
+    // A collapsed zone has the button tucked away, where it cannot take focus: the zone's ring,
+    // its first control, takes it then.
     if (document.activeElement !== opener) {
       /** @type {HTMLElement|null} */ (opener.closest('.compare-zoom-zone')?.querySelector('button'))?.focus?.({ preventScroll: true });
     }
@@ -1136,6 +1136,9 @@ const DocumentViewerRender = ({
       </button>
     );
   };
+
+  // The ring of the one shown page's zone is filled while that page has any adjustment.
+  const primaryAdjusted = !isIdentityCompareTransform(primaryTransform) || hasImageAdjustment(primaryImageProperties);
 
   // With the compare pane gone, a panel that adjusted it adjusts the page that is left.
   const imagePanelPane = imagePanel ? (isComparing && comparePageNumber !== null ? imagePanel.pane : 'primary') : null;
@@ -1220,18 +1223,19 @@ const DocumentViewerRender = ({
             onPointerCancelCapture={(event) => finishPanePan(event, 'primary')}
             onLostPointerCapture={(event) => finishPanePan(event, 'primary')}
           >
-            {isComparing ? (
-              <CompareZoomOverlay
-                pane="primary"
-                marker={renderPaneSelector('primary')}
-                extra={renderImageButton('primary')}
-                value={postZoomLeft}
-                onInc={() => bumpPostZoomLeft?.(1)}
-                onDec={() => bumpPostZoomLeft?.(-1)}
-              />
-            ) : (isFineTuneEnabled() && compareImageHandlers ? (
-              <div className="pane-image-zone">{renderImageButton('primary')}</div>
-            ) : null)}
+            {/* Compare mode: the zone opens from the pane marker ring. One page shown: it has a
+                ring of its own. */}
+            <CompareZoomOverlay
+              pane="primary"
+              marker={isComparing ? renderPaneSelector('primary') : null}
+              adjusted={primaryAdjusted}
+              extra={renderImageButton('primary')}
+              value={postZoomLeft}
+              onInc={() => bumpPostZoomLeft?.(1)}
+              onDec={() => bumpPostZoomLeft?.(-1)}
+              transform={primaryTransform}
+              onAction={onCompareTransformAction}
+            />
             {renderEdgeScrollIndicator('primary')}
 
             <DocumentRender
@@ -1294,6 +1298,8 @@ const DocumentViewerRender = ({
                 value={postZoomRight}
                 onInc={() => bumpPostZoomRight?.(1)}
                 onDec={() => bumpPostZoomRight?.(-1)}
+                transform={compareTransform}
+                onAction={onCompareTransformAction}
               />
               {renderEdgeScrollIndicator('compare')}
 

@@ -1954,10 +1954,11 @@ canvas {
   transition: transform 90ms linear;
 }
 
-/* Compare mode: per-pane zone at the top-left of each pane. The pane marker ring (.odv-pane-selector)
-   sits on top; the zoom controls (.compare-zoom-overlay) are tucked behind it, like a card under a
-   card, with only a faded tail showing below the ring. Hover, keyboard focus or a tap expands the
-   zone downwards into a vertical pill: ring, zoom in, factor, zoom out (CompareZoomOverlay.jsx).
+/* Per-pane zone at the top-left of each pane. A ring (.odv-pane-selector: the pane marker ring in
+   compare mode, the zone's own ring with one page shown) sits on top; the page's quick adjustments
+   (.compare-zoom-overlay) are tucked behind it, like a card under a card, with only a faded tail
+   showing below the ring. Hover, keyboard focus or a tap expands the zone downwards into a vertical
+   pill: ring, zoom in, factor, zoom out, rotation, move, image (CompareZoomOverlay.jsx).
    The zone's box is the ring at rest and ring + pill when expanded; the tail and the hidden pill
    take no pointer events, so the page around it stays clickable. */
 .compare-zoom-zone {
@@ -2084,6 +2085,29 @@ canvas {
   color: inherit;
 }
 
+/* The first control of a kind (rotation, move, image) stands a little apart from the one above. */
+.compare-zoom-overlay .odv-btn.is-group-start {
+  margin-top: 4px;
+}
+
+/* The move control is dragged: the page follows the pointer for as long as it is held. */
+.compare-zoom-overlay .compare-zoom-move {
+  cursor: grab;
+  touch-action: none;
+}
+
+.compare-zoom-overlay .compare-zoom-move.is-moving {
+  border-color: var(--odv-pane-accent);
+  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-accent) 30%);
+  cursor: grabbing;
+}
+
+/* The zone's own ring (one page shown) is filled while the page has any adjustment. */
+.odv-pane-tools-head.is-adjusted {
+  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-selector-accent) 30%);
+  opacity: 0.88;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .odv-pane-selector,
   .compare-zoom-tail,
@@ -2098,58 +2122,8 @@ canvas {
   }
 }
 
-/* The pane's image button (DocumentViewerRender.jsx). In compare mode it is the last control of
-   the zone's expanded column, under the zoom controls, and takes that column's button look. With
-   one page shown it is a ring of its own at the pane's top-left corner, at rest as faint as the
-   pane marker ring. */
-.pane-image-zone {
-  --odv-pane-accent: var(--thumbnail-primary-color);
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 12;
-}
-
-.pane-image-zone .odv-pane-image-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 36px;
-  height: 36px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 2px solid color-mix(in srgb, var(--odv-pane-accent) 72%, transparent 28%);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--canvas-background-color) 88%, transparent 12%);
-  color: var(--odv-pane-accent);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
-  line-height: 0;
-  cursor: pointer;
-  opacity: 0.72;
-  transition: opacity 0.16s ease, background-color 0.16s ease;
-}
-
-.pane-image-zone .odv-pane-image-button .material-icons {
-  font-size: 21px;
-  line-height: 1;
-  color: currentColor;
-}
-
-.pane-image-zone .odv-pane-image-button:hover,
-.pane-image-zone .odv-pane-image-button:focus-visible,
-.pane-image-zone .odv-pane-image-button.is-open,
-.pane-image-zone .odv-pane-image-button.is-adjusted {
-  opacity: 1;
-}
-
-.pane-image-zone .odv-pane-image-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--odv-pane-accent) 78%, var(--text-color) 22%);
-  outline-offset: 2px;
-}
-
-/* In the expanded column: a little apart from the zoom controls, which are a group of their own. */
+/* The pane's image button (DocumentViewerRender.jsx): the last control of the zone's expanded
+   column, a little apart from the controls above it. It takes that column's button look. */
 .compare-zoom-overlay .odv-pane-image-button {
   margin-top: 4px;
 }
@@ -2325,12 +2299,6 @@ canvas {
 
 .image-adjust-panel .compare-transform-field.image-adjust-value input.is-invalid {
   border-color: #c62828;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pane-image-zone .odv-pane-image-button {
-    transition: none;
-  }
 }
 
 /* Thumbnails */

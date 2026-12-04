@@ -1,13 +1,15 @@
 // File: tests/ui/image-panel.spec.mjs
 /**
  * The floating image panel in a real browser (src/components/DocumentViewer/ImageAdjustPanel.jsx),
- * opened from the image button at a pane's top-left corner (DocumentViewerRender.jsx):
- * - One page shown: the button stands alone in the corner. It opens the panel beside it, and the
- *   same button closes it. A slider and a typed value both change the page.
+ * opened from the image button in the zone at a pane's top-left corner (DocumentViewerRender.jsx,
+ * CompareZoomOverlay.jsx):
+ * - One page shown: the button shows when the zone's ring is pointed at. It opens the panel beside
+ *   it, and the same button closes it. A slider and a typed value both change the page.
  * - The panel is moved by dragging its header and with the arrow keys on its handle, stays inside
  *   the window, and forgets its place when it is closed.
  * - Escape closes it and hands focus back to the button.
- * - Compare mode: the button is the last control under each pane's marker ring. One panel is open
+ * - Compare mode: the button is the last control under each pane's marker ring, as it is under the
+ *   zone's own ring with one page shown. One panel is open
  *   at a time; the other pane's button points it at that pane and leaves it where it is.
  * - The ordinary viewer's fine-tuning panel has no image group, and its reset of everything
  *   still clears what the image panel set.
@@ -23,19 +25,41 @@ const panel = (page) => page.locator('.image-adjust-panel');
 const slider = (page, row) => panel(page).locator(`[data-odv-image-row="${row}"] input[type="range"]`);
 const value = (page, row) => panel(page).locator(`[data-odv-image-row="${row}"] input[type="text"]`);
 
-test('one page: the corner button opens the panel beside it, and a slider and a typed value change the page', async ({ page }) => {
+/**
+ * Points at the pane's zone, which shows its controls, and presses the image button among them.
+ * @param {import('@playwright/test').Page} page
+ * @param {('primary'|'compare')} [pane]
+ */
+async function pressButton(page, pane = 'primary') {
+  await page.locator(`.compare-zoom-zone.is-${pane}`).hover();
+  await button(page, pane).click();
+}
+
+test('one page: the button in the corner zone opens the panel beside it, and a slider and a typed value change the page', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
   const frame = page.locator('.document-pane-frame.is-single-pane');
   await expect(frame.locator('img[data-page-number]')).toBeVisible();
 
-  // The button is in the pane's top-left corner and is a full-size target.
-  await expect(button(page)).toBeVisible();
+  // The zone's ring is in the pane's top-left corner. The button is tucked away with the zone's
+  // other controls until the ring is pointed at; it is a full-size target under the ring.
+  const head = page.locator('.compare-zoom-zone .odv-pane-tools-head');
+  await expect(head).toBeVisible();
+  await expect(button(page)).toBeHidden();
   const frameBox = await frame.boundingBox();
+  const headBox = await head.boundingBox();
+  expect(headBox.x - frameBox.x).toBeLessThan(40);
+  expect(headBox.y - frameBox.y).toBeLessThan(40);
+  await head.hover();
+  await expect(button(page)).toBeVisible();
+  // The column unfolds with a short animation: it is measured once it has settled.
+  await expect.poll(() => page.locator('.compare-zoom-zone .compare-zoom-overlay').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return `${style.opacity} ${style.transform}`;
+  })).toBe('1 none');
   const buttonBox = await button(page).boundingBox();
   expect(buttonBox.width).toBeGreaterThanOrEqual(24);
   expect(buttonBox.height).toBeGreaterThanOrEqual(24);
-  expect(buttonBox.x - frameBox.x).toBeLessThan(40);
-  expect(buttonBox.y - frameBox.y).toBeLessThan(40);
+  expect(buttonBox.y).toBeGreaterThan(headBox.y + headBox.height);
   await expect(button(page)).toHaveAttribute('aria-expanded', 'false');
 
   await button(page).click();
@@ -83,7 +107,7 @@ test('one page: the corner button opens the panel beside it, and a slider and a 
 test('the panel is dragged by its header, moved with the arrow keys, kept in the window and forgets its place when closed', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
-  await button(page).click();
+  await pressButton(page);
   await expect(panel(page)).toBeVisible();
   const opened = await panel(page).boundingBox();
 
@@ -118,9 +142,9 @@ test('the panel is dragged by its header, moved with the arrow keys, kept in the
   expect(cornered.y + cornered.height).toBeLessThanOrEqual(viewport.height);
 
   // The button that opened it closes it; opened again it is back beside the button.
-  await button(page).click();
+  await pressButton(page);
   await expect(panel(page)).toHaveCount(0);
-  await button(page).click();
+  await pressButton(page);
   const reopened = await panel(page).boundingBox();
   expect(Math.round(reopened.x)).toBe(Math.round(opened.x));
   expect(Math.round(reopened.y)).toBe(Math.round(opened.y));
@@ -131,7 +155,7 @@ test('the panel is dragged by its header, moved with the arrow keys, kept in the
   await expect(button(page)).toBeFocused();
 
   // The close button too.
-  await button(page).click();
+  await pressButton(page);
   await panel(page).locator('.image-adjust-close').click();
   await expect(panel(page)).toHaveCount(0);
 });
@@ -142,8 +166,8 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await page.locator('.toolbar .compare-button').click();
   const zones = page.locator('.compare-zoom-zone');
   await expect(zones).toHaveCount(2);
-  // The corner button of the single view is gone; each zone holds one.
-  await expect(page.locator('.pane-image-zone')).toHaveCount(0);
+  // The zone's own ring of the single view is gone; each zone opens from its pane marker ring.
+  await expect(page.locator('.odv-pane-tools-head')).toHaveCount(0);
 
   // At rest the button is tucked away with the zoom controls; pointing at the ring shows it,
   // under the ring and the zoom controls.
@@ -196,7 +220,7 @@ test('the fine-tuning panel of the ordinary viewer has no image group, and its r
   await expect(bar.locator('.compare-transform-group')).toHaveCount(3);
   await expect(bar.locator('.compare-transform-field.is-image')).toHaveCount(0);
 
-  await button(page).click();
+  await pressButton(page);
   await slider(page, 'brightness').fill('70');
   await expect(frame.locator('canvas[data-page-number]')).toBeVisible();
   await bar.locator('.compare-transform-reset.is-all').click();
