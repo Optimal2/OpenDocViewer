@@ -480,9 +480,6 @@
       "hardMemory": "Kritiskt minnesskydd aktivt",
       "error": "Fel upptäckt under laddning"
     },
-    "resizer": {
-      "ariaLabel": "Ändra panelstorlek"
-    },
     "loadPressure": {
       "title": "Stor dokumentmängd upptäckt",
       "descriptionPreload": "Den här laddningen innehåller många källfiler. OpenDocViewer kan förhämta dem till temporär lagring i webbläsaren och rendera sidor vid behov, men körningen kan ändå använda mycket minne, CPU och lokal diskyta.",
@@ -528,13 +525,10 @@
     "goToPageBothPanes": "Gå till sida {page} (visas i båda vyerna)",
     "controls": {
       "groupLabel": "Kontroller för miniatyrpanelen",
-      "narrower": "Gör miniatyrpanelen smalare",
-      "wider": "Gör miniatyrpanelen bredare",
-      "hidePane": "Dölj miniatyrer",
       "showPane": "Visa miniatyrer",
-      "minimumWidth": "Ställ miniatyrpanelen till minsta bredd",
-      "resetWidth": "Återställ miniatyrpanelen till standardbredd",
-      "maximumWidth": "Ställ miniatyrpanelen till största bredd"
+      "edge": "Miniatyrpanelens bredd",
+      "edgeTitle": "Dra för att ändra miniatyrpanelens bredd; dra långt åt vänster för att dölja den. Dubbelklicka för standardbredden.",
+      "edgeHiddenTitle": "Dra åt höger för att visa miniatyrerna"
     },
     "documentBoundaryStartShort": "Dok {document}",
     "documentBoundaryEndShort": "Slut",

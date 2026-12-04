@@ -30,7 +30,7 @@ import CompareCurtainView from './CompareCurtainView.jsx';
 import PrintSelectionWorkspace from '../PrintSelectionWorkspace.jsx';
 import PrintPipelineDialogs from '../DocumentToolbar/PrintPipelineDialogs.jsx';
 import usePrintPipeline from '../DocumentToolbar/usePrintPipeline.js';
-import Resizer from '../Resizer.jsx';
+import ThumbnailPaneEdge from './ThumbnailPaneEdge.jsx';
 import logger from '../../logging/systemLogger.js';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { useDocumentViewer } from './useDocumentViewer.js';
@@ -111,16 +111,9 @@ const DocumentViewer = () => {
     primaryPageEdits,
     isExpanded,
     thumbnailWidth,
-    thumbnailWidthMin,
     thumbnailWidthMax,
-    thumbnailWidthDefault,
-    increaseThumbnailWidth,
-    decreaseThumbnailWidth,
-    setThumbnailPaneToMinimumWidth,
-    resetThumbnailPaneWidth,
-    setThumbnailPaneToMaximumWidth,
-    hideThumbnailPane,
-    showThumbnailPane,
+    thumbnailCollapseHint,
+    thumbnailPaneEdge,
     viewerContainerRef,
     thumbnailsContainerRef,
     documentRenderRef,
@@ -149,7 +142,6 @@ const DocumentViewer = () => {
     handleContrastChange,
     resetImageProperties,
     compareImageHandlers,
-    handleMouseDown,
     selectForCompare,
     setIsExpanded,
     zoomState,
@@ -696,8 +688,7 @@ const DocumentViewer = () => {
           aria-label={t('viewer.aria.main')}
         >
         {thumbnailWidth > 0 ? (
-          <>
-            <div className="thumbnail-pane-column" style={{ width: `${thumbnailWidth}px`, minWidth: `${thumbnailWidth}px`, flexShrink: 0 }}>
+            <div className={`thumbnail-pane-column${thumbnailCollapseHint ? ' is-collapse-hint' : ''}`} style={{ width: `${thumbnailWidth}px`, minWidth: `${thumbnailWidth}px`, flexShrink: 0 }}>
               <DocumentViewerThumbnails
                 allPages={viewerPages}
                 pageNumber={thumbnailSelectionPageNumber}
@@ -719,33 +710,20 @@ const DocumentViewer = () => {
                 onOpenDocumentMetadata={metadataUiEnabled ? openDocumentMetadataForOriginalIndex : undefined}
                 onOpenSignatures={openSignatureDialog}
                 signatureDocuments={signatureDocuments}
-                minWidth={thumbnailWidthMin}
-                maxWidth={thumbnailWidthMax}
-                defaultWidth={thumbnailWidthDefault}
-                onSetMinWidth={setThumbnailPaneToMinimumWidth}
-                onResetWidth={resetThumbnailPaneWidth}
-                onSetMaxWidth={setThumbnailPaneToMaximumWidth}
-                onIncreaseWidth={increaseThumbnailWidth}
-                onDecreaseWidth={decreaseThumbnailWidth}
-                onHide={hideThumbnailPane}
               />
             </div>
-            <Resizer onMouseDown={handleMouseDown} />
-          </>
-        ) : (
-          <div className="thumbnail-pane-collapsed-rail" aria-hidden="false">
-            <button
-              type="button"
-              className="thumbnail-pane-collapsed-toggle"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={showThumbnailPane}
-              aria-label={t('thumbnails.controls.showPane', { defaultValue: 'Show thumbnails' })}
-              title={t('thumbnails.controls.showPane', { defaultValue: 'Show thumbnails' })}
-            >
-              <span className="material-icons" aria-hidden="true">photo_library</span>
-            </button>
-          </div>
-        )}
+        ) : null}
+        {/* The pane's edge is its one width control and stays in place while the pane is hidden. */}
+        <ThumbnailPaneEdge
+          width={thumbnailWidth}
+          maxWidth={thumbnailWidthMax}
+          onDragStart={thumbnailPaneEdge.onDragStart}
+          onDrag={thumbnailPaneEdge.onDrag}
+          onDragEnd={thumbnailPaneEdge.onDragEnd}
+          onKey={thumbnailPaneEdge.onKey}
+          onResetWidth={thumbnailPaneEdge.onResetWidth}
+          onShow={thumbnailPaneEdge.onShow}
+        />
 
         {showEmptySelectionState ? (
           <div className="viewer-empty-state" role="status" aria-live="polite">

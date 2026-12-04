@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 22. Line count: 8729. JSDoc symbol count: 121.
+File count: 21. Line count: 8618. JSDoc symbol count: 113.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -213,23 +213,6 @@ Local imports: `src/contexts/readAloudContext.js`, `src/hooks/useReadAloud.js`
 Symbols:
 
 - `module.exports` (function) - No description.
-
-## src/components/Resizer.jsx
-
-OpenDocViewer — Resizer Small, focusable separator used to let users resize adjacent panels \(e.g., sidebar/content\) via mouse drag or keyboard interaction.
-
-Exports: `Resizer`
-
-Symbols:
-
-- `ResizeStartHandler` (typedef) - Handler invoked when a resize interaction is initiated.
-- `ResizerProps` (typedef) - Props for .
-- `Resizer` (constant) - Resizer component.
-- `<anonymous>~handleKeyDown` (constant) - Keyboard handler \(Enter/Space\) to initiate the same flow as mouse down.
-- `Resizer.propTypes.onMouseDown` (member) - Initiates resize in the parent \(mouse or keyboard\-initiated\).
-- `Resizer.propTypes.orientation` (member) - Visual/semantic orientation of the separator.
-- `Resizer.propTypes.ariaLabel` (member) - Accessible name for assistive technologies.
-- `Resizer.propTypes.className` (member) - Extra class names to append to the root element.
 
 ## src/components/SignatureDetailsDialog.jsx
 

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 18. Line count: 8315. JSDoc symbol count: 169.
+File count: 20. Line count: 8381. JSDoc symbol count: 171.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -93,7 +93,7 @@ OpenDocViewer — Document Viewer \(Container\) Tie together: • Toolbar \(acti
 
 Exports: `DocumentViewer`
 
-Local imports: `src/components/DocumentViewer/DocumentViewerToolbar.jsx`, `src/components/DocumentViewer/DocumentViewerThumbnails.jsx`, `src/components/DocumentViewer/DocumentViewerRender.jsx`, `src/components/ReadAloudProvider.jsx`, `src/components/DocumentViewer/CompareOverlayView.jsx`, `src/components/DocumentViewer/CompareCurtainView.jsx`, `src/components/PrintSelectionWorkspace.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/Resizer.jsx`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`
+Local imports: `src/components/DocumentViewer/DocumentViewerToolbar.jsx`, `src/components/DocumentViewer/DocumentViewerThumbnails.jsx`, `src/components/DocumentViewer/DocumentViewerRender.jsx`, `src/components/ReadAloudProvider.jsx`, `src/components/DocumentViewer/CompareOverlayView.jsx`, `src/components/DocumentViewer/CompareCurtainView.jsx`, `src/components/PrintSelectionWorkspace.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentViewer/ThumbnailPaneEdge.jsx`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`
 
 Symbols:
 
@@ -129,7 +129,7 @@ Symbols:
 
 ## src/components/DocumentViewer/DocumentViewerThumbnails.jsx
 
-OpenDocViewer — Document Viewer Thumbnails \(Wrapper\) Provides the deterministic thumbnail list and local width controls for the viewer shell.
+OpenDocViewer — Document Viewer Thumbnails \(Wrapper\) Provides the deterministic thumbnail list for the viewer shell.
 
 Exports: `DocumentViewerThumbnails`
 
@@ -210,6 +210,19 @@ Symbols:
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~handleInvertChange` (constant) - Accepts a checkbox event \( target.checked \), a \{ target: \{ value \} \} event or a plain value.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~clearImageAdjustments` (constant) - Image only; the transform is kept.
 
+## src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js
+
+State of the thumbnail pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
+
+Exports: `useThumbnailPaneWidth`
+
+Local imports: `src/utils/thumbnailPaneWidth.js`
+
+Symbols:
+
+- `ThumbnailPaneEdgeActions` (typedef) - No description.
+- `useThumbnailPaneWidth` (function) - No description.
+
 ## src/components/DocumentViewer/hooks/useViewerEffects.js
 
 File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
@@ -281,13 +294,24 @@ Symbols:
 - `ImageAdjustPanel` (function) - No description.
 - `ImageAdjustPanel~setImage` (function) - No description.
 
+## src/components/DocumentViewer/ThumbnailPaneEdge.jsx
+
+The edge between the thumbnail pane and the page.
+
+Exports: `ThumbnailPaneEdge`
+
+Symbols:
+
+- `DRAG_SLOP` (constant) - A press must move this far \(CSS px\) before it is a drag.
+- `ThumbnailPaneEdge` (function) - No description.
+
 ## src/components/DocumentViewer/useDocumentViewer.js
 
 Primary viewer\-state hook.
 
 Exports: `normalizeCustomPrintSelectionState`, `useDocumentViewer`
 
-Local imports: `src/utils/pdfResolutionRuntime.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`, `src/utils/compareTransform.js`, `src/utils/pageEdits.js`, `src/components/DocumentViewer/hooks/useCompareTransforms.js`, `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js`, `src/components/DocumentViewer/hooks/useCompareOverlay.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`
+Local imports: `src/utils/pdfResolutionRuntime.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`, `src/utils/compareTransform.js`, `src/utils/pageEdits.js`, `src/components/DocumentViewer/hooks/useCompareTransforms.js`, `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js`, `src/components/DocumentViewer/hooks/useCompareOverlay.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js`
 
 Symbols:
 

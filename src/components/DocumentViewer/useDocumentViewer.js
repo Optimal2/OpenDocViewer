@@ -40,6 +40,7 @@ import { useCompareTransforms } from './hooks/useCompareTransforms.js';
 import { usePaneImageAdjustments } from './hooks/usePaneImageAdjustments.js';
 import { useCompareOverlay } from './hooks/useCompareOverlay.js';
 import { useViewerEffects } from './hooks/useViewerEffects.js';
+import { useThumbnailPaneWidth } from './hooks/useThumbnailPaneWidth.js';
 
 /**
  * Clamp a 1-based page number into [1, total].
@@ -491,10 +492,6 @@ function buildVisibleDocumentNavigationModel(pages, visibleOriginalIndexes) {
   };
 }
 
-const THUMBNAIL_WIDTH_MIN = 196;
-const THUMBNAIL_WIDTH_MAX = 520;
-const THUMBNAIL_WIDTH_STEP = 48;
-const THUMBNAIL_WIDTH_DEFAULT = 220;
 
 /**
  * Sticky zoom modes used by the viewer (subset is used here).
@@ -626,9 +623,6 @@ export function useDocumentViewer() {
   );
   const selectionPanelEnabled = !!pageLoadState?.allPagesReady && totalSessionPages > 0;
   const printEnabled = !!pageLoadState?.allPagesReady && totalSessionPages > 0;
-  const thumbnailWidthMin = THUMBNAIL_WIDTH_MIN;
-  const thumbnailWidthMax = THUMBNAIL_WIDTH_MAX;
-  const thumbnailWidthDefault = THUMBNAIL_WIDTH_DEFAULT;
 
   const visibleOriginalIndexes = useMemo(() => {
     if (customPrintSelectionActive && Array.isArray(normalizedCustomPrintSelectionSequence)) {
@@ -938,8 +932,18 @@ export function useDocumentViewer() {
 
   const [isExpanded, setIsExpandedState] = useState(false); // editing-controls visibility
 
-  const [thumbnailWidth, setThumbnailWidth] = useState(THUMBNAIL_WIDTH_DEFAULT);
-  const thumbnailDragHandlersRef = useRef(null);
+  // The thumbnail pane's width and the actions of its edge (ThumbnailPaneEdge.jsx).
+  const {
+    thumbnailWidth,
+    thumbnailWidthMin,
+    thumbnailWidthMax,
+    thumbnailWidthDefault,
+    thumbnailCollapseHint,
+    applyThumbnailWidth,
+    hideThumbnailPane,
+    showThumbnailPane,
+    thumbnailPaneEdge,
+  } = useThumbnailPaneWidth();
 
   // Refs shared with the renderer layer and the effect helpers.
   /** @type {{ current: any }} */ const viewerContainerRef = useRef(null);
@@ -1630,114 +1634,6 @@ export function useDocumentViewer() {
     handleRotationChange(90, target);
   }, [handleRotationChange]);
 
-  // --- Thumbnail resizer ---------------------------------------------------------
-  /**
-   * Mouse down handler for the thumbnail resizer; listens for mousemove/up on window.
-   * @param {MouseEvent} e
-   * @returns {void}
-   */
-  const applyThumbnailWidth = useCallback((next) => {
-    const numeric = Number(next);
-    if (!Number.isFinite(numeric)) return;
-    if (numeric <= 0) {
-      setThumbnailWidth(0);
-      return;
-    }
-    setThumbnailWidth(Math.max(THUMBNAIL_WIDTH_MIN, Math.min(THUMBNAIL_WIDTH_MAX, Math.round(numeric))));
-  }, []);
-
-  const increaseThumbnailWidth = useCallback(() => {
-    setThumbnailWidth((current) => {
-      const base = current > 0 ? current : THUMBNAIL_WIDTH_DEFAULT;
-      return Math.max(THUMBNAIL_WIDTH_MIN, Math.min(THUMBNAIL_WIDTH_MAX, base + THUMBNAIL_WIDTH_STEP));
-    });
-  }, []);
-
-  const decreaseThumbnailWidth = useCallback(() => {
-    setThumbnailWidth((current) => {
-      if (current <= THUMBNAIL_WIDTH_MIN) return THUMBNAIL_WIDTH_MIN;
-      return Math.max(THUMBNAIL_WIDTH_MIN, current - THUMBNAIL_WIDTH_STEP);
-    });
-  }, []);
-
-  const hideThumbnailPane = useCallback(() => {
-    setThumbnailWidth(0);
-  }, []);
-
-  const showThumbnailPane = useCallback(() => {
-    setThumbnailWidth((current) => {
-      if (current > 0) return current;
-      return THUMBNAIL_WIDTH_DEFAULT;
-    });
-  }, []);
-
-  const setThumbnailPaneToMinimumWidth = useCallback(() => {
-    applyThumbnailWidth(THUMBNAIL_WIDTH_MIN);
-  }, [applyThumbnailWidth]);
-
-  const resetThumbnailPaneWidth = useCallback(() => {
-    applyThumbnailWidth(THUMBNAIL_WIDTH_DEFAULT);
-  }, [applyThumbnailWidth]);
-
-  const setThumbnailPaneToMaximumWidth = useCallback(() => {
-    applyThumbnailWidth(THUMBNAIL_WIDTH_MAX);
-  }, [applyThumbnailWidth]);
-
-  const removeThumbnailDragListeners = useCallback(() => {
-    const handlers = thumbnailDragHandlersRef.current;
-    if (!handlers) return;
-
-    if (typeof handlers.cancelFrame === 'function') {
-      handlers.cancelFrame();
-    }
-    window.removeEventListener('mousemove', handlers.onMove);
-    window.removeEventListener('mouseup', handlers.onUp);
-    thumbnailDragHandlersRef.current = null;
-  }, []);
-
-  useEffect(() => removeThumbnailDragListeners, [removeThumbnailDragListeners]);
-
-  const handleMouseDown = useCallback((e) => {
-    e.preventDefault();
-    removeThumbnailDragListeners();
-    const startX = e.clientX;
-    const startWidth = Math.max(THUMBNAIL_WIDTH_MIN, thumbnailWidth || THUMBNAIL_WIDTH_DEFAULT);
-    let animationFrameId = 0;
-    let pendingWidth = startWidth;
-
-    const scheduleWidthUpdate = (next) => {
-      pendingWidth = next;
-      if (animationFrameId) return;
-
-      animationFrameId = window.requestAnimationFrame(() => {
-        animationFrameId = 0;
-        setThumbnailWidth(pendingWidth);
-      });
-    };
-
-    const cancelFrame = () => {
-      if (!animationFrameId) return;
-      window.cancelAnimationFrame(animationFrameId);
-      animationFrameId = 0;
-    };
-
-    /** @param {MouseEvent} ev */
-    function onMove(ev) {
-      const dx = ev.clientX - startX;
-      const next = Math.max(THUMBNAIL_WIDTH_MIN, Math.min(THUMBNAIL_WIDTH_MAX, startWidth + dx));
-      scheduleWidthUpdate(next);
-    }
-
-    function onUp() {
-      cancelFrame();
-      setThumbnailWidth(pendingWidth);
-      removeThumbnailDragListeners();
-    }
-
-    thumbnailDragHandlersRef.current = { onMove, onUp, cancelFrame };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  }, [removeThumbnailDragListeners, thumbnailWidth]);
 
   const handleContainerClick = HANDLE_CONTAINER_CLICK_NOOP;
   const imageRotationKey = buildImageRotationDependencyKey(
@@ -1841,14 +1737,11 @@ export function useDocumentViewer() {
     thumbnailWidthMin,
     thumbnailWidthMax,
     thumbnailWidthDefault,
+    thumbnailCollapseHint,
     applyThumbnailWidth,
-    increaseThumbnailWidth,
-    decreaseThumbnailWidth,
-    setThumbnailPaneToMinimumWidth,
-    resetThumbnailPaneWidth,
-    setThumbnailPaneToMaximumWidth,
     hideThumbnailPane,
     showThumbnailPane,
+    thumbnailPaneEdge,
     viewerContainerRef,
     thumbnailsContainerRef,
     documentRenderRef,
@@ -1880,7 +1773,6 @@ export function useDocumentViewer() {
     handleInvertChange,
     resetImageProperties,
     compareImageHandlers,
-    handleMouseDown,
     selectForCompare,
     setIsExpanded, // guarded setter
     zoomState,

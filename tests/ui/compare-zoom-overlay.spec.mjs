@@ -233,7 +233,7 @@ test('the zone stays inside very narrow panes (700px viewport, wide thumbnail pa
 
   // Narrow the window, then widen the thumbnail pane so each compare pane is very narrow.
   await page.setViewportSize({ width: 700, height: 700 });
-  const resizer = await page.locator('.resizer').first().boundingBox();
+  const resizer = await page.locator('.thumbnail-pane-edge-handle').first().boundingBox();
   await page.mouse.move(resizer.x + resizer.width / 2, resizer.y + resizer.height / 2);
   await page.mouse.down();
   await page.mouse.move(resizer.x + 300, resizer.y + resizer.height / 2, { steps: 10 });

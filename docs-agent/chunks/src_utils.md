@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 74. Line count: 25630. JSDoc symbol count: 1075.
+File count: 75. Line count: 25736. JSDoc symbol count: 1081.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -1257,6 +1257,21 @@ Symbols:
 - `collectLocationDiagnostics` (function) - No description.
 - `collectConfigDiagnostics` (function) - No description.
 - `loadLatestBenchmarkResult` (function) - No description.
+
+## src/utils/thumbnailPaneWidth.js
+
+File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it \(components/DocumentViewer/ ThumbnailPaneEdge.jsx\).
+
+Exports: `THUMBNAIL_PANE_WIDTH`, `clampPaneWidth`, `resolveDraggedPaneWidth`, `isPaneCollapseHint`, `resolvePaneKeyWidth`
+
+Symbols:
+
+- `module:thumbnailPaneWidth` (module) - File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it \(components/DocumentViewer/ ThumbnailPaneEdge.jsx\).
+- `module:thumbnailPaneWidth~PaneWidthLimits` (typedef) - No description.
+- `module:thumbnailPaneWidth.clampPaneWidth` (function) - No description.
+- `module:thumbnailPaneWidth.resolveDraggedPaneWidth` (function) - The width a drag to raw gives.
+- `module:thumbnailPaneWidth.isPaneCollapseHint` (function) - Whether a drag to raw is in the stretch where the pane still shows at min but will snap away if the drag goes on: the pane is dimmed there, so the snap is no surprise.
+- `module:thumbnailPaneWidth.resolvePaneKeyWidth` (function) - The width a key on the edge gives.
 
 ## src/utils/toolbarDensity.js
 

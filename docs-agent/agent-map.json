@@ -93,15 +93,15 @@
     "sourceDirty": null
   },
   "stats": {
-    "fileCount": 228,
-    "sourceLineCount": 77619,
+    "fileCount": 230,
+    "sourceLineCount": 77680,
     "docletCount": 2283,
-    "documentedFileCount": 222,
+    "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8026
+    "estimatedSourceTokens": 8081
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -111,7 +111,7 @@
   "packageUsage": [
     {
       "packageName": "react",
-      "importCount": 86,
+      "importCount": 87,
       "dynamicImportCount": 0,
       "files": [
         "src/ErrorBoundary.jsx",
@@ -157,9 +157,11 @@
         "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
         "src/components/DocumentViewer/DocumentViewerToolbar.jsx",
         "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+        "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
         "src/components/DocumentViewer/hooks/useCompareOverlay.js",
         "src/components/DocumentViewer/hooks/useCompareTransforms.js",
         "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
+        "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
         "src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js",
         "src/components/DocumentViewer/hooks/useViewerZoomEffects.js",
         "src/components/DocumentViewer/useDocumentViewer.js",
@@ -172,7 +174,6 @@
         "src/components/PrintSelectionWorkspace.jsx",
         "src/components/ReadAloudMenuItem.jsx",
         "src/components/ReadAloudProvider.jsx",
-        "src/components/Resizer.jsx",
         "src/components/SignatureDetailsDialog.jsx",
         "src/components/SignatureOverviewButton.jsx",
         "src/components/SignatureOverviewDialog.jsx",
@@ -241,6 +242,7 @@
         "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
         "src/components/DocumentViewer/DocumentViewerToolbar.jsx",
         "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+        "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
         "src/components/ImageRenderer.jsx",
         "src/components/LoadingMessage.jsx",
         "src/components/LoadingSpinner.jsx",
@@ -249,7 +251,6 @@
         "src/components/PrintSelectionWorkspace.jsx",
         "src/components/ReadAloudMenuItem.jsx",
         "src/components/ReadAloudProvider.jsx",
-        "src/components/Resizer.jsx",
         "src/components/SignatureDetailsDialog.jsx",
         "src/components/SignatureOverviewButton.jsx",
         "src/components/SignatureOverviewDialog.jsx",
@@ -301,13 +302,13 @@
         "src/components/DocumentViewer/DocumentViewerRender.jsx",
         "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
         "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+        "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
         "src/components/ImageRenderer.jsx",
         "src/components/LoadingMessage.jsx",
         "src/components/LoadingSpinner.jsx",
         "src/components/Manual/ManualView.jsx",
         "src/components/PrintSelectionWorkspace.jsx",
         "src/components/ReadAloudMenuItem.jsx",
-        "src/components/Resizer.jsx",
         "src/components/SignatureDetailsDialog.jsx",
         "src/components/SignatureOverviewButton.jsx",
         "src/components/SignatureOverviewDialog.jsx",
@@ -786,8 +787,8 @@
           },
           {
             "path": "src/components/DocumentViewer/useDocumentViewer.js",
-            "score": 58,
-            "lines": 1936,
+            "score": 57,
+            "lines": 1828,
             "summary": "Primary viewer-state hook."
           },
           {
@@ -885,6 +886,12 @@
             "score": 20,
             "lines": 165,
             "summary": "Runtime-configuration derivation for PrintRangeDialog."
+          },
+          {
+            "path": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+            "score": 20,
+            "lines": 142,
+            "summary": "State of the thumbnail pane's width and the actions of its edge (ThumbnailPaneEdge.jsx)."
           },
           {
             "path": "src/hooks/usePresence.js",
@@ -1123,9 +1130,9 @@
     },
     {
       "name": "src/components",
-      "fileCount": 22,
-      "lineCount": 8729,
-      "docletCount": 121,
+      "fileCount": 21,
+      "lineCount": 8618,
+      "docletCount": 113,
       "importantFiles": [
         {
           "path": "src/components/DocumentRender.jsx",
@@ -1173,15 +1180,6 @@
           "summaryConfidence": "high"
         },
         {
-          "path": "src/components/Resizer.jsx",
-          "score": 37,
-          "lines": 111,
-          "incomingLocalImports": 1,
-          "doclets": 8,
-          "summary": "OpenDocViewer — Resizer Small, focusable separator used to let users resize adjacent panels (e.g., sidebar/content) via mouse drag or keyboard interaction.",
-          "summaryConfidence": "high"
-        },
-        {
           "path": "src/components/KeyTips.jsx",
           "score": 28,
           "lines": 103,
@@ -1197,6 +1195,15 @@
           "incomingLocalImports": 1,
           "doclets": 5,
           "summary": "OpenDocViewer — Loading Spinner Minimal, accessible loading indicator.",
+          "summaryConfidence": "high"
+        },
+        {
+          "path": "src/components/ViewerProblemNotice.jsx",
+          "score": 27,
+          "lines": 285,
+          "incomingLocalImports": 1,
+          "doclets": 4,
+          "summary": "OpenDocViewer — configurable viewer-level problem notice.",
           "summaryConfidence": "high"
         }
       ]
@@ -1380,9 +1387,9 @@
     },
     {
       "name": "src/components/DocumentViewer",
-      "fileCount": 18,
-      "lineCount": 8315,
-      "docletCount": 169,
+      "fileCount": 20,
+      "lineCount": 8381,
+      "docletCount": 171,
       "importantFiles": [
         {
           "path": "src/components/DocumentViewer/hooks/useViewerEffects.js",
@@ -1404,10 +1411,10 @@
         },
         {
           "path": "src/components/DocumentViewer/useDocumentViewer.js",
-          "score": 58,
-          "lines": 1936,
+          "score": 57,
+          "lines": 1828,
           "incomingLocalImports": 1,
-          "doclets": 59,
+          "doclets": 57,
           "summary": "Primary viewer-state hook.",
           "summaryConfidence": "high"
         },
@@ -1449,8 +1456,8 @@
         },
         {
           "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "score": 38,
-          "lines": 854,
+          "score": 37,
+          "lines": 832,
           "incomingLocalImports": 1,
           "doclets": 6,
           "summary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -1986,9 +1993,9 @@
     },
     {
       "name": "src/utils",
-      "fileCount": 74,
-      "lineCount": 25630,
-      "docletCount": 1075,
+      "fileCount": 75,
+      "lineCount": 25736,
+      "docletCount": 1081,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -22360,7 +22367,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "lines": 854,
+      "lines": 832,
       "extension": ".jsx",
       "jsdocBlockCount": 8,
       "sourceSummary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -22460,9 +22467,9 @@
           "kind": "static"
         },
         {
-          "source": "../Resizer.jsx",
+          "source": "./ThumbnailPaneEdge.jsx",
           "specifiers": [
-            "Resizer"
+            "ThumbnailPaneEdge"
           ],
           "line": 33,
           "kind": "static"
@@ -22587,7 +22594,7 @@
         {
           "name": "DocumentViewer",
           "kind": "default",
-          "line": 853
+          "line": 831
         }
       ],
       "declarations": [
@@ -22599,22 +22606,22 @@
         {
           "name": "isEditableTarget",
           "kind": "function",
-          "line": 371
+          "line": 363
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 378
+          "line": 370
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 382
+          "line": 374
         },
         {
           "name": "allowNativeContextMenu",
           "kind": "function",
-          "line": 505
+          "line": 497
         }
       ],
       "parseError": null,
@@ -22630,7 +22637,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 296,
+          "line": 288,
           "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
           "params": [
             {
@@ -22661,7 +22668,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 349,
+          "line": 341,
           "description": "Overview row activation: show the document's first page and keep the overview open.",
           "params": [],
           "returns": [],
@@ -22674,7 +22681,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 371,
+          "line": 363,
           "description": "",
           "params": [
             {
@@ -22694,7 +22701,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 378,
+          "line": 370,
           "description": "",
           "params": [],
           "returns": [
@@ -22712,7 +22719,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 382,
+          "line": 374,
           "description": "",
           "params": [
             {
@@ -22732,7 +22739,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 505,
+          "line": 497,
           "description": "",
           "params": [
             {
@@ -22835,13 +22842,13 @@
           "resolved": "src/components/DocumentToolbar/usePrintPipeline.js"
         },
         {
-          "source": "../Resizer.jsx",
+          "source": "./ThumbnailPaneEdge.jsx",
           "specifiers": [
-            "Resizer"
+            "ThumbnailPaneEdge"
           ],
           "line": 33,
           "kind": "static",
-          "resolved": "src/components/Resizer.jsx"
+          "resolved": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx"
         },
         {
           "source": "../../logging/systemLogger.js",
@@ -22997,7 +23004,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 38,
+      "importanceScore": 37,
       "summary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -24230,17 +24237,17 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
-      "lines": 233,
+      "lines": 141,
       "extension": ".jsx",
       "jsdocBlockCount": 2,
-      "sourceSummary": "OpenDocViewer — Document Viewer Thumbnails (Wrapper) Provides the deterministic thumbnail list and local width controls for the viewer shell.",
+      "sourceSummary": "OpenDocViewer — Document Viewer Thumbnails (Wrapper) Provides the deterministic thumbnail list for the viewer shell.",
       "imports": [
         {
           "source": "react",
           "specifiers": [
             "React"
           ],
-          "line": 7,
+          "line": 8,
           "kind": "static"
         },
         {
@@ -24248,7 +24255,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 8,
+          "line": 9,
           "kind": "static"
         },
         {
@@ -24256,7 +24263,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 9,
+          "line": 10,
           "kind": "static"
         },
         {
@@ -24264,7 +24271,7 @@
           "specifiers": [
             "DocumentThumbnailList"
           ],
-          "line": 10,
+          "line": 11,
           "kind": "static"
         }
       ],
@@ -24272,14 +24279,14 @@
         {
           "name": "DocumentViewerThumbnails",
           "kind": "default",
-          "line": 232
+          "line": 140
         }
       ],
       "declarations": [
         {
           "name": "DocumentViewerThumbnails",
           "kind": "component",
-          "line": 44
+          "line": 36
         }
       ],
       "parseError": null,
@@ -24295,7 +24302,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
-          "line": 44,
+          "line": 36,
           "description": "",
           "params": [
             {
@@ -24417,60 +24424,6 @@
               "type": "Array.<Object>",
               "optional": true,
               "description": "Signed documents from utils/pdfSignatureDocuments.js."
-            },
-            {
-              "name": "props.minWidth",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.maxWidth",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.defaultWidth",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onSetMinWidth",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onResetWidth",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onSetMaxWidth",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onIncreaseWidth",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onDecreaseWidth",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onHide",
-              "type": "function",
-              "optional": false,
-              "description": ""
             }
           ],
           "returns": [
@@ -24489,7 +24442,7 @@
           "specifiers": [
             "DocumentThumbnailList"
           ],
-          "line": 10,
+          "line": 11,
           "kind": "static",
           "resolved": "src/components/DocumentThumbnailList.jsx"
         }
@@ -24500,7 +24453,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 7,
+          "line": 8,
           "kind": "static"
         },
         {
@@ -24508,7 +24461,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 8,
+          "line": 9,
           "kind": "static"
         },
         {
@@ -24516,13 +24469,13 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 9,
+          "line": 10,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 1,
       "importanceScore": 17,
-      "summary": "OpenDocViewer — Document Viewer Thumbnails (Wrapper) Provides the deterministic thumbnail list and local width controls for the viewer shell.",
+      "summary": "OpenDocViewer — Document Viewer Thumbnails (Wrapper) Provides the deterministic thumbnail list for the viewer shell.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -25657,6 +25610,128 @@
       "summarySource": "module-doclet"
     },
     {
+      "path": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+      "lines": 142,
+      "extension": ".js",
+      "jsdocBlockCount": 4,
+      "sourceSummary": "State of the thumbnail pane's width and the actions of its edge (ThumbnailPaneEdge.jsx).",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useMemo",
+            "useRef",
+            "useState"
+          ],
+          "line": 13,
+          "kind": "static"
+        },
+        {
+          "source": "../../../utils/thumbnailPaneWidth.js",
+          "specifiers": [
+            "THUMBNAIL_PANE_WIDTH",
+            "clampPaneWidth",
+            "isPaneCollapseHint",
+            "resolveDraggedPaneWidth",
+            "resolvePaneKeyWidth"
+          ],
+          "line": 14,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "useThumbnailPaneWidth",
+          "kind": "function",
+          "line": 45
+        }
+      ],
+      "declarations": [
+        {
+          "name": "useThumbnailPaneWidth",
+          "kind": "function",
+          "line": 45
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [
+          "hook"
+        ],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "ThumbnailPaneEdgeActions",
+          "name": "ThumbnailPaneEdgeActions",
+          "longname": "ThumbnailPaneEdgeActions",
+          "kind": "typedef",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+          "line": 22,
+          "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "useThumbnailPaneWidth",
+          "name": "useThumbnailPaneWidth",
+          "longname": "useThumbnailPaneWidth",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+          "line": 45,
+          "description": "",
+          "params": [],
+          "returns": [
+            {
+              "type": "Object",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/components/DocumentViewer",
+      "localImports": [
+        {
+          "source": "../../../utils/thumbnailPaneWidth.js",
+          "specifiers": [
+            "THUMBNAIL_PANE_WIDTH",
+            "clampPaneWidth",
+            "isPaneCollapseHint",
+            "resolveDraggedPaneWidth",
+            "resolvePaneKeyWidth"
+          ],
+          "line": 14,
+          "kind": "static",
+          "resolved": "src/utils/thumbnailPaneWidth.js"
+        }
+      ],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useMemo",
+            "useRef",
+            "useState"
+          ],
+          "line": 13,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 1,
+      "importanceScore": 20,
+      "summary": "State of the thumbnail pane's width and the actions of its edge (ThumbnailPaneEdge.jsx).",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
       "path": "src/components/DocumentViewer/hooks/useViewerEffects.js",
       "lines": 123,
       "extension": ".js",
@@ -26715,10 +26790,207 @@
       "summarySource": "leading-jsdoc"
     },
     {
+      "path": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+      "lines": 146,
+      "extension": ".jsx",
+      "jsdocBlockCount": 4,
+      "sourceSummary": "The edge between the thumbnail pane and the page.",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useRef",
+            "useState"
+          ],
+          "line": 24,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
+          "source": "react-i18next",
+          "specifiers": [
+            "useTranslation"
+          ],
+          "line": 26,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "ThumbnailPaneEdge",
+          "kind": "default",
+          "line": 145
+        }
+      ],
+      "declarations": [
+        {
+          "name": "ThumbnailPaneEdge",
+          "kind": "component",
+          "line": 43
+        },
+        {
+          "name": "handlePointerDown",
+          "kind": "function",
+          "line": 49
+        },
+        {
+          "name": "handlePointerMove",
+          "kind": "function",
+          "line": 55
+        },
+        {
+          "name": "endPress",
+          "kind": "function",
+          "line": 68
+        },
+        {
+          "name": "handleKeyDown",
+          "kind": "function",
+          "line": 77
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "DRAG_SLOP",
+          "name": "DRAG_SLOP",
+          "longname": "DRAG_SLOP",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+          "line": 29,
+          "description": "A press must move this far (CSS px) before it is a drag.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "ThumbnailPaneEdge",
+          "name": "ThumbnailPaneEdge",
+          "longname": "ThumbnailPaneEdge",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+          "line": 43,
+          "description": "",
+          "params": [
+            {
+              "name": "props",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.width",
+              "type": "number",
+              "optional": false,
+              "description": "The pane's width; 0 while it is hidden."
+            },
+            {
+              "name": "props.maxWidth",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onDragStart",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onDrag",
+              "type": "function",
+              "optional": false,
+              "description": "Horizontal distance from where the drag began."
+            },
+            {
+              "name": "props.onDragEnd",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onKey",
+              "type": "function",
+              "optional": false,
+              "description": "True when the key was handled."
+            },
+            {
+              "name": "props.onResetWidth",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onShow",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "React.ReactElement",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/components/DocumentViewer",
+      "localImports": [],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useRef",
+            "useState"
+          ],
+          "line": 24,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
+          "source": "react-i18next",
+          "specifiers": [
+            "useTranslation"
+          ],
+          "line": 26,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 1,
+      "importanceScore": 20,
+      "summary": "The edge between the thumbnail pane and the page.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
       "path": "src/components/DocumentViewer/useDocumentViewer.js",
-      "lines": 1936,
+      "lines": 1828,
       "extension": ".js",
-      "jsdocBlockCount": 71,
+      "jsdocBlockCount": 69,
       "sourceSummary": "Primary viewer-state hook.",
       "imports": [
         {
@@ -26832,175 +27104,163 @@
           ],
           "line": 42,
           "kind": "static"
+        },
+        {
+          "source": "./hooks/useThumbnailPaneWidth.js",
+          "specifiers": [
+            "useThumbnailPaneWidth"
+          ],
+          "line": 43,
+          "kind": "static"
         }
       ],
       "exports": [
         {
           "name": "normalizeCustomPrintSelectionState",
           "kind": "function",
-          "line": 303
+          "line": 304
         },
         {
           "name": "useDocumentViewer",
           "kind": "function",
-          "line": 538
+          "line": 535
         }
       ],
       "declarations": [
         {
           "name": "clampPage",
           "kind": "function",
-          "line": 50
+          "line": 51
         },
         {
           "name": "normalizeRotationDegrees",
           "kind": "function",
-          "line": 66
+          "line": 67
         },
         {
           "name": "HANDLE_CONTAINER_CLICK_NOOP",
           "kind": "component",
-          "line": 105
+          "line": 106
         },
         {
           "name": "resolveEffectiveCustomFitSizeLimits",
           "kind": "function",
-          "line": 116
+          "line": 117
         },
         {
           "name": "buildImageRotationDependencyKey",
           "kind": "function",
-          "line": 143
+          "line": 144
         },
         {
           "name": "normalizeSelectionMask",
           "kind": "function",
-          "line": 156
+          "line": 157
         },
         {
           "name": "hasExcludedPages",
           "kind": "function",
-          "line": 176
+          "line": 177
         },
         {
           "name": "masksEqual",
           "kind": "function",
-          "line": 193
+          "line": 194
         },
         {
           "name": "resolveOriginalIndexFromPrintPageNumber",
           "kind": "function",
-          "line": 208
+          "line": 209
         },
         {
           "name": "normalizeOriginalPageIndex",
           "kind": "function",
-          "line": 224
+          "line": 225
         },
         {
           "name": "normalizePrintPageSequence",
           "kind": "function",
-          "line": 238
+          "line": 239
         },
         {
           "name": "buildSelectionMaskFromPrintPageSequence",
           "kind": "function",
-          "line": 266
+          "line": 267
         },
         {
           "name": "isNaturalPrintPageSequence",
           "kind": "function",
-          "line": 285
+          "line": 286
         },
         {
           "name": "normalizeCustomPrintSelectionState",
           "kind": "function",
-          "line": 303
+          "line": 304
         },
         {
           "name": "findNearestVisiblePageNumber",
           "kind": "function",
-          "line": 318
+          "line": 319
         },
         {
           "name": "resolveProposedVisiblePageNumber",
           "kind": "function",
-          "line": 342
+          "line": 343
         },
         {
           "name": "resolveDocumentSelectionPageNumber",
           "kind": "function",
-          "line": 358
+          "line": 359
         },
         {
           "name": "buildDocumentSelectionModel",
           "kind": "function",
-          "line": 375
+          "line": 376
         },
         {
           "name": "getPageDocumentNavigationMeta",
           "kind": "function",
-          "line": 427
+          "line": 428
         },
         {
           "name": "buildVisibleDocumentNavigationModel",
           "kind": "function",
-          "line": 453
+          "line": 454
         },
         {
           "name": "normalizeViewerPaneTarget",
           "kind": "function",
-          "line": 517
+          "line": 514
         },
         {
           "name": "useDocumentViewer",
           "kind": "function",
-          "line": 538
+          "line": 535
         },
         {
           "name": "normalized",
           "kind": "object",
-          "line": 1224
+          "line": 1228
         },
         {
           "name": "nextUserLimits",
-          "kind": "object",
-          "line": 1467
-        },
-        {
-          "name": "nextLimits",
           "kind": "object",
           "line": 1471
         },
         {
+          "name": "nextLimits",
+          "kind": "object",
+          "line": 1475
+        },
+        {
           "name": "nextUserLimits",
           "kind": "object",
-          "line": 1485
+          "line": 1489
         },
         {
           "name": "resolve",
           "kind": "function",
-          "line": 1538
-        },
-        {
-          "name": "scheduleWidthUpdate",
-          "kind": "function",
-          "line": 1708
-        },
-        {
-          "name": "cancelFrame",
-          "kind": "function",
-          "line": 1718
-        },
-        {
-          "name": "onMove",
-          "kind": "function",
-          "line": 1725
-        },
-        {
-          "name": "onUp",
-          "kind": "function",
-          "line": 1731
+          "line": 1542
         }
       ],
       "parseError": null,
@@ -27018,7 +27278,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 50,
+          "line": 51,
           "description": "Clamp a 1-based page number into [1, total].",
           "params": [
             {
@@ -27049,7 +27309,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 66,
+          "line": 67,
           "description": "Normalize a rotation angle into the canonical 0..359 range used by the canvas renderer.",
           "params": [
             {
@@ -27074,7 +27334,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 71,
+          "line": 72,
           "description": "Optional maximum percentage limits for the custom fit-to-size zoom mode.",
           "params": [],
           "returns": [],
@@ -27087,7 +27347,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 80,
+          "line": 81,
           "description": "",
           "params": [],
           "returns": [],
@@ -27100,7 +27360,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 81,
+          "line": 82,
           "description": "",
           "params": [],
           "returns": [],
@@ -27113,7 +27373,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 82,
+          "line": 83,
           "description": "",
           "params": [],
           "returns": [],
@@ -27126,7 +27386,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 83,
+          "line": 84,
           "description": "Image adjustment properties for canvas edit mode.",
           "params": [],
           "returns": [],
@@ -27139,7 +27399,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 116,
+          "line": 117,
           "description": "Resolve effective custom-fit limits from a preferred value set and runtime config.",
           "params": [
             {
@@ -27176,7 +27436,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 143,
+          "line": 144,
           "description": "",
           "params": [
             {
@@ -27207,7 +27467,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 156,
+          "line": 157,
           "description": "Normalize a persisted/host-provided page-selection mask to the current page count.",
           "params": [
             {
@@ -27238,7 +27498,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 176,
+          "line": 177,
           "description": "Return true when the normalized mask excludes at least one page from the current session.",
           "params": [
             {
@@ -27269,7 +27529,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 193,
+          "line": 194,
           "description": "Compare two selection masks over the active page count.",
           "params": [
             {
@@ -27306,7 +27566,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 208,
+          "line": 209,
           "description": "Convert a 1-based print/session page number to a zero-based original page index.",
           "params": [
             {
@@ -27337,7 +27597,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 224,
+          "line": 225,
           "description": "Normalize a zero-based original page index and reject invalid/out-of-range values.",
           "params": [
             {
@@ -27368,7 +27628,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 238,
+          "line": 239,
           "description": "",
           "params": [
             {
@@ -27399,7 +27659,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 266,
+          "line": 267,
           "description": "Build an inclusion mask from a print-page sequence.",
           "params": [
             {
@@ -27430,7 +27690,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 285,
+          "line": 286,
           "description": "",
           "params": [
             {
@@ -27461,7 +27721,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 303,
+          "line": 304,
           "description": "Normalize a custom selection while preserving an explicitly empty selection.",
           "params": [
             {
@@ -27492,7 +27752,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 318,
+          "line": 319,
           "description": "Resolve the nearest visible page number for a requested original page index.",
           "params": [
             {
@@ -27523,7 +27783,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 342,
+          "line": 343,
           "description": "Resolve either a direct visible-page value or a React setState-style updater function.",
           "params": [
             {
@@ -27560,7 +27820,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 358,
+          "line": 359,
           "description": "Resolve a page's 1-based page number within the current document-selection group.",
           "params": [
             {
@@ -27597,7 +27857,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 375,
+          "line": 376,
           "description": "",
           "params": [
             {
@@ -27622,7 +27882,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 427,
+          "line": 428,
           "description": "",
           "params": [
             {
@@ -27647,7 +27907,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 453,
+          "line": 454,
           "description": "Build the visible-document grouping used by document-level navigation.",
           "params": [
             {
@@ -27678,7 +27938,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 499,
+          "line": 496,
           "description": "Sticky zoom modes used by the viewer (subset is used here).",
           "params": [],
           "returns": [],
@@ -27691,7 +27951,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 504,
+          "line": 501,
           "description": "Zoom state (mode + current numeric scale).",
           "params": [],
           "returns": [],
@@ -27704,7 +27964,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 517,
+          "line": 514,
           "description": "Normalize any pane key into the viewer's two supported navigation targets.",
           "params": [
             {
@@ -27729,7 +27989,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 538,
+          "line": 535,
           "description": "Hook that centralizes viewer UI state and event handlers.",
           "params": [],
           "returns": [
@@ -27747,7 +28007,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 749,
+          "line": 743,
           "description": "Resolve document-navigation state for the requested pane.",
           "params": [
             {
@@ -27772,7 +28032,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 827,
+          "line": 821,
           "description": "",
           "params": [
             {
@@ -27797,7 +28057,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1015,
+          "line": 1019,
           "description": "Immediately exclude a page from the active selection and apply the filtered session.",
           "params": [
             {
@@ -27822,7 +28082,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1051,
+          "line": 1055,
           "description": "Immediately exclude every page that belongs to the same document as the provided original page index.",
           "params": [
             {
@@ -27847,7 +28107,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1126,
+          "line": 1130,
           "description": "Resolve the next original 1-based page number from a visible-page update.",
           "params": [
             {
@@ -27878,7 +28138,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1149,
+          "line": 1153,
           "description": "Generic primary/compare page setter that accepts either a visible-page updater function or a concrete original page number.",
           "params": [
             {
@@ -27909,7 +28169,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1174,
+          "line": 1178,
           "description": "Change the primary page using an original page number (or a visible-page updater function when called from navigation helpers).",
           "params": [
             {
@@ -27934,7 +28194,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1183,
+          "line": 1187,
           "description": "Change the primary page by a visible page number from the thumbnail strip.",
           "params": [
             {
@@ -27959,7 +28219,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1196,
+          "line": 1200,
           "description": "Change the compare page by a visible page number from the toolbar page field.",
           "params": [
             {
@@ -27984,7 +28244,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1210,
+          "line": 1214,
           "description": "Change the compare page using an original page number (or a visible-page updater function when called from compare navigation helpers).",
           "params": [
             {
@@ -28009,7 +28269,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1222,
+          "line": 1226,
           "description": "Keep requested-page state and the actually displayed page synchronized for diagnostics.",
           "params": [
             {
@@ -28034,7 +28294,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1250,
+          "line": 1254,
           "description": "The thumbnail pane should react immediately when the user changes page.",
           "params": [],
           "returns": [],
@@ -28047,7 +28307,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1258,
+          "line": 1262,
           "description": "Move one page backward in the requested target pane.",
           "params": [
             {
@@ -28072,7 +28332,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1267,
+          "line": 1271,
           "description": "Move one page forward in the requested target pane.",
           "params": [
             {
@@ -28097,7 +28357,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1276,
+          "line": 1280,
           "description": "Jump to the first visible page in the requested target pane.",
           "params": [
             {
@@ -28122,7 +28382,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1285,
+          "line": 1289,
           "description": "Jump to the last visible page in the requested target pane.",
           "params": [
             {
@@ -28147,7 +28407,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1296,
+          "line": 1300,
           "description": "Jump to the first page of the previous visible document (or to the current document start when the active pane already points inside the first visible document).",
           "params": [
             {
@@ -28172,7 +28432,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1308,
+          "line": 1312,
           "description": "Jump to the first page of the next visible document.",
           "params": [
             {
@@ -28197,7 +28457,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1320,
+          "line": 1324,
           "description": "Jump to the first page of the first visible document.",
           "params": [
             {
@@ -28222,7 +28482,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1332,
+          "line": 1336,
           "description": "Jump to the first page of the last visible document.",
           "params": [
             {
@@ -28247,7 +28507,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1444,
+          "line": 1448,
           "description": "Set zoom mode directly ('FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|'CUSTOM').",
           "params": [],
           "returns": [],
@@ -28260,7 +28520,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1521,
+          "line": 1525,
           "description": "Toggle between the two fit modes from the page surface.",
           "params": [],
           "returns": [],
@@ -28273,7 +28533,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1537,
+          "line": 1541,
           "description": "Setter for the editing controls visibility.",
           "params": [
             {
@@ -28293,7 +28553,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1549,
+          "line": 1553,
           "description": "Set the default pane for compare-aware navigation and editing actions.",
           "params": [
             {
@@ -28318,7 +28578,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1556,
+          "line": 1560,
           "description": "",
           "params": [],
           "returns": [
@@ -28336,7 +28596,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1564,
+          "line": 1568,
           "description": "Open compare mode when needed and make the right pane the default target.",
           "params": [],
           "returns": [
@@ -28354,7 +28614,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1574,
+          "line": 1578,
           "description": "Toggle compare mode.",
           "params": [],
           "returns": [],
@@ -28367,7 +28627,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1592,
+          "line": 1596,
           "description": "Close compare mode without affecting the left page.",
           "params": [],
           "returns": [
@@ -28385,7 +28645,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1607,
+          "line": 1611,
           "description": "Select a page for the right-hand compare pane.",
           "params": [
             {
@@ -28413,51 +28673,6 @@
               "description": ""
             }
           ],
-          "examples": 0
-        },
-        {
-          "id": "useDocumentViewer~applyThumbnailWidth",
-          "name": "applyThumbnailWidth",
-          "longname": "useDocumentViewer~applyThumbnailWidth",
-          "kind": "constant",
-          "scope": "inner",
-          "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1639,
-          "description": "Mouse down handler for the thumbnail resizer; listens for mousemove/up on window.",
-          "params": [
-            {
-              "name": "e",
-              "type": "MouseEvent",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "void",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "<anonymous>~onMove",
-          "name": "onMove",
-          "longname": "<anonymous>~onMove",
-          "kind": "function",
-          "scope": "inner",
-          "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1725,
-          "description": "",
-          "params": [
-            {
-              "name": "ev",
-              "type": "MouseEvent",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [],
           "examples": 0
         }
       ],
@@ -28572,6 +28787,15 @@
           "line": 42,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useViewerEffects.js"
+        },
+        {
+          "source": "./hooks/useThumbnailPaneWidth.js",
+          "specifiers": [
+            "useThumbnailPaneWidth"
+          ],
+          "line": 43,
+          "kind": "static",
+          "resolved": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js"
         }
       ],
       "packageImports": [
@@ -28590,7 +28814,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 58,
+      "importanceScore": 57,
       "summary": "Primary viewer-state hook.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -32642,235 +32866,6 @@
       "incomingLocalImports": 1,
       "importanceScore": 16,
       "summary": "Provides the read-aloud state (hooks/useReadAloud.js) to the page's context menu and the settings dialog (contexts/readAloudContext.js).",
-      "summaryConfidence": "high",
-      "summarySource": "leading-jsdoc"
-    },
-    {
-      "path": "src/components/Resizer.jsx",
-      "lines": 111,
-      "extension": ".jsx",
-      "jsdocBlockCount": 9,
-      "sourceSummary": "OpenDocViewer — Resizer Small, focusable separator used to let users resize adjacent panels (e.g., sidebar/content) via mouse drag or keyboard interaction.",
-      "imports": [
-        {
-          "source": "react",
-          "specifiers": [
-            "React",
-            "useCallback"
-          ],
-          "line": 52,
-          "kind": "static"
-        },
-        {
-          "source": "prop-types",
-          "specifiers": [
-            "PropTypes"
-          ],
-          "line": 53,
-          "kind": "static"
-        },
-        {
-          "source": "react-i18next",
-          "specifiers": [
-            "useTranslation"
-          ],
-          "line": 54,
-          "kind": "static"
-        }
-      ],
-      "exports": [
-        {
-          "name": "Resizer",
-          "kind": "default",
-          "line": 110
-        }
-      ],
-      "declarations": [
-        {
-          "name": "Resizer",
-          "kind": "component",
-          "line": 61
-        }
-      ],
-      "parseError": null,
-      "signals": {
-        "roles": [],
-        "riskPatterns": []
-      },
-      "doclets": [
-        {
-          "id": "ResizeStartHandler",
-          "name": "ResizeStartHandler",
-          "longname": "ResizeStartHandler",
-          "kind": "typedef",
-          "scope": "global",
-          "file": "src/components/Resizer.jsx",
-          "line": 36,
-          "description": "Handler invoked when a resize interaction is initiated.",
-          "params": [
-            {
-              "name": "e",
-              "type": "*",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "void",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "ResizerProps",
-          "name": "ResizerProps",
-          "longname": "ResizerProps",
-          "kind": "typedef",
-          "scope": "global",
-          "file": "src/components/Resizer.jsx",
-          "line": 43,
-          "description": "Props for .",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "Resizer",
-          "name": "Resizer",
-          "longname": "Resizer",
-          "kind": "constant",
-          "scope": "global",
-          "file": "src/components/Resizer.jsx",
-          "line": 61,
-          "description": "Resizer component.",
-          "params": [
-            {
-              "name": "props",
-              "type": "ResizerProps",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "React.ReactElement",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "<anonymous>~handleKeyDown",
-          "name": "handleKeyDown",
-          "longname": "<anonymous>~handleKeyDown",
-          "kind": "constant",
-          "scope": "inner",
-          "file": "src/components/Resizer.jsx",
-          "line": 70,
-          "description": "Keyboard handler (Enter/Space) to initiate the same flow as mouse down.",
-          "params": [
-            {
-              "name": "e",
-              "type": "*",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "void",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "Resizer.propTypes.onMouseDown",
-          "name": "onMouseDown",
-          "longname": "Resizer.propTypes.onMouseDown",
-          "kind": "member",
-          "scope": "static",
-          "file": "src/components/Resizer.jsx",
-          "line": 99,
-          "description": "Initiates resize in the parent (mouse or keyboard-initiated).",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "Resizer.propTypes.orientation",
-          "name": "orientation",
-          "longname": "Resizer.propTypes.orientation",
-          "kind": "member",
-          "scope": "static",
-          "file": "src/components/Resizer.jsx",
-          "line": 101,
-          "description": "Visual/semantic orientation of the separator.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "Resizer.propTypes.ariaLabel",
-          "name": "ariaLabel",
-          "longname": "Resizer.propTypes.ariaLabel",
-          "kind": "member",
-          "scope": "static",
-          "file": "src/components/Resizer.jsx",
-          "line": 103,
-          "description": "Accessible name for assistive technologies.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "Resizer.propTypes.className",
-          "name": "className",
-          "longname": "Resizer.propTypes.className",
-          "kind": "member",
-          "scope": "static",
-          "file": "src/components/Resizer.jsx",
-          "line": 105,
-          "description": "Extra class names to append to the root element.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        }
-      ],
-      "moduleKey": "src/components",
-      "localImports": [],
-      "packageImports": [
-        {
-          "source": "react",
-          "specifiers": [
-            "React",
-            "useCallback"
-          ],
-          "line": 52,
-          "kind": "static"
-        },
-        {
-          "source": "prop-types",
-          "specifiers": [
-            "PropTypes"
-          ],
-          "line": 53,
-          "kind": "static"
-        },
-        {
-          "source": "react-i18next",
-          "specifiers": [
-            "useTranslation"
-          ],
-          "line": 54,
-          "kind": "static"
-        }
-      ],
-      "incomingLocalImports": 1,
-      "importanceScore": 37,
-      "summary": "OpenDocViewer — Resizer Small, focusable separator used to let users resize adjacent panels (e.g., sidebar/content) via mouse drag or keyboard interaction.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -92001,6 +91996,246 @@
       "summarySource": "leading-jsdoc"
     },
     {
+      "path": "src/utils/thumbnailPaneWidth.js",
+      "lines": 106,
+      "extension": ".js",
+      "jsdocBlockCount": 7,
+      "sourceSummary": "The width of the thumbnail pane as its edge decides it (components/DocumentViewer/ ThumbnailPaneEdge.jsx).",
+      "imports": [],
+      "exports": [
+        {
+          "name": "THUMBNAIL_PANE_WIDTH",
+          "kind": "variable",
+          "line": 30
+        },
+        {
+          "name": "clampPaneWidth",
+          "kind": "function",
+          "line": 44
+        },
+        {
+          "name": "resolveDraggedPaneWidth",
+          "kind": "function",
+          "line": 57
+        },
+        {
+          "name": "isPaneCollapseHint",
+          "kind": "function",
+          "line": 71
+        },
+        {
+          "name": "resolvePaneKeyWidth",
+          "kind": "function",
+          "line": 86
+        }
+      ],
+      "declarations": [
+        {
+          "name": "clampPaneWidth",
+          "kind": "function",
+          "line": 44
+        },
+        {
+          "name": "resolveDraggedPaneWidth",
+          "kind": "function",
+          "line": 57
+        },
+        {
+          "name": "isPaneCollapseHint",
+          "kind": "function",
+          "line": 71
+        },
+        {
+          "name": "resolvePaneKeyWidth",
+          "kind": "function",
+          "line": 86
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "module:thumbnailPaneWidth",
+          "name": "thumbnailPaneWidth",
+          "longname": "module:thumbnailPaneWidth",
+          "kind": "module",
+          "scope": null,
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 2,
+          "description": "File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it (components/DocumentViewer/ ThumbnailPaneEdge.jsx).",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "module:thumbnailPaneWidth~PaneWidthLimits",
+          "name": "PaneWidthLimits",
+          "longname": "module:thumbnailPaneWidth~PaneWidthLimits",
+          "kind": "typedef",
+          "scope": "inner",
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 19,
+          "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "module:thumbnailPaneWidth.clampPaneWidth",
+          "name": "clampPaneWidth",
+          "longname": "module:thumbnailPaneWidth.clampPaneWidth",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 44,
+          "description": "",
+          "params": [
+            {
+              "name": "width",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "limits",
+              "type": "PaneWidthLimits",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": "A shown width: whole pixels between min and max ."
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "module:thumbnailPaneWidth.resolveDraggedPaneWidth",
+          "name": "resolveDraggedPaneWidth",
+          "longname": "module:thumbnailPaneWidth.resolveDraggedPaneWidth",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 57,
+          "description": "The width a drag to raw gives.",
+          "params": [
+            {
+              "name": "raw",
+              "type": "number",
+              "optional": false,
+              "description": "Where the drag puts the edge, as a pane width (may be negative)."
+            },
+            {
+              "name": "limits",
+              "type": "PaneWidthLimits",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": "0 (hidden) under the collapse point, else a shown width."
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "module:thumbnailPaneWidth.isPaneCollapseHint",
+          "name": "isPaneCollapseHint",
+          "longname": "module:thumbnailPaneWidth.isPaneCollapseHint",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 71,
+          "description": "Whether a drag to raw is in the stretch where the pane still shows at min but will snap away if the drag goes on: the pane is dimmed there, so the snap is no surprise.",
+          "params": [
+            {
+              "name": "raw",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "limits",
+              "type": "PaneWidthLimits",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "module:thumbnailPaneWidth.resolvePaneKeyWidth",
+          "name": "resolvePaneKeyWidth",
+          "longname": "module:thumbnailPaneWidth.resolvePaneKeyWidth",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/thumbnailPaneWidth.js",
+          "line": 86,
+          "description": "The width a key on the edge gives.",
+          "params": [
+            {
+              "name": "current",
+              "type": "number",
+              "optional": false,
+              "description": "Width now; 0 while the pane is hidden."
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false,
+              "description": "KeyboardEvent.key."
+            },
+            {
+              "name": "shiftKey",
+              "type": "boolean",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "lastWidth",
+              "type": "number",
+              "optional": false,
+              "description": "The width the pane last had while shown."
+            },
+            {
+              "name": "limits",
+              "type": "PaneWidthLimits",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number|null",
+              "description": "The new width (0 hides), or null when the key is not the edge's."
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/utils",
+      "localImports": [],
+      "packageImports": [],
+      "incomingLocalImports": 1,
+      "importanceScore": 51,
+      "summary": "File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it (components/DocumentViewer/ ThumbnailPaneEdge.jsx).",
+      "summaryConfidence": "high",
+      "summarySource": "module-doclet"
+    },
+    {
       "path": "src/utils/toolbarDensity.js",
       "lines": 30,
       "extension": ".js",
@@ -105209,7 +105444,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 505,
+      "line": 497,
       "description": "",
       "params": [
         {
@@ -105234,7 +105469,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 378,
+      "line": 370,
       "description": "",
       "params": [],
       "returns": [
@@ -105252,7 +105487,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 371,
+      "line": 363,
       "description": "",
       "params": [
         {
@@ -105272,7 +105507,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 349,
+      "line": 341,
       "description": "Overview row activation: show the document's first page and keep the overview open.",
       "params": [],
       "returns": [],
@@ -105285,7 +105520,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 382,
+      "line": 374,
       "description": "",
       "params": [
         {
@@ -105305,7 +105540,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 296,
+      "line": 288,
       "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
       "params": [
         {
@@ -106095,7 +106330,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
-      "line": 44,
+      "line": 36,
       "description": "",
       "params": [
         {
@@ -106217,60 +106452,6 @@
           "type": "Array.<Object>",
           "optional": true,
           "description": "Signed documents from utils/pdfSignatureDocuments.js."
-        },
-        {
-          "name": "props.minWidth",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.maxWidth",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.defaultWidth",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onSetMinWidth",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onResetWidth",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onSetMaxWidth",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onIncreaseWidth",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onDecreaseWidth",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onHide",
-          "type": "function",
-          "optional": false,
-          "description": ""
         }
       ],
       "returns": [
@@ -106927,6 +107108,37 @@
       "examples": 0
     },
     {
+      "id": "ThumbnailPaneEdgeActions",
+      "name": "ThumbnailPaneEdgeActions",
+      "longname": "ThumbnailPaneEdgeActions",
+      "kind": "typedef",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+      "line": 22,
+      "description": "",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "useThumbnailPaneWidth",
+      "name": "useThumbnailPaneWidth",
+      "longname": "useThumbnailPaneWidth",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
+      "line": 45,
+      "description": "",
+      "params": [],
+      "returns": [
+        {
+          "type": "Object",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "module:useViewerEffects.hasActiveModalDialog",
       "name": "hasActiveModalDialog",
       "longname": "module:useViewerEffects.hasActiveModalDialog",
@@ -107502,13 +107714,99 @@
       "examples": 0
     },
     {
+      "id": "DRAG_SLOP",
+      "name": "DRAG_SLOP",
+      "longname": "DRAG_SLOP",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+      "line": 29,
+      "description": "A press must move this far (CSS px) before it is a drag.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "ThumbnailPaneEdge",
+      "name": "ThumbnailPaneEdge",
+      "longname": "ThumbnailPaneEdge",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+      "line": 43,
+      "description": "",
+      "params": [
+        {
+          "name": "props",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.width",
+          "type": "number",
+          "optional": false,
+          "description": "The pane's width; 0 while it is hidden."
+        },
+        {
+          "name": "props.maxWidth",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onDragStart",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onDrag",
+          "type": "function",
+          "optional": false,
+          "description": "Horizontal distance from where the drag began."
+        },
+        {
+          "name": "props.onDragEnd",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onKey",
+          "type": "function",
+          "optional": false,
+          "description": "True when the key was handled."
+        },
+        {
+          "name": "props.onResetWidth",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onShow",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "React.ReactElement",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "useDocumentViewer~activateComparePane",
       "name": "activateComparePane",
       "longname": "useDocumentViewer~activateComparePane",
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1564,
+      "line": 1568,
       "description": "Open compare mode when needed and make the right pane the default target.",
       "params": [],
       "returns": [
@@ -107526,34 +107824,9 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1556,
+      "line": 1560,
       "description": "",
       "params": [],
-      "returns": [
-        {
-          "type": "void",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "useDocumentViewer~applyThumbnailWidth",
-      "name": "applyThumbnailWidth",
-      "longname": "useDocumentViewer~applyThumbnailWidth",
-      "kind": "constant",
-      "scope": "inner",
-      "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1639,
-      "description": "Mouse down handler for the thumbnail resizer; listens for mousemove/up on window.",
-      "params": [
-        {
-          "name": "e",
-          "type": "MouseEvent",
-          "optional": false,
-          "description": ""
-        }
-      ],
       "returns": [
         {
           "type": "void",
@@ -107569,7 +107842,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 375,
+      "line": 376,
       "description": "",
       "params": [
         {
@@ -107594,7 +107867,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 143,
+      "line": 144,
       "description": "",
       "params": [
         {
@@ -107625,7 +107898,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 266,
+      "line": 267,
       "description": "Build an inclusion mask from a print-page sequence.",
       "params": [
         {
@@ -107656,7 +107929,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 453,
+      "line": 454,
       "description": "Build the visible-document grouping used by document-level navigation.",
       "params": [
         {
@@ -107687,7 +107960,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 50,
+      "line": 51,
       "description": "Clamp a 1-based page number into [1, total].",
       "params": [
         {
@@ -107718,7 +107991,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1592,
+      "line": 1596,
       "description": "Close compare mode without affecting the left page.",
       "params": [],
       "returns": [
@@ -107736,7 +108009,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 71,
+      "line": 72,
       "description": "Optional maximum percentage limits for the custom fit-to-size zoom mode.",
       "params": [],
       "returns": [],
@@ -107749,7 +108022,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 318,
+      "line": 319,
       "description": "Resolve the nearest visible page number for a requested original page index.",
       "params": [
         {
@@ -107780,7 +108053,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 749,
+      "line": 743,
       "description": "Resolve document-navigation state for the requested pane.",
       "params": [
         {
@@ -107805,7 +108078,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 427,
+      "line": 428,
       "description": "",
       "params": [
         {
@@ -107830,7 +108103,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1320,
+      "line": 1324,
       "description": "Jump to the first page of the first visible document.",
       "params": [
         {
@@ -107855,7 +108128,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1276,
+      "line": 1280,
       "description": "Jump to the first visible page in the requested target pane.",
       "params": [
         {
@@ -107880,7 +108153,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1332,
+      "line": 1336,
       "description": "Jump to the first page of the last visible document.",
       "params": [
         {
@@ -107905,7 +108178,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1285,
+      "line": 1289,
       "description": "Jump to the last visible page in the requested target pane.",
       "params": [
         {
@@ -107930,7 +108203,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1308,
+      "line": 1312,
       "description": "Jump to the first page of the next visible document.",
       "params": [
         {
@@ -107955,7 +108228,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1267,
+      "line": 1271,
       "description": "Move one page forward in the requested target pane.",
       "params": [
         {
@@ -107980,7 +108253,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1296,
+      "line": 1300,
       "description": "Jump to the first page of the previous visible document (or to the current document start when the active pane already points inside the first visible document).",
       "params": [
         {
@@ -108005,7 +108278,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1258,
+      "line": 1262,
       "description": "Move one page backward in the requested target pane.",
       "params": [
         {
@@ -108030,7 +108303,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1574,
+      "line": 1578,
       "description": "Toggle compare mode.",
       "params": [],
       "returns": [],
@@ -108043,7 +108316,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1174,
+      "line": 1178,
       "description": "Change the primary page using an original page number (or a visible-page updater function when called from navigation helpers).",
       "params": [
         {
@@ -108068,7 +108341,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1222,
+      "line": 1226,
       "description": "Keep requested-page state and the actually displayed page synchronized for diagnostics.",
       "params": [
         {
@@ -108093,7 +108366,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1183,
+      "line": 1187,
       "description": "Change the primary page by a visible page number from the thumbnail strip.",
       "params": [
         {
@@ -108118,7 +108391,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 176,
+      "line": 177,
       "description": "Return true when the normalized mask excludes at least one page from the current session.",
       "params": [
         {
@@ -108149,7 +108422,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1051,
+      "line": 1055,
       "description": "Immediately exclude every page that belongs to the same document as the provided original page index.",
       "params": [
         {
@@ -108174,7 +108447,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1015,
+      "line": 1019,
       "description": "Immediately exclude a page from the active selection and apply the filtered session.",
       "params": [
         {
@@ -108199,7 +108472,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 83,
+      "line": 84,
       "description": "Image adjustment properties for canvas edit mode.",
       "params": [],
       "returns": [],
@@ -108212,7 +108485,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 285,
+      "line": 286,
       "description": "",
       "params": [
         {
@@ -108243,7 +108516,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 193,
+      "line": 194,
       "description": "Compare two selection masks over the active page count.",
       "params": [
         {
@@ -108280,7 +108553,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 303,
+      "line": 304,
       "description": "Normalize a custom selection while preserving an explicitly empty selection.",
       "params": [
         {
@@ -108311,7 +108584,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 224,
+      "line": 225,
       "description": "Normalize a zero-based original page index and reject invalid/out-of-range values.",
       "params": [
         {
@@ -108342,7 +108615,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 238,
+      "line": 239,
       "description": "",
       "params": [
         {
@@ -108373,7 +108646,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 66,
+      "line": 67,
       "description": "Normalize a rotation angle into the canonical 0..359 range used by the canvas renderer.",
       "params": [
         {
@@ -108398,7 +108671,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 156,
+      "line": 157,
       "description": "Normalize a persisted/host-provided page-selection mask to the current page count.",
       "params": [
         {
@@ -108429,7 +108702,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 517,
+      "line": 514,
       "description": "Normalize any pane key into the viewer's two supported navigation targets.",
       "params": [
         {
@@ -108448,33 +108721,13 @@
       "examples": 0
     },
     {
-      "id": "<anonymous>~onMove",
-      "name": "onMove",
-      "longname": "<anonymous>~onMove",
-      "kind": "function",
-      "scope": "inner",
-      "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1725,
-      "description": "",
-      "params": [
-        {
-          "name": "ev",
-          "type": "MouseEvent",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [],
-      "examples": 0
-    },
-    {
       "id": "PrintPageSequence",
       "name": "PrintPageSequence",
       "longname": "PrintPageSequence",
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 81,
+      "line": 82,
       "description": "",
       "params": [],
       "returns": [],
@@ -108487,7 +108740,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 358,
+      "line": 359,
       "description": "Resolve a page's 1-based page number within the current document-selection group.",
       "params": [
         {
@@ -108524,7 +108777,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 116,
+      "line": 117,
       "description": "Resolve effective custom-fit limits from a preferred value set and runtime config.",
       "params": [
         {
@@ -108561,7 +108814,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 827,
+      "line": 821,
       "description": "",
       "params": [
         {
@@ -108586,7 +108839,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 208,
+      "line": 209,
       "description": "Convert a 1-based print/session page number to a zero-based original page index.",
       "params": [
         {
@@ -108617,7 +108870,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 342,
+      "line": 343,
       "description": "Resolve either a direct visible-page value or a React setState-style updater function.",
       "params": [
         {
@@ -108654,7 +108907,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1126,
+      "line": 1130,
       "description": "Resolve the next original 1-based page number from a visible-page update.",
       "params": [
         {
@@ -108685,7 +108938,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1607,
+      "line": 1611,
       "description": "Select a page for the right-hand compare pane.",
       "params": [
         {
@@ -108722,7 +108975,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 80,
+      "line": 81,
       "description": "",
       "params": [],
       "returns": [],
@@ -108735,7 +108988,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1549,
+      "line": 1553,
       "description": "Set the default pane for compare-aware navigation and editing actions.",
       "params": [
         {
@@ -108760,7 +109013,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1210,
+      "line": 1214,
       "description": "Change the compare page using an original page number (or a visible-page updater function when called from compare navigation helpers).",
       "params": [
         {
@@ -108785,7 +109038,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1537,
+      "line": 1541,
       "description": "Setter for the editing controls visibility.",
       "params": [
         {
@@ -108805,7 +109058,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1196,
+      "line": 1200,
       "description": "Change the compare page by a visible page number from the toolbar page field.",
       "params": [
         {
@@ -108830,7 +109083,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1444,
+      "line": 1448,
       "description": "Set zoom mode directly ('FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|'CUSTOM').",
       "params": [],
       "returns": [],
@@ -108843,7 +109096,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1250,
+      "line": 1254,
       "description": "The thumbnail pane should react immediately when the user changes page.",
       "params": [],
       "returns": [],
@@ -108856,7 +109109,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1521,
+      "line": 1525,
       "description": "Toggle between the two fit modes from the page surface.",
       "params": [],
       "returns": [],
@@ -108869,7 +109122,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1149,
+      "line": 1153,
       "description": "Generic primary/compare page setter that accepts either a visible-page updater function or a concrete original page number.",
       "params": [
         {
@@ -108900,7 +109153,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 538,
+      "line": 535,
       "description": "Hook that centralizes viewer UI state and event handlers.",
       "params": [],
       "returns": [
@@ -108918,7 +109171,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 82,
+      "line": 83,
       "description": "",
       "params": [],
       "returns": [],
@@ -108931,7 +109184,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 499,
+      "line": 496,
       "description": "Sticky zoom modes used by the viewer (subset is used here).",
       "params": [],
       "returns": [],
@@ -108944,7 +109197,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 504,
+      "line": 501,
       "description": "Zoom state (mode + current numeric scale).",
       "params": [],
       "returns": [],
@@ -110914,146 +111167,6 @@
       "returns": [
         {
           "type": "React.ReactElement",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "Resizer.propTypes.ariaLabel",
-      "name": "ariaLabel",
-      "longname": "Resizer.propTypes.ariaLabel",
-      "kind": "member",
-      "scope": "static",
-      "file": "src/components/Resizer.jsx",
-      "line": 103,
-      "description": "Accessible name for assistive technologies.",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "Resizer.propTypes.className",
-      "name": "className",
-      "longname": "Resizer.propTypes.className",
-      "kind": "member",
-      "scope": "static",
-      "file": "src/components/Resizer.jsx",
-      "line": 105,
-      "description": "Extra class names to append to the root element.",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "<anonymous>~handleKeyDown",
-      "name": "handleKeyDown",
-      "longname": "<anonymous>~handleKeyDown",
-      "kind": "constant",
-      "scope": "inner",
-      "file": "src/components/Resizer.jsx",
-      "line": 70,
-      "description": "Keyboard handler (Enter/Space) to initiate the same flow as mouse down.",
-      "params": [
-        {
-          "name": "e",
-          "type": "*",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "void",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "Resizer.propTypes.onMouseDown",
-      "name": "onMouseDown",
-      "longname": "Resizer.propTypes.onMouseDown",
-      "kind": "member",
-      "scope": "static",
-      "file": "src/components/Resizer.jsx",
-      "line": 99,
-      "description": "Initiates resize in the parent (mouse or keyboard-initiated).",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "Resizer.propTypes.orientation",
-      "name": "orientation",
-      "longname": "Resizer.propTypes.orientation",
-      "kind": "member",
-      "scope": "static",
-      "file": "src/components/Resizer.jsx",
-      "line": 101,
-      "description": "Visual/semantic orientation of the separator.",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "Resizer",
-      "name": "Resizer",
-      "longname": "Resizer",
-      "kind": "constant",
-      "scope": "global",
-      "file": "src/components/Resizer.jsx",
-      "line": 61,
-      "description": "Resizer component.",
-      "params": [
-        {
-          "name": "props",
-          "type": "ResizerProps",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "React.ReactElement",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "ResizerProps",
-      "name": "ResizerProps",
-      "longname": "ResizerProps",
-      "kind": "typedef",
-      "scope": "global",
-      "file": "src/components/Resizer.jsx",
-      "line": 43,
-      "description": "Props for .",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "ResizeStartHandler",
-      "name": "ResizeStartHandler",
-      "longname": "ResizeStartHandler",
-      "kind": "typedef",
-      "scope": "global",
-      "file": "src/components/Resizer.jsx",
-      "line": 36,
-      "description": "Handler invoked when a resize interaction is initiated.",
-      "params": [
-        {
-          "name": "e",
-          "type": "*",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "void",
           "description": ""
         }
       ],
@@ -149707,6 +149820,174 @@
           "description": ""
         }
       ],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth.clampPaneWidth",
+      "name": "clampPaneWidth",
+      "longname": "module:thumbnailPaneWidth.clampPaneWidth",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 44,
+      "description": "",
+      "params": [
+        {
+          "name": "width",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "limits",
+          "type": "PaneWidthLimits",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": "A shown width: whole pixels between min and max ."
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth.isPaneCollapseHint",
+      "name": "isPaneCollapseHint",
+      "longname": "module:thumbnailPaneWidth.isPaneCollapseHint",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 71,
+      "description": "Whether a drag to raw is in the stretch where the pane still shows at min but will snap away if the drag goes on: the pane is dimmed there, so the snap is no surprise.",
+      "params": [
+        {
+          "name": "raw",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "limits",
+          "type": "PaneWidthLimits",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth~PaneWidthLimits",
+      "name": "PaneWidthLimits",
+      "longname": "module:thumbnailPaneWidth~PaneWidthLimits",
+      "kind": "typedef",
+      "scope": "inner",
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 19,
+      "description": "",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth.resolveDraggedPaneWidth",
+      "name": "resolveDraggedPaneWidth",
+      "longname": "module:thumbnailPaneWidth.resolveDraggedPaneWidth",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 57,
+      "description": "The width a drag to raw gives.",
+      "params": [
+        {
+          "name": "raw",
+          "type": "number",
+          "optional": false,
+          "description": "Where the drag puts the edge, as a pane width (may be negative)."
+        },
+        {
+          "name": "limits",
+          "type": "PaneWidthLimits",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": "0 (hidden) under the collapse point, else a shown width."
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth.resolvePaneKeyWidth",
+      "name": "resolvePaneKeyWidth",
+      "longname": "module:thumbnailPaneWidth.resolvePaneKeyWidth",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 86,
+      "description": "The width a key on the edge gives.",
+      "params": [
+        {
+          "name": "current",
+          "type": "number",
+          "optional": false,
+          "description": "Width now; 0 while the pane is hidden."
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "optional": false,
+          "description": "KeyboardEvent.key."
+        },
+        {
+          "name": "shiftKey",
+          "type": "boolean",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "lastWidth",
+          "type": "number",
+          "optional": false,
+          "description": "The width the pane last had while shown."
+        },
+        {
+          "name": "limits",
+          "type": "PaneWidthLimits",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number|null",
+          "description": "The new width (0 hides), or null when the key is not the edge's."
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:thumbnailPaneWidth",
+      "name": "thumbnailPaneWidth",
+      "longname": "module:thumbnailPaneWidth",
+      "kind": "module",
+      "scope": null,
+      "file": "src/utils/thumbnailPaneWidth.js",
+      "line": 2,
+      "description": "File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it (components/DocumentViewer/ ThumbnailPaneEdge.jsx).",
+      "params": [],
+      "returns": [],
       "examples": 0
     },
     {

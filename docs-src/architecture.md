@@ -37,7 +37,11 @@ In scope:
 - Loading a host-provided list of documents and showing them page by page
   (`src/components/DocumentLoader/`, `src/components/DocumentViewer/`).
 - Navigation, zoom, compare views, image adjustments and thumbnails
-  (`src/components/DocumentViewer/`, `src/components/DocumentThumbnailList.jsx`).
+  (`src/components/DocumentViewer/`, `src/components/DocumentThumbnailList.jsx`). The thumbnail
+  pane's width has one control, its edge (`DocumentViewer/ThumbnailPaneEdge.jsx`, rules in
+  `src/utils/thumbnailPaneWidth.js`): it is dragged, snaps the pane away when dragged far to the
+  left, stays at the window's left side with a show button while the pane is hidden, and is a
+  focusable separator with arrow keys, Home, End and Enter.
 - Printing and PDF download generated in the browser (`src/utils/printUtils.js` and the modules it
   re-exports, `src/workers/pdfWorker.js`).
 - Opt-in text layers: a PDF page's own text (`pdfTextLayer.enabled`) and in-browser OCR

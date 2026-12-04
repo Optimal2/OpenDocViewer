@@ -2387,20 +2387,17 @@ canvas {
 
 .thumbnail-pane-toolbar-stack,
 .thumbnail-pane-toolbar-button,
-.thumbnail-pane-collapsed-toggle,
 .thumbnail-pane-toolbar-stack .material-icons {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-.thumbnail-pane-toolbar-button .material-icons,
-.thumbnail-pane-collapsed-toggle .material-icons {
+.thumbnail-pane-toolbar-button .material-icons {
   pointer-events: none;
 }
 
-.thumbnail-pane-toolbar-button,
-.thumbnail-pane-collapsed-toggle {
+.thumbnail-pane-toolbar-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2421,15 +2418,12 @@ canvas {
   height: 22px;
 }
 
-.thumbnail-pane-toolbar-button .material-icons,
-.thumbnail-pane-collapsed-toggle .material-icons {
+.thumbnail-pane-toolbar-button .material-icons {
   font-size: 16px;
 }
 
 .thumbnail-pane-toolbar-button:hover,
-.thumbnail-pane-toolbar-button:focus-visible,
-.thumbnail-pane-collapsed-toggle:hover,
-.thumbnail-pane-collapsed-toggle:focus-visible {
+.thumbnail-pane-toolbar-button:focus-visible {
   outline: none;
   border-color: color-mix(in srgb, var(--thumbnail-primary-color) 60%, transparent 40%);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--thumbnail-primary-color) 22%, transparent 78%);
@@ -2562,17 +2556,6 @@ canvas {
   opacity: 0.48;
   cursor: not-allowed;
   box-shadow: none;
-}
-
-.thumbnail-pane-collapsed-rail {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  width: 42px;
-  min-width: 42px;
-  padding-top: 10px;
-  background-color: var(--background-color);
-  border-right: 1px solid color-mix(in srgb, var(--thumbnail-border-color) 70%, transparent 30%);
 }
 
 .thumbnails-list-wrapper,
@@ -3316,17 +3299,109 @@ canvas {
   cursor: not-allowed;
   box-shadow: none;
 }
-/* Resizer (drag handle between panes) */
-.resizer {
-  width: 7px;
-  background-color: color-mix(in srgb, var(--primary-color) 35%, transparent 65%);
-  cursor: col-resize;
-  flex-shrink: 0;
+/* The thumbnail pane's edge (ThumbnailPaneEdge.jsx): the one control of the pane's width. A
+   narrow strip with a drag indicator in its middle; its drag surface reaches 12 px further over
+   the page's margin, so that it is 24 px wide to the pointer without covering the list's
+   scrollbar on its other side. While the pane is hidden the strip is wider and holds the button
+   that shows the pane again. */
+.thumbnail-pane-edge {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 12px;
+  background-color: color-mix(in srgb, var(--primary-color) 24%, var(--background-color) 76%);
   transition: background-color 0.15s ease;
 }
-.resizer:hover,
-.resizer.resizer-focused {
-  background-color: color-mix(in srgb, var(--thumbnail-primary-color) 45%, transparent 55%);
+
+.thumbnail-pane-edge.is-collapsed {
+  width: 28px;
+}
+
+.thumbnail-pane-edge:hover,
+.thumbnail-pane-edge:focus-within,
+.thumbnail-pane-edge.is-dragging {
+  background-color: color-mix(in srgb, var(--thumbnail-primary-color) 42%, var(--background-color) 58%);
+}
+
+.thumbnail-pane-edge-handle {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  color: color-mix(in srgb, var(--text-color) 78%, transparent 22%);
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.thumbnail-pane-edge-handle::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px 0 0;
+}
+
+.thumbnail-pane-edge.is-collapsed .thumbnail-pane-edge-handle::before {
+  inset: 0;
+}
+
+.thumbnail-pane-edge-handle .material-icons {
+  position: relative;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.thumbnail-pane-edge-handle:focus-visible {
+  outline: 2px solid var(--thumbnail-primary-color);
+  outline-offset: -2px;
+}
+
+.thumbnail-pane-edge-show {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 8px 0 4px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--thumbnail-border-color) 70%, transparent 30%);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--canvas-background-color) 90%, transparent 10%);
+  color: color-mix(in srgb, var(--text-color) 78%, var(--primary-color-active) 22%);
+  cursor: pointer;
+}
+
+.thumbnail-pane-edge-show .material-icons {
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.thumbnail-pane-edge-show:hover,
+.thumbnail-pane-edge-show:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--thumbnail-primary-color) 60%, transparent 40%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--thumbnail-primary-color) 22%, transparent 78%);
+}
+
+/* A drag has passed the narrowest width and will hide the pane if it goes on: the pane dims. */
+.thumbnail-pane-column.is-collapse-hint {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail-pane-edge {
+    transition: none;
+  }
 }
 
 /* Loading States */

@@ -480,9 +480,6 @@
       "hardMemory": "Hard memory protection active",
       "error": "Loading error detected"
     },
-    "resizer": {
-      "ariaLabel": "Resize panel"
-    },
     "loadPressure": {
       "title": "Large document batch detected",
       "descriptionPreload": "This loading run contains many source files. OpenDocViewer can prefetch them into temporary browser storage and render pages lazily, but the operation can still consume substantial memory, CPU, and local disk resources.",
@@ -528,13 +525,10 @@
     "goToPageBothPanes": "Go to page {page} (shown in both panes)",
     "controls": {
       "groupLabel": "Thumbnail pane controls",
-      "narrower": "Make thumbnail pane narrower",
-      "wider": "Make thumbnail pane wider",
-      "hidePane": "Hide thumbnails",
       "showPane": "Show thumbnails",
-      "minimumWidth": "Set thumbnail pane to minimum width",
-      "resetWidth": "Reset thumbnail pane to default width",
-      "maximumWidth": "Set thumbnail pane to maximum width"
+      "edge": "Thumbnail pane width",
+      "edgeTitle": "Drag to change the width of the thumbnail pane; drag far to the left to hide it. Double-click for the default width.",
+      "edgeHiddenTitle": "Drag to the right to show the thumbnails"
     },
     "documentBoundaryStartShort": "Doc {document}",
     "documentBoundaryEndShort": "End",
