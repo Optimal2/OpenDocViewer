@@ -46,7 +46,7 @@
 - `src/utils/compareTransform.js`: 15 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
-- `src/utils/imageAdjustments.js`: 10 incoming local imports
+- `src/utils/imageAdjustments.js`: 11 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
 - `src/utils/pageEdits.js`: 7 incoming local imports
@@ -58,6 +58,6 @@
 - `src/utils/pdfSignatureDocuments.js`: 5 incoming local imports
 - `src/utils/printSanitize.js`: 5 incoming local imports
 - `src/utils/supportDiagnostics.js`: 5 incoming local imports
+- `src/components/DocumentViewer/CompareTransformControls.jsx`: 4 incoming local imports
 - `src/components/DocumentViewer/hooks/useViewerEffects.js`: 4 incoming local imports
 - `src/contexts/readAloudContext.js`: 4 incoming local imports
-- `src/contexts/themeContext.js`: 4 incoming local imports

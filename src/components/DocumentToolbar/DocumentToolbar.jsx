@@ -1174,7 +1174,7 @@ const DocumentToolbar = ({
           aria-expanded={fineTuneVisible}
           title={fineTuneVisible
             ? t('toolbar.fineTune.hide', { defaultValue: 'Hide fine tuning; keep page adjustments' })
-            : t('toolbar.fineTune.show', { defaultValue: 'Show fine tuning for zoom, position, rotation and image' })}
+            : t('toolbar.fineTune.show', { defaultValue: 'Show fine tuning for zoom, position and rotation' })}
           onClick={onToggleFineTune}
         >
           <span className="material-icons" aria-hidden="true">tune</span>

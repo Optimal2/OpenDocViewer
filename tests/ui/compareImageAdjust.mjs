@@ -1,7 +1,8 @@
 /**
  * Shared helper for the compare overlay and curtain specs: sets and reads a page's image
- * adjustment (brightness, contrast, grayscale, invert) through its adjustment panel
- * (CompareTransformControls.jsx), and reads the pixel statistics of a drawn page canvas so the
+ * adjustment (brightness, contrast, grayscale, invert) through the controls that hold it (the
+ * page's panel in the overlay and curtain views, the floating image panel in the ordinary
+ * viewer), and reads the pixel statistics of a drawn page canvas so the
  * same page can be compared between the side-by-side, overlay and curtain views.
  */
 import { expect } from '@playwright/test';
@@ -32,6 +33,42 @@ export const IMAGE_FIELDS = {
  */
 
 /**
+ * The controls that hold a page's image adjustment. The overlay and curtain views keep them in
+ * the page's panel, `bar` itself. The ordinary viewer has them in the floating image panel
+ * (ImageAdjustPanel.jsx), which is opened for, or pointed at, the pane `bar` belongs to.
+ *
+ * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page.
+ * @returns {Promise<import('@playwright/test').Locator>}
+ */
+export async function imageControls(bar) {
+  if (await bar.locator('.compare-transform-field.is-image').count() > 0) return bar;
+  const page = bar.page();
+  const pane = /\bis-compare\b/.test(String(await bar.getAttribute('class'))) ? 'compare' : 'primary';
+  const panel = page.locator('.image-adjust-panel');
+  const pointedAt = (await panel.count()) > 0 ? await panel.getAttribute('data-odv-image-panel') : null;
+  if (pointedAt !== pane) {
+    // In compare mode the button shows with the zoom controls, when the pane's ring is pointed at.
+    const zone = page.locator(`.compare-zoom-zone.is-${pane}`);
+    if ((await zone.count()) > 0) await zone.hover();
+    await page.locator(`[data-odv-image-button="${pane}"]`).click();
+  }
+  await expect(panel).toHaveAttribute('data-odv-image-panel', pane);
+  return panel;
+}
+
+/**
+ * Closes the floating image panel when it is open, so that it covers nothing of the page.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<void>}
+ */
+export async function closeImagePanel(page) {
+  const close = page.locator('.image-adjust-panel .image-adjust-close');
+  if ((await close.count()) > 0) await close.click();
+  await expect(page.locator('.image-adjust-panel')).toHaveCount(0);
+}
+
+/**
  * Commits every image field of one expanded panel and sets the invert checkbox.
  *
  * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page.
@@ -39,13 +76,15 @@ export const IMAGE_FIELDS = {
  * @returns {Promise<void>}
  */
 export async function setImageAdjustment(bar, values) {
+  const scope = await imageControls(bar);
   for (const [key, name] of Object.entries(IMAGE_FIELDS)) {
-    const input = bar.getByRole('spinbutton', { name });
+    const input = scope.getByRole('spinbutton', { name });
     await input.fill(String(values[key]));
     await input.press('Enter');
     await expect(input).toHaveValue(String(values[key]));
   }
-  await bar.getByRole('checkbox', { name: 'Invert colors' }).setChecked(values.invert);
+  await scope.getByRole('checkbox', { name: 'Invert colors' }).setChecked(values.invert);
+  if (scope !== bar) await closeImagePanel(bar.page());
 }
 
 /**
@@ -55,16 +94,19 @@ export async function setImageAdjustment(bar, values) {
  * @returns {Promise<ImageAdjustment>}
  */
 export async function readImageAdjustment(bar) {
+  const scope = await imageControls(bar);
   /** @type {Record<string, number>} */
   const numbers = {};
   for (const [key, name] of Object.entries(IMAGE_FIELDS)) {
-    numbers[key] = Number(await bar.getByRole('spinbutton', { name }).inputValue());
+    numbers[key] = Number(await scope.getByRole('spinbutton', { name }).inputValue());
   }
+  const invert = await scope.getByRole('checkbox', { name: 'Invert colors' }).isChecked();
+  if (scope !== bar) await closeImagePanel(bar.page());
   return {
     brightness: numbers.brightness,
     contrast: numbers.contrast,
     grayscale: numbers.grayscale,
-    invert: await bar.getByRole('checkbox', { name: 'Invert colors' }).isChecked(),
+    invert,
   };
 }
 

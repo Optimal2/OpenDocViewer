@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { imageControls } from './compareImageAdjust.mjs';
 
 const toggle = (page) => page.getByRole('button', { name: 'Fine tuning', exact: true });
 const bars = (page) => page.locator('.compare-transform-bar');
@@ -87,14 +88,16 @@ test('single-page gestures are enabled only with panels visible; hiding keeps im
   await page.mouse.wheel(0, -100);
   await page.keyboard.up('Control');
   await expect(field(bar, 'Page zoom in percent')).toHaveValue('101.0');
-  await field(bar, 'Brightness in percent (100 = unchanged)').fill('115');
-  await field(bar, 'Brightness in percent (100 = unchanged)').press('Enter');
+  // The image is adjusted in the floating image panel, which stays open through the toggling.
+  const image = await imageControls(bar);
+  await field(image, 'Brightness in percent (100 = unchanged)').fill('115');
+  await field(image, 'Brightness in percent (100 = unchanged)').press('Enter');
   await toggle(page).click();
   await expect(frame).not.toHaveClass(/is-transform-active/);
   await expect(frame).not.toHaveAttribute('data-odv-transform-wheel', 'on');
   await toggle(page).click();
   await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('30.0');
-  await expect(field(bar, 'Brightness in percent (100 = unchanged)')).toHaveValue('115');
+  await expect(field(image, 'Brightness in percent (100 = unchanged)')).toHaveValue('115');
   await bar.getByRole('button', { name: 'Reset all (layout and image)', exact: true }).click();
   await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('0.0');
   await expect(field(bar, 'Page zoom in percent')).toHaveValue('100.0');
@@ -149,13 +152,14 @@ test('site capability disables fine tuning and advanced views while simple compa
   await expect(page.locator('.compare-curtain-button, .compare-overlay-open')).toHaveCount(0);
 });
 
-/** The panel's groups by accessible name, each with the reset it ends in. */
+/** The panel's groups by accessible name, each with the reset it ends in. The image adjustments
+ *  are not a group of the ordinary viewer's panel: they are in the floating image panel. */
 const GROUP_RESETS = [
   ['Zoom', 'Reset zoom (100 %)'],
   ['Position', 'Reset position (X and Y to 0)'],
   ['Rotation', 'Reset rotation (0°)'],
-  ['Image', 'Reset image (brightness, contrast, color)'],
 ];
+const IMAGE_RESET = 'Reset image (brightness, contrast, color)';
 const RESET_ALL = 'Reset all (layout and image)';
 
 /**
@@ -203,13 +207,13 @@ test('the panel has no switch of its own; each group is framed and ends with its
   // Measure the panel at rest: it slides a few pixels while it eases in.
   await bar.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)));
 
-  // In a window too narrow for one row the panel wraps: the image group is not on the first row.
+  // In a window too narrow for one row the panel wraps: the last group is not on the first row.
   // The widths are set here, far from the point where the row breaks, since that point depends
   // on the machine's fonts.
-  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.setViewportSize({ width: 900, height: 900 });
   await expect.poll(async () => {
     const layout = await panelLayout(bar);
-    return layout.groups[3].top > layout.groups[0].bottom;
+    return layout.groups[layout.groups.length - 1].top > layout.groups[0].bottom;
   }).toBe(true);
   const wrapped = await panelLayout(bar);
   expect(wrapped.groups.map((group) => [group.name, group.resetLabel])).toEqual(GROUP_RESETS);
@@ -222,14 +226,14 @@ test('the panel has no switch of its own; each group is framed and ends with its
     // The frame lies inside the container that clips the panel.
     expect(group.top, group.name).toBeGreaterThanOrEqual(wrapped.clipTop);
   }
-  const image = wrapped.groups[3];
-  expect(image.top).toBeGreaterThan(wrapped.groups[0].bottom);
+  const last = wrapped.groups[wrapped.groups.length - 1];
+  expect(last.top).toBeGreaterThan(wrapped.groups[0].bottom);
   // The reset of everything stands outside the frames and wraps together with the last group:
   // it is on that group's row, to the right of it, never on a row of its own.
   expect(wrapped.all).toMatchObject({ label: RESET_ALL, text: 'restart_alt', framed: false, height: 28 });
-  expect(wrapped.all.top).toBeGreaterThan(image.top);
-  expect(wrapped.all.bottom).toBeLessThan(image.bottom);
-  expect(wrapped.all.left).toBeGreaterThan(image.right);
+  expect(wrapped.all.top).toBeGreaterThan(last.top);
+  expect(wrapped.all.bottom).toBeLessThan(last.bottom);
+  expect(wrapped.all.left).toBeGreaterThan(last.right);
 
   // In a wide window everything is on one row, and the frames add nothing to its height: the
   // row is as high as the bare 28 px controls, with 3 px of room above it for the frames.
@@ -250,7 +254,10 @@ test('each group resets itself and nothing else; the reset of everything clears 
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
   await toggle(page).click();
   const bar = bars(page);
-  const reset = (name) => bar.getByRole('button', { name, exact: true });
+  // The image is in the floating image panel, with a reset of its own in the panel's header.
+  const image = await imageControls(bar);
+  const reset = (name) => (name === IMAGE_RESET ? image : bar).getByRole('button', { name, exact: true });
+  const allResets = [...GROUP_RESETS.map(([, label]) => label), IMAGE_RESET, RESET_ALL];
   const names = {
     zoom: 'Page zoom in percent',
     dx: 'Horizontal offset in pixels',
@@ -260,18 +267,18 @@ test('each group resets itself and nothing else; the reset of everything clears 
   };
   const values = async () => {
     const out = {};
-    for (const [key, name] of Object.entries(names)) out[key] = await field(bar, name).inputValue();
+    for (const [key, name] of Object.entries(names)) out[key] = await field(key === 'brightness' ? image : bar, name).inputValue();
     return out;
   };
   // Nothing adjusted: nothing to reset.
-  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeDisabled();
+  for (const name of allResets) await expect(reset(name)).toBeDisabled();
 
   for (const [key, value] of [['zoom', '103.5'], ['dx', '12'], ['dy', '-7'], ['rotation', '2.3'], ['brightness', '130']]) {
-    await field(bar, names[key]).fill(value);
-    await field(bar, names[key]).press('Enter');
+    await field(key === 'brightness' ? image : bar, names[key]).fill(value);
+    await field(key === 'brightness' ? image : bar, names[key]).press('Enter');
   }
   await expect.poll(values).toEqual({ zoom: '103.5', dx: '12.0', dy: '-7.0', rotation: '2.3', brightness: '130' });
-  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeEnabled();
+  for (const name of allResets) await expect(reset(name)).toBeEnabled();
 
   await reset('Reset position (X and Y to 0)').click();
   await expect.poll(values).toEqual({ zoom: '103.5', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
@@ -280,7 +287,7 @@ test('each group resets itself and nothing else; the reset of everything clears 
   await reset('Reset zoom (100 %)').click();
   await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
 
-  await reset('Reset image (brightness, contrast, color)').click();
+  await reset(IMAGE_RESET).click();
   await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '100' });
   // The page is still turned: the reset of everything is what is left to press.
   await expect(reset('Reset rotation (0°)')).toBeEnabled();
@@ -288,7 +295,7 @@ test('each group resets itself and nothing else; the reset of everything clears 
 
   await reset(RESET_ALL).click();
   await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '0.0', brightness: '100' });
-  for (const name of [...GROUP_RESETS.map(([, label]) => label), RESET_ALL]) await expect(reset(name)).toBeDisabled();
+  for (const name of allResets) await expect(reset(name)).toBeDisabled();
 });
 
 test('the panel eases in and out when it is shown and hidden, and not at all with reduced motion', async ({ page }) => {

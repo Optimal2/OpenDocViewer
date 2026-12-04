@@ -117,9 +117,11 @@ hides the panels, and both pages' panels follow it together. The overlay and cur
 `collapsible`: there each panel has a disclosure button that collapses it to a summary
 (`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted.
 
-The panel holds everything the page can be adjusted with, in four groups. Each group has a
+The panel holds what the page can be adjusted with, in groups. Each group has a
 hairline frame of its own (the frame adds nothing to the height of a row of controls) and ends
-with its own reset:
+with its own reset. The overlay and curtain views show all four groups. The ordinary viewer
+shows the three layout groups (`imageGroup={false}`) and has the image adjustments in a
+floating panel of their own, see [The image panel](#the-image-panel):
 
 - Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %), Ctrl+wheel over the page
   (1 % per notch).
@@ -150,6 +152,38 @@ and fades out over the page's top edge. The fine gestures follow the toggle with
 With `prefers-reduced-motion: reduce` nothing is animated and nothing lingers. In the overlay and
 curtain views the controls ease in the same way when a panel's disclosure expands them; they
 collapse at once.
+
+### The image panel
+
+In the ordinary viewer the image adjustments are in a floating panel
+(`components/DocumentViewer/ImageAdjustPanel.jsx`), opened from an image button at the
+top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`):
+
+- With one page shown the button stands alone in the corner (`.pane-image-zone`), as faint at
+  rest as a pane marker ring. In compare mode it is the last control of each pane's zone, under
+  the marker ring and the zoom controls (`CompareZoomOverlay`'s `extra`), and shows with them.
+  The button is filled while the panel is open for its pane or its page's image is adjusted.
+- The button belongs to the fine-tuning capability: with `isFineTuneEnabled()` false there is
+  none, as there was no image group before.
+- The panel has one row per adjustment, in the order icon, name, slider, value: brightness and
+  contrast (0–200 %), grayscale (0–100 %), and an Invert checkbox on a row of its own. The
+  value is a field that reads as text until it is pointed at or focused: click it and type;
+  Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the fine-tuning panel's
+  `TransformNumberField`). The header holds the reset of the image and a close button.
+- The panel is `position: fixed` and is moved by dragging its header (pointer capture) or with
+  the arrow keys on its handle (16 px, Shift 64 px). It is kept inside the window, also when
+  the window is resized.
+- Its place is state of the mounted panel only. Closing it (the button that opened it, the
+  close button, or Escape with focus inside it) forgets the place, and the next opening starts
+  beside the button again.
+- One panel is open at a time. In compare mode the other pane's button points the open panel
+  at that pane without moving it; its title and accent say which page it adjusts. When the
+  compare pane goes away, a panel that adjusted it adjusts the page that is left.
+- It is not modal (`role="dialog"` without `aria-modal`) and carries
+  `data-odv-shortcuts="off"`, so the viewer's shortcuts leave its sliders alone.
+- It changes the same page state as the toolbar's image controls and the overlay and curtain
+  panels (`compareImageHandlers`); it is not a second model. The fine-tuning panel's **Reset
+  all (layout and image)** still clears the image.
 
 ### The main toolbar
 

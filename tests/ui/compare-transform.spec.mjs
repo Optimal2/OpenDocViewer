@@ -3,7 +3,8 @@
  * Compare-view free transform (utils/compareTransform.js, docs-src/compare-transform.md): the
  * toolbar's Fine tuning toggle gives each compared page one adjustment panel whose numeric fields,
  * fine buttons, 90° quick buttons, arrow-key pan control, page drag and Ctrl+wheel write one
- * transform per page, and whose image fields write the page's image adjustment. The renderer
+ * transform per page. The page's image adjustment is written by the floating image panel, opened
+ * from the image button under the pane's ring (ImageAdjustPanel.jsx). The renderer
  * applies the transform as a CSS transform on the page stage. Each group of the panel has its own
  * reset; the main toolbar's reset and the panel's full reset are measured to end in the same
  * state, and both compare.adjust.toolbarMode values are covered. The last test measures frame
@@ -12,6 +13,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { closeImagePanel, imageControls } from './compareImageAdjust.mjs';
 
 /** The panel's numeric fields by accessible name (English). */
 const PANEL_FIELDS = {
@@ -23,6 +25,19 @@ const PANEL_FIELDS = {
   contrast: 'Contrast in percent (100 = unchanged)',
   grayscale: 'Grayscale in percent (0 = in color)',
 };
+const IMAGE_KEYS = new Set(['brightness', 'contrast', 'grayscale']);
+
+/**
+ * One field of a page: the layout fields are in the page's panel (`bar`), the image fields in
+ * the floating image panel, which is pointed at that page first.
+ * @param {import('@playwright/test').Locator} bar
+ * @param {keyof typeof PANEL_FIELDS} key
+ * @returns {Promise<import('@playwright/test').Locator>}
+ */
+async function panelField(bar, key) {
+  const scope = IMAGE_KEYS.has(key) ? await imageControls(bar) : bar;
+  return scope.getByRole('spinbutton', { name: PANEL_FIELDS[key] });
+}
 
 /**
  * @param {import('@playwright/test').Page} page
@@ -196,22 +211,27 @@ async function captureCompareAdjustment(page) {
   const tools = page.locator('.toolbar .editing-tools');
   /** @type {Record<string, string>} */
   const fields = {};
-  for (const [key, name] of Object.entries(PANEL_FIELDS)) {
-    fields[key] = await bar.getByRole('spinbutton', { name }).inputValue();
+  for (const key of Object.keys(PANEL_FIELDS)) {
+    fields[key] = await (await panelField(bar, /** @type {keyof typeof PANEL_FIELDS} */ (key))).inputValue();
   }
+  // The image panel now points at the right page: its Invert and its reset are read there.
+  const image = await imageControls(bar);
+  const invert = await image.getByRole('checkbox', { name: 'Invert colors' }).isChecked();
+  const imageResetEnabled = await image.getByRole('button', { name: 'Reset image (brightness, contrast, color)' }).isEnabled();
+  const leftBrightness = await (await panelField(leftBar, 'brightness')).inputValue();
   /** @param {import('@playwright/test').Locator} locator */
   const isActive = async (locator) => /\bis-active\b/.test(String(await locator.getAttribute('class')));
   return {
     stageTransform: await stageTransform(page, 'compare'),
     canvasCount: await page.locator('.document-pane-frame.is-compare-pane canvas').count(),
     fields,
-    invert: await bar.getByRole('checkbox', { name: 'Invert colors' }).isChecked(),
+    invert,
     resetsEnabled: {
       all: await bar.getByRole('button', { name: 'Reset all (layout and image)' }).isEnabled(),
       zoom: await bar.getByRole('button', { name: 'Reset zoom (100 %)' }).isEnabled(),
       position: await bar.getByRole('button', { name: 'Reset position (X and Y to 0)' }).isEnabled(),
       rotation: await bar.getByRole('button', { name: 'Reset rotation (0°)' }).isEnabled(),
-      image: await bar.getByRole('button', { name: 'Reset image (brightness, contrast, color)' }).isEnabled(),
+      image: imageResetEnabled,
     },
     toolbar: {
       brightnessActive: await isActive(tools.getByRole('button', { name: 'Adjust brightness' })),
@@ -222,7 +242,7 @@ async function captureCompareAdjustment(page) {
     leftPage: {
       stageTransform: await stageTransform(page, 'primary'),
       canvasCount: await page.locator('.document-pane-frame.is-primary-pane canvas').count(),
-      brightness: await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness }).inputValue(),
+      brightness: leftBrightness,
     },
   };
 }
@@ -259,7 +279,7 @@ async function buildCompareAdjustment(page) {
   const bar = page.locator('.compare-transform-bar.is-compare');
   /** @param {keyof typeof PANEL_FIELDS} key @param {string} value */
   const commit = async (key, value) => {
-    const input = bar.getByRole('spinbutton', { name: PANEL_FIELDS[key] });
+    const input = await panelField(bar, key);
     await input.fill(value);
     await input.press('Enter');
   };
@@ -271,9 +291,9 @@ async function buildCompareAdjustment(page) {
   await commit('brightness', '130');
   await commit('contrast', '80');
   await commit('grayscale', '40');
-  await bar.getByRole('checkbox', { name: 'Invert colors' }).check();
+  await (await imageControls(bar)).getByRole('checkbox', { name: 'Invert colors' }).check();
   await expect(bar.getByRole('spinbutton', { name: PANEL_FIELDS.rotation })).toHaveValue('92.3');
-  await expect(bar.getByRole('spinbutton', { name: PANEL_FIELDS.grayscale })).toHaveValue('40');
+  await expect(await panelField(bar, 'grayscale')).toHaveValue('40');
   await expect(page.locator('.document-pane-frame.is-compare-pane canvas')).toHaveCount(1);
   return captureCompareAdjustment(page);
 }
@@ -288,8 +308,8 @@ test('the toolbar reset and the panel full reset reach the same end state (both 
   const leftBar = page.locator('.compare-transform-bar.is-primary');
   await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).fill('98');
   await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).press('Enter');
-  await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness }).fill('115');
-  await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness }).press('Enter');
+  await (await panelField(leftBar, 'brightness')).fill('115');
+  await (await panelField(leftBar, 'brightness')).press('Enter');
   await expect(page.locator('.document-pane-frame.is-primary-pane canvas')).toHaveCount(1);
 
   const startViaToolbar = await buildCompareAdjustment(page);
@@ -341,7 +361,7 @@ test("toolbarMode 'mirror' (default): the toolbar keeps its controls and shows t
   await expect(resetButton).toBeVisible();
   await expect(resetButton).not.toHaveClass(/is-active/);
 
-  const brightness = bar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness });
+  const brightness = await panelField(bar, 'brightness');
   await brightness.fill('135');
   await brightness.press('Enter');
   await expect(brightnessButton).toHaveClass(/is-active/);
@@ -353,7 +373,7 @@ test("toolbarMode 'mirror' (default): the toolbar keeps its controls and shows t
   await brightness.fill('100');
   await brightness.press('Enter');
   await expect(resetButton).not.toHaveClass(/is-active/);
-  const grayscale = bar.getByRole('spinbutton', { name: PANEL_FIELDS.grayscale });
+  const grayscale = await panelField(bar, 'grayscale');
   await grayscale.fill('50');
   await grayscale.press('Enter');
   await expect(resetButton).toHaveClass(/is-active/);
@@ -409,11 +429,13 @@ test('dragging an adjusted page moves the stage without redrawing either page ca
   // Both pages adjusted, so both are drawn on a canvas.
   for (const pane of ['primary', 'compare']) {
     const paneBar = page.locator(`.compare-transform-bar.is-${pane}`);
-    const brightness = paneBar.getByRole('spinbutton', { name: PANEL_FIELDS.brightness });
+    const brightness = await panelField(paneBar, 'brightness');
     await brightness.fill('120');
     await brightness.press('Enter');
     await expect(page.locator(`.document-pane-frame.is-${pane}-pane canvas`).first()).toBeVisible();
   }
+  // The image panel floats over the right page: closed, it is not in the way of the drag.
+  await closeImagePanel(page);
   await page.waitForTimeout(500);
 
   const bar = page.locator('.compare-transform-bar.is-compare');

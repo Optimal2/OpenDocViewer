@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 17. Line count: 7864. JSDoc symbol count: 163.
+File count: 18. Line count: 8315. JSDoc symbol count: 169.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -48,7 +48,7 @@ Symbols:
 
 Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
 
-Exports: `CompareTransformControls`
+Exports: `TransformNumberField`, `CompareTransformControls`
 
 Local imports: `src/utils/runtimeConfig.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
 
@@ -110,7 +110,7 @@ OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane
 
 Exports: `DocumentViewerRender`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`, `src/contexts/readAloudContext.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/components/DocumentViewer/ImageAdjustPanel.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`
 
 Symbols:
 
@@ -264,6 +264,22 @@ Symbols:
 - `module:useViewerZoomEffects.useViewerZoomEffects` (function) - No description.
 - `<anonymous>~onWheelGlobal` (function) - No description.
 - `<anonymous>~onKeyDown` (function) - No description.
+
+## src/components/DocumentViewer/ImageAdjustPanel.jsx
+
+Floating image panel for the page of one pane \(utils/imageAdjustments.js\): one row per adjustment, each an icon, a name, a slider and the value.
+
+Exports: `ImageAdjustPanel`
+
+Local imports: `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/CompareTransformControls.jsx`
+
+Symbols:
+
+- `WINDOW_MARGIN` (constant) - Room kept between the panel and the window's edges \(CSS px\).
+- `KEY_STEP` (constant) - Arrow\-key step on the handle \(CSS px\), and the step with Shift.
+- `clampToWindow` (function) - No description.
+- `ImageAdjustPanel` (function) - No description.
+- `ImageAdjustPanel~setImage` (function) - No description.
 
 ## src/components/DocumentViewer/useDocumentViewer.js
 

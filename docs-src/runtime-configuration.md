@@ -1339,8 +1339,9 @@ current configuration again, including delayed print dispatches.
 
 ### Toolbar image controls in compare mode
 
-In compare mode each compared page has one adjustment panel (zoom, position, rotation,
-brightness, contrast, grayscale, invert and its resets). `compare.adjust.toolbarMode` decides what
+In compare mode each compared page has one adjustment panel (zoom, position, rotation and its
+resets) and an image button under its marker ring that opens the floating image panel
+(brightness, contrast, grayscale, invert). `compare.adjust.toolbarMode` decides what
 the main toolbar's coarse image controls (the 90° buttons, brightness, contrast and reset) do
 meanwhile:
 

@@ -7,7 +7,7 @@
   "toolbar": {
     "fineTune": {
       "label": "Fine tuning",
-      "show": "Show fine tuning for zoom, position, rotation and image",
+      "show": "Show fine tuning for zoom, position and rotation",
       "hide": "Hide fine tuning; keep page adjustments"
     },
     "print": "Print",
@@ -592,6 +592,20 @@
     "factor": "Pane zoom factor",
     "groupLabel": "Per-pane zoom controls"
   },
+  "imagePanel": {
+    "title": "Image",
+    "titlePrimary": "Image, left page",
+    "titleCompare": "Image, right page",
+    "open": "Image: brightness, contrast, grayscale and invert",
+    "openPrimary": "Image of the left page: brightness, contrast, grayscale and invert",
+    "openCompare": "Image of the right page: brightness, contrast, grayscale and invert",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "grayscale": "Grayscale",
+    "invert": "Invert",
+    "move": "Move the panel: drag it, or use the arrow keys here (Shift: longer steps)",
+    "close": "Close"
+  },
   "compareTransform": {
     "toolbarPrimary": "Fine-tuning, left page",
     "toolbarCompare": "Fine-tuning, right page",
@@ -783,7 +797,7 @@
       "compare": {
         "title": "Compare mode",
         "body": "Compare mode shows two pages side by side. The left page is the primary page and the right page is the compare page.",
-        "fineTune": "Fine tuning: the Fine tuning button in the toolbar shows a panel above each displayed page with everything for that page, in framed groups – zoom (0.1 %), position (px), rotation (0.1°, with a 90° button on each side that keeps the fine tuning: 4.6° → 94.6°) and image (brightness, contrast, grayscale and Invert). Drag the page to move it, Ctrl + wheel zooms only that page. Each group ends with its own reset button, and the marked button after the groups resets everything: Reset all (layout and image). In compare mode the toolbar’s reset button does the same as Reset all; depending on the installation, the toolbar’s image buttons show the page’s values or give way while the panels are shown. In the overlay and curtain views each panel has a Fine-tune button that hides and shows it; ◐ after its summary means the image is adjusted.",
+        "fineTune": "Fine tuning: the Fine tuning button in the toolbar shows a panel above each displayed page, in framed groups – zoom (0.1 %), position (px) and rotation (0.1°, with a 90° button on each side that keeps the fine tuning: 4.6° → 94.6°). Drag the page to move it, Ctrl + wheel zooms only that page. Each group ends with its own reset button, and the marked button after the groups resets everything: Reset all (layout and image). The image has a panel of its own: the button in the page’s top-left corner (in compare mode under the page’s ring) opens the Image panel with sliders for brightness, contrast and grayscale, and Invert. Click a percentage to type a value. Drag the top of the panel to move it; the same button or the cross closes it, and it opens beside the button again next time. In compare mode the toolbar’s reset button does the same as Reset all; depending on the installation, the toolbar’s image buttons show the page’s values or give way while the panels are shown. In the overlay and curtain views each panel has a Fine-tune button that hides and shows it, and there the image adjustments stay in the panel; ◐ after its summary means the image is adjusted.",
         "overlay": "Overlay: the stacked-layers button puts page B on top of page A, with the same brightness, contrast and colour as side by side. The slider sets the opacity of the top page; calibrate with the Fine-tune panels, drag or nudge mode. Reset to the alignment from the compare view restores both pages’ layout and image. Close or Esc returns to the compare view and keeps the calibration.",
         "curtain": "Curtain: shows the calibrated pages with a border you drag – page A on one side, page B on the other. Choose Horizontal or Vertical; arrow keys move the border 1 % (Shift: 10 %). Open it from the overlay view, or from the toolbar once the overlay view has calibrated the pages. If the overlay is disabled for this installation, the curtain uses the compare view calibration directly. Close or Esc returns to where you opened it.",
         "overlayPrint": "Print in the overlay view: prints one composed page of the visible area with the current opacity, top page and both pages’ zoom, position, rotation and image adjustment. The usual print dialog offers the same options, direct print, Print via PDF and Save PDF. The button is only shown when printing is enabled for this view.",

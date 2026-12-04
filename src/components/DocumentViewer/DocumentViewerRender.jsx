@@ -23,6 +23,11 @@
  *   - Sticky fit modes are still honored after each pane renders.
  *   - Per-pane floating zoom controls are rendered above the pane viewport so the
  *     scrollable document surface never overlaps the controls.
+ *   - Each pane has an image button at its top-left corner: under the pane marker ring in
+ *     compare mode, alone otherwise. It opens the floating image panel (ImageAdjustPanel.jsx)
+ *     for that pane's page. One panel is open at a time; the other pane's button points the
+ *     open panel at that pane, and the same button closes it. The button belongs to the
+ *     fine-tuning capability (`isFineTuneEnabled`): with it off there is none.
  */
 
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -31,9 +36,10 @@ import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
 import CompareZoomOverlay from './CompareZoomOverlay.jsx';
 import CompareTransformControls from './CompareTransformControls.jsx';
+import ImageAdjustPanel from './ImageAdjustPanel.jsx';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss } from '../../utils/compareTransform.js';
-import { needsCanvas } from '../../utils/imageAdjustments.js';
+import { hasImageAdjustment, needsCanvas } from '../../utils/imageAdjustments.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 import { hasActiveModalDialog, isEditableTarget } from './hooks/useViewerEffects.js';
 import usePresence from '../../hooks/usePresence.js';
@@ -296,6 +302,12 @@ const DocumentViewerRender = ({
     /** @type {Record<ViewerPaneKey, boolean>} */ ({ primary: false, compare: false })
   );
   const [activePanPane, setActivePanPane] = useState(/** @type {(ViewerPaneKey|null)} */ (null));
+  // The floating image panel: which pane it adjusts and where it opened. Null while closed, so
+  // the place it was moved to is forgotten with it.
+  const [imagePanel, setImagePanel] = useState(
+    /** @type {({ pane:ViewerPaneKey, anchor:{ left:number, top:number } }|null)} */ (null)
+  );
+  const imagePanelOpenerRef = useRef(/** @type {(HTMLElement|null)} */ (null));
   const transformDragRef = useRef(/** @type {(null|{
     pane: ViewerPaneKey,
     pointerId: number,
@@ -1054,6 +1066,80 @@ const DocumentViewerRender = ({
    * @param {ViewerPaneKey} pane
    * @returns {React.ReactElement}
    */
+  /**
+   * The pane's image button was pressed: open the panel beside it, point the open panel at this
+   * pane, or close it when it already adjusts this pane.
+   * @param {ViewerPaneKey} pane
+   * @param {HTMLElement} opener
+   * @returns {void}
+   */
+  const toggleImagePanel = (pane, opener) => {
+    const rect = opener?.getBoundingClientRect?.();
+    const anchor = rect ? { left: rect.right + 12, top: rect.top } : { left: 72, top: 96 };
+    imagePanelOpenerRef.current = opener || null;
+    setImagePanel((current) => {
+      if (current && current.pane === pane) return null;
+      if (current) return { ...current, pane };
+      return { pane, anchor };
+    });
+  };
+
+  const closeImagePanel = () => {
+    setImagePanel(null);
+    const opener = imagePanelOpenerRef.current;
+    imagePanelOpenerRef.current = null;
+    if (!opener?.isConnected) return;
+    opener.focus?.({ preventScroll: true });
+    // In compare mode the button is tucked away with the zoom controls and cannot take focus:
+    // the pane's ring, the first control of its zone, takes it then.
+    if (document.activeElement !== opener) {
+      /** @type {HTMLElement|null} */ (opener.closest('.compare-zoom-zone')?.querySelector('button'))?.focus?.({ preventScroll: true });
+    }
+  };
+
+  /**
+   * @param {ViewerPaneKey} pane
+   * @returns {(React.ReactElement|null)}
+   */
+  const renderImageButton = (pane) => {
+    if (!compareImageHandlers || !isFineTuneEnabled()) return null;
+    const open = imagePanel?.pane === pane;
+    const adjusted = hasImageAdjustment(pane === 'compare' ? compareImageProperties : primaryImageProperties);
+    const label = !isComparing
+      ? t('imagePanel.open', { defaultValue: 'Image: brightness, contrast, grayscale and invert' })
+      : pane === 'compare'
+        ? t('imagePanel.openCompare', { defaultValue: 'Image of the right page: brightness, contrast, grayscale and invert' })
+        : t('imagePanel.openPrimary', { defaultValue: 'Image of the left page: brightness, contrast, grayscale and invert' });
+    return (
+      <button
+        type="button"
+        className={[
+          'odv-btn',
+          'icon',
+          'odv-pane-image-button',
+          pane === 'compare' ? 'is-compare' : 'is-primary',
+          open ? 'is-open' : '',
+          adjusted ? 'is-adjusted' : '',
+        ].filter(Boolean).join(' ')}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={label}
+        data-odv-image-button={pane}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleImagePanel(pane, event.currentTarget);
+        }}
+      >
+        <span className="material-icons" aria-hidden="true">exposure</span>
+      </button>
+    );
+  };
+
+  // With the compare pane gone, a panel that adjusted it adjusts the page that is left.
+  const imagePanelPane = imagePanel ? (isComparing && comparePageNumber !== null ? imagePanel.pane : 'primary') : null;
+
   const renderPaneSelector = (pane) => {
     const isComparePane = pane === 'compare';
     const isActivePane = normalizedActivePane === pane;
@@ -1110,6 +1196,7 @@ const DocumentViewerRender = ({
               transform={primaryTransform}
               imageProperties={primaryImageProperties}
               imageHandlers={compareImageHandlers}
+              imageGroup={false}
               leaving={fineTunePanels.leaving}
               onAction={onCompareTransformAction}
             />
@@ -1133,15 +1220,18 @@ const DocumentViewerRender = ({
             onPointerCancelCapture={(event) => finishPanePan(event, 'primary')}
             onLostPointerCapture={(event) => finishPanePan(event, 'primary')}
           >
-            {isComparing && (
+            {isComparing ? (
               <CompareZoomOverlay
                 pane="primary"
                 marker={renderPaneSelector('primary')}
+                extra={renderImageButton('primary')}
                 value={postZoomLeft}
                 onInc={() => bumpPostZoomLeft?.(1)}
                 onDec={() => bumpPostZoomLeft?.(-1)}
               />
-            )}
+            ) : (isFineTuneEnabled() && compareImageHandlers ? (
+              <div className="pane-image-zone">{renderImageButton('primary')}</div>
+            ) : null)}
             {renderEdgeScrollIndicator('primary')}
 
             <DocumentRender
@@ -1173,6 +1263,7 @@ const DocumentViewerRender = ({
                 transform={compareTransform}
                 imageProperties={compareImageProperties}
                 imageHandlers={compareImageHandlers}
+                imageGroup={false}
                 leaving={fineTunePanels.leaving}
                 onAction={onCompareTransformAction}
               />
@@ -1199,6 +1290,7 @@ const DocumentViewerRender = ({
               <CompareZoomOverlay
                 pane="compare"
                 marker={renderPaneSelector('compare')}
+                extra={renderImageButton('compare')}
                 value={postZoomRight}
                 onInc={() => bumpPostZoomRight?.(1)}
                 onDec={() => bumpPostZoomRight?.(-1)}
@@ -1224,6 +1316,17 @@ const DocumentViewerRender = ({
           </div>
         )}
       </div>
+
+      {imagePanelPane && compareImageHandlers ? (
+        <ImageAdjustPanel
+          pane={imagePanelPane}
+          showPaneName={isComparing && comparePageNumber !== null}
+          imageProperties={imagePanelPane === 'compare' ? compareImageProperties : primaryImageProperties}
+          imageHandlers={compareImageHandlers}
+          anchor={imagePanel?.anchor}
+          onClose={closeImagePanel}
+        />
+      ) : null}
 
       {contextMenuState ? (
         <div

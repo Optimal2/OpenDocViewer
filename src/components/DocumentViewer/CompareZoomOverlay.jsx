@@ -12,6 +12,8 @@
  *       ×N
  *   [ zoom_out ]
  *
+ * `extra` adds one more control at the end of the expanded column (the pane's image button).
+ *
  * It collapses shortly after the pointer has left and focus has moved out, and at once on Escape.
  * - Only the zone's own box takes pointer events; the collapsed controls are hidden (not focusable,
  *   not in the accessibility tree), so scrolling and clicking the page around it stay natural.
@@ -27,6 +29,7 @@
  * @param {number} [props.max]  Upper clamp for disabling "+"; defaults to the transform's maxScale (8).
  * @param {('primary'|'compare')} [props.pane='primary']  Pane tone: blue (primary) or orange (compare).
  * @param {React.ReactNode} [props.marker=null]  The pane marker ring (first focusable element).
+ * @param {React.ReactNode} [props.extra=null]  One more control under the zoom controls.
  * @returns {JSX.Element}
  */
 
@@ -63,6 +66,7 @@ const CompareZoomOverlay = ({
   max = COMPARE_TRANSFORM_LIMITS.maxScale,
   pane = 'primary',
   marker = null,
+  extra = null,
 }) => {
   const { t } = useTranslation('common');
   const v = Number.isFinite(value) ? value : 1.0;
@@ -221,6 +225,7 @@ const CompareZoomOverlay = ({
         >
           <span className="material-icons" aria-hidden="true">zoom_out</span>
         </button>
+        {extra}
       </div>
     </div>
   );
@@ -234,6 +239,7 @@ CompareZoomOverlay.propTypes = {
   max: PropTypes.number,
   pane: PropTypes.oneOf(['primary', 'compare']),
   marker: PropTypes.node,
+  extra: PropTypes.node,
 };
 
 export default React.memo(CompareZoomOverlay);

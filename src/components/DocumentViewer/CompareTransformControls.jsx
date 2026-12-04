@@ -13,7 +13,10 @@
  *   [↺ all]
  *
  * The resets are icon buttons named by their tooltip and accessible name, and each is disabled
- * while there is nothing for it to clear. The image group needs `imageHandlers`.
+ * while there is nothing for it to clear. The image group needs `imageHandlers`, and is left out
+ * with `imageGroup={false}`: the ordinary viewer has the image adjustments in a floating panel
+ * of their own (ImageAdjustPanel.jsx), while the overlay and curtain views keep the group. The
+ * reset of everything clears the image either way.
  *
  * The ordinary viewer shows the panel with its toolbar's Fine tuning toggle and nothing else: the
  * panel has no switch of its own there. The overlay and curtain views have no such toggle, so they
@@ -210,6 +213,8 @@ ResetButton.propTypes = {
  *   onResetImage: function(string): void,
  *   onResetPane: function(string): void
  * }=} props.imageHandlers The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp.
+ * @param {boolean=} props.imageGroup Show the image group (default). False where the image
+ *   adjustments have a panel of their own.
  * @param {boolean=} props.collapsible The panel has its own disclosure button (overlay and curtain
  *   views). Without it the controls are always shown and `expanded` is not read.
  * @param {boolean=} props.expanded With `collapsible`: whether the controls are shown.
@@ -219,7 +224,7 @@ ResetButton.propTypes = {
  * @returns {React.ReactElement}
  */
 const CompareTransformControls = ({
-  pane, transform, imageProperties, imageHandlers, collapsible = false, expanded = true, onExpandedChange,
+  pane, transform, imageProperties, imageHandlers, imageGroup = true, collapsible = false, expanded = true, onExpandedChange,
   leaving = false, onAction,
 }) => {
   const { t, i18n } = useTranslation('common');
@@ -461,7 +466,7 @@ const CompareTransformControls = ({
           {/* The last group and the reset of everything wrap together, so that the reset never
               stands on a row of its own. */}
           <span className="compare-transform-tail">
-            {imageHandlers ? (
+            {imageHandlers && imageGroup ? (
               <span className="compare-transform-group" role="group" aria-label={t('compareTransform.imageGroup', { defaultValue: 'Image' })}>
                 <TransformNumberField
                   className="is-image"
@@ -561,11 +566,14 @@ CompareTransformControls.propTypes = {
     onResetImage: PropTypes.func.isRequired,
     onResetPane: PropTypes.func.isRequired,
   }),
+  imageGroup: PropTypes.bool,
   collapsible: PropTypes.bool,
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,
   leaving: PropTypes.bool,
   onAction: PropTypes.func.isRequired,
 };
+
+export { TransformNumberField };
 
 export default React.memo(CompareTransformControls);

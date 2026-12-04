@@ -10067,7 +10067,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 221,
+    "line": 226,
     "description": "",
     "params": [
       {
@@ -10099,6 +10099,12 @@
         "type": "Object",
         "optional": true,
         "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp."
+      },
+      {
+        "name": "props.imageGroup",
+        "type": "boolean",
+        "optional": true,
+        "description": "Show the image group (default). False where the image adjustments have a panel of their own."
       },
       {
         "name": "props.collapsible",
@@ -10146,7 +10152,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 176,
+    "line": 179,
     "description": "Icon-only reset: of one group (quiet, last in its frame) or of everything ( all , marked).",
     "params": [
       {
@@ -10195,7 +10201,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 249,
+    "line": 254,
     "description": "",
     "params": [
       {
@@ -10215,7 +10221,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 48,
+    "line": 51,
     "description": "Rotation shown signed in (-180, 180] so a small counter-clockwise tilt reads as −0,1 and not 359,9.",
     "params": [
       {
@@ -10240,7 +10246,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-    "line": 71,
+    "line": 74,
     "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
     "params": [
       {
@@ -10424,7 +10430,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 40,
+    "line": 43,
     "description": "Delay before the zone collapses after the pointer/focus has left, so it does not flicker.",
     "params": [],
     "returns": [],
@@ -10437,7 +10443,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 58,
+    "line": 61,
     "description": "CompareZoomOverlay Parent owns the factor and clamping; this component only owns the expanded/collapsed state.",
     "params": [],
     "returns": [],
@@ -10450,7 +10456,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 46,
+    "line": 49,
     "description": "",
     "params": [
       {
@@ -10602,7 +10608,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 661,
+    "line": 673,
     "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
     "params": [],
     "returns": [],
@@ -10615,7 +10621,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 218,
+    "line": 224,
     "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
     "params": [
       {
@@ -10844,7 +10850,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 82,
+    "line": 88,
     "description": "How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.",
     "params": [],
     "returns": [],
@@ -10857,7 +10863,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 65,
+    "line": 71,
     "description": "",
     "params": [
       {
@@ -10888,7 +10894,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 139,
+    "line": 145,
     "description": "",
     "params": [
       {
@@ -10919,7 +10925,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 669,
+    "line": 681,
     "description": "",
     "params": [
       {
@@ -10939,7 +10945,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 871,
+    "line": 883,
     "description": "",
     "params": [
       {
@@ -10959,7 +10965,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 899,
+    "line": 911,
     "description": "",
     "params": [
       {
@@ -10996,7 +11002,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 482,
+    "line": 494,
     "description": "",
     "params": [
       {
@@ -11027,7 +11033,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 865,
+    "line": 877,
     "description": "",
     "params": [
       {
@@ -11047,7 +11053,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 337,
+    "line": 349,
     "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.",
     "params": [
       {
@@ -11078,7 +11084,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 159,
+    "line": 165,
     "description": "",
     "params": [
       {
@@ -11103,7 +11109,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 151,
+    "line": 157,
     "description": "",
     "params": [
       {
@@ -11128,7 +11134,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 88,
+    "line": 94,
     "description": "",
     "params": [
       {
@@ -11153,7 +11159,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 101,
+    "line": 107,
     "description": "",
     "params": [
       {
@@ -11178,7 +11184,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 112,
+    "line": 118,
     "description": "",
     "params": [
       {
@@ -11209,7 +11215,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 942,
+    "line": 954,
     "description": "",
     "params": [
       {
@@ -11229,7 +11235,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 170,
+    "line": 176,
     "description": "",
     "params": [
       {
@@ -11254,7 +11260,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1034,
+    "line": 1046,
     "description": "",
     "params": [
       {
@@ -11273,13 +11279,13 @@
     "examples": 0
   },
   {
-    "id": "DocumentViewerRender~renderPaneSelector",
-    "name": "renderPaneSelector",
-    "longname": "DocumentViewerRender~renderPaneSelector",
+    "id": "DocumentViewerRender~renderImageButton",
+    "name": "renderImageButton",
+    "longname": "DocumentViewerRender~renderImageButton",
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1057,
+    "line": 1104,
     "description": "",
     "params": [
       {
@@ -11291,7 +11297,38 @@
     ],
     "returns": [
       {
-        "type": "React.ReactElement",
+        "type": "React.ReactElement|null",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "DocumentViewerRender~toggleImagePanel",
+    "name": "toggleImagePanel",
+    "longname": "DocumentViewerRender~toggleImagePanel",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
+    "line": 1076,
+    "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
+    "params": [
+      {
+        "name": "pane",
+        "type": "ViewerPaneKey",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "opener",
+        "type": "HTMLElement",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "void",
         "description": ""
       }
     ],
@@ -11304,7 +11341,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 49,
+    "line": 55,
     "description": "",
     "params": [],
     "returns": [],
@@ -11317,7 +11354,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 45,
+    "line": 51,
     "description": "",
     "params": [],
     "returns": [],
@@ -12596,6 +12633,144 @@
         "description": ""
       }
     ],
+    "examples": 0
+  },
+  {
+    "id": "clampToWindow",
+    "name": "clampToWindow",
+    "longname": "clampToWindow",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+    "line": 44,
+    "description": "",
+    "params": [
+      {
+        "name": "position",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "panel",
+        "type": "HTMLElement|null",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "Object",
+        "description": "The position moved inside the window."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "ImageAdjustPanel",
+    "name": "ImageAdjustPanel",
+    "longname": "ImageAdjustPanel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+    "line": 73,
+    "description": "",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.pane",
+        "type": "'primary'|'compare'",
+        "optional": false,
+        "description": "The pane whose page the panel adjusts."
+      },
+      {
+        "name": "props.showPaneName",
+        "type": "boolean",
+        "optional": true,
+        "description": "Two pages are shown: the title says which one."
+      },
+      {
+        "name": "props.imageProperties",
+        "type": "Object",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.imageHandlers",
+        "type": "Object",
+        "optional": false,
+        "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp."
+      },
+      {
+        "name": "props.anchor",
+        "type": "Object",
+        "optional": true,
+        "description": "Where the panel opens (viewport px)."
+      },
+      {
+        "name": "props.onClose",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "KEY_STEP",
+    "name": "KEY_STEP",
+    "longname": "KEY_STEP",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+    "line": 36,
+    "description": "Arrow-key step on the handle (CSS px), and the step with Shift.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "ImageAdjustPanel~setImage",
+    "name": "setImage",
+    "longname": "ImageAdjustPanel~setImage",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+    "line": 160,
+    "description": "",
+    "params": [
+      {
+        "name": "handler",
+        "type": "'onBrightnessChange'|'onContrastChange'|'onGrayscaleChange'",
+        "optional": false,
+        "description": "@param {number} value"
+      }
+    ],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "WINDOW_MARGIN",
+    "name": "WINDOW_MARGIN",
+    "longname": "WINDOW_MARGIN",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
+    "line": 34,
+    "description": "Room kept between the panel and the window's edges (CSS px).",
+    "params": [],
+    "returns": [],
     "examples": 0
   },
   {
