@@ -94,6 +94,51 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   printed.slice(1).forEach((sheet) => expect(sheet.height).toBeGreaterThan(sheet.width));
 });
 
+test('the active page: adjusted it has the choice, and unticked its source page is printed', async ({ page }) => {
+  await capturePrintFrames(page);
+  await loadSession(page);
+  const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
+  await expect(image).toBeVisible();
+  const natural = await image.evaluate((node) => ({ width: node.naturalWidth, height: node.naturalHeight }));
+  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
+
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  const choice = dialog.locator('[data-odv-print-page-edits]');
+  const printed = () => page.evaluate(() => window.__odvPrinted);
+
+  // Ticked, as it opens: the page is printed as shown, lying down.
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('active');
+  await expect(choice).toHaveText(/: 1$/);
+  await expect(choice.locator('input[type="checkbox"]')).toBeChecked();
+  await dialog.locator('button[type="submit"]').click();
+  await expect.poll(async () => ((await printed()) || []).length).toBe(1);
+  const shown = (await printed())[0];
+  expect(shown.width).toBeGreaterThan(shown.height);
+
+  // Unticked: the one sheet is the upright source page.
+  await page.evaluate(() => { window.__odvPrinted = null; });
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('active');
+  await choice.locator('input[type="checkbox"]').uncheck();
+  await dialog.locator('button[type="submit"]').click();
+  await expect.poll(async () => ((await printed()) || []).length).toBe(1);
+  expect((await printed())[0]).toEqual({ width: natural.width, height: natural.height });
+  // The page itself is still turned.
+  await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
+
+  // On a page that is not adjusted the active page has no such choice.
+  await page.locator('#thumbnail-2').click();
+  await expect(page.locator('#thumbnail-2')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('active');
+  await expect(choice).toHaveCount(0);
+});
+
 test('with "Adjusted pages" unticked a print of all pages hands out the source pages', async ({ page }) => {
   await capturePrintFrames(page);
   await loadSession(page);

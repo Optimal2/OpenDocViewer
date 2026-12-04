@@ -358,20 +358,26 @@ export default function usePrintPipeline({
    * The pages of a print scope that carry session edits (utils/pageEdits.js), ascending. The
    * dialog shows its "Adjusted pages" choice only when there is one, and lists them. A page is
    * named by the number the thumbnails show: its place in the selection when the selection is
-   * what is printed, its page number otherwise. The active-page scopes have none: they print the
-   * surface on screen, which the user is looking at.
+   * what is printed, its page number otherwise. The one active page counts when it is adjusted:
+   * left out, its source page is printed instead of the surface on screen. Both compared pages
+   * and the composed compare views have none: they are printed as they are shown.
    * @param {PrintSubmitDetail} detail
    * @returns {Array<number>}
    */
   const listAdjustedPages = useCallback((detail) => {
-    if (!pageEdits || pageEdits.size === 0 || !detail || detail.mode === 'active') return [];
+    if (!pageEdits || pageEdits.size === 0 || !detail) return [];
+    if (detail.mode === 'active') {
+      if ((detail.activeScope === 'compare-both' && isComparing) || isComposedCompareDetail(detail)) return [];
+      const active = Math.floor(Number(pageNumberDisplay) || 0);
+      return active > 0 && pageEdits.has(active) ? [active] : [];
+    }
     const bySelection = detail.mode === 'all' && detail.allScope === 'selection';
     const adjusted = new Set();
     resolvePrintPageNumbers(detail).forEach((pageNumber, index) => {
       if (pageEdits.has(pageNumber)) adjusted.add(bySelection ? index + 1 : pageNumber);
     });
     return Array.from(adjusted).sort((a, b) => a - b);
-  }, [pageEdits, resolvePrintPageNumbers]);
+  }, [isComparing, pageEdits, pageNumberDisplay, resolvePrintPageNumbers]);
 
   const pdfPrintSessionKey = useMemo(() => {
     const pages = Array.isArray(allPages) ? allPages : [];
@@ -640,7 +646,11 @@ export default function usePrintPipeline({
           : detail?.mode === 'active'
             ? (detail?.activeScope === 'compare-both' && isComparing
                 ? handlePdfCurrentComparison(documentRenderRef, compareRef, pdfOpts)
-                : handlePdfCurrent(documentRenderRef, pdfOpts))
+                // "Adjusted pages" unticked for the one active page: its source page, through
+                // the page-list path, instead of the surface on screen.
+                : (detail?.includePageEdits === false
+                    ? handlePdfOutput(documentRenderRef, pageNumbers, pdfOpts)
+                    : handlePdfCurrent(documentRenderRef, pdfOpts)))
             : handlePdfOutput(documentRenderRef, pageNumbers, pdfOpts);
         pdfTask
           .then((blob) => {
@@ -715,6 +725,12 @@ export default function usePrintPipeline({
     if (!detail || detail.mode === 'active') {
       if (detail?.activeScope === 'compare-both' && isComparing) {
         handlePrintCurrentComparison(documentRenderRef, compareRef, commonOpts);
+        return;
+      }
+      // "Adjusted pages" unticked for the one active page: its source page is printed, through
+      // the page-list path, instead of the surface on screen.
+      if (detail?.includePageEdits === false && Array.isArray(pageNumbers) && pageNumbers.length === 1) {
+        handlePrintSequence(documentRenderRef, pageNumbers, commonOpts);
         return;
       }
       handlePrint(documentRenderRef, commonOpts);

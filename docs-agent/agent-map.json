@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 228,
-    "sourceLineCount": 77599,
+    "sourceLineCount": 77619,
     "docletCount": 2283,
     "documentedFileCount": 222,
     "lowConfidenceSummaryCount": 2,
@@ -769,7 +769,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintPipeline.js",
             "score": 67,
-            "lines": 843,
+            "lines": 859,
             "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF..."
           },
           {
@@ -781,7 +781,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
             "score": 58,
-            "lines": 730,
+            "lines": 734,
             "summary": "Hook + helpers for PrintRangeDialog."
           },
           {
@@ -1301,7 +1301,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8637,
+      "lineCount": 8657,
       "docletCount": 126,
       "importantFiles": [
         {
@@ -1316,7 +1316,7 @@
         {
           "path": "src/components/DocumentToolbar/usePrintPipeline.js",
           "score": 67,
-          "lines": 843,
+          "lines": 859,
           "incomingLocalImports": 2,
           "doclets": 21,
           "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF...",
@@ -1325,7 +1325,7 @@
         {
           "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
           "score": 58,
-          "lines": 730,
+          "lines": 734,
           "incomingLocalImports": 1,
           "doclets": 16,
           "summary": "Hook + helpers for PrintRangeDialog.",
@@ -18833,7 +18833,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "lines": 843,
+      "lines": 859,
       "extension": ".js",
       "jsdocBlockCount": 29,
       "sourceSummary": "The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF decision, the PDF caches and the PDF progress state.",
@@ -18985,17 +18985,17 @@
         {
           "name": "settingsDetail",
           "kind": "object",
-          "line": 410
+          "line": 416
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 530
+          "line": 536
         },
         {
           "name": "pdfOpts",
           "kind": "object",
-          "line": 607
+          "line": 613
         }
       ],
       "parseError": null,
@@ -19353,7 +19353,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 366,
+          "line": 367,
           "description": "The pages of a print scope that carry session edits (utils/pageEdits.js), ascending.",
           "params": [
             {
@@ -19378,7 +19378,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 561,
+          "line": 567,
           "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
           "params": [
             {
@@ -19409,7 +19409,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 761,
+          "line": 777,
           "description": "Handle the dialog submit event and dispatch the correct print action.",
           "params": [
             {
@@ -19434,7 +19434,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 781,
+          "line": 797,
           "description": "Toolbar entry: the dialog for the viewer's own pages.",
           "params": [],
           "returns": [],
@@ -19447,7 +19447,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 791,
+          "line": 807,
           "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
           "params": [
             {
@@ -19581,7 +19581,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "lines": 730,
+      "lines": 734,
       "extension": ".js",
       "jsdocBlockCount": 23,
       "sourceSummary": "Hook + helpers for PrintRangeDialog.",
@@ -19690,7 +19690,7 @@
         {
           "name": "common",
           "kind": "object",
-          "line": 484
+          "line": 488
         }
       ],
       "parseError": null,
@@ -19990,7 +19990,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 462,
+          "line": 466,
           "description": "Compose and validate the print payload for the current dialog state.",
           "params": [
             {
@@ -20015,7 +20015,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 543,
+          "line": 547,
           "description": "",
           "params": [
             {
@@ -20040,7 +20040,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 556,
+          "line": 560,
           "description": "",
           "params": [],
           "returns": [
@@ -20058,7 +20058,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 559,
+          "line": 563,
           "description": "",
           "params": [],
           "returns": [
@@ -20076,7 +20076,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 564,
+          "line": 568,
           "description": "",
           "params": [],
           "returns": [
@@ -20094,7 +20094,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-          "line": 575,
+          "line": 579,
           "description": "Restore the dialog state from the latest successfully prepared print.",
           "params": [
             {
@@ -103451,7 +103451,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 561,
+      "line": 567,
       "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
       "params": [
         {
@@ -103482,7 +103482,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 761,
+      "line": 777,
       "description": "Handle the dialog submit event and dispatch the correct print action.",
       "params": [
         {
@@ -103557,7 +103557,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 366,
+      "line": 367,
       "description": "The pages of a print scope that carry session edits (utils/pageEdits.js), ascending.",
       "params": [
         {
@@ -103669,7 +103669,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 791,
+      "line": 807,
       "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
       "params": [
         {
@@ -103694,7 +103694,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 781,
+      "line": 797,
       "description": "Toolbar entry: the dialog for the viewer's own pages.",
       "params": [],
       "returns": [],
@@ -103907,7 +103907,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 462,
+      "line": 466,
       "description": "Compose and validate the print payload for the current dialog state.",
       "params": [
         {
@@ -104032,7 +104032,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 575,
+      "line": 579,
       "description": "Restore the dialog state from the latest successfully prepared print.",
       "params": [
         {
@@ -104057,7 +104057,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 564,
+      "line": 568,
       "description": "",
       "params": [],
       "returns": [
@@ -104075,7 +104075,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 556,
+      "line": 560,
       "description": "",
       "params": [],
       "returns": [
@@ -104093,7 +104093,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 559,
+      "line": 563,
       "description": "",
       "params": [],
       "returns": [
@@ -104111,7 +104111,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintRangeDialog.js",
-      "line": 543,
+      "line": 547,
       "description": "",
       "params": [
         {

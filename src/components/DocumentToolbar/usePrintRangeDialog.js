@@ -434,9 +434,13 @@ export function usePrintRangeController({
   // The pages the dialog is set to print, without validating or reporting anything: only to
   // list the adjusted ones among them. Empty while the range or the custom pages are not valid.
   const adjustedPages = useMemo(() => {
-    if (typeof listAdjustedPages !== 'function' || composedView || restrictToActivePage || printMode === 'active') return NO_ADJUSTED_PAGES;
+    if (typeof listAdjustedPages !== 'function' || composedView) return NO_ADJUSTED_PAGES;
     let scope = null;
-    if (printMode === 'all' || sequenceLockedToSelection) {
+    if (restrictToActivePage) {
+      scope = { mode: 'active', activeScope: 'primary' };
+    } else if (printMode === 'active') {
+      scope = { mode: 'active', activeScope: isComparing ? activeScope : 'primary' };
+    } else if (printMode === 'all' || sequenceLockedToSelection) {
       scope = { mode: 'all', allScope: canPrintSelectionScope ? allScope : 'session' };
     } else if (printMode === 'range') {
       const from = Math.floor(Number(fromValue));
@@ -450,7 +454,7 @@ export function usePrintRangeController({
     }
     const listed = scope ? listAdjustedPages(scope) : null;
     return Array.isArray(listed) && listed.length > 0 ? listed : NO_ADJUSTED_PAGES;
-  }, [allScope, canPrintSelectionScope, composedView, listAdjustedPages, customText, fromValue, makeDescendingSequence, printMode, restrictToActivePage, sequenceLockedToSelection, toValue, totalPages]);
+  }, [activeScope, allScope, canPrintSelectionScope, composedView, isComparing, listAdjustedPages, customText, fromValue, makeDescendingSequence, printMode, restrictToActivePage, sequenceLockedToSelection, toValue, totalPages]);
 
   const adjustedPageCount = adjustedPages.length;
 
