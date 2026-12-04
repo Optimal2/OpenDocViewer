@@ -3,7 +3,8 @@
  * Compare-mode per-pane zoom controls (CompareZoomOverlay) are tucked behind the pane marker ring at
  * the top-left of each pane. At rest only the semi-transparent ring (and a faded tail) shows and the
  * zoom controls are hidden; hover, keyboard focus or a tap expands the zone downwards into a
- * vertical control (zoom in, factor, zoom out), which collapses again when the pointer and focus
+ * vertical control (zoom in, factor, zoom out, and last the pane's image button, which opens the
+ * floating image panel), which collapses again when the pointer and focus
  * have left, or at once on Escape. The zone stays inside even a very narrow pane, clear of the
  * page-turn edge indicator, and does not take clicks outside its own box.
  */
@@ -106,18 +107,21 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
     expect(m.ringOpacity).toBe(1);
     expect(m.controls.map((control) => control.label)).toEqual([
       'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
+      expect.stringMatching(/^Image of the (left|right) page/),
     ]);
     // Stacked top to bottom below the ring, on one vertical axis, each fully opaque.
-    const [zoomIn, factor, zoomOut] = m.controls;
+    const [zoomIn, factor, zoomOut, image] = m.controls;
     expect(zoomIn.y).toBeGreaterThanOrEqual(m.ring.bottom - 1);
     expect(factor.y).toBeGreaterThan(zoomIn.bottom - 1);
     expect(zoomOut.y).toBeGreaterThan(factor.bottom - 1);
+    // The image button comes last, under the zoom controls.
+    expect(image.y).toBeGreaterThan(zoomOut.bottom - 1);
     for (const control of m.controls) {
       expect(control.opacity, control.label).toBe(1);
       expect(Math.abs((control.x + control.width / 2) - (m.ring.x + m.ring.width / 2))).toBeLessThanOrEqual(1);
     }
     // The zone covers its expanded box only: the page beside and below it still takes the clicks.
-    expect(m.overlay.bottom).toBeGreaterThanOrEqual(zoomOut.bottom);
+    expect(m.overlay.bottom).toBeGreaterThanOrEqual(image.bottom);
     expect(m.overlay.y).toBeLessThanOrEqual(m.ring.y + 1.5); // the hovered ring lifts by 1px
     expect(await hitsZone(page, m.overlay.right + 6, zoomIn.y + zoomIn.height / 2)).toBe(false);
     expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.overlay.bottom + 6)).toBe(false);
