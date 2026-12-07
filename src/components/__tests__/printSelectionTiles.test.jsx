@@ -7,6 +7,10 @@
  * keyboard path (a click, which is what Enter and Space produce on a button) without changing
  * the selection, and that a key pressed on it no longer reaches the tile's own key handler.
  * tests/ui/selection-tiles.spec.mjs proves the placement, hover and drag in a real browser.
+ *
+ * The page preview shows a page's session edits as the tiles do (utils/pageEdits.js): the quarter
+ * turn and the image filter on the page, and a marker for an adjusted page whose tooltip says
+ * what is not shown. tests/ui/page-edits-compare-and-preview.spec.mjs measures the turned page.
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
@@ -33,9 +37,10 @@ let mounted = null;
 
 /**
  * @param {Array<number>} [initialSequence] Selected pages as 1-based page numbers.
+ * @param {Object} [props] Further props of the workspace.
  * @returns {Promise<HTMLElement>}
  */
-async function renderWorkspace(initialSequence = [1, 2]) {
+async function renderWorkspace(initialSequence = [1, 2], props = {}) {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -45,6 +50,7 @@ async function renderWorkspace(initialSequence = [1, 2]) {
     initialSequence,
     onSave: () => {},
     onCancel: () => {},
+    ...props,
   })));
   mounted = { container, root };
   return container;
@@ -113,5 +119,38 @@ describe('print selection workspace tiles', () => {
     await act(() => { show.click(); });
     expect(container.querySelector('.print-selection-lightbox')).not.toBeNull();
     expect(pressed(container)).toEqual(before);
+  });
+
+  it('shows a page\'s session edits in the page preview: the turn, the image filter and a marker', async () => {
+    const NEUTRAL = { brightness: 100, contrast: 100, grayscale: 0, invert: false };
+    const pageEdits = new Map([
+      [1, { transform: { scale: 1, dx: 0, dy: 0, rotation: 90 }, image: { ...NEUTRAL, invert: true } }],
+      [2, { transform: { scale: 1.2, dx: 0, dy: 0, rotation: 0 }, image: NEUTRAL }],
+    ]);
+    const container = await renderWorkspace([1], { pageEdits });
+    const leftTiles = Array.from(container.querySelectorAll('.print-selection-panel-left .print-selection-tile'));
+    await act(() => { leftTiles[0].nextElementSibling.click(); });
+    const sheet = () => container.querySelector('.print-selection-lightbox-page');
+    const marker = () => container.querySelector('.print-selection-lightbox-edited');
+    const next = () => Array.from(container.querySelectorAll('.print-selection-lightbox-step')).pop();
+
+    // Page 1: a quarter turn and an inverted image, both exact, so the marker's tooltip is the thumbnail's.
+    expect(sheet().classList.contains('is-turned-90')).toBe(true);
+    expect(sheet().getAttribute('data-odv-page-turn')).toBe('90');
+    expect(sheet().querySelector('img').style.filter).toContain('invert');
+    expect(marker().textContent).toContain('Adjusted page');
+    expect(marker().getAttribute('title')).toMatch(/^Adjusted page\./);
+
+    // Page 2: only zoomed. Nothing of that is shown, and the marker's tooltip says so.
+    await act(() => { next().click(); });
+    expect(sheet().className).not.toMatch(/is-turned-/);
+    expect(sheet().getAttribute('data-odv-page-turn')).toBe('0');
+    expect(sheet().querySelector('img').style.filter).toBe('');
+    expect(marker().getAttribute('title')).toMatch(/zoom, position and fine angle are not shown here/);
+
+    // Page 3: not adjusted, no marker.
+    await act(() => { next().click(); });
+    expect(sheet().getAttribute('data-odv-page-turn')).toBe('0');
+    expect(marker()).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 20. Line count: 8586. JSDoc symbol count: 172.
+File count: 20. Line count: 8629. JSDoc symbol count: 173.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -181,7 +181,8 @@ Local imports: `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`
 Symbols:
 
 - `module:useCompareTransforms` (module) - File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer\-side access to the free per\-page compare transform kept in the viewer context \(utils/compareTransform.js,...
-- `module:useCompareTransforms~EMPTY_PAGE_TRANSFORMS` (constant) - The page\-transform map of a pane without transformed pages.
+- `module:useCompareTransforms~EMPTY_PAGE_TRANSFORMS` (constant) - The page\-transform map of a session without transformed pages.
+- `module:useCompareTransforms~sameTransform` (function) - No description.
 - `module:useCompareTransforms~sameTransformMap` (function) - No description.
 - `module:useCompareTransforms.useCompareTransforms` (function) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomLeft` (constant) - No description.
@@ -190,7 +191,7 @@ Symbols:
 
 ## src/components/DocumentViewer/hooks/usePaneImageAdjustments.js
 
-File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-pane image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
+File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-page image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
 
 Exports: `DEFAULT_IMAGE_ADJUSTMENTS`, `usePaneImageAdjustments`
 
@@ -198,9 +199,9 @@ Local imports: `src/utils/imageAdjustments.js`
 
 Symbols:
 
-- `module:usePaneImageAdjustments` (module) - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-pane image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
+- `module:usePaneImageAdjustments` (module) - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-page image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
 - `module:usePaneImageAdjustments.DEFAULT_IMAGE_ADJUSTMENTS` (constant) - Neutral per\-page image adjustment state.
-- `module:usePaneImageAdjustments~EMPTY_PAGE_ADJUSTMENTS` (constant) - The stored pages of a pane without any.
+- `module:usePaneImageAdjustments~EMPTY_PAGE_ADJUSTMENTS` (constant) - The stored pages of a session without any.
 - `module:usePaneImageAdjustments~normalizeTarget` (function) - No description.
 - `module:usePaneImageAdjustments~readPercent200` (function) - No description.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments` (function) - No description.

@@ -108,7 +108,7 @@ const DocumentViewer = () => {
     initialPrintSelectionWorkspaceSequence,
     primaryImageProperties,
     compareImageProperties,
-    primaryPageEdits,
+    pageEdits,
     isExpanded,
     thumbnailWidth,
     thumbnailWidthMax,
@@ -465,7 +465,7 @@ const DocumentViewer = () => {
     documentRenderRef,
     compareRef,
     viewerContainerRef,
-    pageEdits: primaryPageEdits,
+    pageEdits,
     pageEditsZoom: zoom,
     isPrintDialogOpen,
     openPrintDialog,
@@ -677,7 +677,7 @@ const DocumentViewer = () => {
           onToolbarStateChange={setPrintSelectionToolbarState}
           onSave={savePrintSelectionWorkspace}
           onCancel={cancelPrintSelectionWorkspace}
-          pageEdits={primaryPageEdits}
+          pageEdits={pageEdits}
         />
       ) : (
         <div
@@ -698,7 +698,7 @@ const DocumentViewer = () => {
                 selectForCompare={selectForCompare}
                 isComparing={isComparing}
                 comparePageNumber={compareThumbnailPageNumber}
-                pageEdits={primaryPageEdits}
+                pageEdits={pageEdits}
                 activePane={activePane}
                 navigationModifierState={navigationModifierState}
                 selectionPanelEnabled={selectionPanelEnabled}
@@ -754,7 +754,7 @@ const DocumentViewer = () => {
             onSetActivePane={setActivePane}
             primaryImageProperties={primaryImageProperties}
             compareImageProperties={compareImageProperties}
-            primaryPageEdits={primaryPageEdits}
+            pageEdits={pageEdits}
             documentRenderRef={documentRenderRef}
             comparePageNumber={renderComparePageNumber}
             primaryVisiblePageNumber={pageNumber}

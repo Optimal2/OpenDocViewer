@@ -6,6 +6,10 @@
  * (utils/compareTransform.js, docs-src/compare-transform.md). The older per-pane ±0.1 "post-zoom"
  * buttons are presets that write the transform's scale, so the existing API stays available.
  *
+ * A transform belongs to its page, not to the pane that shows it: both panes read and write one
+ * bank of pages. While both panes show the same page they show the same transform, and a change
+ * made in one pane is the other pane's too.
+ *
  * @module useCompareTransforms
  */
 
@@ -18,8 +22,19 @@ import {
 } from '../../../utils/compareTransform.js';
 
 const NOOP_DISPATCH = () => {};
-/** The page-transform map of a pane without transformed pages. Never mutated. */
+/** The page-transform map of a session without transformed pages. Never mutated. */
 const EMPTY_PAGE_TRANSFORMS = new Map();
+
+/**
+ * @param {({ scale:number, dx:number, dy:number, rotation:number }|null|undefined)} a
+ * @param {({ scale:number, dx:number, dy:number, rotation:number }|null|undefined)} b
+ * @returns {boolean} Whether both are the same transform by value.
+ */
+function sameTransform(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.scale === b.scale && a.dx === b.dx && a.dy === b.dy && a.rotation === b.rotation;
+}
 
 /**
  * @param {Map<*, Object>} a
@@ -29,23 +44,20 @@ const EMPTY_PAGE_TRANSFORMS = new Map();
 function sameTransformMap(a, b) {
   if (a.size !== b.size) return false;
   for (const [key, transform] of b) {
-    const other = a.get(key);
-    if (!other) return false;
-    if (other === transform) continue;
-    if (other.scale !== transform.scale || other.dx !== transform.dx || other.dy !== transform.dy || other.rotation !== transform.rotation) return false;
+    if (!sameTransform(a.get(key), transform)) return false;
   }
   return true;
 }
 
 /**
- * @param {boolean} isComparing Whether compare mode is active.
+ * @param {boolean} isComparing Whether compare mode is active. Outside it the right pane shows no page.
  * @param {Object=} pages Optional page binding within the viewer session.
  * @param {(number|null)=} pages.primaryKey Original primary page number.
  * @param {(number|null)=} pages.compareKey Original secondary page number.
  * @param {*=} pages.sessionKey Bundle identity; replacing it clears saved page calibrations.
  * @returns {{
  *   primaryTransform: { scale:number, dx:number, dy:number, rotation:number },
- *   primaryPageTransforms: Map<*, { scale:number, dx:number, dy:number, rotation:number }>,
+ *   pageTransforms: Map<*, { scale:number, dx:number, dy:number, rotation:number }>,
  *   compareTransform: { scale:number, dx:number, dy:number, rotation:number },
  *   dispatchCompareTransform: function(Object): void,
  *   postZoomLeft: number,
@@ -55,55 +67,84 @@ function sameTransformMap(a, b) {
  *   resetPostZoom: function(): void
  * }}
  */
-export function useCompareTransforms(isComparing, { primaryKey, compareKey, sessionKey } = {}) {
+export function useCompareTransforms(isComparing, { primaryKey, compareKey: requestedCompareKey, sessionKey } = {}) {
+  // The right pane's slot holds a page only while that pane is shown. Leaving compare mode stores
+  // its page in the bank like any navigation, so a hidden slot never takes a preset meant for
+  // the pages on screen.
+  const compareKey = isComparing ? requestedCompareKey : null;
   const context = useContext(ViewerContext);
   const state = context?.compareTransforms || INITIAL_COMPARE_TRANSFORM_STATE;
   const dispatch = typeof context?.dispatchCompareTransform === 'function'
     ? context.dispatchCompareTransform
     : NOOP_DISPATCH;
 
-  // The context remains the single live transform model. Cache each pane's pages on navigation,
-  // restoring before paint; a page never inherits the previous page's calibration. Separate banks
-  // keep the two editing targets independent even when they display the same original page.
+  // The context remains the single live transform model: its two slots hold the transforms of
+  // the two pages on screen. Every other page of the session waits in one bank, by original
+  // page number. A navigation stores the pages just left and restores the new ones before
+  // paint; a page never inherits another page's calibration.
   const binding = useRef({ sessionKey, primaryKey, compareKey });
-  const pages = useRef({ primary: new Map(), compare: new Map() });
+  const bank = useRef(new Map());
+  // The live transforms as of the last layout effect, to tell which pane a change came from.
+  const lastLive = useRef({ primary: selectCompareTransform(state, 'primary'), compare: selectCompareTransform(state, 'compare') });
   const sameSession = binding.current.sessionKey === sessionKey;
-  const resolve = (pane, key) => sameSession && binding.current[`${pane}Key`] === key
-    ? selectCompareTransform(state, pane)
-    : (sameSession && pages.current[pane].get(key)) || INITIAL_COMPARE_TRANSFORM_STATE[pane];
+  const other = (pane) => (pane === 'primary' ? 'compare' : 'primary');
+  const resolve = (pane, key) => {
+    if (!sameSession) return INITIAL_COMPARE_TRANSFORM_STATE[pane];
+    if (binding.current[`${pane}Key`] === key) return selectCompareTransform(state, pane);
+    // The page is on screen in the other pane: its live transform is newer than the bank's.
+    if (key != null && binding.current[`${other(pane)}Key`] === key) return selectCompareTransform(state, other(pane));
+    return (key != null && bank.current.get(key)) || INITIAL_COMPARE_TRANSFORM_STATE[pane];
+  };
   const primaryTransform = resolve('primary', primaryKey);
   const compareTransform = resolve('compare', compareKey);
 
-  // Every page of the primary pane that is off the identity transform, the shown page included,
-  // for the surfaces away from the large view (thumbnails, multi-page print: utils/pageEdits.js).
-  // During the render right after a navigation the page just left is not in the bank yet (the
-  // layout effect below stores it), so it is read from the live state here. The map keeps its
-  // identity while its content is the same, so it is safe as a memo dependency.
-  const primaryPagesRef = useRef(EMPTY_PAGE_TRANSFORMS);
+  // Every page of the session that is off the identity transform, the shown pages included, for
+  // the surfaces away from the large view (thumbnails, multi-page print: utils/pageEdits.js).
+  // During the render right after a navigation the pages just left are not in the bank yet (the
+  // layout effect below stores them), so they are read from the live state here. The map keeps
+  // its identity while its content is the same, so it is safe as a memo dependency.
+  const pagesRef = useRef(EMPTY_PAGE_TRANSFORMS);
   const collected = new Map();
   if (sameSession) {
-    pages.current.primary.forEach((transform, key) => collected.set(key, transform));
+    bank.current.forEach((transform, key) => collected.set(key, transform));
+    if (binding.current.compareKey != null) collected.set(binding.current.compareKey, selectCompareTransform(state, 'compare'));
     if (binding.current.primaryKey != null) collected.set(binding.current.primaryKey, selectCompareTransform(state, 'primary'));
   }
+  if (compareKey != null) collected.set(compareKey, compareTransform);
   if (primaryKey != null) collected.set(primaryKey, primaryTransform);
   collected.forEach((transform, key) => { if (isIdentityCompareTransform(transform)) collected.delete(key); });
-  const primaryPageTransforms = sameTransformMap(primaryPagesRef.current, collected)
-    ? primaryPagesRef.current
+  const pageTransforms = sameTransformMap(pagesRef.current, collected)
+    ? pagesRef.current
     : (collected.size > 0 ? collected : EMPTY_PAGE_TRANSFORMS);
-  useLayoutEffect(() => { primaryPagesRef.current = primaryPageTransforms; }, [primaryPageTransforms]);
+  useLayoutEffect(() => { pagesRef.current = pageTransforms; }, [pageTransforms]);
 
   useLayoutEffect(() => {
     const previous = binding.current;
-    if (previous.sessionKey === sessionKey && previous.primaryKey === primaryKey && previous.compareKey === compareKey) return;
-    if (previous.sessionKey !== sessionKey) {
-      pages.current = { primary: new Map(), compare: new Map() };
-    } else {
-      for (const pane of ['primary', 'compare']) {
-        const key = previous[`${pane}Key`];
-        if (key != null) pages.current[pane].set(key, selectCompareTransform(state, pane));
+    const livePrimary = selectCompareTransform(state, 'primary');
+    const liveCompare = selectCompareTransform(state, 'compare');
+    if (previous.sessionKey === sessionKey && previous.primaryKey === primaryKey && previous.compareKey === compareKey) {
+      // Both panes show the same page: a change made in one pane is copied to the other. The
+      // pane whose transform changed since the last pass is the source; the left pane otherwise.
+      if (primaryKey != null && primaryKey === compareKey && !sameTransform(livePrimary, liveCompare)) {
+        const source = !sameTransform(liveCompare, lastLive.current.compare) && sameTransform(livePrimary, lastLive.current.primary)
+          ? liveCompare
+          : livePrimary;
+        lastLive.current = { primary: source, compare: source };
+        dispatch({ type: 'restore', state: { primary: source, compare: source } });
+        return;
       }
+      lastLive.current = { primary: livePrimary, compare: liveCompare };
+      return;
+    }
+    if (previous.sessionKey !== sessionKey) {
+      bank.current = new Map();
+    } else {
+      // The left pane is stored last, so it is the one kept should the two ever differ on a page.
+      if (previous.compareKey != null) bank.current.set(previous.compareKey, liveCompare);
+      if (previous.primaryKey != null) bank.current.set(previous.primaryKey, livePrimary);
     }
     binding.current = { sessionKey, primaryKey, compareKey };
+    lastLive.current = { primary: primaryTransform, compare: compareTransform };
     dispatch({ type: 'restore', state: { primary: primaryTransform, compare: compareTransform } });
   }, [compareKey, compareTransform, dispatch, primaryKey, primaryTransform, sessionKey, state]);
 
@@ -122,18 +163,18 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey, sess
     dispatch({ type: 'resetScale' });
   }, [dispatch]);
 
-  // Mode changes deliberately keep calibration. Only page identity, explicit resets and the
-  // fit/actual-size presets change it. isComparing is retained for compatibility with callers.
+  // Mode changes deliberately keep calibration. Only explicit resets and the fit/actual-size
+  // presets change it.
 
   return useMemo(() => ({
     primaryTransform,
     compareTransform,
-    primaryPageTransforms,
+    pageTransforms,
     dispatchCompareTransform: dispatch,
     postZoomLeft: primaryTransform.scale,
     postZoomRight: compareTransform.scale,
     bumpPostZoomLeft,
     bumpPostZoomRight,
     resetPostZoom,
-  }), [bumpPostZoomLeft, bumpPostZoomRight, compareTransform, dispatch, primaryPageTransforms, primaryTransform, resetPostZoom]);
+  }), [bumpPostZoomLeft, bumpPostZoomRight, compareTransform, dispatch, pageTransforms, primaryTransform, resetPostZoom]);
 }

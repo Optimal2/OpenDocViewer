@@ -250,7 +250,7 @@ const DocumentViewerRender = ({
   bumpPostZoomLeft,
   bumpPostZoomRight,
   primaryTransform = IDENTITY_COMPARE_TRANSFORM,
-  primaryPageEdits = null,
+  pageEdits = null,
   compareTransform = IDENTITY_COMPARE_TRANSFORM,
   onCompareTransformAction,
   compareImageHandlers,
@@ -1253,7 +1253,7 @@ const DocumentViewerRender = ({
               zoom={zoom}
               surfaceTransform={primarySurfaceTransform}
               pageTransform={primaryTransform}
-              pageEdits={primaryPageEdits}
+              pageEdits={pageEdits}
               onRender={handlePrimaryRendered}
               setZoom={setZoom}
               imageProperties={primaryImageProperties}
@@ -1443,7 +1443,7 @@ DocumentViewerRender.propTypes = {
   activePane: PropTypes.oneOf(['primary', 'compare']),
   effectivePane: PropTypes.oneOf(['primary', 'compare']),
   onSetActivePane: PropTypes.func,
-  primaryPageEdits: PropTypes.instanceOf(Map),
+  pageEdits: PropTypes.instanceOf(Map),
   primaryImageProperties: PropTypes.shape({
     rotation: PropTypes.number.isRequired,
     brightness: PropTypes.number.isRequired,

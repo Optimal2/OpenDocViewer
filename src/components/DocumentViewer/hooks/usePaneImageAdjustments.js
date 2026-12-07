@@ -2,9 +2,13 @@
 /**
  * File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js
  *
- * Per-pane image adjustments (brightness, contrast, grayscale, invert) and the resets that combine
+ * Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine
  * them with the per-page compare transform (utils/compareTransform.js). Rotation is not stored
  * here: it lives in the transform, and useDocumentViewer derives the canvas quarter turn from it.
+ *
+ * An adjustment belongs to its page, not to the pane that shows it: the handlers take a pane as
+ * their target and write the page that pane shows. While both panes show the same page they
+ * show the same adjustment.
  *
  * Resets, per pane:
  * - `clearImageAdjustments(target)`  image only; the transform is kept ("Reset image").
@@ -36,7 +40,7 @@ export const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
   invert: false,
 });
 
-/** The stored pages of a pane without any. Never mutated. */
+/** The stored pages of a session without any. Never mutated. */
 const EMPTY_PAGE_ADJUSTMENTS = new Map();
 
 /**
@@ -65,24 +69,22 @@ function readPercent200(e) {
  * @param {*=} options.sessionKey Bundle identity; replacing it discards saved image adjustments.
  */
 export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform, primaryKey = 'primary', compareKey = 'compare', sessionKey }) {
-  const [stored, setStored] = useState(() => ({ sessionKey, primary: new Map(), compare: new Map() }));
+  const [stored, setStored] = useState(() => ({ sessionKey, pages: new Map() }));
   useLayoutEffect(() => {
     if (stored.sessionKey === sessionKey) return;
-    setStored({ sessionKey, primary: new Map(), compare: new Map() });
+    setStored({ sessionKey, pages: new Map() });
   }, [sessionKey, stored.sessionKey]);
-  const primaryImageAdjustments = stored.sessionKey === sessionKey
-    ? stored.primary.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS : DEFAULT_IMAGE_ADJUSTMENTS;
-  const compareImageAdjustments = stored.sessionKey === sessionKey
-    ? stored.compare.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS : DEFAULT_IMAGE_ADJUSTMENTS;
-  // The primary pane's stored pages, for the surfaces away from the large view (utils/pageEdits.js).
-  const primaryPageImageAdjustments = stored.sessionKey === sessionKey ? stored.primary : EMPTY_PAGE_ADJUSTMENTS;
+  // The session's stored pages, also for the surfaces away from the large view (utils/pageEdits.js).
+  const pageImageAdjustments = stored.sessionKey === sessionKey ? stored.pages : EMPTY_PAGE_ADJUSTMENTS;
+  const primaryImageAdjustments = pageImageAdjustments.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const compareImageAdjustments = pageImageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
   const updatePane = useCallback((pane, update) => {
     const key = pane === 'compare' ? compareKey : primaryKey;
     setStored((previous) => {
-      const current = previous.sessionKey === sessionKey ? previous : { sessionKey, primary: new Map(), compare: new Map() };
-      const bank = new Map(current[pane]);
-      bank.set(key, update(bank.get(key) || DEFAULT_IMAGE_ADJUSTMENTS));
-      return { ...current, [pane]: bank };
+      const current = previous.sessionKey === sessionKey ? previous : { sessionKey, pages: new Map() };
+      const pages = new Map(current.pages);
+      pages.set(key, update(pages.get(key) || DEFAULT_IMAGE_ADJUSTMENTS));
+      return { ...current, pages };
     });
   }, [compareKey, primaryKey, sessionKey]);
 
@@ -172,7 +174,7 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
   return {
     primaryImageAdjustments,
     compareImageAdjustments,
-    primaryPageImageAdjustments,
+    pageImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,

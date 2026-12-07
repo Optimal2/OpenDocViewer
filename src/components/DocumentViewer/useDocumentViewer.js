@@ -863,7 +863,7 @@ export function useDocumentViewer() {
   const {
     primaryTransform,
     compareTransform,
-    primaryPageTransforms,
+    pageTransforms,
     dispatchCompareTransform,
     postZoomLeft,
     postZoomRight,
@@ -881,7 +881,7 @@ export function useDocumentViewer() {
   const {
     primaryImageAdjustments,
     compareImageAdjustments,
-    primaryPageImageAdjustments,
+    pageImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,
@@ -912,11 +912,11 @@ export function useDocumentViewer() {
     onRestoreImageAdjustments: restoreImageAdjustments,
   });
 
-  // The primary pane's edited pages by original page number: what the thumbnails show and what a
-  // multi-page print carries. The compare pane keeps its own edits and is not part of it.
-  const primaryPageEdits = useMemo(
-    () => buildPageEdits(primaryPageTransforms, primaryPageImageAdjustments),
-    [primaryPageImageAdjustments, primaryPageTransforms]
+  // The session's edited pages by original page number, whichever pane they were edited in: what
+  // the thumbnails show and what a multi-page print carries.
+  const pageEdits = useMemo(
+    () => buildPageEdits(pageTransforms, pageImageAdjustments),
+    [pageImageAdjustments, pageTransforms]
   );
 
   const primaryQuarterTurn = splitTransformRotation(primaryTransform.rotation).quarterTurn;
@@ -1730,7 +1730,7 @@ export function useDocumentViewer() {
     customPrintSelectionSequence: normalizedCustomPrintSelectionSequence,
     initialPrintSelectionWorkspaceSequence,
     primaryImageProperties,
-    primaryPageEdits,
+    pageEdits,
     compareImageProperties,
     isExpanded,
     thumbnailWidth,

@@ -64,11 +64,18 @@ The state is plain JSON. A later view reads and writes it through the context:
   actual-size modes dispatch `resetScale`, as the old pane zoom reset did.
 - The 90° toolbar buttons, the panel's 90° quick buttons and Ctrl+Arrow shortcuts dispatch
   `rotate` (±90). A fine residual is kept.
-- Navigation saves calibration and image adjustments by original page number within each pane.
-  An unvisited page starts neutral; returning restores its values. The pane banks are independent,
-  including when both show the same page. Filtering uses original numbers, so it cannot reassign
-  edits to another page. A new bundle clears the banks. Nothing is stored on the server or disk.
-  Mode changes preserve alignment; they no longer dispatch `resetAlignment`.
+- Calibration and image adjustments belong to the page, by original page number, whichever
+  pane shows it. Navigation saves the page that is left and restores the one that is shown. An
+  unvisited page starts neutral; returning restores its values, in either pane. A page edited
+  in one pane therefore has its edits when the other pane shows it, and compare mode opens with
+  each page as it was left. While both panes show the same page, which is how compare mode
+  opens, they show one edit: a change made in one pane is the other pane's too
+  (`hooks/useCompareTransforms.js` copies the changed transform to the other slot; the image
+  adjustments are stored by page and need no copy). Filtering uses original numbers, so it
+  cannot reassign edits to another page. A new bundle clears the bank. Nothing is stored on
+  the server or disk. Mode changes preserve alignment; they no longer dispatch
+  `resetAlignment`. Outside compare mode the right pane's slot holds no page: leaving compare
+  mode stores its page like a navigation.
 
 ## How the renderer applies it
 
@@ -89,9 +96,9 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 ## One adjustment model per page
 
-Each compared page has exactly one adjustment state and one panel for it. The state is the page's
-transform above plus its image adjustment, held per pane by `hooks/usePaneImageAdjustments.js`
-and implemented in `src/utils/imageAdjustments.js`:
+Each page has exactly one adjustment state, and each pane one panel for the page it shows. The
+state is the page's transform above plus its image adjustment, held per page by
+`hooks/usePaneImageAdjustments.js` and implemented in `src/utils/imageAdjustments.js`:
 
 ```js
 imageProperties = {
@@ -240,7 +247,7 @@ pane (and Shift), as before.
   drawn. Panel visibility does not affect output. Overlay/curtain composition continues to read
   raw `getActiveCanvas()` and applies transforms once in the shared stage frame.
 - Multi-page printing (all pages, a range, a sequence, the selection; HTML and PDF) carries the
-  primary pane's edits of every page in the job, also for pages that are not on screen. The
+  edits of every page in the job, also for pages that are not on screen. The
   renderer hands its page-edit map to `getPrintablePageUrls` (`ViewerProvider.jsx`), which swaps an
   edited page's source image for a raster made by `renderEditedPageBlob`
   (`utils/pageEditRaster.js`). That raster uses the same draw as the large view's canvas
@@ -266,16 +273,18 @@ pane (and Shift), as before.
   `handlePdfOutput` with `includePageEdits: false`), which hands out its source page. The choice
   is not shown when both compared pages or a composed compare view are printed, which print what
   is shown, nor when no page of the job is edited; the detail then has no such field.
-- The thumbnails and the tiles of the print selection view show the primary pane's edits: the
-  quarter turn and the image filter are applied to the small image with CSS, and a marker says
-  the page is adjusted (`describePageEdit`). Zoom, position and a fine angle are only marked.
-- The compare pane's edits are its own. They reach the two-page and composed compare prints, not
-  the thumbnails and not a multi-page print, also when both panes show the same page.
+- The thumbnails, the tiles of the print selection view and that view's page preview show the
+  page's edits: the quarter turn and the image filter are applied to the image with CSS, and a
+  marker says the page is adjusted (`describePageEdit`). Zoom, position and a fine angle are
+  only marked. The preview turns the whole page box and bounds the image by the preview area's
+  sides, swapped for a sideways turn, so a turned page is fitted in the window like any other.
+- An edit made in the right pane is the page's edit like one made in the left: it shows in the
+  thumbnails and follows the page into a multi-page print.
 
-`utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the primary pane's
-transformed pages (`primaryPageTransforms`), `usePaneImageAdjustments` its stored image
-adjustments (`primaryPageImageAdjustments`), and `useDocumentViewer` joins them into
-`primaryPageEdits`, a map of the edited pages by original page number. The map is the shared
+`utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the session's
+transformed pages (`pageTransforms`), `usePaneImageAdjustments` its stored image
+adjustments (`pageImageAdjustments`), and `useDocumentViewer` joins them into
+`pageEdits`, a map of the edited pages by original page number. The map is the shared
 empty map while nothing is edited and keeps its identity while its content is unchanged.
 
 ### Input behaviour

@@ -11707,7 +11707,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 111,
+    "line": 152,
     "description": "",
     "params": [
       {
@@ -11727,7 +11727,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 116,
+    "line": 157,
     "description": "",
     "params": [
       {
@@ -11747,8 +11747,8 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 22,
-    "description": "The page-transform map of a pane without transformed pages.",
+    "line": 26,
+    "description": "The page-transform map of a session without transformed pages.",
     "params": [],
     "returns": [],
     "examples": 0
@@ -11760,10 +11760,41 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 121,
+    "line": 162,
     "description": "Scale 1 on both pages (fit and actual-size presets).",
     "params": [],
     "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "module:useCompareTransforms~sameTransform",
+    "name": "sameTransform",
+    "longname": "module:useCompareTransforms~sameTransform",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
+    "line": 33,
+    "description": "",
+    "params": [
+      {
+        "name": "a",
+        "type": "Object|null|undefined",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "b",
+        "type": "Object|null|undefined",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "boolean",
+        "description": "Whether both are the same transform by value."
+      }
+    ],
     "examples": 0
   },
   {
@@ -11773,7 +11804,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 29,
+    "line": 44,
     "description": "",
     "params": [
       {
@@ -11817,14 +11848,14 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-    "line": 58,
+    "line": 70,
     "description": "",
     "params": [
       {
         "name": "isComparing",
         "type": "boolean",
         "optional": false,
-        "description": "Whether compare mode is active."
+        "description": "Whether compare mode is active. Outside it the right pane shows no page."
       },
       {
         "name": "pages",
@@ -11866,7 +11897,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 122,
+    "line": 124,
     "description": "Image only; the transform is kept.",
     "params": [],
     "returns": [],
@@ -11879,7 +11910,7 @@
     "kind": "constant",
     "scope": "static",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 31,
+    "line": 35,
     "description": "Neutral per-page image adjustment state.",
     "params": [],
     "returns": [],
@@ -11892,8 +11923,8 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 40,
-    "description": "The stored pages of a pane without any.",
+    "line": 44,
+    "description": "The stored pages of a session without any.",
     "params": [],
     "returns": [],
     "examples": 0
@@ -11905,7 +11936,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 96,
+    "line": 98,
     "description": "",
     "params": [
       {
@@ -11925,7 +11956,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 101,
+    "line": 103,
     "description": "",
     "params": [
       {
@@ -11945,7 +11976,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 106,
+    "line": 108,
     "description": "",
     "params": [
       {
@@ -11965,7 +11996,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 114,
+    "line": 116,
     "description": "Accepts a checkbox event ( target.checked ), a { target: { value } } event or a plain value.",
     "params": [
       {
@@ -11985,7 +12016,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 46,
+    "line": 50,
     "description": "",
     "params": [
       {
@@ -12010,7 +12041,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 90,
+    "line": 92,
     "description": "",
     "params": [
       {
@@ -12030,7 +12061,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 54,
+    "line": 58,
     "description": "",
     "params": [
       {
@@ -12055,7 +12086,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 145,
+    "line": 147,
     "description": "The main toolbar reset: resetPane in compare mode, its earlier scope otherwise.",
     "params": [],
     "returns": [],
@@ -12068,7 +12099,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 138,
+    "line": 140,
     "description": "Everything for one pane: identity transform (no quarter turn either) and neutral image.",
     "params": [],
     "returns": [],
@@ -12081,7 +12112,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 131,
+    "line": 133,
     "description": "Restore both panes' stored image fields (brightness, contrast, grayscale, invert) from a saved { primary, compare } ; the transform, and with it the quarter turn, is not touched.",
     "params": [
       {
@@ -12102,7 +12133,7 @@
     "scope": null,
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
     "line": 2,
-    "description": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-pane image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
+    "description": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
     "params": [],
     "returns": [],
     "examples": 0
@@ -12114,7 +12145,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-    "line": 67,
+    "line": 71,
     "description": "",
     "params": [
       {
@@ -16101,7 +16132,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/PrintSelectionWorkspace.jsx",
-    "line": 1836,
+    "line": 1839,
     "description": "",
     "params": [],
     "returns": [
@@ -16119,7 +16150,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/PrintSelectionWorkspace.jsx",
-    "line": 1776,
+    "line": 1779,
     "description": "",
     "params": [
       {
@@ -16139,7 +16170,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/PrintSelectionWorkspace.jsx",
-    "line": 1809,
+    "line": 1812,
     "description": "",
     "params": [
       {
@@ -16159,7 +16190,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/PrintSelectionWorkspace.jsx",
-    "line": 1829,
+    "line": 1832,
     "description": "",
     "params": [
       {

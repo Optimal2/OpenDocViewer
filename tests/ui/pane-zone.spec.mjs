@@ -8,7 +8,9 @@
  * - The move control is dragged: the page follows the pointer and the zone stays open for as long
  *   as it is held. With focus it takes the arrow keys, and the viewer's own arrow keys stay out.
  * - Escape folds the zone and hands focus to the ring, and a press on the ring opens it again.
- * - Compare mode: rotation and move act on the page of their own pane.
+ * - Compare mode, with a different page in each pane: rotation and move act on the page of
+ *   their own pane. (Both panes showing the same page show one edit:
+ *   tests/ui/page-edits-compare-and-preview.spec.mjs.)
  * - With fine tuning turned off there is no zone with one page shown.
  *
  * The fine-tuning panel's fields are the witnesses of what the zone wrote.
@@ -143,6 +145,10 @@ test('compare mode: rotation and move act on the page of their own pane', async 
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await page.locator('.toolbar .fine-tune-toggle').click();
   await expect(bar(page, 'compare')).toBeVisible();
+  // Compare mode opens with the same page in both panes; the right pane, which is the active
+  // one, gets page 2.
+  await page.locator('#thumbnail-2').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane [data-page-number="2"]')).toBeVisible();
 
   // Each pane's zone opens from its marker ring; neither has a ring of its own.
   await expect(page.locator('.compare-zoom-zone')).toHaveCount(2);

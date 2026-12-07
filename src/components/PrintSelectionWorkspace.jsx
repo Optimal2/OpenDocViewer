@@ -934,6 +934,9 @@ const PrintSelectionWorkspace = ({
   const lightboxItem = lightboxIndex == null ? null : itemByIndex.get(lightboxIndex) || null;
   const lightboxImageUrl = getRenderableWorkspaceImageUrl(lightboxItem);
   const lightboxItemIncluded = lightboxIndex != null && draftSet.has(lightboxIndex);
+  // The page's session edits (utils/pageEdits.js), shown as the tiles show them: the quarter turn
+  // and the image filter on the image, the rest of the transform only said by the marker.
+  const lightboxEdit = describePageEdit(lightboxIndex == null ? null : pageEdits?.get(lightboxIndex + 1));
   const lightboxDocumentEntry = lightboxItem ? getDocumentEntry(bundle, lightboxItem.documentId, lightboxItem.documentNumber) : null;
   const lightboxInfoText = lightboxItem
     ? applyTemplate(
@@ -2405,6 +2408,17 @@ const PrintSelectionWorkspace = ({
               defaultValue: `Page ${lightboxItem.pageNumber} of ${totalPages}. Document ${lightboxItem.documentNumber}, document page ${getDocumentPageNumber(lightboxItem)}.`,
             })}
           </div>
+          {lightboxEdit.edited ? (
+            <div
+              className="print-selection-lightbox-edited"
+              title={lightboxEdit.fine
+                ? t('printSelectionWorkspace.previewEditedFineTooltip', { defaultValue: 'The page is shown with its turn and image adjustment. Its zoom, position and fine angle are not shown here.' })
+                : t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page. The print dialog asks whether the adjustment follows.' })}
+            >
+              <span className="material-icons" aria-hidden="true">tune</span>
+              <span>{t('printSelectionWorkspace.previewEdited', { defaultValue: 'Adjusted page' })}</span>
+            </div>
+          ) : null}
           <div className="print-selection-lightbox-actions" aria-label={t('printSelectionWorkspace.previewActions', { defaultValue: 'Preview actions' })}>
             {showLightboxAdd ? (
               <button
@@ -2460,8 +2474,15 @@ const PrintSelectionWorkspace = ({
               <span className="material-icons" aria-hidden="true">chevron_left</span>
             </button>
             <div className="print-selection-lightbox-image">
-              <div className={`print-selection-lightbox-page ${lightboxSelectionStatusClass}`}>
-                <img src={lightboxImageUrl} alt={t('viewer.pageAlt', { page: lightboxItem.pageNumber, defaultValue: `Page ${lightboxItem.pageNumber}` })} />
+              <div
+                className={`print-selection-lightbox-page ${lightboxSelectionStatusClass}${lightboxEdit.quarterTurn !== 0 ? ` is-turned-${lightboxEdit.quarterTurn}` : ''}`}
+                data-odv-page-turn={lightboxEdit.quarterTurn}
+              >
+                <img
+                  src={lightboxImageUrl}
+                  alt={t('viewer.pageAlt', { page: lightboxItem.pageNumber, defaultValue: `Page ${lightboxItem.pageNumber}` })}
+                  style={lightboxEdit.filter ? { filter: lightboxEdit.filter } : undefined}
+                />
               </div>
             </div>
             <button

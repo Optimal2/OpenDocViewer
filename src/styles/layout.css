@@ -636,7 +636,9 @@
   height: calc(var(--print-selection-thumb-size, 92px) * 1.36);
   border: 1px solid var(--border-color);
   border-radius: 4px;
-  background: #fff;
+  /* No paper of its own: a page that does not fill the stage (another shape, a quarter turn)
+     shows as the page it is, without bands of white beside it. */
+  background: transparent;
   overflow: hidden;
 }
 
@@ -1091,20 +1093,24 @@
   cursor: not-allowed;
 }
 
+/* The area the page is fitted in. It is a size container so that the image can be bounded by
+   the area's own width and height, whatever sits between the two, and its one grid cell is the
+   area itself, so a page turned a quarter is centred in it although its box is the other way. */
 .print-selection-lightbox-image {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   place-items: center;
-  overflow: auto;
+  overflow: hidden;
   padding: 0;
+  container-type: size;
 }
 
 .print-selection-lightbox-page {
+  --lightbox-status-direction: 180deg;
   position: relative;
   display: grid;
-  max-width: 100%;
-  max-height: 100%;
   place-items: center;
   overflow: hidden;
   background: #fff;
@@ -1121,18 +1127,85 @@
 }
 
 .print-selection-lightbox-page.is-in-selection::before {
-  background: linear-gradient(180deg, rgba(22, 163, 74, 0.96) 0, rgba(22, 163, 74, 0.58) 28%, rgba(22, 163, 74, 0) 100%);
+  background: linear-gradient(var(--lightbox-status-direction), rgba(22, 163, 74, 0.96) 0, rgba(22, 163, 74, 0.58) 28%, rgba(22, 163, 74, 0) 100%);
 }
 
 .print-selection-lightbox-page.is-out-of-selection::before {
-  background: linear-gradient(180deg, rgba(220, 38, 38, 0.96) 0, rgba(220, 38, 38, 0.58) 28%, rgba(220, 38, 38, 0) 100%);
+  background: linear-gradient(var(--lightbox-status-direction), rgba(220, 38, 38, 0.96) 0, rgba(220, 38, 38, 0.58) 28%, rgba(220, 38, 38, 0) 100%);
 }
 
 .print-selection-lightbox-image img {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 100cqw;
+  max-height: 100cqh;
   object-fit: contain;
+}
+
+/* A page with a quarter turn among its session edits (utils/pageEdits.js). The whole page box
+   is turned, so the image is bounded by the area's sides swapped where the turn is sideways.
+   The status band and the shadow are moved to the edge that is up, or down, once turned. */
+.print-selection-lightbox-page.is-turned-90 { transform: rotate(90deg); }
+.print-selection-lightbox-page.is-turned-180 { transform: rotate(180deg); }
+.print-selection-lightbox-page.is-turned-270 { transform: rotate(270deg); }
+
+.print-selection-lightbox-page.is-turned-90 img,
+.print-selection-lightbox-page.is-turned-270 img {
+  max-width: 100cqh;
+  max-height: 100cqw;
+}
+
+.print-selection-lightbox-page.is-turned-90 {
+  --lightbox-status-direction: 90deg;
+  box-shadow: 12px 0 34px rgba(15, 23, 42, 0.28);
+}
+
+.print-selection-lightbox-page.is-turned-90::before {
+  inset: 0 auto 0 0;
+  width: min(18%, 140px);
+  height: auto;
+}
+
+.print-selection-lightbox-page.is-turned-180 {
+  --lightbox-status-direction: 0deg;
+  box-shadow: 0 -12px 34px rgba(15, 23, 42, 0.28);
+}
+
+.print-selection-lightbox-page.is-turned-180::before {
+  inset: auto 0 0 0;
+}
+
+.print-selection-lightbox-page.is-turned-270 {
+  --lightbox-status-direction: 270deg;
+  box-shadow: -12px 0 34px rgba(15, 23, 42, 0.28);
+}
+
+.print-selection-lightbox-page.is-turned-270::before {
+  inset: 0 0 0 auto;
+  width: min(18%, 140px);
+  height: auto;
+}
+
+/* Says that the shown page is adjusted; under the page information, top left. */
+.print-selection-lightbox-edited {
+  position: absolute;
+  top: 58px;
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: var(--primary-color-active);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.print-selection-lightbox-edited .material-icons {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .print-selection-unsaved-overlay {

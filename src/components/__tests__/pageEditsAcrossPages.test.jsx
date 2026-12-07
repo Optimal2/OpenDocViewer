@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // File: src/components/__tests__/pageEditsAcrossPages.test.jsx
 /**
- * The primary pane's edited pages as the viewer hands them to the thumbnails and the multi-page
+ * The session's edited pages as the viewer hands them to the thumbnails and the multi-page
  * print (utils/pageEdits.js): a page keeps its place in the map after the user has left it, the
- * map never lags a navigation, the compare pane's edits stay out, and a new session empties it.
+ * map never lags a navigation, an edit made in the right pane counts like one made in the left,
+ * and a new session empties it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement, useMemo, useReducer } from 'react';
@@ -29,8 +30,8 @@ function Probe({ comparing, primaryKey, compareKey, sessionKey }) {
     sessionKey,
   });
   const pageEdits = useMemo(
-    () => buildPageEdits(transforms.primaryPageTransforms, images.primaryPageImageAdjustments),
-    [images.primaryPageImageAdjustments, transforms.primaryPageTransforms]
+    () => buildPageEdits(transforms.pageTransforms, images.pageImageAdjustments),
+    [images.pageImageAdjustments, transforms.pageTransforms]
   );
   probe = { ...transforms, ...images, pageEdits };
   renders.push({ primaryKey, pages: Array.from(pageEdits.keys()).sort((a, b) => a - b) });
@@ -42,7 +43,7 @@ function Harness(props) {
   return createElement(ViewerContext.Provider, { value: { compareTransforms, dispatchCompareTransform } }, createElement(Probe, props));
 }
 
-describe('the primary pane\'s page edits across pages', () => {
+describe('the session\'s page edits across pages', () => {
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     root = createRoot(document.createElement('div'));
@@ -104,12 +105,34 @@ describe('the primary pane\'s page edits across pages', () => {
     expect(probe.pageEdits).toBe(before);
   });
 
-  it('leaves the compare pane\'s edits out, also when both panes show the same page', async () => {
-    await render(3, { comparing: true, compareKey: 3 });
+  it('holds the edits made in the right pane, for the page that pane shows', async () => {
+    await render(3, { comparing: true, compareKey: 7 });
     await act(() => { probe.dispatchCompareTransform({ type: 'rotate', target: 'compare', delta: 90 }); });
     await act(() => { probe.handleInvertChange({ target: { type: 'checkbox', checked: true } }, 'compare'); });
+    expect(Array.from(probe.pageEdits.keys())).toEqual([7]);
+    expect(probe.pageEdits.get(7).transform.rotation).toBe(90);
+    expect(probe.pageEdits.get(7).image.invert).toBe(true);
+
+    // The page keeps them when the right pane moves on, and when compare mode is left.
+    renders = [];
+    await render(3, { comparing: true, compareKey: 8 });
+    renders.forEach((entry) => expect(entry.pages).toEqual([7]));
+    expect(probe.compareTransform.rotation).toBe(0);
+    await render(3);
+    expect(Array.from(probe.pageEdits.keys())).toEqual([7]);
+
+    // Shown in the left pane, the page has them there.
+    await render(7);
+    expect(probe.primaryTransform.rotation).toBe(90);
+    expect(probe.primaryImageAdjustments.invert).toBe(true);
+  });
+
+  it('is one edit for a page that both panes show', async () => {
+    await render(3, { comparing: true, compareKey: 3 });
+    await act(() => { probe.dispatchCompareTransform({ type: 'rotate', target: 'compare', delta: 90 }); });
     expect(probe.compareTransform.rotation).toBe(90);
-    expect(probe.pageEdits).toBe(EMPTY_PAGE_EDITS);
+    expect(probe.primaryTransform.rotation).toBe(90);
+    expect(Array.from(probe.pageEdits.keys())).toEqual([3]);
   });
 
   it('is empty again for a new session', async () => {

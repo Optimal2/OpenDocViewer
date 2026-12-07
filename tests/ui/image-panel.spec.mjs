@@ -166,6 +166,10 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await page.locator('.toolbar .compare-button').click();
   const zones = page.locator('.compare-zoom-zone');
   await expect(zones).toHaveCount(2);
+  // Compare mode opens with the same page in both panes, which then share its image. The right
+  // pane, which is the active one, gets page 2, so that each pane has an image of its own.
+  await page.locator('#thumbnail-2').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane [data-page-number="2"]')).toBeVisible();
   // The zone's own ring of the single view is gone; each zone opens from its pane marker ring.
   await expect(page.locator('.odv-pane-tools-head')).toHaveCount(0);
 
