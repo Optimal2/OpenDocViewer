@@ -91,7 +91,8 @@
 
 /**
  * Per-pane post-zoom API that augments the document viewer hook.
- * Consumers display and adjust post-zoom independently for left/right panes.
+ * Consumers display and adjust the post-zoom of the page each pane shows; it is the scale of that
+ * page's transform, so both panes share it while they show the same page.
  * @typedef {Object} PostZoomApi
  * @property {number} postZoomLeft
  * @property {number} postZoomRight

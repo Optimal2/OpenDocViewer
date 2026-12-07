@@ -191,7 +191,7 @@ File count: 1. Line count: 73. JSDoc symbol count: 5.
 
 ## src/types
 
-File count: 1. Line count: 102. JSDoc symbol count: 13.
+File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 - `src/types/jsdoc-types.js` - Centralized JSDoc\-only type and callback definitions.
 

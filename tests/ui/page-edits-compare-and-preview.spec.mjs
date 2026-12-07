@@ -61,7 +61,7 @@ test('pages edited one at a time have their edits side by side, and an edit made
   await page.locator('#thumbnail-1').click();
   await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
   await expect(field(page, ROTATION, 'primary')).toHaveValue('-90.0');
-  const drawn = right.locator('canvas[data-page-number]');
+  const drawn = right.locator('canvas[data-page-number="1"]');
   await expect(drawn).toBeVisible();
   const size = await drawn.evaluate((node) => ({ width: node.width, height: node.height }));
   expect(size.width).toBeGreaterThan(size.height);

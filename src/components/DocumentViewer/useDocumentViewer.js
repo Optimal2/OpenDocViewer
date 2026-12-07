@@ -1533,8 +1533,8 @@ export function useDocumentViewer() {
 
   // --- Compare + editing controls -------------------------------------------------
   /**
-   * Setter for the editing controls visibility. The controls may now stay open while compare mode
-   * is active because each pane keeps its own transient image-adjustment state.
+   * Setter for the editing controls visibility. The controls may stay open while compare mode
+   * is active: they adjust the page of the pane they target, and an adjustment belongs to its page.
    *
    * @param {boolean|Function} next
    */

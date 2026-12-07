@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 230,
-    "sourceLineCount": 77949,
+    "sourceLineCount": 77950,
     "docletCount": 2285,
     "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
@@ -1977,13 +1977,13 @@
     {
       "name": "src/types",
       "fileCount": 1,
-      "lineCount": 102,
+      "lineCount": 103,
       "docletCount": 13,
       "importantFiles": [
         {
           "path": "src/types/jsdoc-types.js",
           "score": 24,
-          "lines": 102,
+          "lines": 103,
           "incomingLocalImports": 0,
           "doclets": 13,
           "summary": "Centralized JSDoc-only type and callback definitions.",
@@ -55350,7 +55350,7 @@
     },
     {
       "path": "src/types/jsdoc-types.js",
-      "lines": 102,
+      "lines": 103,
       "extension": ".js",
       "jsdocBlockCount": 14,
       "sourceSummary": "Centralized JSDoc-only type and callback definitions.",

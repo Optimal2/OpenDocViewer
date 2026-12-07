@@ -1134,8 +1134,11 @@
   background: linear-gradient(var(--lightbox-status-direction), rgba(220, 38, 38, 0.96) 0, rgba(220, 38, 38, 0.58) 28%, rgba(220, 38, 38, 0) 100%);
 }
 
+/* The percentages are what a browser without container query units keeps. */
 .print-selection-lightbox-image img {
   display: block;
+  max-width: 100%;
+  max-height: 100%;
   max-width: 100cqw;
   max-height: 100cqh;
   object-fit: contain;
