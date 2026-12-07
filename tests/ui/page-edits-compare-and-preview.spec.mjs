@@ -25,20 +25,36 @@ const ZOOM = 'Page zoom in percent';
 const ROTATION = 'Rotation in degrees';
 
 /**
+ * Opens the default session and waits for the whole document. The first page shows while the
+ * rest is still arriving, and on a slow runner a test that acts in that time acts on a layout
+ * that is still settling.
+ * @param {import('@playwright/test').Page} page
+ */
+async function openDocument(page) {
+  await loadSession(page, { siteConfig: {} });
+  await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  await expect(page.locator('.toolbar .page-navigation-group')).toHaveAttribute('aria-busy', 'false');
+}
+
+/**
  * Presses a quick adjustment in the pane's zone, which is pointed at first so that it unfolds.
+ * The zone folds again when the pointer is no longer over it, so pointing and pressing are one
+ * step that is tried again: a press that finds the controls hidden gives up after a moment,
+ * with its own report, instead of waiting out the whole test.
  * @param {import('@playwright/test').Page} page
  * @param {('primary'|'compare')} pane
  * @param {import('@playwright/test').Locator} button
  */
 async function pressInZone(page, pane, button) {
-  await zone(page, pane).hover();
-  await button.click();
+  await expect(async () => {
+    await zone(page, pane).hover();
+    await button.click({ timeout: 3000 });
+  }).toPass({ timeout: 30000 });
 }
 
 test('pages edited one at a time have their edits side by side, and an edit made in the right pane is the page\'s', async ({ page }) => {
-  await loadSession(page, { siteConfig: {} });
+  await openDocument(page);
   const single = page.locator('.document-pane-frame.is-single-pane');
-  await expect(single.locator('img[data-page-number]')).toBeVisible();
 
   // Page 1 is turned a quarter to the right, then page 2 a quarter to the left.
   await pressInZone(page, 'primary', control(page, 'rotate-right'));
@@ -82,8 +98,7 @@ test('pages edited one at a time have their edits side by side, and an edit made
 });
 
 test('both panes showing the same page show one edit, and a page edited only in the right pane is marked in its thumbnail', async ({ page }) => {
-  await loadSession(page, { siteConfig: {} });
-  await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  await openDocument(page);
   await page.locator('.toolbar .compare-button').click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await page.locator('.toolbar .fine-tune-toggle').click();
@@ -115,9 +130,8 @@ test('both panes showing the same page show one edit, and a page edited only in 
 });
 
 test('the page preview of the selection view shows a turned page turned and fitted, and says that it is adjusted', async ({ page }) => {
-  await loadSession(page, { siteConfig: {} });
+  await openDocument(page);
   const single = page.locator('.document-pane-frame.is-single-pane');
-  await expect(single.locator('img[data-page-number]')).toBeVisible();
   await pressInZone(page, 'primary', control(page, 'rotate-right'));
   await expect(single.locator('canvas[data-page-number]')).toBeVisible();
 
