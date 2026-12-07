@@ -79,7 +79,9 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: UI tests (Playwright)
-        timeout-minutes: 10
+        # The suite takes 8 to 10 minutes on the runner (2026-12-07), so a limit of 10 cut it
+        # off about every other run with every test passing. A hung run is still stopped.
+        timeout-minutes: 20
         run: npm run test:ui
 
       - name: Manual page proof (Playwright, own config)
