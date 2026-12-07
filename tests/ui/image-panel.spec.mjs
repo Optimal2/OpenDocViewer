@@ -223,6 +223,9 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await expect(panel(page)).toHaveAttribute('data-odv-image-panel', 'primary');
   await expect(button(page, 'primary')).toHaveAttribute('aria-expanded', 'true');
   await expect(value(page, 'brightness')).toHaveValue('100');
+  // The left zone was pointed at a moment ago and folds on a delay. Folded, its button cannot
+  // take focus and the ring stands in; still open, the button itself would take it.
+  await expect(page.locator('.compare-zoom-zone.is-primary')).not.toHaveClass(/is-expanded/);
   await slider(page, 'brightness').focus();
   await page.keyboard.press('Escape');
   await expect(panel(page)).toHaveCount(0);

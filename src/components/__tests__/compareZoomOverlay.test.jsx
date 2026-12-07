@@ -66,6 +66,30 @@ describe('CompareZoomOverlay', () => {
     await cleanup();
   });
 
+  it('folds on its delay after the pointer has left, and a press elsewhere does not start the delay over', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container, cleanup } = await renderZone();
+      const zone = container.querySelector('.compare-zoom-zone');
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      // React makes pointerenter and pointerleave from pointerover and pointerout.
+      await pointer(zone, 'pointerover', { relatedTarget: outside });
+      expect(zone.classList.contains('is-expanded')).toBe(true);
+      await pointer(zone, 'pointerout', { relatedTarget: outside });
+      // Presses elsewhere, closer together than the delay, while the zone is folding.
+      for (let press = 0; press < 3; press += 1) {
+        await act(() => { vi.advanceTimersByTime(100); });
+        await pointer(outside, 'pointerdown', {});
+      }
+      expect(zone.classList.contains('is-expanded')).toBe(false);
+      outside.remove();
+      await cleanup();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens from the pane marker ring it is given, without a ring of its own', async () => {
     const marker = createElement('button', { type: 'button', className: 'odv-pane-selector', 'data-marker': 'yes' });
     const { container, cleanup } = await renderZone({ pane: 'compare', marker });

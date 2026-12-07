@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 230,
-    "sourceLineCount": 77950,
+    "sourceLineCount": 77954,
     "docletCount": 2285,
     "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
@@ -1388,7 +1388,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 20,
-      "lineCount": 8629,
+      "lineCount": 8633,
       "docletCount": 173,
       "importantFiles": [
         {
@@ -22146,7 +22146,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "lines": 436,
+      "lines": 440,
       "extension": ".jsx",
       "jsdocBlockCount": 10,
       "sourceSummary": "The pane's quick adjustments, tucked behind a ring at the top-left of the pane.",
@@ -22201,7 +22201,7 @@
         {
           "name": "CompareZoomOverlay",
           "kind": "default",
-          "line": 435
+          "line": 439
         }
       ],
       "declarations": [
@@ -22223,67 +22223,67 @@
         {
           "name": "handlePointerEnter",
           "kind": "function",
-          "line": 155
+          "line": 159
         },
         {
           "name": "handlePointerLeave",
           "kind": "function",
-          "line": 161
+          "line": 165
         },
         {
           "name": "handleFocus",
           "kind": "function",
-          "line": 167
+          "line": 171
         },
         {
           "name": "handleBlur",
           "kind": "function",
-          "line": 173
+          "line": 177
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 180
+          "line": 184
         },
         {
           "name": "handleHeadClick",
           "kind": "function",
-          "line": 197
+          "line": 201
         },
         {
           "name": "preventSelect",
           "kind": "function",
-          "line": 206
+          "line": 210
         },
         {
           "name": "rotate",
           "kind": "function",
-          "line": 210
+          "line": 214
         },
         {
           "name": "handleMoveKeyDown",
           "kind": "function",
-          "line": 212
+          "line": 216
         },
         {
           "name": "flushMove",
           "kind": "function",
-          "line": 220
+          "line": 224
         },
         {
           "name": "handleMovePointerDown",
           "kind": "function",
-          "line": 233
+          "line": 237
         },
         {
           "name": "handleMovePointerMove",
           "kind": "function",
-          "line": 252
+          "line": 256
         },
         {
           "name": "finishMove",
           "kind": "function",
-          "line": 269
+          "line": 273
         }
       ],
       "parseError": null,

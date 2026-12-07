@@ -145,6 +145,10 @@ const CompareZoomOverlay = ({
     if (!expanded) return undefined;
     const onPointerDown = (event) => {
       if (zoneRef.current?.contains(/** @type {Node} */ (event.target))) return;
+      // Only a zone that still counts the pointer as inside has anything to learn from the
+      // press. One that the pointer has left is already folding: starting its delay over on
+      // every press elsewhere would hold it open for as long as the presses keep coming.
+      if (!pointerInsideRef.current) return;
       pointerInsideRef.current = false;
       sync();
     };
