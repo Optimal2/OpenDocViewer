@@ -224,8 +224,9 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await expect(button(page, 'primary')).toHaveAttribute('aria-expanded', 'true');
   await expect(value(page, 'brightness')).toHaveValue('100');
   // The left zone was pointed at a moment ago and folds on a delay. Folded, its button cannot
-  // take focus and the ring stands in; still open, the button itself would take it.
-  await expect(page.locator('.compare-zoom-zone.is-primary')).not.toHaveClass(/is-expanded/);
+  // take focus and the ring stands in; still open, the button itself would take it. The
+  // controls are hidden a little after the zone has folded, which is what is waited for.
+  await expect(page.locator('.compare-zoom-zone.is-primary .compare-zoom-overlay')).toBeHidden();
   await slider(page, 'brightness').focus();
   await page.keyboard.press('Escape');
   await expect(panel(page)).toHaveCount(0);
