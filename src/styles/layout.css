@@ -2032,11 +2032,14 @@ canvas {
 
 /* Per-pane zone at the top-left of each pane. A ring (.odv-pane-selector: the pane marker ring in
    compare mode, the zone's own ring with one page shown) sits on top; the page's quick adjustments
-   (.compare-zoom-overlay) are tucked behind it, like a card under a card, with only a faded tail
-   showing below the ring. Hover, keyboard focus or a tap expands the zone downwards into a vertical
-   pill: ring, zoom in, factor, zoom out, rotation, move, image (CompareZoomOverlay.jsx).
-   The zone's box is the ring at rest and ring + pill when expanded; the tail and the hidden pill
-   take no pointer events, so the page around it stays clickable. */
+   (.compare-zoom-overlay) are tucked behind it. At rest the zone is a short capsule
+   (.compare-zoom-tail): the ring is its top and its lip, below the ring, holds a chevron that
+   says there is more underneath. It is the top end of the pill the zone unfolds into, with the
+   same width, edge and corners. Hover, keyboard focus or a tap expands the zone downwards into
+   that vertical pill: ring, zoom in, factor, zoom out, rotation, move, image
+   (CompareZoomOverlay.jsx). The zone's box is the ring; the lip hangs below it and takes the
+   pointer, so pointing at the chevron unfolds the zone too. The hidden pill takes no pointer
+   events, so the page around the capsule stays clickable. */
 .compare-zoom-zone {
   --odv-pane-accent: var(--thumbnail-primary-color);
   position: absolute;
@@ -2054,21 +2057,69 @@ canvas {
 
 .compare-zoom-tail {
   position: absolute;
-  top: 18px;
-  left: 50%;
+  top: 0;
+  left: 0;
   z-index: 1;
-  width: 24px;
-  height: 40px; /* 22px below the ring */
-  transform: translateX(-50%);
-  border-radius: 0 0 12px 12px;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--odv-pane-accent) 46%, transparent) 0%,
-    color-mix(in srgb, var(--odv-pane-accent) 22%, transparent) 55%,
-    transparent 100%
-  );
-  pointer-events: none;
-  transition: opacity 140ms ease;
+  box-sizing: border-box;
+  width: 36px;
+  height: 50px; /* the ring and a 14px lip */
+  border: 2px solid color-mix(in srgb, var(--odv-pane-accent) 72%, transparent 28%);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--canvas-background-color) 88%, transparent 12%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+  opacity: 0.72;
+  transition: opacity 140ms ease, box-shadow 0.16s ease;
+}
+
+/* The chevron in the lip: the two lower sides of a small turned square. */
+.compare-zoom-tail::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--odv-pane-accent);
+  border-width: 0 2px 2px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Inside a zone the capsule is the ring's edge, ground and shadow: the ring itself keeps only
+   its mark, so the two never draw one line twice. Outside a zone (compare mode with fine tuning
+   turned off) the ring stands alone and keeps its own. */
+.compare-zoom-zone:is(.is-primary, .is-compare) .odv-pane-selector {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.compare-zoom-zone:is(.is-primary, .is-compare) .odv-pane-tools-head.is-adjusted {
+  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-selector-accent) 30%);
+}
+
+/* The states the ring showed on itself are shown by the capsule, and by the pill once unfolded:
+   stronger for the target pane, a halo for the selected one, dashed for the pane that Shift
+   points at for the moment. */
+.odv-pane-selector.is-active ~ .compare-zoom-tail,
+.odv-pane-selector.is-effective ~ .compare-zoom-tail,
+.odv-pane-tools-head.is-adjusted ~ .compare-zoom-tail {
+  opacity: 0.88;
+}
+
+.odv-pane-selector.is-active ~ .compare-zoom-tail,
+.odv-pane-selector.is-active ~ .compare-zoom-overlay {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--odv-pane-accent) 24%, transparent 76%),
+    0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-tail,
+.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-overlay {
+  border-style: dashed;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--odv-pane-accent) 18%, transparent 82%),
+    0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
 .compare-zoom-zone.is-expanded .compare-zoom-tail {

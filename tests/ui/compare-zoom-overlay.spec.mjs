@@ -1,8 +1,9 @@
 // File: tests/ui/compare-zoom-overlay.spec.mjs
 /**
  * Compare-mode per-pane controls (CompareZoomOverlay) are tucked behind the pane marker ring at
- * the top-left of each pane. At rest only the semi-transparent ring (and a faded tail) shows and the
- * controls are hidden; hover, keyboard focus or a tap expands the zone downwards into a
+ * the top-left of each pane. At rest only a short semi-transparent capsule shows, the ring as its
+ * top and a chevron in its lip below the ring, and the controls are hidden; hover (on the ring or
+ * on the lip), keyboard focus or a tap expands the zone downwards into a
  * vertical control (zoom in, factor, zoom out, rotate left, rotate right, move, and last the
  * pane's image button, which opens the floating image panel; the rotation and move controls are
  * measured in pane-zone.spec.mjs), which collapses again when the pointer and focus
@@ -85,9 +86,18 @@ test('at rest each pane shows only its semi-transparent ring at the top-left; th
     await expect(frame.locator('.compare-zoom-overlay')).toBeHidden();
     await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toHaveCount(0);
     await expect(frame.getByRole('button', { name: 'Decrease pane zoom' })).toHaveCount(0);
-    // The hint: a tail showing below the ring, which takes no clicks.
+    // The hint: a capsule with the ring as its top and a lip below the ring. It is as wide as
+    // the ring and starts where the ring does, so the two are one shape. The lip belongs to the
+    // zone and takes the pointer; just below it the page is free.
     expect(m.tail.bottom).toBeGreaterThan(m.ring.bottom + 10);
-    expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.ring.bottom + 8)).toBe(false);
+    expect(m.tail.bottom).toBeLessThan(m.ring.bottom + 20);
+    expect(Math.abs(m.tail.x - m.ring.x)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.tail.y - m.ring.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.tail.width - m.ring.width)).toBeLessThanOrEqual(0.5);
+    expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.ring.bottom + 8)).toBe(true);
+    expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.tail.bottom + 6)).toBe(false);
+    // Inside the zone the capsule draws the edge; the ring draws none of its own over it.
+    expect(await frame.locator('.odv-pane-selector').evaluate((node) => getComputedStyle(node).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
     colours.push(m.ringColor);
   }
   // The ring keeps its pane colour: blue left, orange right.
@@ -152,6 +162,17 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
   const compareBox = await compareFrame.boundingBox();
   await page.mouse.move(compareBox.x + compareBox.width / 2, compareBox.y + compareBox.height / 2, { steps: 4 });
   await expect(compareFrame.locator('.compare-zoom-zone')).not.toHaveClass(/is-expanded/);
+});
+
+test('pointing at the lip below the ring expands the zone, as pointing at the ring does', async ({ page }) => {
+  await openCompare(page);
+  const frame = page.locator('.document-pane-frame.is-primary-pane');
+  const zone = frame.locator('.compare-zoom-zone');
+  const m = await measureZone(frame);
+  expect(m.expanded).toBe(false);
+  await page.mouse.move(m.ring.x + m.ring.width / 2, m.ring.bottom + 8);
+  await expect(zone).toHaveClass(/is-expanded/);
+  await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeVisible();
 });
 
 test('keyboard: the ring expands the zone, Tab reaches zoom in, factor, zoom out, Escape collapses', async ({ page }) => {
