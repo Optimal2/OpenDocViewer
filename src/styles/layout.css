@@ -2032,14 +2032,16 @@ canvas {
 
 /* Per-pane zone at the top-left of each pane. A ring (.odv-pane-selector: the pane marker ring in
    compare mode, the zone's own ring with one page shown) sits on top; the page's quick adjustments
-   (.compare-zoom-overlay) are tucked behind it. At rest the zone is a short capsule
-   (.compare-zoom-tail): the ring is its top and its lip, below the ring, holds a chevron that
-   says there is more underneath. It is the top end of the pill the zone unfolds into, with the
-   same width, edge and corners. Hover, keyboard focus or a tap expands the zone downwards into
-   that vertical pill: ring, zoom in, factor, zoom out, rotation, move, image
-   (CompareZoomOverlay.jsx). The zone's box is the ring; the lip hangs below it and takes the
-   pointer, so pointing at the chevron unfolds the zone too. The hidden pill takes no pointer
-   events, so the page around the capsule stays clickable. */
+   (.compare-zoom-overlay) are tucked behind it. One frame (.compare-zoom-frame) draws the zone's
+   edge, ground and shadow in both states. At rest it is a short capsule: the ring is its top and
+   its lip, below the ring, holds a chevron that says there is more underneath. Hover, keyboard
+   focus or a tap expands the zone: the same frame grows downwards into a vertical pill and
+   uncovers the controls as its lower edge passes them: ring, zoom in, factor, zoom out, rotation,
+   move, image (CompareZoomOverlay.jsx). Nothing else moves, so there is never a second shape on
+   screen, and a control is where it will stay from the moment it shows.
+   The zone's box is the ring. The body (.compare-zoom-body) is as tall as the unfolded pill at
+   all times and takes no pointer events itself; the frame does, so pointing at the lip unfolds
+   the zone too, and the page around the capsule stays clickable. */
 .compare-zoom-zone {
   --odv-pane-accent: var(--thumbnail-primary-color);
   position: absolute;
@@ -2055,36 +2057,49 @@ canvas {
   --odv-pane-accent: var(--thumbnail-compare-color);
 }
 
-.compare-zoom-tail {
+/* As tall as the controls it holds; the frame measures its unfolded height against it. */
+.compare-zoom-body {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  box-sizing: border-box;
   width: 36px;
+  pointer-events: none;
+}
+
+.compare-zoom-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
   height: 50px; /* the ring and a 14px lip */
   border: 2px solid color-mix(in srgb, var(--odv-pane-accent) 72%, transparent 28%);
   border-radius: 18px;
   background: color-mix(in srgb, var(--canvas-background-color) 88%, transparent 12%);
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
   opacity: 0.72;
-  transition: opacity 140ms ease, box-shadow 0.16s ease;
+  pointer-events: auto;
+  transition: height 160ms ease, opacity 160ms ease, background-color 160ms ease, box-shadow 0.16s ease;
 }
 
-/* The chevron in the lip: the two lower sides of a small turned square. */
-.compare-zoom-tail::after {
+/* The chevron in the lip: the two lower sides of a small turned square. It is placed from the
+   top, so it stays in the lip and fades there while the frame grows past it; folding, it
+   comes back once the controls have gone. */
+.compare-zoom-frame::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 6px;
+  top: 34px;
   width: 6px;
   height: 6px;
   border: solid var(--odv-pane-accent);
   border-width: 0 2px 2px 0;
   transform: translateX(-50%) rotate(45deg);
+  transition: opacity 90ms ease 70ms;
 }
 
-/* Inside a zone the capsule is the ring's edge, ground and shadow: the ring itself keeps only
+/* Inside a zone the frame is the ring's edge, ground and shadow: the ring itself keeps only
    its mark, so the two never draw one line twice. Outside a zone (compare mode with fine tuning
    turned off) the ring stands alone and keeps its own. */
 .compare-zoom-zone:is(.is-primary, .is-compare) .odv-pane-selector {
@@ -2098,68 +2113,70 @@ canvas {
   background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-selector-accent) 30%);
 }
 
-/* The states the ring showed on itself are shown by the capsule, and by the pill once unfolded:
-   stronger for the target pane, a halo for the selected one, dashed for the pane that Shift
-   points at for the moment. */
-.odv-pane-selector.is-active ~ .compare-zoom-tail,
-.odv-pane-selector.is-effective ~ .compare-zoom-tail,
-.odv-pane-tools-head.is-adjusted ~ .compare-zoom-tail {
+/* The states the ring showed on itself are shown by the frame, folded and unfolded: stronger
+   for the target pane, a halo for the selected one, dashed for the pane that Shift points at
+   for the moment. */
+.odv-pane-selector.is-active ~ .compare-zoom-body .compare-zoom-frame,
+.odv-pane-selector.is-effective ~ .compare-zoom-body .compare-zoom-frame,
+.odv-pane-tools-head.is-adjusted ~ .compare-zoom-body .compare-zoom-frame {
   opacity: 0.88;
 }
 
-.odv-pane-selector.is-active ~ .compare-zoom-tail,
-.odv-pane-selector.is-active ~ .compare-zoom-overlay {
+.odv-pane-selector.is-active ~ .compare-zoom-body .compare-zoom-frame {
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--odv-pane-accent) 24%, transparent 76%),
     0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
-.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-tail,
-.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-overlay {
+.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-body .compare-zoom-frame {
   border-style: dashed;
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--odv-pane-accent) 18%, transparent 82%),
     0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
-.compare-zoom-zone.is-expanded .compare-zoom-tail {
-  opacity: 0;
+/* Unfolded: the frame is the whole pill, opaque. After the state rules above, which it outranks
+   by coming last. */
+.compare-zoom-zone.is-expanded .compare-zoom-body .compare-zoom-frame {
+  height: 100%;
+  background: var(--canvas-background-color);
+  opacity: 1;
 }
 
+.compare-zoom-zone.is-expanded .compare-zoom-frame::after {
+  opacity: 0;
+  transition: opacity 60ms ease;
+}
+
+/* The controls stand still. Folded, they are hidden (not focusable, not in the accessibility
+   tree) and cut off along the inside of the capsule's lower edge; unfolding moves that cut down
+   in step with the frame, so each control shows as the frame reaches it and none shows outside
+   the frame's rounded end. They fade in a moment after the chevron has begun to fade out. */
 .compare-zoom-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   width: 36px;
-  padding: 40px 0 3px;
-  border: 2px solid color-mix(in srgb, var(--odv-pane-accent) 72%, transparent 28%);
-  border-radius: 18px;
-  background: var(--canvas-background-color);
+  padding: 42px 2px 5px; /* the frame's 2px edge, the ring, and 3px of air below the last control */
   color: var(--text-color);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
   -webkit-user-select: none;
   user-select: none;
-  /* Collapsed: hidden (not focusable, not in the accessibility tree) and folded up behind the ring. */
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-10px) scaleY(0.6);
-  transform-origin: top center;
-  transition: opacity 140ms ease, transform 160ms ease, visibility 0s linear 160ms;
+  clip-path: inset(0 2px calc(100% - 48px) 2px round 0 0 16px 16px);
+  transition: opacity 100ms ease, clip-path 160ms ease, visibility 0s linear 160ms;
 }
 
 .compare-zoom-zone.is-expanded .compare-zoom-overlay {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transform: none;
-  transition: opacity 140ms ease, transform 160ms ease, visibility 0s;
+  clip-path: inset(0 2px 2px 2px round 0 0 16px 16px);
+  transition: opacity 140ms ease 20ms, clip-path 160ms ease, visibility 0s;
 }
 
 .compare-zoom-overlay .odv-btn {
@@ -2188,10 +2205,11 @@ canvas {
   background: color-mix(in srgb, var(--canvas-background-color) 78%, var(--odv-pane-accent) 22%);
 }
 
+/* Flush with the control: 1px further out it would lie on the frame's edge, outside the cut. */
 .compare-zoom-overlay .odv-btn:focus-visible,
 .compare-zoom-overlay .factor:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--odv-pane-accent) 78%, var(--text-color) 22%);
-  outline-offset: 1px;
+  outline-offset: 0;
 }
 
 .compare-zoom-overlay .odv-btn:disabled {
@@ -2237,7 +2255,8 @@ canvas {
 
 @media (prefers-reduced-motion: reduce) {
   .odv-pane-selector,
-  .compare-zoom-tail,
+  .compare-zoom-frame,
+  .compare-zoom-frame::after,
   .compare-zoom-overlay,
   .compare-zoom-zone.is-expanded .compare-zoom-overlay {
     transition: none;

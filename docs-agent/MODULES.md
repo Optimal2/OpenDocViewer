@@ -68,7 +68,7 @@ File count: 22. Line count: 8657. JSDoc symbol count: 126.
 
 ## src/components/DocumentViewer
 
-File count: 20. Line count: 8633. JSDoc symbol count: 173.
+File count: 20. Line count: 8638. JSDoc symbol count: 173.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/CompareTransformControls.jsx` - Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).

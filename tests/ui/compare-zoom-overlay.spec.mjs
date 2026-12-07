@@ -3,7 +3,8 @@
  * Compare-mode per-pane controls (CompareZoomOverlay) are tucked behind the pane marker ring at
  * the top-left of each pane. At rest only a short semi-transparent capsule shows, the ring as its
  * top and a chevron in its lip below the ring, and the controls are hidden; hover (on the ring or
- * on the lip), keyboard focus or a tap expands the zone downwards into a
+ * on the lip), keyboard focus or a tap expands the zone: the capsule's own frame grows downwards
+ * over controls that stand still, into a
  * vertical control (zoom in, factor, zoom out, rotate left, rotate right, move, and last the
  * pane's image button, which opens the floating image panel; the rotation and move controls are
  * measured in pane-zone.spec.mjs), which collapses again when the pointer and focus
@@ -47,7 +48,7 @@ function measureZone(frame) {
       ring: rect(ring),
       ringOpacity: Number(getComputedStyle(ring).opacity),
       ringColor: getComputedStyle(ring).color,
-      tail: rect(zone.querySelector('.compare-zoom-tail')),
+      shape: rect(zone.querySelector('.compare-zoom-frame')),
       overlay: rect(overlay),
       overlayOpacity: Number(getComputedStyle(overlay).opacity),
       overlayVisibility: getComputedStyle(overlay).visibility,
@@ -89,13 +90,13 @@ test('at rest each pane shows only its semi-transparent ring at the top-left; th
     // The hint: a capsule with the ring as its top and a lip below the ring. It is as wide as
     // the ring and starts where the ring does, so the two are one shape. The lip belongs to the
     // zone and takes the pointer; just below it the page is free.
-    expect(m.tail.bottom).toBeGreaterThan(m.ring.bottom + 10);
-    expect(m.tail.bottom).toBeLessThan(m.ring.bottom + 20);
-    expect(Math.abs(m.tail.x - m.ring.x)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(m.tail.y - m.ring.y)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(m.tail.width - m.ring.width)).toBeLessThanOrEqual(0.5);
+    expect(m.shape.bottom).toBeGreaterThan(m.ring.bottom + 10);
+    expect(m.shape.bottom).toBeLessThan(m.ring.bottom + 20);
+    expect(Math.abs(m.shape.x - m.ring.x)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.shape.y - m.ring.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.shape.width - m.ring.width)).toBeLessThanOrEqual(0.5);
     expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.ring.bottom + 8)).toBe(true);
-    expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.tail.bottom + 6)).toBe(false);
+    expect(await hitsZone(page, m.ring.x + m.ring.width / 2, m.shape.bottom + 6)).toBe(false);
     // Inside the zone the capsule draws the edge; the ring draws none of its own over it.
     expect(await frame.locator('.odv-pane-selector').evaluate((node) => getComputedStyle(node).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
     colours.push(m.ringColor);
@@ -109,13 +110,26 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
   for (const paneClass of PANES) {
     const frame = page.locator(`.document-pane-frame.${paneClass}`);
     const ring = frame.locator('.odv-pane-selector');
+    const folded = await measureZone(frame);
     await ring.hover();
     await expect(frame.locator('.compare-zoom-zone')).toHaveClass(/is-expanded/);
     await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeVisible();
     await expect.poll(async () => (await measureZone(frame)).overlayOpacity).toBe(1);
+    // One shape: the capsule's frame has grown to the whole pill, around the controls.
+    await expect.poll(async () => {
+      const now = await measureZone(frame);
+      return Math.abs(now.shape.height - now.overlay.height);
+    }).toBeLessThanOrEqual(0.5);
 
     const m = await measureZone(frame);
     expect(m.ringOpacity).toBe(1);
+    expect(Math.abs(m.shape.y - folded.shape.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.shape.x - m.overlay.x)).toBeLessThanOrEqual(0.5);
+    expect(m.shape.height).toBeGreaterThan(folded.shape.height + 100);
+    // The controls stood still while it grew: each is where it was while folded and hidden.
+    for (let index = 0; index < m.controls.length; index += 1) {
+      expect(Math.abs(m.controls[index].y - folded.controls[index].y), m.controls[index].label).toBeLessThanOrEqual(0.5);
+    }
     expect(m.controls.map((control) => control.label)).toEqual([
       'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Move the page/),
@@ -270,7 +284,7 @@ test('the zone stays inside very narrow panes (700px viewport, wide thumbnail pa
     await expect(frame.locator('.compare-zoom-zone')).toBeVisible();
     const inside = (m) => {
       expect(m.pane.width).toBeLessThan(120);
-      for (const box of [m.zone, m.ring, m.tail]) {
+      for (const box of [m.zone, m.ring, m.shape]) {
         expect(box.x).toBeGreaterThanOrEqual(m.pane.left - 0.5);
         expect(box.right).toBeLessThanOrEqual(m.pane.right + 0.5);
       }

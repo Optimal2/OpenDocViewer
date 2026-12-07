@@ -2,9 +2,10 @@
 /**
  * File: src/components/DocumentViewer/CompareZoomOverlay.jsx
  *
- * The pane's quick adjustments, tucked behind a ring at the top-left of the pane. At rest only the
- * (semi-transparent) ring shows, with a faded tail below it hinting at the controls. Hovering the
- * zone, keyboard focus inside it, or a tap expands it downwards into a vertical control:
+ * The pane's quick adjustments, tucked behind a ring at the top-left of the pane. At rest the zone
+ * is a short (semi-transparent) capsule: the ring is its top, and a chevron in its lip below the
+ * ring hints at the controls. Hovering the zone, keyboard focus inside it, or a tap makes that
+ * same frame grow downwards into a vertical control, uncovering the controls as it passes them:
  *
  *     ( ring )
  *   [ zoom_in ]
@@ -321,97 +322,101 @@ const CompareZoomOverlay = ({
           <span className="material-icons" aria-hidden="true">tune</span>
         </button>
       )}
-      <span className="compare-zoom-tail" aria-hidden="true" />
-      <div
-        className="compare-zoom-overlay"
-        role="group"
-        aria-label={t('compareZoom.groupLabel', { defaultValue: 'Page adjustments' })}
-        // Also prevent accidental text selection when double-clicking near the label
-        onMouseDown={preventSelect}
-        onDoubleClick={preventSelect}
-      >
-        <button
-          type="button"
-          className="odv-btn icon"
-          onClick={onInc}
+      {/* The body is as tall as the controls; the frame is the one shape drawn around them,
+          a capsule at rest that grows to the body's height (layout.css). */}
+      <div className="compare-zoom-body">
+        <span className="compare-zoom-frame" aria-hidden="true" />
+        <div
+          className="compare-zoom-overlay"
+          role="group"
+          aria-label={t('compareZoom.groupLabel', { defaultValue: 'Page adjustments' })}
+          // Also prevent accidental text selection when double-clicking near the label
           onMouseDown={preventSelect}
           onDoubleClick={preventSelect}
-          draggable={false}
-          title={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
-          aria-label={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
-          disabled={atMax}
         >
-          {/* Use same icon family as main toolbar, just smaller; CSS will size/color */}
-          <span className="material-icons" aria-hidden="true">zoom_in</span>
-        </button>
+          <button
+            type="button"
+            className="odv-btn icon"
+            onClick={onInc}
+            onMouseDown={preventSelect}
+            onDoubleClick={preventSelect}
+            draggable={false}
+            title={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
+            aria-label={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
+            disabled={atMax}
+          >
+            {/* Use same icon family as main toolbar, just smaller; CSS will size/color */}
+            <span className="material-icons" aria-hidden="true">zoom_in</span>
+          </button>
 
-        <output
-          className="factor"
-          tabIndex={0}
-          aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom factor' })} ${display}`}
-          aria-live="polite"
-        >
-          {display}
-        </output>
+          <output
+            className="factor"
+            tabIndex={0}
+            aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom factor' })} ${display}`}
+            aria-live="polite"
+          >
+            {display}
+          </output>
 
-        <button
-          type="button"
-          className="odv-btn icon"
-          onClick={onDec}
-          onMouseDown={preventSelect}
-          onDoubleClick={preventSelect}
-          draggable={false}
-          title={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
-          aria-label={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
-          disabled={atMin}
-        >
-          <span className="material-icons" aria-hidden="true">zoom_out</span>
-        </button>
+          <button
+            type="button"
+            className="odv-btn icon"
+            onClick={onDec}
+            onMouseDown={preventSelect}
+            onDoubleClick={preventSelect}
+            draggable={false}
+            title={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
+            aria-label={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
+            disabled={atMin}
+          >
+            <span className="material-icons" aria-hidden="true">zoom_out</span>
+          </button>
 
-        {canTransform ? (
-          <>
-            <button
-              type="button"
-              className="odv-btn icon is-group-start"
-              data-odv-zone-control="rotate-left"
-              onClick={() => rotate(-90)}
-              draggable={false}
-              title={rotateLeftLabel}
-              aria-label={rotateLeftLabel}
-            >
-              <span className="material-icons" aria-hidden="true">rotate_90_degrees_ccw</span>
-            </button>
-            <button
-              type="button"
-              className="odv-btn icon"
-              data-odv-zone-control="rotate-right"
-              onClick={() => rotate(90)}
-              draggable={false}
-              title={rotateRightLabel}
-              aria-label={rotateRightLabel}
-            >
-              <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
-            </button>
-            <button
-              type="button"
-              className={`odv-btn icon is-group-start compare-zoom-move${moving ? ' is-moving' : ''}`}
-              data-odv-zone-control="move"
-              data-odv-shortcuts="off"
-              draggable={false}
-              title={moveLabel}
-              aria-label={moveLabel}
-              onKeyDown={handleMoveKeyDown}
-              onPointerDown={handleMovePointerDown}
-              onPointerMove={handleMovePointerMove}
-              onPointerUp={finishMove}
-              onPointerCancel={finishMove}
-              onLostPointerCapture={finishMove}
-            >
-              <span className="material-icons" aria-hidden="true">open_with</span>
-            </button>
-          </>
-        ) : null}
-        {extra}
+          {canTransform ? (
+            <>
+              <button
+                type="button"
+                className="odv-btn icon is-group-start"
+                data-odv-zone-control="rotate-left"
+                onClick={() => rotate(-90)}
+                draggable={false}
+                title={rotateLeftLabel}
+                aria-label={rotateLeftLabel}
+              >
+                <span className="material-icons" aria-hidden="true">rotate_90_degrees_ccw</span>
+              </button>
+              <button
+                type="button"
+                className="odv-btn icon"
+                data-odv-zone-control="rotate-right"
+                onClick={() => rotate(90)}
+                draggable={false}
+                title={rotateRightLabel}
+                aria-label={rotateRightLabel}
+              >
+                <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
+              </button>
+              <button
+                type="button"
+                className={`odv-btn icon is-group-start compare-zoom-move${moving ? ' is-moving' : ''}`}
+                data-odv-zone-control="move"
+                data-odv-shortcuts="off"
+                draggable={false}
+                title={moveLabel}
+                aria-label={moveLabel}
+                onKeyDown={handleMoveKeyDown}
+                onPointerDown={handleMovePointerDown}
+                onPointerMove={handleMovePointerMove}
+                onPointerUp={finishMove}
+                onPointerCancel={finishMove}
+                onLostPointerCapture={finishMove}
+              >
+                <span className="material-icons" aria-hidden="true">open_with</span>
+              </button>
+            </>
+          ) : null}
+          {extra}
+        </div>
       </div>
     </div>
   );

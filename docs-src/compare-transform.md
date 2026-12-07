@@ -164,12 +164,14 @@ collapse at once.
 
 Each pane of the ordinary viewer has a zone at its top-left corner
 (`components/DocumentViewer/CompareZoomOverlay.jsx`). At rest it is a short capsule: the ring is
-its top, and its lip below the ring holds a chevron that says there is more underneath. The
-capsule is the top end of the pill the zone unfolds into, with the same width, edge and corners,
-and inside a zone it is the capsule that draws the ring's edge, ground, shadow and state (target
-pane, selected pane, the pane Shift points at). Pointing at the ring or the lip, keyboard focus
-or a tap unfolds a column of quick adjustments for that pane's page, and it folds again when the
-pointer and focus have left, or on Escape:
+its top, and its lip below the ring holds a chevron that says there is more underneath. One
+frame (`.compare-zoom-frame`) draws the zone's edge, ground, shadow and state (target pane,
+selected pane, the pane Shift points at) folded and unfolded; the ring keeps only its mark.
+Pointing at the ring or the lip, keyboard focus or a tap unfolds a column of quick adjustments
+for that pane's page: the frame grows downwards from capsule to pill and uncovers the controls
+as its lower edge passes them. The controls themselves never move, so there is one shape on
+screen throughout and a control can be pressed where it first shows. It folds again, the same
+way backwards, when the pointer and focus have left, or on Escape:
 
 - zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1);
 - rotate left and right by 90° (`rotate`, which keeps the fine residual);
