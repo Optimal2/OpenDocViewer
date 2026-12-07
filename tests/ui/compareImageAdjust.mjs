@@ -51,6 +51,13 @@ export async function imageControls(bar) {
     const zone = page.locator(`.compare-zoom-zone.is-${pane}`);
     if ((await zone.count()) > 0) await zone.hover();
     await page.locator(`[data-odv-image-button="${pane}"]`).click();
+    await expect(panel).toHaveAttribute('data-odv-image-panel', pane);
+    // A panel that was pointed at the other pane shows that pane's numbers until its fields
+    // have followed: a field copies its value to its text in an effect, after the render that
+    // names the pane. Two frames later the effects have run, and a value read is this pane's.
+    await page.evaluate(() => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)));
+    }));
   }
   await expect(panel).toHaveAttribute('data-odv-image-panel', pane);
   return panel;
