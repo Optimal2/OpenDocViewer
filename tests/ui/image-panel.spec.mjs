@@ -27,11 +27,19 @@ const value = (page, row) => panel(page).locator(`[data-odv-image-row="${row}"] 
 
 /**
  * Points at the pane's zone, which shows its controls, and presses the image button among them.
+ * The column of controls unfolds with a short animation, and the panel opens beside the place
+ * the button has when it is pressed: the press waits until the column has settled, so the
+ * panel's place does not depend on how far the animation had come.
  * @param {import('@playwright/test').Page} page
  * @param {('primary'|'compare')} [pane]
  */
 async function pressButton(page, pane = 'primary') {
-  await page.locator(`.compare-zoom-zone.is-${pane}`).hover();
+  const zone = page.locator(`.compare-zoom-zone.is-${pane}`);
+  await zone.hover();
+  await expect.poll(() => zone.locator('.compare-zoom-overlay').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return `${style.opacity} ${style.transform}`;
+  })).toBe('1 none');
   await button(page, pane).click();
 }
 
