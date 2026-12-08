@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 22. Line count: 8657. JSDoc symbol count: 126.
+File count: 22. Line count: 8656. JSDoc symbol count: 126.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 

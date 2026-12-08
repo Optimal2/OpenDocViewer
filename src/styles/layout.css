@@ -167,8 +167,9 @@
   accent-color: var(--primary-color);
 }
 
-/* An icon alone, or an icon and a text, on one centred line. Left to the inline flow the icon
-   rides above the middle of the button and nothing separates it from the text. */
+/* An icon alone, or an icon and a text (the unsaved-changes dialog's Save), on one centred
+   line. Left to the inline flow the icon rides above the middle of the button and nothing
+   separates it from the text. */
 .print-selection-history-action,
 .print-selection-cancel-action,
 .print-selection-commit-action,
@@ -219,6 +220,12 @@
   align-items: center;
   gap: 8px;
   flex: 0 0 auto;
+}
+
+/* In the toolbar the three are icons alone and one size. */
+.print-selection-toolbar-exit-actions > button {
+  min-width: 42px;
+  padding-inline: 0;
 }
 
 .print-selection-reset-draft-action {

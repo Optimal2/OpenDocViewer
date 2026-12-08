@@ -3,13 +3,9 @@
  * The actions at the start of the print selection workspace's toolbar
  * (src/components/DocumentToolbar/DocumentToolbar.jsx): "Leave", "Save" and reset. They come
  * first, before a separator and the workspace's other controls, so the way out of the workspace
- * is where the button that opened it was. Save and
- * Leave hold an icon and a text. They are laid out as a centred row like the undo and redo
- * buttons beside them: left to the inline flow, the icon rode 2 px above the middle of the
- * button, the text sat below it, and nothing separated the two.
- * - The icon and the text of Save and of Leave are centred on the button's middle line.
- * - The text follows the icon after the 6 px the workspace's other icon buttons use.
- * - The icon of the icon-only reset button is centred both ways.
+ * is where the button that opened it was. Like every other button of the toolbar the three are
+ * icons alone: the name is the tooltip and the accessible name.
+ * - Each of the three holds an icon and no text, centred both ways, and they are one size.
  * - Every button has a 1 px frame, enabled or not (their rules named a colour variable no theme
  *   defines: an enabled button had no frame and a disabled one 3 px), and Save keeps its width
  *   when it becomes enabled. Leave, which has no fill, has a frame that shows on the toolbar.
@@ -32,26 +28,21 @@ function measure(button) {
   return button.evaluate((node) => {
     const box = node.getBoundingClientRect();
     const icon = node.querySelector('.material-icons').getBoundingClientRect();
-    const textNode = Array.from(node.childNodes).find((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
-    let text = null;
-    if (textNode) {
-      const range = document.createRange();
-      range.selectNodeContents(textNode);
-      text = range.getBoundingClientRect();
-    }
     const middle = box.top + box.height / 2;
     return {
+      // What the button shows besides its icon.
+      text: Array.from(node.childNodes).filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.textContent.trim()).join(''),
       iconOffMiddle: icon.top + icon.height / 2 - middle,
-      textOffMiddle: text ? text.top + text.height / 2 - middle : null,
-      gap: text ? text.left - icon.right : null,
       iconOffCentre: icon.left + icon.width / 2 - (box.left + box.width / 2),
-      spaceBefore: icon.left - box.left,
-      spaceAfter: box.right - (text || icon).right,
+      width: box.width,
+      height: box.height,
+      name: node.getAttribute('aria-label'),
+      title: node.getAttribute('title'),
     };
   });
 }
 
-test('the workspace toolbar\'s Save and Leave hold their icon and text on one centred line', async ({ page }) => {
+test('the workspace toolbar\'s Leave, Save and reset are icons alone, centred, one size and named', async ({ page }) => {
   // An empty site config keeps a developer's own public/odv.site.config.js out of the test.
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
@@ -78,23 +69,29 @@ test('the workspace toolbar\'s Save and Leave hold their icon and text on one ce
     after: 'print-selection-toolbar-controls',
   });
 
-  for (const name of ['print-selection-save-action', 'print-selection-leave-action']) {
+  const NAMES = {
+    'print-selection-leave-action': 'Leave selection editing.',
+    'print-selection-save-action': 'Save the current page selection without leaving edit mode.',
+    'print-selection-reset-draft-action': 'Discard unsaved changes and return to the latest saved page selection.',
+  };
+  const sizes = [];
+  for (const [name, label] of Object.entries(NAMES)) {
     const button = actions.locator(`.${name}`);
     await expect(button).toBeVisible();
     const placed = await measure(button);
+    expect(placed.text, `${name}: no text beside the icon`).toBe('');
     expect(Math.abs(placed.iconOffMiddle), `${name}: icon on the middle line`).toBeLessThanOrEqual(0.5);
-    // A text's box is as tall as its font's line, which need not be a whole number of pixels:
-    // within 1 px (it was 1.5 px off, and on the other side of the middle from the icon).
-    expect(Math.abs(placed.textOffMiddle), `${name}: text on the middle line`).toBeLessThanOrEqual(1);
-    expect(placed.gap, `${name}: air between icon and text`).toBeCloseTo(6, 0);
-    // The row is centred in the button: the same room before the icon as after the text. (At
-    // the buttons' natural width this follows from their padding; it guards a later min-width.)
-    expect(Math.abs(placed.spaceBefore - placed.spaceAfter), `${name}: centred row`).toBeLessThanOrEqual(1);
+    expect(Math.abs(placed.iconOffCentre), `${name}: icon in the middle`).toBeLessThanOrEqual(0.5);
+    // Without a text the name is all a pointer or a screen reader has to go on.
+    expect(placed.name, `${name}: accessible name`).toBe(label);
+    expect(placed.title, `${name}: tooltip`).toBe(label);
+    sizes.push([placed.width, placed.height]);
   }
-
-  const reset = await measure(actions.locator('.print-selection-reset-draft-action'));
-  expect(Math.abs(reset.iconOffMiddle)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(reset.iconOffCentre)).toBeLessThanOrEqual(0.5);
+  for (const [width, height] of sizes) {
+    expect(width).toBeCloseTo(sizes[0][0], 1);
+    expect(height).toBeCloseTo(sizes[0][1], 1);
+    expect(width).toBeGreaterThanOrEqual(24);
+  }
 });
 
 /**

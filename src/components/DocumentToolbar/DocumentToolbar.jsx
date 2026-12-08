@@ -929,7 +929,8 @@ const DocumentToolbar = ({
     return (
       <div className="toolbar toolbar--selection-workspace" role="toolbar" aria-label={t('toolbar.aria.documentControls')}>
         {/* Leave, save and reset come first, where the button that opened the workspace is in the
-            ordinary toolbar, so the way out is where the way in was. */}
+            ordinary toolbar, so the way out is where the way in was. Like every other button of
+            this toolbar they are icons alone: the name is the tooltip and the accessible name. */}
         <div className="print-selection-toolbar-exit-actions">
           <button
             type="button"
@@ -939,7 +940,6 @@ const DocumentToolbar = ({
             aria-label={t('printSelectionWorkspace.leaveEditingTitle', { defaultValue: 'Leave selection editing.' })}
           >
             <span className="material-icons" aria-hidden="true">exit_to_app</span>
-            {t('printSelectionWorkspace.leaveEditing', { defaultValue: 'Leave' })}
           </button>
           <button
             type="button"
@@ -950,7 +950,6 @@ const DocumentToolbar = ({
             aria-label={t('printSelectionWorkspace.saveChangesTitle', { defaultValue: 'Save the current page selection without leaving edit mode.' })}
           >
             <span className="material-icons" aria-hidden="true">save</span>
-            {t('printSelectionWorkspace.save', { defaultValue: 'Save' })}
           </button>
           <button
             type="button"

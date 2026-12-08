@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 230,
-    "sourceLineCount": 78017,
+    "sourceLineCount": 78016,
     "docletCount": 2285,
     "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
@@ -1308,7 +1308,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8657,
+      "lineCount": 8656,
       "docletCount": 126,
       "importantFiles": [
         {
@@ -1341,7 +1341,7 @@
         {
           "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
           "score": 50,
-          "lines": 1625,
+          "lines": 1624,
           "incomingLocalImports": 1,
           "doclets": 19,
           "summary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
@@ -13635,7 +13635,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "lines": 1625,
+      "lines": 1624,
       "extension": ".jsx",
       "jsdocBlockCount": 27,
       "sourceSummary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
@@ -13864,7 +13864,7 @@
         {
           "name": "DocumentToolbar",
           "kind": "default",
-          "line": 1624
+          "line": 1623
         }
       ],
       "declarations": [
