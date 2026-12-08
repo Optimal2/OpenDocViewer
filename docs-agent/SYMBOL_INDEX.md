@@ -378,10 +378,10 @@
 | <code>module:compareViewKeys.hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:37</code> |  |
 | <code>module:compareViewKeys.isOwnKeyTarget</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:18</code> | Keys typed into fields \(and controls that handle their own arrows\) must not reach the view. |
 | <code>module:compareViewKeys.shouldEscapeCloseView</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:31</code> | Escape closes the view unless a text field has focus \(Escape undoes its typed value there\). |
-| <code>COLLAPSE_DELAY_MS</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:57</code> | Delay before the zone collapses after the pointer/focus has left, so it does not flicker. |
-| <code>CompareZoomOverlay</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:79</code> | CompareZoomOverlay Parent owns the page&#39;s transform and clamping; this component only owns the expanded/collapsed state and the move control&#39;s drag. |
-| <code>isKeyboardFocus</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:66</code> |  |
-| <code>MOVE_SLOP_PX</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:60</code> | A press on the move control becomes a drag after this many pixels. |
+| <code>COLLAPSE_DELAY_MS</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:58</code> | Delay before the zone collapses after the pointer/focus has left, so it does not flicker. |
+| <code>CompareZoomOverlay</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:80</code> | CompareZoomOverlay Parent owns the page&#39;s transform and clamping; this component only owns the expanded/collapsed state and the move control&#39;s drag. |
+| <code>isKeyboardFocus</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:67</code> |  |
+| <code>MOVE_SLOP_PX</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:61</code> | A press on the move control becomes a drag after this many pixels. |
 | <code>&lt;anonymous&gt;~allowNativeContextMenu</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:497</code> |  |
 | <code>&lt;anonymous&gt;~hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:370</code> |  |
 | <code>&lt;anonymous&gt;~isEditableTarget</code> | function | <code>src/components/DocumentViewer/DocumentViewer.jsx:363</code> |  |

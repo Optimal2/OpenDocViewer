@@ -40,7 +40,8 @@
  * @param {('primary'|'compare')} [props.pane='primary']  Pane tone: blue (primary) or orange (compare).
  * @param {React.ReactNode} [props.marker=null]  The pane marker ring (first focusable element).
  *   Without it the zone renders its own ring.
- * @param {boolean} [props.adjusted=false]  The page has an adjustment: the zone's own ring is filled.
+ * @param {boolean} [props.adjusted=false]  The page has an adjustment: the zone's whole shape is
+ *   filled (only with the zone's own ring, that is with one page shown).
  * @param {{ scale:number, dx:number, dy:number, rotation:number }} [props.transform]  The page's transform.
  * @param {function(Object):void} [props.onAction]  compareTransformReducer action dispatcher.
  * @param {React.ReactNode} [props.extra=null]  One more control at the end of the column.

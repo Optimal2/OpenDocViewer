@@ -2265,9 +2265,9 @@ canvas {
   cursor: grabbing;
 }
 
-/* The zone's own ring (one page shown) is filled while the page has any adjustment. */
+/* The zone's own ring (one page shown) while the page has any adjustment: its mark stands out
+   as the target pane's does. The fill that says so is the frame's, above. */
 .odv-pane-tools-head.is-adjusted {
-  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-selector-accent) 30%);
   opacity: 0.88;
 }
 

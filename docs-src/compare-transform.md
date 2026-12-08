@@ -188,8 +188,8 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
 - the image button, see [The image panel](#the-image-panel).
 
 In compare mode the ring is the pane marker ring, which also selects the pane. With one page
-shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it and is filled
-while the page has any adjustment. The zone repeats what the fine-tuning panel holds in coarser
+shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it; while the
+page has any adjustment the zone's whole frame is filled. The zone repeats what the fine-tuning panel holds in coarser
 steps; the panel keeps all of its groups. With `isFineTuneEnabled()` false the zone is only the
 pane marker ring in compare mode, and nothing with one page shown.
 

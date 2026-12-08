@@ -110,9 +110,13 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await expect(zone(page)).not.toHaveClass(/is-expanded/);
   await expect(field(page, DX)).toHaveValue('120.0');
   await expect(head).toHaveClass(/is-adjusted/);
-  // An adjusted page fills the whole shape, the capsule, and not the ring inside it.
-  await expect.poll(async () => (await grounds()).shape).not.toBe(plain.shape);
-  expect((await grounds()).ring).toBe('rgba(0, 0, 0, 0)');
+  // An adjusted page fills the whole shape, the capsule, and not the ring inside it. The
+  // ground is read once the fold has run out: until then it is on its way back from the
+  // unfolded pill's own ground, and differs from the resting one whatever the page's state.
+  await expect.poll(() => zone(page).evaluate((node) => node.querySelector('.compare-zoom-frame').getAnimations().length)).toBe(0);
+  const filled = await grounds();
+  expect(filled.shape).not.toBe(plain.shape);
+  expect(filled.ring).toBe('rgba(0, 0, 0, 0)');
 
   // The arrow keys on the move control, with the page number as the witness that the viewer's
   // own arrow keys stay out.
