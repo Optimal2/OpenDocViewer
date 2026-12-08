@@ -12,6 +12,8 @@
  * - The panel layout pair is one framed group: its two buttons have no corners of their own, so
  *   the group does not show in the seam between them.
  * - The toolbar button that opens the workspace is named "Page selection".
+ * - The four transfer buttons between the two panels have the same 1 px frame, enabled or not; a
+ *   button that cannot be pressed is told apart by its dimmed icon.
  *
  * Layout only: the icon's box is measured, not its glyph, so the test says nothing about the
  * icon font having loaded. Save and reset are disabled when the workspace opens, and are
@@ -176,6 +178,44 @@ test('every button of the workspace toolbar has a 1 px frame, enabled or not, an
   const widthOf = (list, name) => list.find((button) => button.name.includes(name)).width;
   for (const name of ['print-selection-save-action', 'print-selection-reset-draft-action']) {
     expect(widthOf(changed, name), `${name}: same width enabled as disabled`).toBeCloseTo(widthOf(atRest, name), 1);
+  }
+});
+
+test('the four transfer buttons have one 1 px frame, enabled or not, and a disabled one has a dimmed icon', async ({ page }) => {
+  await loadSession(page, { siteConfig: {} });
+  await expect(page.locator('.odv-signature-overview-button')).toBeVisible();
+  await page.getByRole('button', { name: 'Page selection', exact: true }).click();
+  await expect(page.locator('.print-selection-transfer-buttons')).toBeVisible();
+  const read = () => frames(page, '.print-selection-transfer-buttons > button');
+  const colours = () => page.locator('.print-selection-transfer-buttons > button')
+    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).color));
+
+  // Nothing is selected when the workspace opens, so some of the four are disabled and some not.
+  const atRest = await read();
+  expect(atRest).toHaveLength(4);
+  expect(atRest.some((button) => button.disabled)).toBe(true);
+  expect(atRest.some((button) => !button.disabled)).toBe(true);
+  for (const button of atRest) {
+    expect(button.widths, `frame width, disabled: ${button.disabled}`).toEqual(['1px', '1px', '1px', '1px']);
+    expect(button.styles, `frame style, disabled: ${button.disabled}`).toEqual(['solid', 'solid', 'solid', 'solid']);
+    // A frame that shows: the colour of a declaration that was dropped is the text colour at 0 width.
+    expect(button.colour).not.toMatch(/, 0\)$|\/ 0\)$/);
+    expect(button.width).toBeCloseTo(atRest[0].width, 1);
+  }
+  // The icon tells the two apart: every disabled button has one colour, every enabled another.
+  const shades = await colours();
+  const disabledShades = new Set(shades.filter((_, index) => atRest[index].disabled));
+  const enabledShades = new Set(shades.filter((_, index) => !atRest[index].disabled));
+  expect(disabledShades.size).toBe(1);
+  expect(enabledShades.size).toBe(1);
+  expect([...disabledShades][0]).not.toBe([...enabledShades][0]);
+
+  // A selected page enables another button: its frame stays as it was.
+  await page.locator('.print-selection-panel-right .print-selection-tile').first().click();
+  await expect(page.getByRole('button', { name: /remove selected/i })).toBeEnabled();
+  for (const button of await read()) {
+    expect(button.widths).toEqual(['1px', '1px', '1px', '1px']);
+    expect(button.width).toBeCloseTo(atRest[0].width, 1);
   }
 });
 

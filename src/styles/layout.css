@@ -859,12 +859,16 @@
   padding: 10px 0;
 }
 
+/* Every one of the four has the same 1px frame; what tells a button that cannot be pressed
+   from one that can is its dimmed icon and fainter frame. (The frame named --border-color,
+   which no theme defines: the declaration was dropped, so an enabled button had no frame and
+   a disabled one, given a style and a colour below, the 3px a border has by default.) */
 .print-selection-transfer-buttons > button {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--odv-border);
   border-radius: 6px;
   background: var(--button-background, var(--background-color));
   color: var(--text-color);
@@ -879,11 +883,11 @@
   color: var(--text-color);
 }
 
+/* Dimmed, and still 4.5:1 against the button in every theme (styles/__tests__/themeContrast). */
 .print-selection-transfer-buttons > button:disabled {
   opacity: 1;
-  border-style: solid;
   border-color: color-mix(in srgb, var(--odv-border) 55%, transparent 45%);
-  color: var(--text-color);
+  color: color-mix(in srgb, var(--text-color) 66%, transparent 34%);
   cursor: not-allowed;
 }
 
