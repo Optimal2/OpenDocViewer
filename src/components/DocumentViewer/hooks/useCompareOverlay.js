@@ -57,6 +57,9 @@ export function resolveShownCompareViews({ overlayOpen, curtainOpen }, cfg = get
  * @param {boolean} available True in compare mode with two pages shown.
  * @param {Object=} images The panes' image adjustment (hooks/usePaneImageAdjustments.js).
  * @param {{ primary:Object, compare:Object }=} images.imageAdjustments Current stored image fields per pane.
+ * @param {function(): ({ primary:Object, compare:Object }|undefined)=} images.getImageAdjustments The same,
+ *   read when the view opens. For a caller that has them only after this hook has run; it wins over
+ *   `imageAdjustments`.
  * @param {function({ primary:Object, compare:Object }): void=} images.onRestoreImageAdjustments
  * @returns {{
  *   compareOverlayOpen: boolean,
@@ -70,7 +73,7 @@ export function resolveShownCompareViews({ overlayOpen, curtainOpen }, cfg = get
  *   closeCompareCurtain: function(): void
  * }}
  */
-export function useCompareOverlay(available, { imageAdjustments, onRestoreImageAdjustments } = {}) {
+export function useCompareOverlay(available, { imageAdjustments, getImageAdjustments, onRestoreImageAdjustments } = {}) {
   const context = useContext(ViewerContext);
   const transforms = context?.compareTransforms || INITIAL_COMPARE_TRANSFORM_STATE;
   const dispatch = typeof context?.dispatchCompareTransform === 'function'
@@ -91,6 +94,8 @@ export function useCompareOverlay(available, { imageAdjustments, onRestoreImageA
   transformsRef.current = transforms;
   const imageAdjustmentsRef = useRef(imageAdjustments);
   imageAdjustmentsRef.current = imageAdjustments;
+  const getImageAdjustmentsRef = useRef(getImageAdjustments);
+  getImageAdjustmentsRef.current = getImageAdjustments;
   const restoreImageRef = useRef(onRestoreImageAdjustments);
   restoreImageRef.current = onRestoreImageAdjustments;
   const availableRef = useRef(isAvailable);
@@ -108,7 +113,9 @@ export function useCompareOverlay(available, { imageAdjustments, onRestoreImageA
 
   const openCompareOverlay = useCallback(() => {
     if (!availableRef.current || !isCompareOverlayEnabled()) return false;
-    const images = imageAdjustmentsRef.current;
+    const images = typeof getImageAdjustmentsRef.current === 'function'
+      ? getImageAdjustmentsRef.current()
+      : imageAdjustmentsRef.current;
     setSnapshot({
       transforms: transformsRef.current,
       imageAdjustments: {

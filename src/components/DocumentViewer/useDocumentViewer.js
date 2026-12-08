@@ -859,6 +859,33 @@ export function useDocumentViewer() {
     totalPages,
   ]);
 
+  // --- Overlay view of the compare mode (both pages stacked, top page semi-transparent) -------
+  // Before the page-bound hooks below, which need to know whether one of its views is open. It
+  // reads the panes' image adjustments only when a view opens or is reset, through this ref,
+  // which is filled once those hooks have run.
+  const paneImagesRef = useRef(/** @type {{ adjustments: (Object|undefined), restore: (Function|undefined) }} */ (
+    { adjustments: undefined, restore: undefined }
+  ));
+  const readPaneImageAdjustments = useCallback(() => paneImagesRef.current.adjustments, []);
+  const restorePaneImageAdjustments = useCallback((state) => { paneImagesRef.current.restore?.(state); }, []);
+  const {
+    compareOverlayOpen,
+    compareOverlaySnapshot,
+    openCompareOverlay,
+    closeCompareOverlay,
+    resetCompareOverlayCalibration,
+    compareCalibrated,
+    compareCurtainOpen,
+    openCompareCurtain,
+    closeCompareCurtain,
+  } = useCompareOverlay(isComparing && compareOriginalPageNumber != null, {
+    getImageAdjustments: readPaneImageAdjustments,
+    onRestoreImageAdjustments: restorePaneImageAdjustments,
+  });
+  // Those two views exist to move one layer against the other, so there the two layers are
+  // adjusted apart also when both are the same page (which is how compare mode opens).
+  const composedCompareViewOpen = compareOverlayOpen || compareCurtainOpen;
+
   // --- Per-page compare transform (stepless zoom, free pan, 0.1 degree rotation) -------
   const {
     primaryTransform,
@@ -874,6 +901,7 @@ export function useDocumentViewer() {
     primaryKey: currentOriginalPageNumber,
     compareKey: compareOriginalPageNumber,
     sessionKey: bundle,
+    detached: composedCompareViewOpen,
   });
 
   // Brightness/contrast/grayscale/invert stay local; rotation lives in the per-page compare transform (viewer
@@ -894,23 +922,12 @@ export function useDocumentViewer() {
     primaryKey: currentOriginalPageNumber,
     compareKey: compareOriginalPageNumber,
     sessionKey: bundle,
+    detached: composedCompareViewOpen,
   });
-
-  // --- Overlay view of the compare mode (both pages stacked, top page semi-transparent) -------
-  const {
-    compareOverlayOpen,
-    compareOverlaySnapshot,
-    openCompareOverlay,
-    closeCompareOverlay,
-    resetCompareOverlayCalibration,
-    compareCalibrated,
-    compareCurtainOpen,
-    openCompareCurtain,
-    closeCompareCurtain,
-  } = useCompareOverlay(isComparing && compareOriginalPageNumber != null, {
-    imageAdjustments: { primary: primaryImageAdjustments, compare: compareImageAdjustments },
-    onRestoreImageAdjustments: restoreImageAdjustments,
-  });
+  paneImagesRef.current = {
+    adjustments: { primary: primaryImageAdjustments, compare: compareImageAdjustments },
+    restore: restoreImageAdjustments,
+  };
 
   // The session's edited pages by original page number, whichever pane they were edited in: what
   // the thumbnails show and what a multi-page print carries.

@@ -151,6 +151,59 @@ test('overlay view: copy calibration writes { version, A, B } as JSON', async ({
   });
 });
 
+test('overlay view of one page over itself: the layers are adjusted apart, and the page keeps layer A\'s adjustment', async ({ page }) => {
+  await loadSession(page);
+  await expect(page.locator('#thumbnail-1 .thumbnail-image-stage img')).toBeVisible();
+  // Compare mode from the toolbar opens with the same page in both panes.
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  await expect(view).toBeVisible();
+  await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
+
+  // Dragging moves the top layer (B) and leaves the layer below where it is.
+  const stageBox = await view.locator('.compare-overlay-stage').boundingBox();
+  const startX = Math.round(stageBox.x + stageBox.width / 2);
+  const startY = Math.round(stageBox.y + stageBox.height / 2);
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 120, startY + 40, { steps: 7 });
+  await page.mouse.up();
+  const barA = view.locator('.compare-transform-bar.is-primary');
+  const barB = view.locator('.compare-transform-bar.is-compare');
+  await expect(field(barB, 'Horizontal offset in pixels')).toHaveValue('120.0');
+  await expect(field(barB, 'Vertical offset in pixels')).toHaveValue('40.0');
+  await expect(field(barA, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect.poll(() => layerTransform(page, 'compare')).toMatch(/translate\(120px, 40px\)/);
+  expect(await layerTransform(page, 'primary')).toBe('');
+
+  // The same holds for the image: B's own, A untouched.
+  const neutral = { brightness: 100, contrast: 100, grayscale: 0, invert: false };
+  const changedB = { brightness: 140, contrast: 100, grayscale: 0, invert: true };
+  await setImageAdjustment(barB, changedB);
+  expect(await readImageAdjustment(barB)).toEqual(changedB);
+  expect(await readImageAdjustment(barA)).toEqual(neutral);
+
+  // And the other way: a change to A is not B's.
+  await field(barA, 'Rotation in degrees').fill('1.5');
+  await field(barA, 'Rotation in degrees').press('Enter');
+  await expect(field(barA, 'Rotation in degrees')).toHaveValue('1.5');
+  await expect(field(barB, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect(field(barB, 'Horizontal offset in pixels')).toHaveValue('120.0');
+
+  // Closed, both panes show the one page again, with what layer A had.
+  await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  await expect(view).toHaveCount(0);
+  await page.locator('.fine-tune-toggle').click();
+  for (const pane of ['primary', 'compare']) {
+    const bar = page.locator(`.compare-transform-bar.is-${pane}`);
+    await expect(field(bar, 'Rotation in degrees'), pane).toHaveValue('1.5');
+    await expect(field(bar, 'Horizontal offset in pixels'), pane).toHaveValue('0.0');
+    expect(await readImageAdjustment(bar), pane).toEqual(neutral);
+  }
+});
+
 /** Non-neutral starting adjustments set in the compare view, one per page. */
 const START_A = { brightness: 120, contrast: 90, grayscale: 30, invert: true };
 const START_B = { brightness: 80, contrast: 130, grayscale: 60, invert: false };

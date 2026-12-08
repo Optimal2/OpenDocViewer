@@ -10,6 +10,11 @@
  * their target and write the page that pane shows. While both panes show the same page they
  * show the same adjustment.
  *
+ * The overlay and curtain views are the exception (`detached`): there the two layers are
+ * adjusted apart also when both are the same page. Page B's layer then has a copy of the page's
+ * adjustment, taken when the view opens and dropped when it closes; the page keeps what the
+ * left layer (page A) has.
+ *
  * Resets, per pane:
  * - `clearImageAdjustments(target)`  image only; the transform is kept ("Reset image").
  * - `resetPane(target)`              transform to identity (rotation 0 including the quarter turn)
@@ -24,7 +29,7 @@
  * @module usePaneImageAdjustments
  */
 
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   normalizeGrayscale,
   normalizeInvert,
@@ -67,8 +72,9 @@ function readPercent200(e) {
  * @param {(number|string|null)=} options.primaryKey Original primary page identity.
  * @param {(number|string|null)=} options.compareKey Original secondary page identity.
  * @param {*=} options.sessionKey Bundle identity; replacing it discards saved image adjustments.
+ * @param {boolean=} options.detached True while the overlay or curtain view is open.
  */
-export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform, primaryKey = 'primary', compareKey = 'compare', sessionKey }) {
+export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform, primaryKey = 'primary', compareKey = 'compare', sessionKey, detached = false }) {
   const [stored, setStored] = useState(() => ({ sessionKey, pages: new Map() }));
   useLayoutEffect(() => {
     if (stored.sessionKey === sessionKey) return;
@@ -77,8 +83,29 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
   // The session's stored pages, also for the surfaces away from the large view (utils/pageEdits.js).
   const pageImageAdjustments = stored.sessionKey === sessionKey ? stored.pages : EMPTY_PAGE_ADJUSTMENTS;
   const primaryImageAdjustments = pageImageAdjustments.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS;
-  const compareImageAdjustments = pageImageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const pageCompareAdjustments = pageImageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  // Detached and the same page in both: the right pane's adjustment is a copy of its own.
+  const isDetached = !!detached && primaryKey === compareKey;
+  const [copy, setCopy] = useState(/** @type {(null|{ sessionKey:*, key:*, value:Object })} */ (null));
+  const liveCopy = isDetached && copy && copy.sessionKey === sessionKey && copy.key === compareKey ? copy.value : null;
+  const compareImageAdjustments = liveCopy || pageCompareAdjustments;
+  const compareAdjustmentsRef = useRef(compareImageAdjustments);
+  compareAdjustmentsRef.current = compareImageAdjustments;
+  useLayoutEffect(() => {
+    // Taken when the detached stretch begins, so a later change to page A leaves the copy alone.
+    if (isDetached && !liveCopy) setCopy({ sessionKey, key: compareKey, value: pageCompareAdjustments });
+    else if (!isDetached && copy) setCopy(null);
+  }, [compareKey, copy, isDetached, liveCopy, pageCompareAdjustments, sessionKey]);
   const updatePane = useCallback((pane, update) => {
+    if (pane === 'compare' && isDetached) {
+      setCopy((previous) => {
+        const base = previous && previous.sessionKey === sessionKey && previous.key === compareKey
+          ? previous.value
+          : compareAdjustmentsRef.current;
+        return { sessionKey, key: compareKey, value: update(base) };
+      });
+      return;
+    }
     const key = pane === 'compare' ? compareKey : primaryKey;
     setStored((previous) => {
       const current = previous.sessionKey === sessionKey ? previous : { sessionKey, pages: new Map() };
@@ -86,7 +113,7 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
       pages.set(key, update(pages.get(key) || DEFAULT_IMAGE_ADJUSTMENTS));
       return { ...current, pages };
     });
-  }, [compareKey, primaryKey, sessionKey]);
+  }, [compareKey, isDetached, primaryKey, sessionKey]);
 
   /** @param {*} target @param {Object} patch */
   const patchPane = useCallback((target, patch) => {

@@ -10,6 +10,10 @@
  * bank of pages. While both panes show the same page they show the same transform, and a change
  * made in one pane is the other pane's too.
  *
+ * The overlay and curtain views are the exception (`detached`): they exist to move one layer
+ * against the other, so there the two slots are changed apart also when both hold the same
+ * page. When the view closes the page keeps what the left slot (page A) has.
+ *
  * @module useCompareTransforms
  */
 
@@ -55,6 +59,8 @@ function sameTransformMap(a, b) {
  * @param {(number|null)=} pages.primaryKey Original primary page number.
  * @param {(number|null)=} pages.compareKey Original secondary page number.
  * @param {*=} pages.sessionKey Bundle identity; replacing it clears saved page calibrations.
+ * @param {boolean=} pages.detached True while the overlay or curtain view is open: the two slots
+ *   are not kept equal while they hold the same page.
  * @returns {{
  *   primaryTransform: { scale:number, dx:number, dy:number, rotation:number },
  *   pageTransforms: Map<*, { scale:number, dx:number, dy:number, rotation:number }>,
@@ -67,7 +73,7 @@ function sameTransformMap(a, b) {
  *   resetPostZoom: function(): void
  * }}
  */
-export function useCompareTransforms(isComparing, { primaryKey, compareKey: requestedCompareKey, sessionKey } = {}) {
+export function useCompareTransforms(isComparing, { primaryKey, compareKey: requestedCompareKey, sessionKey, detached = false } = {}) {
   // The right pane's slot holds a page only while that pane is shown. Leaving compare mode stores
   // its page in the bank like any navigation, so a hidden slot never takes a preset meant for
   // the pages on screen.
@@ -124,8 +130,9 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
     const liveCompare = selectCompareTransform(state, 'compare');
     if (previous.sessionKey === sessionKey && previous.primaryKey === primaryKey && previous.compareKey === compareKey) {
       // Both panes show the same page: a change made in one pane is copied to the other. The
-      // pane whose transform changed since the last pass is the source; the left pane otherwise.
-      if (primaryKey != null && primaryKey === compareKey && !sameTransform(livePrimary, liveCompare)) {
+      // pane whose transform changed since the last pass is the source; the left pane otherwise,
+      // which is also what ends a detached stretch: the page keeps the left slot's transform.
+      if (!detached && primaryKey != null && primaryKey === compareKey && !sameTransform(livePrimary, liveCompare)) {
         const source = !sameTransform(liveCompare, lastLive.current.compare) && sameTransform(livePrimary, lastLive.current.primary)
           ? liveCompare
           : livePrimary;
@@ -146,7 +153,7 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
     binding.current = { sessionKey, primaryKey, compareKey };
     lastLive.current = { primary: primaryTransform, compare: compareTransform };
     dispatch({ type: 'restore', state: { primary: primaryTransform, compare: compareTransform } });
-  }, [compareKey, compareTransform, dispatch, primaryKey, primaryTransform, sessionKey, state]);
+  }, [compareKey, compareTransform, detached, dispatch, primaryKey, primaryTransform, sessionKey, state]);
 
   /** @param {number} sign Use +1 to increase, -1 to decrease. */
   const bumpPostZoomLeft = useCallback((sign) => {

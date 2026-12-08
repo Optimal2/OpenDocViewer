@@ -71,7 +71,12 @@ The state is plain JSON. A later view reads and writes it through the context:
   each page as it was left. While both panes show the same page, which is how compare mode
   opens, they show one edit: a change made in one pane is the other pane's too
   (`hooks/useCompareTransforms.js` copies the changed transform to the other slot; the image
-  adjustments are stored by page and need no copy). Filtering uses original numbers, so it
+  adjustments are stored by page and need no copy). The overlay and curtain views are the
+  exception: they exist to move one layer against the other, so there the two layers are
+  adjusted apart also when both are the same page (`detached` in both hooks; page B's layer
+  gets a copy of the page's image adjustment for as long as the view is open). When the view
+  closes the page is one again and keeps what layer A has; what was done to layer B of the
+  same page is dropped. Filtering uses original numbers, so it
   cannot reassign edits to another page. A new bundle clears the bank. Nothing is stored on
   the server or disk. Mode changes preserve alignment; they no longer dispatch
   `resetAlignment`. Outside compare mode the right pane's slot holds no page: leaving compare

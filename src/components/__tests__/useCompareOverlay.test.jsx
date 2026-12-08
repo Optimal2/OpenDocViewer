@@ -108,6 +108,27 @@ describe('useCompareOverlay', () => {
     await view.unmount();
   });
 
+  it('reads the image adjustments through getImageAdjustments when the view opens, ahead of imageAdjustments', async () => {
+    let current = { primary: { brightness: 110 }, compare: { brightness: 90 } };
+    let hook = null;
+    function Getter() {
+      hook = useCompareOverlay(true, {
+        imageAdjustments: { primary: { brightness: 1 }, compare: { brightness: 2 } },
+        getImageAdjustments: () => current,
+      });
+      return null;
+    }
+    const container = document.createElement('div');
+    const getterRoot = createRoot(container);
+    await run(() => getterRoot.render(createElement(Getter)));
+    // Changed after the last render: the getter is read at open time, not at render time.
+    current = { primary: { brightness: 130 }, compare: { brightness: 70 } };
+    await run(() => hook.openCompareOverlay());
+    expect(hook.compareOverlaySnapshot.imageAdjustments.primary.brightness).toBe(130);
+    expect(hook.compareOverlaySnapshot.imageAdjustments.compare.brightness).toBe(70);
+    await run(() => getterRoot.unmount());
+  });
+
   it('reset to compare restores brightness, contrast, grayscale and invert of both panes too', async () => {
     const view = await mount(true);
     const value = (v) => ({ target: { value: v } });

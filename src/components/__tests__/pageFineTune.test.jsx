@@ -14,10 +14,10 @@ import { INITIAL_COMPARE_TRANSFORM_STATE, compareTransformReducer } from '../../
 
 let probe;
 let root;
-function Probe({ comparing, primaryKey, compareKey, sessionKey }) {
-  const transforms = useCompareTransforms(comparing, { primaryKey, compareKey, sessionKey });
+function Probe({ comparing, primaryKey, compareKey, sessionKey, detached }) {
+  const transforms = useCompareTransforms(comparing, { primaryKey, compareKey, sessionKey, detached });
   const images = usePaneImageAdjustments({ isComparing: comparing,
-    dispatchCompareTransform: transforms.dispatchCompareTransform, primaryKey, compareKey, sessionKey });
+    dispatchCompareTransform: transforms.dispatchCompareTransform, primaryKey, compareKey, sessionKey, detached });
   probe = { ...transforms, ...images };
   return null;
 }
@@ -124,6 +124,70 @@ describe('page-bound fine tuning', () => {
     await render(4, true, 5);
     expect(probe.compareTransform).toEqual(INITIAL_COMPARE_TRANSFORM_STATE.compare);
     expect(probe.primaryTransform.rotation).toBe(270);
+  });
+
+  it('detached (overlay and curtain views): the two layers of one page are adjusted apart, and the page keeps the left one\'s', async () => {
+    const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 4, comparing: true, compareKey: 4, sessionKey, detached })));
+    await show(false);
+    await act(() => {
+      probe.dispatchCompareTransform({ type: 'set', target: 'primary', transform: { scale: 1.2 } });
+      probe.handleContrastChange({ target: { value: 120 } });
+    });
+    expect(probe.compareTransform.scale).toBe(1.2);
+    // The view opens: both layers start from the page's values.
+    await show(true);
+    expect(probe.compareTransform.scale).toBe(1.2);
+    expect(probe.compareImageAdjustments.contrast).toBe(120);
+    // The right layer is moved and adjusted: the left one stays.
+    await act(() => {
+      probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 120, dy: 40 } });
+      probe.handleBrightnessChange({ target: { value: 140 } }, 'compare');
+    });
+    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 120, dy: 40, rotation: 0 });
+    expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 140, contrast: 120 });
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 120 });
+    // And the left layer: the right one stays.
+    await act(() => {
+      probe.dispatchCompareTransform({ type: 'rotate', target: 'primary', delta: 90 });
+      probe.handleInvertChange(true, 'primary');
+    });
+    expect(probe.primaryTransform.rotation).toBe(90);
+    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 120, dy: 40, rotation: 0 });
+    expect(probe.compareImageAdjustments.invert).toBe(false);
+    // Reset to compare restores both layers, each to its own.
+    await act(() => probe.restoreImageAdjustments({
+      primary: { brightness: 90, contrast: 120, grayscale: 0, invert: true },
+      compare: { brightness: 70, contrast: 120, grayscale: 0, invert: false },
+    }));
+    expect(probe.primaryImageAdjustments.brightness).toBe(90);
+    expect(probe.compareImageAdjustments.brightness).toBe(70);
+    // What the thumbnails and a print carry for the page is the left layer's.
+    expect(probe.pageTransforms.get(4)).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 90 });
+    expect(probe.pageImageAdjustments.get(4)).toMatchObject({ brightness: 90, invert: true });
+    // The view closes: the page is one again, with the left layer's values in both panes.
+    await show(false);
+    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 90 });
+    expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 90 });
+    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 90, contrast: 120, invert: true });
+    // Opened again, the right layer starts from the page, not from the copy it had.
+    await show(true);
+    expect(probe.compareImageAdjustments.brightness).toBe(90);
+    expect(probe.compareTransform.dx).toBe(0);
+  });
+
+  it('detached leaves two different pages as they are: each layer is its own page', async () => {
+    const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 1, comparing: true, compareKey: 2, sessionKey, detached })));
+    await show(true);
+    await act(() => {
+      probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 30 } });
+      probe.handleBrightnessChange({ target: { value: 140 } }, 'compare');
+    });
+    await show(false);
+    expect(probe.compareTransform.dx).toBe(30);
+    expect(probe.compareImageAdjustments.brightness).toBe(140);
+    expect(probe.pageImageAdjustments.get(2).brightness).toBe(140);
+    expect(probe.primaryTransform.dx).toBe(0);
   });
 
   it('a new bundle clears page calibration even when original page numbers repeat', async () => {
