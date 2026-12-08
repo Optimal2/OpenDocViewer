@@ -177,7 +177,8 @@ for that pane's page: the frame grows downwards from capsule to pill and uncover
 as its lower edge passes them. The controls themselves never move, so there is one shape on
 screen throughout and a control can be pressed where it first shows. It folds again, the same
 way backwards, when the pointer and focus have left, or on Escape. Keyboard focus on the ring
-is shown around the frame, the whole shape, and not around the ring inside it:
+is shown around the frame, the whole shape, and not around the ring inside it; and while the
+one shown page has an adjustment the whole frame is filled, folded and unfolded:
 
 - zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1);
 - rotate left and right by 90° (`rotate`, which keeps the fine residual);

@@ -59,6 +59,13 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await expect(head).toHaveAttribute('aria-expanded', 'false');
   await expect(head).not.toHaveAttribute('aria-pressed', /.*/);
   await expect(zone(page).locator('.compare-zoom-overlay')).toBeHidden();
+  // The ground of the zone's whole shape and of the ring at its top.
+  const grounds = () => zone(page).evaluate((node) => ({
+    shape: getComputedStyle(node.querySelector('.compare-zoom-frame')).backgroundColor,
+    ring: getComputedStyle(node.querySelector('.odv-pane-selector')).backgroundColor,
+  }));
+  const plain = await grounds();
+  expect(plain.ring).toBe('rgba(0, 0, 0, 0)');
   const frameBox = await frame.boundingBox();
   const headBox = await head.boundingBox();
   expect(headBox.x - frameBox.x).toBeLessThan(40);
@@ -103,6 +110,9 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await expect(zone(page)).not.toHaveClass(/is-expanded/);
   await expect(field(page, DX)).toHaveValue('120.0');
   await expect(head).toHaveClass(/is-adjusted/);
+  // An adjusted page fills the whole shape, the capsule, and not the ring inside it.
+  await expect.poll(async () => (await grounds()).shape).not.toBe(plain.shape);
+  expect((await grounds()).ring).toBe('rgba(0, 0, 0, 0)');
 
   // The arrow keys on the move control, with the page number as the witness that the viewer's
   // own arrow keys stay out.

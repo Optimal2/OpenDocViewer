@@ -2116,10 +2116,6 @@ canvas {
   transform: none;
 }
 
-.compare-zoom-zone:is(.is-primary, .is-compare) .odv-pane-tools-head.is-adjusted {
-  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-selector-accent) 30%);
-}
-
 /* The states the ring showed on itself are shown by the frame, folded and unfolded: stronger
    for the target pane, a halo for the selected one, dashed for the pane that Shift points at
    for the moment. */
@@ -2165,6 +2161,13 @@ canvas {
 .compare-zoom-zone.is-expanded .compare-zoom-frame::after {
   opacity: 0;
   transition: opacity 60ms ease;
+}
+
+/* The shown page has an adjustment: the whole shape is filled, folded and unfolded. The ring
+   is only its top, and filled alone it was a disc inside the capsule. After the unfolded rule
+   above, whose ground it replaces. */
+.odv-pane-tools-head.is-adjusted ~ .compare-zoom-body .compare-zoom-frame {
+  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-accent) 30%);
 }
 
 /* The controls stand still. Folded, they are hidden (not focusable, not in the accessibility
