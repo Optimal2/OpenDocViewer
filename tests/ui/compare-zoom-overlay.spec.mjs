@@ -9,7 +9,7 @@
  * pane's image button, which opens the floating image panel; the rotation and move controls are
  * measured in pane-zone.spec.mjs), which collapses again when the pointer and focus
  * have left, or at once on Escape. The zone stays inside even a very narrow pane, clear of the
- * page-turn edge indicator, and does not take clicks outside its own box.
+ * page-turn edge indicator, and does not take clicks outside the shape it shows.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession, intersects } from './fixtureSession.mjs';

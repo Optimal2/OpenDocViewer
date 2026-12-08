@@ -24,8 +24,9 @@
  * - `extra` adds one more control at the end of the expanded column (the pane's image button).
  *
  * It collapses shortly after the pointer has left and focus has moved out, and at once on Escape.
- * - Only the zone's own box takes pointer events; the collapsed controls are hidden (not focusable,
- *   not in the accessibility tree), so scrolling and clicking the page around it stay natural.
+ * - Only the shape on screen takes pointer events: the capsule at rest (the ring and the lip below
+ *   it), the pill when unfolded. The collapsed controls are hidden (not focusable, not in the
+ *   accessibility tree), so scrolling and clicking the page around it stay natural.
  * - Accessible: titles/aria-labels, a focusable live-updating factor, Tab order ring → zoom in →
  *   factor → zoom out → rotation → move → image.
  *

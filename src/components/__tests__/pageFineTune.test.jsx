@@ -176,6 +176,20 @@ describe('page-bound fine tuning', () => {
     expect(probe.compareTransform.dx).toBe(0);
   });
 
+  it('detached: the page keeps the left layer\'s transform also when the right layer was changed last', async () => {
+    const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 4, comparing: true, compareKey: 4, sessionKey, detached })));
+    await show(false);
+    await act(() => probe.dispatchCompareTransform({ type: 'set', target: 'primary', transform: { scale: 1.2 } }));
+    await show(true);
+    // Only the right layer is touched before the view closes.
+    await act(() => probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 120, dy: 40 } }));
+    expect(probe.compareTransform.dx).toBe(120);
+    await show(false);
+    expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.pageTransforms.get(4)).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+  });
+
   it('detached leaves two different pages as they are: each layer is its own page', async () => {
     const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 1, comparing: true, compareKey: 2, sessionKey, detached })));
     await show(true);

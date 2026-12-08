@@ -3,7 +3,7 @@
 ## Coverage
 
 - Files: 230
-- Source lines: 78016
+- Source lines: 78017
 - JSDoc symbols: 2285
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2

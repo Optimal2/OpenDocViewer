@@ -2103,7 +2103,7 @@ canvas {
   border: solid var(--odv-pane-accent);
   border-width: 0 2px 2px 0;
   transform: translateX(-50%) rotate(45deg);
-  transition: opacity 90ms ease 70ms;
+  transition: opacity 60ms ease 100ms; /* the controls fade out over the first 100ms */
 }
 
 /* Inside a zone the frame is the ring's edge, ground and shadow: the ring itself keeps only
