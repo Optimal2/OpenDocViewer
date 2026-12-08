@@ -200,9 +200,17 @@ test('keyboard: the ring expands the zone, Tab reaches zoom in, factor, zoom out
   await page.keyboard.press('Shift');
   await ring.focus();
   await expect(zone).toHaveClass(/is-expanded/);
+  // The focus is shown around the zone's whole shape, not around the ring inside it.
+  const focusMarks = () => zone.evaluate((node) => {
+    // The style says whether an outline is drawn; a width is reported also for one that is not.
+    const mark = (element) => getComputedStyle(element).outlineStyle;
+    return { ring: mark(node.querySelector('.odv-pane-selector')), shape: mark(node.querySelector('.compare-zoom-frame')) };
+  });
+  expect(await focusMarks()).toEqual({ ring: 'none', shape: 'solid' });
 
   await page.keyboard.press('Tab');
   await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeFocused();
+  expect((await focusMarks()).shape).toBe('none');
   await page.keyboard.press('Tab');
   await expect(frame.locator('.compare-zoom-overlay .factor')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -219,6 +227,8 @@ test('keyboard: the ring expands the zone, Tab reaches zoom in, factor, zoom out
   await page.keyboard.press('Escape');
   await expect(zone).not.toHaveClass(/is-expanded/);
   await expect(ring).toBeFocused();
+  // Folded with the focus on the ring: the mark is around the capsule.
+  expect(await focusMarks()).toEqual({ ring: 'none', shape: 'solid' });
   await expect(frame.locator('.compare-zoom-overlay')).toBeHidden();
 
   // Focus moving out of the zone collapses it too.

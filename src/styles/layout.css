@@ -2142,6 +2142,18 @@ canvas {
     0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
+/* Keyboard focus on the ring is shown around the frame, the whole shape the ring is the top
+   of, folded and unfolded: around the ring alone it marked a circle inside the capsule. A
+   control further down shows its own outline. */
+.compare-zoom-zone:is(.is-primary, .is-compare) .odv-pane-selector:focus-visible {
+  outline: none;
+}
+
+.odv-pane-selector:focus-visible ~ .compare-zoom-body .compare-zoom-frame {
+  outline: 2px solid color-mix(in srgb, var(--odv-pane-accent) 78%, #ffffff 22%);
+  outline-offset: 2px;
+}
+
 /* Unfolded: the frame is the whole pill, opaque. After the state rules above, which it outranks
    by coming last. */
 .compare-zoom-zone.is-expanded .compare-zoom-body .compare-zoom-frame {
