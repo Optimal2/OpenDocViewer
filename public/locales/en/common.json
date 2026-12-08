@@ -650,10 +650,8 @@
     "copied": "Calibration copied",
     "copyFailed": "Could not copy the calibration",
     "close": "Close the overlay view and return to the compare view",
-    "closeShort": "Close",
     "stage": "Overlaid pages. Drag to move the top page; Ctrl+wheel zooms it.",
-    "print": "Print the overlay view as one page",
-    "printShort": "Print"
+    "print": "Print the overlay view as one page"
   },
   "compareCurtain": {
     "region": "Curtain view: page A and page B on either side of a border",
@@ -667,11 +665,9 @@
     "sideA": "A · page {page}",
     "sideB": "B · page {page}",
     "close": "Close the curtain view and go back",
-    "closeShort": "Close",
     "open": "Curtain: show the calibrated pages with a draggable border",
     "needsCalibration": "Curtain: open the overlay view first – it calibrates the two pages",
-    "print": "Print the curtain view as one page",
-    "printShort": "Print"
+    "print": "Print the curtain view as one page"
   },
   "generic": {
     "loading": "Loading"

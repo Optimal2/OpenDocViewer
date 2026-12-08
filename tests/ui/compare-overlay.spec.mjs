@@ -57,6 +57,17 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.compare-overlay-layer.is-primary img, .compare-overlay-layer.is-primary canvas').first()).toBeVisible();
   await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
 
+  // Every button of the toolbar is an icon alone, with its name as tooltip and accessible name.
+  const toolbarButtons = await view.locator('.compare-overlay-toolbar button').evaluateAll((buttons) => buttons.map((button) => ({
+    icons: button.querySelectorAll('.material-icons').length,
+    text: Array.from(button.childNodes).filter((child) => !(child instanceof Element && child.classList.contains('material-icons')))
+      .map((child) => child.textContent.trim()).join(''),
+    named: !!button.getAttribute('aria-label') && button.getAttribute('title') === button.getAttribute('aria-label'),
+  })));
+  // Swap, nudge, reset, copy and Close are always there; Curtain and Print follow the configuration.
+  expect(toolbarButtons.length).toBeGreaterThanOrEqual(5);
+  for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
+
   // Page B lies on top at 50 % and keeps the transform from the compare view.
   const layerB = page.locator('.compare-overlay-layer.is-compare');
   await expect(layerB).toHaveClass(/is-top/);

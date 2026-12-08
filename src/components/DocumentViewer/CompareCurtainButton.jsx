@@ -19,10 +19,9 @@ import { useTranslation } from 'react-i18next';
  * @param {boolean} props.calibrated True when a calibration exists in the viewer context.
  * @param {function(): void} props.onOpen Opens the curtain view.
  * @param {string=} props.className Extra class names.
- * @param {boolean=} props.showLabel Show the "Curtain" text next to the icon.
  * @returns {React.ReactElement}
  */
-const CompareCurtainButton = ({ calibrated, onOpen, className = '', showLabel = false }) => {
+const CompareCurtainButton = ({ calibrated, onOpen, className = '' }) => {
   const { t } = useTranslation('common');
   const label = calibrated
     ? t('compareCurtain.open', { defaultValue: 'Curtain: show the calibrated pages with a draggable border' })
@@ -39,7 +38,6 @@ const CompareCurtainButton = ({ calibrated, onOpen, className = '', showLabel = 
       onClick={() => { if (calibrated) onOpen(); }}
     >
       <span className="material-icons" aria-hidden="true">vertical_split</span>
-      {showLabel ? <span>{t('compareCurtain.title', { defaultValue: 'Curtain' })}</span> : null}
     </button>
   );
 };
@@ -48,7 +46,6 @@ CompareCurtainButton.propTypes = {
   calibrated: PropTypes.bool.isRequired,
   onOpen: PropTypes.func.isRequired,
   className: PropTypes.string,
-  showLabel: PropTypes.bool,
 };
 
 export default React.memo(CompareCurtainButton);

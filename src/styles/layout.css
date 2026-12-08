@@ -1564,8 +1564,7 @@
 }
 
 .compare-overlay-title,
-.compare-overlay-opacity-group,
-.compare-overlay-close {
+.compare-overlay-opacity-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1597,7 +1596,6 @@
 
 .compare-overlay-close {
   margin-left: auto;
-  padding: 0 10px;
 }
 
 .compare-overlay-calibration {
@@ -1695,8 +1693,7 @@
 }
 
 .compare-curtain-title,
-.compare-curtain-mode,
-.compare-curtain-close {
+.compare-curtain-mode {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1706,13 +1703,8 @@
   font-weight: 600;
 }
 
-.compare-curtain-mode .odv-btn {
-  padding: 0 10px;
-}
-
 .compare-curtain-close {
   margin-left: auto;
-  padding: 0 10px;
 }
 
 .compare-curtain-stage {

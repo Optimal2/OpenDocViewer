@@ -280,14 +280,17 @@ const CompareCurtainView = ({
       defaultValue: 'Border between page A (left) and page B (right). Arrow keys move it 1 %, Shift 10 %.',
     });
 
-  const renderModeButton = (value, label) => (
+  // Icons alone, like the toolbar's other buttons: the name is the tooltip and the accessible name.
+  const renderModeButton = (value, label, icon) => (
     <button
       type="button"
       className={`odv-btn ${mode === value ? 'is-active' : ''}`}
       aria-pressed={mode === value}
+      title={label}
+      aria-label={label}
       onClick={() => dispatchCurtain({ type: 'setMode', mode: value })}
     >
-      {label}
+      <span className="material-icons" aria-hidden="true">{icon}</span>
     </button>
   );
 
@@ -313,8 +316,8 @@ const CompareCurtainView = ({
           role="group"
           aria-label={t('compareCurtain.mode', { defaultValue: 'Direction of the border' })}
         >
-          {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }))}
-          {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }))}
+          {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }), 'border_horizontal')}
+          {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }), 'border_vertical')}
         </div>
 
         {/* Print entry: hidden when compare.curtain.print.enabled is false */}
@@ -328,7 +331,6 @@ const CompareCurtainView = ({
             onClick={handlePrint}
           >
             <span className="material-icons" aria-hidden="true">print</span>
-            <span>{t('compareCurtain.printShort', { defaultValue: 'Print' })}</span>
           </button>
         ) : null}
 
@@ -340,7 +342,6 @@ const CompareCurtainView = ({
           onClick={onClose}
         >
           <span className="material-icons" aria-hidden="true">close</span>
-          <span>{t('compareCurtain.closeShort', { defaultValue: 'Close' })}</span>
         </button>
 
         {printDialogs}

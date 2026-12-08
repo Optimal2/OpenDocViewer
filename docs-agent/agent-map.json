@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 230,
-    "sourceLineCount": 78017,
+    "sourceLineCount": 78014,
     "docletCount": 2285,
     "documentedFileCount": 224,
     "lowConfidenceSummaryCount": 2,
@@ -1388,7 +1388,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 20,
-      "lineCount": 8697,
+      "lineCount": 8694,
       "docletCount": 173,
       "importantFiles": [
         {
@@ -20330,7 +20330,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareCurtainButton.jsx",
-      "lines": 55,
+      "lines": 52,
       "extension": ".jsx",
       "jsdocBlockCount": 2,
       "sourceSummary": "Entry to the curtain view (CompareCurtainView.jsx), shown in the compare toolbar and in the overlay view's toolbar.",
@@ -20364,14 +20364,14 @@
         {
           "name": "CompareCurtainButton",
           "kind": "default",
-          "line": 54
+          "line": 51
         }
       ],
       "declarations": [
         {
           "name": "CompareCurtainButton",
           "kind": "component",
-          "line": 25
+          "line": 24
         }
       ],
       "parseError": null,
@@ -20387,7 +20387,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainButton.jsx",
-          "line": 25,
+          "line": 24,
           "description": "",
           "params": [
             {
@@ -20413,12 +20413,6 @@
               "type": "string",
               "optional": true,
               "description": "Extra class names."
-            },
-            {
-              "name": "props.showLabel",
-              "type": "boolean",
-              "optional": true,
-              "description": "Show the &quot;Curtain&quot; text next to the icon."
             }
           ],
           "returns": [
@@ -20466,7 +20460,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "lines": 446,
+      "lines": 447,
       "extension": ".jsx",
       "jsdocBlockCount": 12,
       "sourceSummary": "Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A (left/primary) below and page B (right/compare) above, page B clipped to one side of a draggable border.",
@@ -20573,7 +20567,7 @@
         {
           "name": "CompareCurtainView",
           "kind": "default",
-          "line": 445
+          "line": 446
         }
       ],
       "declarations": [
@@ -20630,7 +20624,7 @@
         {
           "name": "renderModeButton",
           "kind": "component",
-          "line": 283
+          "line": 284
         }
       ],
       "parseError": null,
@@ -20979,7 +20973,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "lines": 561,
+      "lines": 560,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
@@ -20993,7 +20987,7 @@
             "useRef",
             "useState"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -21001,7 +20995,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21009,7 +21003,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21017,7 +21011,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -21025,7 +21019,7 @@
           "specifiers": [
             "CompareTransformControls"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -21035,7 +21029,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -21043,7 +21037,7 @@
           "specifiers": [
             "needsCanvas"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -21055,7 +21049,7 @@
             "resolveOverlayOpacityKeyAction",
             "serializeCompareCalibration"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -21063,7 +21057,7 @@
           "specifiers": [
             "CompareCurtainButton"
           ],
-          "line": 54,
+          "line": 55,
           "kind": "static"
         },
         {
@@ -21073,7 +21067,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 55,
+          "line": 56,
           "kind": "static"
         },
         {
@@ -21083,7 +21077,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 56,
+          "line": 57,
           "kind": "static"
         }
       ],
@@ -21091,69 +21085,69 @@
         {
           "name": "CompareOverlayView",
           "kind": "default",
-          "line": 560
+          "line": 559
         }
       ],
       "declarations": [
         {
           "name": "measureStage",
           "kind": "function",
-          "line": 70
+          "line": 71
         },
         {
           "name": "CompareOverlayView",
           "kind": "component",
-          "line": 103
+          "line": 104
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 163
+          "line": 164
         },
         {
           "name": "onWheel",
           "kind": "function",
-          "line": 190
+          "line": 191
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 209
+          "line": 210
         },
         {
           "name": "handlePointerMove",
           "kind": "function",
-          "line": 229
+          "line": 230
         },
         {
           "name": "finishDrag",
           "kind": "function",
-          "line": 248
+          "line": 249
         },
         {
           "name": "handleOpacityKeyDown",
           "kind": "function",
-          "line": 261
+          "line": 262
         },
         {
           "name": "handleCopy",
           "kind": "function",
-          "line": 278
+          "line": 279
         },
         {
           "name": "handlePrint",
           "kind": "function",
-          "line": 291
+          "line": 292
         },
         {
           "name": "pageLabel",
           "kind": "function",
-          "line": 316
+          "line": 317
         },
         {
           "name": "renderLayer",
           "kind": "component",
-          "line": 332
+          "line": 333
         }
       ],
       "parseError": null,
@@ -21169,7 +21163,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 58,
+          "line": 59,
           "description": "",
           "params": [],
           "returns": [],
@@ -21182,7 +21176,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 70,
+          "line": 71,
           "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
           "params": [
             {
@@ -21207,7 +21201,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 103,
+          "line": 104,
           "description": "",
           "params": [
             {
@@ -21358,7 +21352,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 163,
+          "line": 164,
           "description": "",
           "params": [
             {
@@ -21378,7 +21372,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 190,
+          "line": 191,
           "description": "",
           "params": [
             {
@@ -21399,7 +21393,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
         },
@@ -21408,7 +21402,7 @@
           "specifiers": [
             "CompareTransformControls"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareTransformControls.jsx"
         },
@@ -21419,7 +21413,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -21428,7 +21422,7 @@
           "specifiers": [
             "needsCanvas"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -21441,7 +21435,7 @@
             "resolveOverlayOpacityKeyAction",
             "serializeCompareCalibration"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -21450,7 +21444,7 @@
           "specifiers": [
             "CompareCurtainButton"
           ],
-          "line": 54,
+          "line": 55,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareCurtainButton.jsx"
         },
@@ -21461,7 +21455,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 55,
+          "line": 56,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/compareViewKeys.js"
         },
@@ -21472,7 +21466,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 56,
+          "line": 57,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -21487,7 +21481,7 @@
             "useRef",
             "useState"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -21495,7 +21489,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21503,7 +21497,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         }
       ],
@@ -104643,7 +104637,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainButton.jsx",
-      "line": 25,
+      "line": 24,
       "description": "",
       "params": [
         {
@@ -104669,12 +104663,6 @@
           "type": "string",
           "optional": true,
           "description": "Extra class names."
-        },
-        {
-          "name": "props.showLabel",
-          "type": "boolean",
-          "optional": true,
-          "description": "Show the &quot;Curtain&quot; text next to the icon."
         }
       ],
       "returns": [
@@ -104914,7 +104902,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 103,
+      "line": 104,
       "description": "",
       "params": [
         {
@@ -105065,7 +105053,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 70,
+      "line": 71,
       "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
       "params": [
         {
@@ -105090,7 +105078,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 163,
+      "line": 164,
       "description": "",
       "params": [
         {
@@ -105110,7 +105098,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 190,
+      "line": 191,
       "description": "",
       "params": [
         {
@@ -105130,7 +105118,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 58,
+      "line": 59,
       "description": "",
       "params": [],
       "returns": [],

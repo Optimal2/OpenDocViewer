@@ -9567,7 +9567,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainButton.jsx",
-    "line": 25,
+    "line": 24,
     "description": "",
     "params": [
       {
@@ -9593,12 +9593,6 @@
         "type": "string",
         "optional": true,
         "description": "Extra class names."
-      },
-      {
-        "name": "props.showLabel",
-        "type": "boolean",
-        "optional": true,
-        "description": "Show the &quot;Curtain&quot; text next to the icon."
       }
     ],
     "returns": [
@@ -9838,7 +9832,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 103,
+    "line": 104,
     "description": "",
     "params": [
       {
@@ -9989,7 +9983,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 70,
+    "line": 71,
     "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
     "params": [
       {
@@ -10014,7 +10008,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 163,
+    "line": 164,
     "description": "",
     "params": [
       {
@@ -10034,7 +10028,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 190,
+    "line": 191,
     "description": "",
     "params": [
       {
@@ -10054,7 +10048,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 58,
+    "line": 59,
     "description": "",
     "params": [],
     "returns": [],

@@ -340,7 +340,8 @@ describe('CompareOverlayView print button', () => {
     const button = byLabel(container, 'Print the overlay view as one page');
     expect(button.classList.contains('compare-overlay-print')).toBe(true);
     expect(button.getAttribute('title')).toBe('Print the overlay view as one page');
-    expect(button.textContent).toContain('Print');
+    // An icon alone: the name is the tooltip and the accessible name.
+    expect(button.textContent).toBe('print');
 
     // The slider moves after the button rendered: the print reads the state at print time.
     await press(container.querySelector('.compare-overlay-opacity'), 'ArrowLeft', { shiftKey: true });

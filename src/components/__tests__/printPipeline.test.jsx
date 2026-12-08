@@ -429,9 +429,7 @@ describe('compare-view print strings', () => {
   const lookup = (resources, key) => key.split('.').reduce((node, part) => (node ? node[part] : undefined), resources);
   const keys = [
     'compareOverlay.print',
-    'compareOverlay.printShort',
     'compareCurtain.print',
-    'compareCurtain.printShort',
     'printDialog.summaryCompareOverlay',
     'printDialog.summaryCompareCurtain',
   ];

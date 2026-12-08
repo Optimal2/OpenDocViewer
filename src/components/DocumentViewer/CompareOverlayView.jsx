@@ -24,6 +24,7 @@
  *   context, so it survives closing and reopening the view.
  * - "Curtain" opens the curtain view (CompareCurtainView.jsx) with this calibration; its Close
  *   returns here.
+ * - Every button of the toolbar is an icon alone; its name is the tooltip and the accessible name.
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
  *   and prints both pages composed onto ONE page with the current opacity, top page, transforms,
  *   zoom and stage size. Hidden when compare.overlay.print.enabled is false.
@@ -438,7 +439,7 @@ const CompareOverlayView = ({
 
         {/* Curtain entry: hidden when compare.curtain.enabled is false */}
         {typeof onOpenCurtain === 'function' && isCompareCurtainEnabled() ? (
-          <CompareCurtainButton calibrated onOpen={onOpenCurtain} className="compare-overlay-curtain" showLabel />
+          <CompareCurtainButton calibrated onOpen={onOpenCurtain} className="compare-overlay-curtain" />
         ) : null}
 
         {/* Print entry: hidden when compare.overlay.print.enabled is false */}
@@ -452,7 +453,6 @@ const CompareOverlayView = ({
             onClick={handlePrint}
           >
             <span className="material-icons" aria-hidden="true">print</span>
-            <span>{t('compareOverlay.printShort', { defaultValue: 'Print' })}</span>
           </button>
         ) : null}
 
@@ -469,7 +469,6 @@ const CompareOverlayView = ({
           onClick={onClose}
         >
           <span className="material-icons" aria-hidden="true">close</span>
-          <span>{t('compareOverlay.closeShort', { defaultValue: 'Close' })}</span>
         </button>
 
         {printDialogs}

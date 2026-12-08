@@ -100,7 +100,7 @@ async function pointer(element, type, init = {}) {
 const layerB = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-curtain-layer.is-compare'));
 const handle = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-curtain-handle'));
 const modeButton = (container, label) => /** @type {HTMLButtonElement} */ (
-  [...container.querySelectorAll('.compare-curtain-mode button')].find((button) => button.textContent === label)
+  [...container.querySelectorAll('.compare-curtain-mode button')].find((button) => button.getAttribute('aria-label') === label)
 );
 
 describe('CompareCurtainView', () => {
@@ -146,7 +146,10 @@ describe('CompareCurtainView', () => {
     const { container, cleanup } = await renderCurtain();
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
-    expect(controls.map((control) => control.textContent)).toEqual(['Horizontal', 'Vertical', 'closeClose']);
+    // Icons alone, each with its name as tooltip and accessible name.
+    expect(controls.map((control) => control.textContent)).toEqual(['border_horizontal', 'border_vertical', 'close']);
+    expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual(['Horizontal', 'Vertical', 'Close the curtain view and go back']);
+    for (const control of controls) expect(control.getAttribute('title')).toBe(control.getAttribute('aria-label'));
     expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(2);
     expect(modeButton(container, 'Vertical').getAttribute('aria-pressed')).toBe('true');
     expect(modeButton(container, 'Horizontal').getAttribute('aria-pressed')).toBe('false');
@@ -368,7 +371,7 @@ describe('CompareCurtainView print button', () => {
     const { container, cleanup } = await renderCurtain({ onPrint: () => {} });
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
-    expect(controls.map((control) => control.textContent)).toEqual(['Horizontal', 'Vertical', 'printPrint', 'closeClose']);
+    expect(controls.map((control) => control.textContent)).toEqual(['border_horizontal', 'border_vertical', 'print', 'close']);
     await cleanup();
   });
 

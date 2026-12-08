@@ -62,6 +62,15 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
 
   // Only the direction toggle, Print and Close in the toolbar.
   await expect(curtain.locator('.compare-curtain-toolbar button')).toHaveCount(4);
+  // Every button of the toolbar is an icon alone, with its name as tooltip and accessible name.
+  const toolbarButtons = await curtain.locator('.compare-curtain-toolbar button').evaluateAll((buttons) => buttons.map((button) => ({
+    icons: button.querySelectorAll('.material-icons').length,
+    text: Array.from(button.childNodes).filter((child) => !(child instanceof Element && child.classList.contains('material-icons')))
+      .map((child) => child.textContent.trim()).join(''),
+    named: !!button.getAttribute('aria-label') && button.getAttribute('title') === button.getAttribute('aria-label'),
+  })));
+  expect(toolbarButtons.length).toBeGreaterThanOrEqual(4);
+  for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
   await expect(curtain.getByRole('button', { name: 'Print the curtain view as one page' })).toBeEnabled();
   expect(await clipOfB(page)).toBe('inset(0% 0% 0% 50%)');
 
