@@ -48,7 +48,7 @@
     "dev:both": "concurrently -n app,logs -c auto \"npm run dev\" \"npm run dev:logs\""
   },
   "dependencies": {
-    "@noble/hashes": "2.4.0",
+    "@noble/hashes": "2.5.0",
     "asn1js": "^4.1.0",
     "axios": "^1.21.1",
     "cors": "^2.8.6",

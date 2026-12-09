@@ -10,7 +10,7 @@ the Used In column lists at most 5 files and states the file total whenever it c
 
 | Package | Version | Imports | Used In |
 | --- | --- | ---: | --- |
-| <code>@noble/hashes</code> | <code>2.4.0</code> | 1 | <code>src/utils/jxlDecode.js</code> |
+| <code>@noble/hashes</code> | <code>2.5.0</code> | 1 | <code>src/utils/jxlDecode.js</code> |
 | <code>asn1js</code> | <code>^4.1.0</code> | 1 (dynamic) | <code>src/utils/pdfSignatures.js</code> |
 | <code>axios</code> | <code>^1.21.1</code> | 1 | <code>src/logging/systemLogger.js</code> |
 | <code>cors</code> | <code>^2.8.6</code> | 1 | <code>server/system-log-server.js</code> |
