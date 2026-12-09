@@ -1238,6 +1238,22 @@ overview button (a status badge with a count, outside the groups).
 - `tests/ui/toolbar-density.spec.mjs` asserts the button minimums, equal widths within a group,
   contrast, the visible keyboard focus ring and both toolbar heights.
 
+### Scrollbars
+
+Every scrolling surface has the same scrollbar, set once in `src/styles/theme.css`: a slim pill
+in the theme's text colour, with no lane of its own and no arrow buttons. The lane is 12 px wide
+(`--odv-scrollbar-size`) and the whole lane takes the pointer; the pill inside it is 6 px, 8 px
+under the pointer. Chromium and Safari draw it through the `::-webkit-scrollbar` pseudo-elements.
+Firefox has no such pseudo-elements and gets its own thin scrollbar in the same colours through
+`scrollbar-width` and `scrollbar-color`. The two branches are kept apart with `@supports`,
+because Chromium ignores the pseudo-elements wherever the standard properties are set. A
+forced-colours mode keeps the system's scrollbar.
+
+The thumb keeps 3:1 against every surface of the three palettes (WCAG 1.4.11);
+`src/styles/__tests__/themeContrast.test.js` reads the two colours from the stylesheet and holds
+them to it. Do not give a single surface a scrollbar of its own: set `scrollbar-width` or
+`scrollbar-color` on an element and Chromium drops the pill there.
+
 ## Viewer Default Zoom Mode
 
 Deployments can choose the initial zoom mode used when the first page opens:

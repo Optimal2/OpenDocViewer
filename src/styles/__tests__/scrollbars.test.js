@@ -1,0 +1,100 @@
+// File: src/styles/__tests__/scrollbars.test.js
+/**
+ * The viewer's scrollbar (styles/theme.css) is one slim pill in the theme's text colour on every
+ * scrolling surface. Held here:
+ * - the thumb, at rest and under the pointer, keeps 3:1 (WCAG 1.4.11) against every surface of the
+ *   three palettes;
+ * - the pill (`::-webkit-scrollbar`) and the fallback for browsers without those pseudo-elements
+ *   (`scrollbar-width`, `scrollbar-color`) sit in opposite `@supports` branches, and no other rule
+ *   sets the standard properties: Chromium drops the pill wherever they are set.
+ */
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const stylesDir = new URL('../', import.meta.url);
+const sheets = Object.fromEntries(readdirSync(stylesDir)
+  .filter((name) => name.endsWith('.css'))
+  .map((name) => [name, readFileSync(new URL(name, stylesDir), 'utf8')]));
+const themeCss = sheets['theme.css'];
+
+const SURFACES = ['--background-color', '--canvas-background-color', '--toolbar-background-color', '--odv-surface', '--odv-surface-elevated'];
+
+/** @param {string} selector @returns {Object<string, string>} the declarations of the first rule with that selector */
+function declarations(selector) {
+  const rule = themeCss.split('}').find((block) => block.slice(0, block.indexOf('{')).trim().endsWith(selector));
+  expect(rule, `Missing CSS rule: ${selector}`).toBeTruthy();
+  return Object.fromEntries([...rule.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map((match) => [match[1], match[2].trim()]));
+}
+
+/** @param {string} hex @returns {Array<number>} 0..1 per channel */
+function parseHex(hex) {
+  expect(hex, 'a #rrggbb colour').toMatch(/^#[0-9a-f]{6}$/i);
+  return [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+}
+
+/** @param {Array<number>} rgb */
+function luminance(rgb) {
+  const linear = rgb.map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+/** @param {Array<number>} a @param {Array<number>} b */
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** The share of the text colour in one of the two thumb colours, read from the stylesheet. */
+function share(token) {
+  const match = themeCss.match(new RegExp(`${token}:\\s*color-mix\\(in srgb, var\\(--text-color\\) (\\d+)%, transparent (\\d+)%\\);`));
+  expect(match, `${token} is a mix of the text colour and transparent`).toBeTruthy();
+  expect(Number(match[1]) + Number(match[2])).toBe(100);
+  return Number(match[1]) / 100;
+}
+
+describe('scrollbars', () => {
+  const rest = share('--odv-scrollbar-thumb');
+  const hover = share('--odv-scrollbar-thumb-hover');
+
+  for (const name of ['light', 'normal', 'dark']) {
+    it(`the thumb keeps 3:1 on every surface in ${name}`, () => {
+      const palette = declarations(name === 'light' ? ':root' : `[data-theme='${name}']`);
+      const text = parseHex(palette['--text-color']);
+      for (const token of SURFACES) {
+        const surface = parseHex(palette[token]);
+        for (const [state, amount] of [['rest', rest], ['hover', hover]]) {
+          const thumb = text.map((channel, index) => channel * amount + surface[index] * (1 - amount));
+          expect(contrast(thumb, surface), `${state} on ${token}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+  }
+
+  it('the thumb is stronger under the pointer than at rest', () => {
+    expect(hover).toBeGreaterThan(rest);
+  });
+
+  it('draws the pill only where the pseudo-elements exist, and the standard bar only where they do not', () => {
+    const pill = themeCss.indexOf('@supports selector(::-webkit-scrollbar)');
+    const fallback = themeCss.indexOf('@supports not selector(::-webkit-scrollbar)');
+    expect(pill).toBeGreaterThan(-1);
+    expect(fallback).toBeGreaterThan(pill);
+    const pseudo = [...themeCss.matchAll(/::-webkit-scrollbar/g)].map((match) => match.index);
+    // Every use of a pseudo-element lies in the first branch (the two conditions name it too).
+    expect(pseudo.filter((index) => index < pill)).toEqual([]);
+    expect(pseudo.filter((index) => index > fallback + '@supports not selector('.length)).toEqual([]);
+    const standard = [...themeCss.matchAll(/scrollbar-(?:width|color)\s*:/g)].map((match) => match.index);
+    expect(standard).toHaveLength(2);
+    expect(standard.every((index) => index > fallback)).toBe(true);
+    // A forced-colours mode keeps the system's scrollbar.
+    expect(themeCss.slice(pill, fallback)).toContain('@media (forced-colors: none)');
+  });
+
+  it('no other stylesheet gives a surface a scrollbar of its own', () => {
+    for (const [name, css] of Object.entries(sheets)) {
+      if (name === 'theme.css') continue;
+      expect(css, name).not.toMatch(/scrollbar-(?:width|color)\s*:/);
+      expect(css, name).not.toMatch(/::-webkit-scrollbar/);
+    }
+  });
+});

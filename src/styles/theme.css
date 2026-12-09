@@ -160,3 +160,65 @@ button * {
   display: flex;
   flex-direction: column;
 }
+
+/* Scrollbars
+   One look for every scrolling surface: a slim pill in the theme's text colour with no lane of
+   its own and no arrow buttons, so the bar lies on the surface it belongs to instead of
+   standing as a strip beside it. The shares of the text colour keep the thumb at 3:1 (WCAG
+   1.4.11) on every surface of the three palettes; themeContrast.test.js holds them. */
+:root {
+  --odv-scrollbar-size: 12px;
+  --odv-scrollbar-thumb: color-mix(in srgb, var(--text-color) 55%, transparent 45%);
+  --odv-scrollbar-thumb-hover: color-mix(in srgb, var(--text-color) 72%, transparent 28%);
+}
+
+/* Chromium and Safari draw the pill. A forced-colours mode keeps the system's own scrollbar. */
+@supports selector(::-webkit-scrollbar) {
+  @media (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: var(--odv-scrollbar-size);
+      height: var(--odv-scrollbar-size);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    /* The transparent border is the air around the pill; the whole lane still takes the pointer. */
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-color: var(--odv-scrollbar-thumb);
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:vertical {
+      min-height: 36px;
+    }
+
+    ::-webkit-scrollbar-thumb:horizontal {
+      min-width: 36px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: var(--odv-scrollbar-thumb-hover);
+    }
+  }
+}
+
+/* Browsers without the pseudo-elements (Firefox) get their own thin bar in the same colours.
+   The two branches never meet: where the standard properties are set, Chromium ignores the
+   pseudo-elements, so they are only given where the pseudo-elements do not exist. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--odv-scrollbar-thumb) transparent;
+  }
+}
