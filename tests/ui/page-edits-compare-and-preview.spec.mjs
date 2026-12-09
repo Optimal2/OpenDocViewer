@@ -38,9 +38,13 @@ async function openDocument(page) {
 
 /**
  * Presses a quick adjustment in the pane's zone, which is pointed at first so that it unfolds.
- * The zone folds again when the pointer is no longer over it, so pointing and pressing are one
- * step that is tried again: a press that finds the controls hidden gives up after a moment,
- * with its own report, instead of waiting out the whole test.
+ * The zone folds again when the pointer is no longer over it, so pointing and finding the
+ * control ready are one step that is tried again: a check that finds the controls hidden gives
+ * up after a moment, with its own report, instead of waiting out the whole test.
+ *
+ * Only the check is tried again, never the press. A turn in compare mode keeps a slow runner's
+ * page busy for some three seconds, and a press given a short time of its own was then reported
+ * as failed after it had landed, and made a second time: the page turned twice.
  * @param {import('@playwright/test').Page} page
  * @param {('primary'|'compare')} pane
  * @param {import('@playwright/test').Locator} button
@@ -48,8 +52,9 @@ async function openDocument(page) {
 async function pressInZone(page, pane, button) {
   await expect(async () => {
     await zone(page, pane).hover();
-    await button.click({ timeout: 3000 });
+    await button.click({ trial: true, timeout: 3000 });
   }).toPass({ timeout: 30000 });
+  await button.click();
 }
 
 test('pages edited one at a time have their edits side by side, and an edit made in the right pane is the page\'s', async ({ page }) => {
