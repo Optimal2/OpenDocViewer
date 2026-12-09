@@ -165,15 +165,17 @@ button * {
    One look for every scrolling surface: a slim pill in the theme's text colour with no lane of
    its own and no arrow buttons, so the bar lies on the surface it belongs to instead of
    standing as a strip beside it. The shares of the text colour keep the thumb at 3:1 (WCAG
-   1.4.11) on every surface of the three palettes; themeContrast.test.js holds them. */
+   1.4.11) on the surfaces of the three palettes; __tests__/scrollbars.test.js holds them. */
 :root {
   --odv-scrollbar-size: 12px;
   --odv-scrollbar-thumb: color-mix(in srgb, var(--text-color) 55%, transparent 45%);
   --odv-scrollbar-thumb-hover: color-mix(in srgb, var(--text-color) 72%, transparent 28%);
 }
 
-/* Chromium and Safari draw the pill. A forced-colours mode keeps the system's own scrollbar. */
-@supports selector(::-webkit-scrollbar) {
+/* Chromium and Safari draw the pill. A forced-colours mode keeps the system's own scrollbar,
+   and so does an engine without color-mix(): there the thumb's colour would be invalid, and
+   with it transparent on a transparent lane. */
+@supports selector(::-webkit-scrollbar) and (color: color-mix(in srgb, red 50%, blue)) {
   @media (forced-colors: none) {
     ::-webkit-scrollbar {
       width: var(--odv-scrollbar-size);

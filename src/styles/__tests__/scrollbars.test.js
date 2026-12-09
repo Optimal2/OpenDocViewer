@@ -6,16 +6,19 @@
  *   three palettes;
  * - the pill (`::-webkit-scrollbar`) and the fallback for browsers without those pseudo-elements
  *   (`scrollbar-width`, `scrollbar-color`) sit in opposite `@supports` branches, and no other rule
- *   sets the standard properties: Chromium drops the pill wherever they are set.
+ *   in any stylesheet under src sets the standard properties: Chromium drops the pill wherever
+ *   they are set.
  */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 
-const stylesDir = new URL('../', import.meta.url);
-const sheets = Object.fromEntries(readdirSync(stylesDir)
+// Every stylesheet under src, by its path from there (styles/theme.css, manual-page/...).
+const srcDir = new URL('../../', import.meta.url);
+const sheets = Object.fromEntries(readdirSync(srcDir, { recursive: true })
+  .map((name) => String(name).replaceAll('\\', '/'))
   .filter((name) => name.endsWith('.css'))
-  .map((name) => [name, readFileSync(new URL(name, stylesDir), 'utf8')]));
-const themeCss = sheets['theme.css'];
+  .map((name) => [name, readFileSync(new URL(name, srcDir), 'utf8')]));
+const themeCss = sheets['styles/theme.css'];
 
 const SURFACES = ['--background-color', '--canvas-background-color', '--toolbar-background-color', '--odv-surface', '--odv-surface-elevated'];
 
@@ -52,6 +55,20 @@ function share(token) {
   return Number(match[1]) / 100;
 }
 
+/**
+ * The span of the block that opens after `start`, by counting braces.
+ * @param {number} start  Index of the at-rule's first character.
+ * @returns {{ start:number, end:number }}
+ */
+function blockSpan(start) {
+  let depth = 0;
+  for (let index = themeCss.indexOf('{', start); index < themeCss.length; index += 1) {
+    if (themeCss[index] === '{') depth += 1;
+    if (themeCss[index] === '}') { depth -= 1; if (depth === 0) return { start, end: index }; }
+  }
+  throw new Error('Unclosed block');
+}
+
 describe('scrollbars', () => {
   const rest = share('--odv-scrollbar-thumb');
   const hover = share('--odv-scrollbar-thumb-hover');
@@ -75,24 +92,32 @@ describe('scrollbars', () => {
   });
 
   it('draws the pill only where the pseudo-elements exist, and the standard bar only where they do not', () => {
-    const pill = themeCss.indexOf('@supports selector(::-webkit-scrollbar)');
-    const fallback = themeCss.indexOf('@supports not selector(::-webkit-scrollbar)');
-    expect(pill).toBeGreaterThan(-1);
-    expect(fallback).toBeGreaterThan(pill);
-    const pseudo = [...themeCss.matchAll(/::-webkit-scrollbar/g)].map((match) => match.index);
-    // Every use of a pseudo-element lies in the first branch (the two conditions name it too).
-    expect(pseudo.filter((index) => index < pill)).toEqual([]);
-    expect(pseudo.filter((index) => index > fallback + '@supports not selector('.length)).toEqual([]);
+    // The pill also asks for color-mix(): without it the thumb's colour is invalid, and the bar
+    // transparent on a transparent lane.
+    const pillStart = themeCss.indexOf('@supports selector(::-webkit-scrollbar) and (color: color-mix(');
+    const fallbackStart = themeCss.indexOf('@supports not selector(::-webkit-scrollbar)');
+    expect(pillStart).toBeGreaterThan(-1);
+    expect(fallbackStart).toBeGreaterThan(-1);
+    const pill = blockSpan(pillStart);
+    const fallback = blockSpan(fallbackStart);
+    const inside = (span, index) => index > themeCss.indexOf('{', span.start) && index < span.end;
+    // Every rule on a pseudo-element lies inside the first block (the two conditions name it too).
+    const inCondition = (start, index) => index > start && index < themeCss.indexOf('{', start);
+    const pseudo = [...themeCss.matchAll(/::-webkit-scrollbar/g)].map((match) => match.index)
+      .filter((index) => !inCondition(pillStart, index) && !inCondition(fallbackStart, index));
+    expect(pseudo.length).toBeGreaterThan(0);
+    expect(pseudo.every((index) => inside(pill, index))).toBe(true);
+    // The two standard properties lie inside the second block, and nowhere else.
     const standard = [...themeCss.matchAll(/scrollbar-(?:width|color)\s*:/g)].map((match) => match.index);
     expect(standard).toHaveLength(2);
-    expect(standard.every((index) => index > fallback)).toBe(true);
+    expect(standard.every((index) => inside(fallback, index))).toBe(true);
     // A forced-colours mode keeps the system's scrollbar.
-    expect(themeCss.slice(pill, fallback)).toContain('@media (forced-colors: none)');
+    expect(themeCss.slice(pill.start, pill.end)).toContain('@media (forced-colors: none)');
   });
 
   it('no other stylesheet gives a surface a scrollbar of its own', () => {
     for (const [name, css] of Object.entries(sheets)) {
-      if (name === 'theme.css') continue;
+      if (name === 'styles/theme.css') continue;
       expect(css, name).not.toMatch(/scrollbar-(?:width|color)\s*:/);
       expect(css, name).not.toMatch(/::-webkit-scrollbar/);
     }

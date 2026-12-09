@@ -1238,7 +1238,7 @@ overview button (a status badge with a count, outside the groups).
 - `tests/ui/toolbar-density.spec.mjs` asserts the button minimums, equal widths within a group,
   contrast, the visible keyboard focus ring and both toolbar heights.
 
-### Scrollbars
+## Scrollbars
 
 Every scrolling surface has the same scrollbar, set once in `src/styles/theme.css`: a slim pill
 in the theme's text colour, with no lane of its own and no arrow buttons. The lane is 12 px wide
@@ -1247,12 +1247,20 @@ under the pointer. Chromium and Safari draw it through the `::-webkit-scrollbar`
 Firefox has no such pseudo-elements and gets its own thin scrollbar in the same colours through
 `scrollbar-width` and `scrollbar-color`. The two branches are kept apart with `@supports`,
 because Chromium ignores the pseudo-elements wherever the standard properties are set. A
-forced-colours mode keeps the system's scrollbar.
+forced-colours mode keeps the system's scrollbar, and so does an engine without `color-mix()`,
+where the thumb's colour would be invalid.
 
-The thumb keeps 3:1 against every surface of the three palettes (WCAG 1.4.11);
-`src/styles/__tests__/themeContrast.test.js` reads the two colours from the stylesheet and holds
-them to it. Do not give a single surface a scrollbar of its own: set `scrollbar-width` or
-`scrollbar-color` on an element and Chromium drops the pill there.
+The thumb keeps 3:1 (WCAG 1.4.11) against the five surface colours of each of the three
+palettes; `src/styles/__tests__/scrollbars.test.js` reads the two thumb colours from the
+stylesheet and holds them to it. The scrolling surfaces whose ground is a blend of those
+(popup menus, the selection panels, the manual's contents) land between them. Do not give a
+single surface a scrollbar of its own: set `scrollbar-width` or `scrollbar-color` on an element
+and Chromium drops the pill there.
+
+Known trade-off: styling the pseudo-elements makes the scrollbar a classic one. Where the
+system's scrollbars are overlaid (macOS by default, ChromeOS, Android), Chromium and Safari
+therefore show the pill at all times and give it its 12 px, where the system's bar took no room
+and faded out.
 
 ## Viewer Default Zoom Mode
 
