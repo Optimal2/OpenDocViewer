@@ -6,6 +6,9 @@
  * keys, and Close returns to the compare view with the calibration kept in the viewer context.
  * The pages' image adjustments travel along: the overlay draws the same colour as side by side,
  * "reset to compare" restores them, and the copied calibration carries them.
+ * The alignment (zoom and offset) belongs to this view and the curtain view: it is saved with the
+ * page and shown only there, and its zoom is apart from the page's own zoom in the ordinary
+ * viewer. The rotation is the page's in every view.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
@@ -41,10 +44,12 @@ function field(bar, name) {
 test('overlay view: open from compare, calibrate, close and reopen keep the calibration', async ({ page }) => {
   await openCompare(page);
 
-  // Calibrate page B in the compare view first.
+  // In the compare view page B gets a zoom of its own and a fine angle. The zoom is the
+  // ordinary viewer's and stays there; the angle is the page's and follows it.
   const compareBar = page.locator('.compare-transform-bar.is-compare');
-  await field(compareBar, 'Page zoom in percent').fill('101,5');
+  await field(compareBar, 'Page zoom in percent').fill('130');
   await field(compareBar, 'Page zoom in percent').press('Enter');
+  await expect(field(compareBar, 'Page zoom in percent')).toHaveValue('130.0');
   await field(compareBar, 'Rotation in degrees').fill('0.5');
   await field(compareBar, 'Rotation in degrees').press('Enter');
 
@@ -68,10 +73,16 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   expect(toolbarButtons.length).toBeGreaterThanOrEqual(5);
   for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
 
-  // Page B lies on top at 50 % and keeps the transform from the compare view.
+  // Page B lies on top at 50 %, with the page's angle and without the ordinary viewer's zoom.
   const layerB = page.locator('.compare-overlay-layer.is-compare');
+  const overlayBarB = view.locator('.compare-transform-bar.is-compare');
   await expect(layerB).toHaveClass(/is-top/);
   await expect(layerB).toHaveCSS('opacity', '0.5');
+  await expect(field(overlayBarB, 'Page zoom in percent')).toHaveValue('100.0');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
+  // The alignment's own zoom, typed with a decimal comma.
+  await field(overlayBarB, 'Page zoom in percent').fill('101,5');
+  await field(overlayBarB, 'Page zoom in percent').press('Enter');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0.5deg)');
   expect(await layerTransform(page, 'primary')).toBe('');
 
@@ -90,7 +101,6 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowDown');
-  const overlayBarB = view.locator('.compare-transform-bar.is-compare');
   await expect(field(overlayBarB, 'Horizontal offset in pixels')).toHaveValue('2.0');
   await expect(field(overlayBarB, 'Vertical offset in pixels')).toHaveValue('10.0');
   expect(await layerTransform(page, 'primary')).toBe('');
@@ -111,24 +121,31 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.compare-overlay-layer.is-primary')).toHaveCSS('opacity', '0.41');
   await expect(layerB).toHaveCSS('opacity', '1');
 
-  // Close: back to the compare view with both pages and the calibrated transforms.
+  // Close: back to the compare view with both pages. The alignment is saved but not shown
+  // there: page B has its own zoom from before, its angle, no offset field, and is not moved.
   await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-primary-pane')).toBeVisible();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   const barAfter = page.locator('.compare-transform-bar.is-compare');
-  await expect(field(barAfter, 'Page zoom in percent')).toHaveValue('101.5');
+  await expect(field(barAfter, 'Page zoom in percent')).toHaveValue('130.0');
   await expect(field(barAfter, 'Rotation in degrees')).toHaveValue('0.5');
-  await expect(field(barAfter, 'Horizontal offset in pixels')).toHaveValue('202.0');
-  await expect(field(barAfter, 'Vertical offset in pixels')).toHaveValue('10.0');
+  await expect(field(barAfter, 'Horizontal offset in pixels')).toHaveCount(0);
+  await expect(field(barAfter, 'Vertical offset in pixels')).toHaveCount(0);
+  expect(await page.locator('.document-pane-frame.is-compare-pane .document-render-container')
+    .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
 
-  // Reopen: opacity and top page are kept as well.
+  // Reopen: the alignment, the opacity and the top page are kept.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   await expect(view.locator('input.compare-overlay-opacity')).toHaveValue('41');
   await expect(page.locator('.compare-overlay-layer.is-primary')).toHaveClass(/is-top/);
+  const reopenedBarB = view.locator('.compare-transform-bar.is-compare');
+  await expect(field(reopenedBarB, 'Page zoom in percent')).toHaveValue('101.5');
+  await expect(field(reopenedBarB, 'Horizontal offset in pixels')).toHaveValue('202.0');
+  await expect(field(reopenedBarB, 'Vertical offset in pixels')).toHaveValue('10.0');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(202px, 10px) rotate(0.5deg)');
 
   // Reset to compare restores the transforms from when the view was (re)opened.
-  const reopenedBarB = view.locator('.compare-transform-bar.is-compare');
   await field(reopenedBarB, 'Horizontal offset in pixels').fill('-300');
   await field(reopenedBarB, 'Horizontal offset in pixels').press('Enter');
   await expect(field(reopenedBarB, 'Horizontal offset in pixels')).toHaveValue('-300.0');
@@ -145,12 +162,18 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
 test('overlay view: copy calibration writes { version, A, B } as JSON', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openCompare(page);
-  const primaryBar = page.locator('.compare-transform-bar.is-primary');
-  await field(primaryBar, 'Page zoom in percent').fill('99.9');
-  await field(primaryBar, 'Page zoom in percent').press('Enter');
+  // The ordinary viewer's own zoom of page B is not part of the calibration.
+  const compareBar = page.locator('.compare-transform-bar.is-compare');
+  await field(compareBar, 'Page zoom in percent').fill('140');
+  await field(compareBar, 'Page zoom in percent').press('Enter');
+  await expect(field(compareBar, 'Page zoom in percent')).toHaveValue('140.0');
 
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const view = page.locator('.compare-overlay-view');
+  const primaryBar = view.locator('.compare-transform-bar.is-primary');
+  await field(primaryBar, 'Page zoom in percent').fill('99.9');
+  await field(primaryBar, 'Page zoom in percent').press('Enter');
+  await expect(field(primaryBar, 'Page zoom in percent')).toHaveValue('99.9');
   await view.getByRole('button', { name: 'Copy the calibration as JSON (for support)' }).click();
   await expect(view.locator('.compare-overlay-status')).toHaveText('Calibration copied');
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -210,8 +233,16 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   for (const pane of ['primary', 'compare']) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
     await expect(field(bar, 'Rotation in degrees'), pane).toHaveValue('1.5');
-    await expect(field(bar, 'Horizontal offset in pixels'), pane).toHaveValue('0.0');
+    await expect(field(bar, 'Horizontal offset in pixels'), pane).toHaveCount(0);
     expect(await readImageAdjustment(bar), pane).toEqual(neutral);
+  }
+  // Layer A's alignment is the page's: opened again, neither layer has layer B's offset.
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  await expect(view).toBeVisible();
+  for (const bar of [barA, barB]) {
+    await expect(field(bar, 'Rotation in degrees')).toHaveValue('1.5');
+    await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('0.0');
+    await expect(field(bar, 'Vertical offset in pixels')).toHaveValue('0.0');
   }
 });
 

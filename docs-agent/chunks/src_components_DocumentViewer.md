@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 20. Line count: 8695. JSDoc symbol count: 173.
+File count: 20. Line count: 8576. JSDoc symbol count: 172.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -84,9 +84,8 @@ Local imports: `src/utils/compareTransform.js`, `src/utils/runtimeConfig.js`
 Symbols:
 
 - `COLLAPSE_DELAY_MS` (constant) - Delay before the zone collapses after the pointer/focus has left, so it does not flicker.
-- `MOVE_SLOP_PX` (constant) - A press on the move control becomes a drag after this many pixels.
 - `isKeyboardFocus` (function) - No description.
-- `CompareZoomOverlay` (function) - CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state and the move control's drag.
+- `CompareZoomOverlay` (function) - CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state.
 
 ## src/components/DocumentViewer/DocumentViewer.jsx
 
@@ -187,7 +186,7 @@ Symbols:
 - `module:useCompareTransforms.useCompareTransforms` (function) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomLeft` (constant) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomRight` (constant) - No description.
-- `module:useCompareTransforms.useCompareTransforms~resetPostZoom` (constant) - Scale 1 on both pages \(fit and actual\-size presets\).
+- `module:useCompareTransforms.useCompareTransforms~resetPostZoom` (constant) - Pane zoom 1 on both pages \(fit and actual\-size presets\).
 
 ## src/components/DocumentViewer/hooks/usePaneImageAdjustments.js
 

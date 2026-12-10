@@ -420,4 +420,23 @@ describe('CompareTransformControls', () => {
     expect(/** @type {HTMLInputElement} */ (byLabel(container, 'Rotation in degrees')).value).toBe('12.3');
     await cleanup();
   });
+
+  it('has no position group where the offset is not shown (the ordinary viewer)', async () => {
+    const { container, cleanup } = await renderBar({ positionGroup: false, imageGroup: false });
+    const groups = Array.from(container.querySelectorAll('.compare-transform-group')).map((node) => node.getAttribute('aria-label'));
+    expect(groups).toEqual(['Zoom', 'Rotation']);
+    expect(byLabel(container, 'Horizontal offset in pixels')).toBeNull();
+    expect(byLabel(container, GROUP_RESETS.Position)).toBeNull();
+    expect(container.querySelector('.compare-transform-pad')).toBeNull();
+    // The reset of everything is still there.
+    expect(byLabel(container, RESET_ALL)).not.toBeNull();
+    await cleanup();
+  });
+
+  it('has the position group by default (the overlay and curtain views)', async () => {
+    const { container, cleanup } = await renderBar({});
+    const groups = Array.from(container.querySelectorAll('.compare-transform-group')).map((node) => node.getAttribute('aria-label'));
+    expect(groups).toEqual(['Zoom', 'Position', 'Rotation', 'Image']);
+    await cleanup();
+  });
 });

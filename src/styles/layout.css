@@ -1836,10 +1836,6 @@
   outline-offset: 2px;
 }
 
-.document-pane-frame.is-transform-active .document-render-viewport {
-  cursor: move;
-}
-
 .document-pane-frame {
   position: relative;
   width: 100%;
@@ -2247,21 +2243,9 @@ canvas {
   color: inherit;
 }
 
-/* The first control of a kind (rotation, move, image) stands a little apart from the one above. */
+/* The first control of a kind (rotation, image) stands a little apart from the one above. */
 .compare-zoom-overlay .odv-btn.is-group-start {
   margin-top: 4px;
-}
-
-/* The move control is dragged: the page follows the pointer for as long as it is held. */
-.compare-zoom-overlay .compare-zoom-move {
-  cursor: grab;
-  touch-action: none;
-}
-
-.compare-zoom-overlay .compare-zoom-move.is-moving {
-  border-color: var(--odv-pane-accent);
-  background: color-mix(in srgb, var(--canvas-background-color) 70%, var(--odv-pane-accent) 30%);
-  cursor: grabbing;
 }
 
 /* The zone's own ring (one page shown) while the page has any adjustment: its mark stands out

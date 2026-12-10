@@ -23,7 +23,7 @@ File count: 3. Line count: 832. JSDoc symbol count: 21.
 
 ## src/components
 
-File count: 21. Line count: 8639. JSDoc symbol count: 113.
+File count: 21. Line count: 8652. JSDoc symbol count: 113.
 
 - `src/components/DocumentRender.jsx` - OpenDocViewer — Active page renderer.
 - `src/components/DocumentThumbnailList.jsx` - OpenDocViewer — Deterministic thumbnail strip.
@@ -68,7 +68,7 @@ File count: 22. Line count: 8656. JSDoc symbol count: 126.
 
 ## src/components/DocumentViewer
 
-File count: 20. Line count: 8695. JSDoc symbol count: 173.
+File count: 20. Line count: 8576. JSDoc symbol count: 172.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/CompareTransformControls.jsx` - Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 75. Line count: 25736. JSDoc symbol count: 1081.
+File count: 75. Line count: 25813. JSDoc symbol count: 1085.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

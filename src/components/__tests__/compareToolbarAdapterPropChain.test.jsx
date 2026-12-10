@@ -9,6 +9,8 @@
  * for its reset marker, and a missing `compareTransforms` prop silently reads as the identity
  * transform (compareTransform.js) — so deleting the adapter's `compareTransforms={compareTransforms}`
  * forwarding leaves every direct-DocumentToolbar test green while the real app loses the marker.
+ * DocumentViewer.jsx hands the adapter the ordinary viewer's view of the two pages
+ * (`viewTransforms`: pane zoom, rotation, no offset), which is what the toolbar's marker is about.
  * This file is the net for that failure mode. It also clicks the reset button through the
  * adapter (asserting the target pane's resulting transform state) and source-locks the UPPER
  * link (DocumentViewer.jsx -> DocumentViewerToolbar.jsx) for compareTransforms/resetImageProperties.
@@ -274,7 +276,7 @@ describe('DocumentViewer -> DocumentViewerToolbar upper link (source lock)', () 
   it('forwards compareTransforms to the toolbar adapter', () => {
     // Anchored to the toolbar element's OWN attribute block: deleting the prop here, or
     // moving it to a later element, turns this red (see toolbarAttributeBlock.js).
-    expect(toolbarAttributeBlock(viewerSource)).toMatch(/compareTransforms=\{compareTransforms\}/);
+    expect(toolbarAttributeBlock(viewerSource)).toMatch(/compareTransforms=\{viewTransforms\}/);
   });
 
   it('forwards resetImageProperties to the toolbar adapter', () => {

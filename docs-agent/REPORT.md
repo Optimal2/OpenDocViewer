@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 230
-- Source lines: 78015
-- JSDoc symbols: 2285
+- Source lines: 77986
+- JSDoc symbols: 2288
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -33,15 +33,15 @@
 - `src/components/PrintSelectionWorkspace.jsx`: 2560 lines
 - `src/utils/printPdf.js`: 2535 lines
 - `src/components/DocumentLoader/DocumentLoader.js`: 2198 lines
-- `src/components/DocumentViewer/useDocumentViewer.js`: 1845 lines
+- `src/components/DocumentViewer/useDocumentViewer.js`: 1849 lines
 - `src/components/DocumentThumbnailList.jsx`: 1636 lines
 - `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1624 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
-- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1510 lines
+- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1450 lines
 - `src/PerformanceMonitor.jsx`: 1421 lines
 - `src/utils/runtimeConfig.js`: 1311 lines
+- `src/components/DocumentRender.jsx`: 1220 lines
 - `src/utils/renderDecodeBenchmark.js`: 1212 lines
-- `src/components/DocumentRender.jsx`: 1207 lines
 - `src/utils/documentLoadingConfig.js`: 1100 lines
 - `src/utils/printCore.js`: 1061 lines
 

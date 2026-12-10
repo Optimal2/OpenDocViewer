@@ -2,8 +2,8 @@
 // File: src/components/__tests__/compareZoomOverlay.test.jsx
 /**
  * The pane's zone (CompareZoomOverlay): the ring it opens from (the pane marker ring it is given,
- * or one of its own), the rotation and move controls with the actions they dispatch, the drag of
- * the move control, and the rule that the global viewer shortcuts leave the move control alone.
+ * or one of its own), the rotation controls with the actions they dispatch, and the rule that
+ * it holds no move control (the ordinary viewer shows no page offset).
  * How the zone unfolds and where it sits is measured in a real browser
  * (tests/ui/pane-zone.spec.mjs, tests/ui/compare-zoom-overlay.spec.mjs).
  */
@@ -12,7 +12,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import CompareZoomOverlay from '../DocumentViewer/CompareZoomOverlay.jsx';
-import { shouldIgnoreViewerShortcut } from '../DocumentViewer/hooks/useViewerEffects.js';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -21,15 +20,13 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-const IDENTITY = { scale: 1, dx: 0, dy: 0, rotation: 0 };
-
 async function renderZone(props = {}) {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
   const onAction = vi.fn();
   const allProps = {
-    value: 1, onInc: vi.fn(), onDec: vi.fn(), transform: IDENTITY, onAction, ...props,
+    value: 1, onInc: vi.fn(), onDec: vi.fn(), onAction, ...props,
   };
   await act(() => root.render(createElement(CompareZoomOverlay, allProps)));
   const cleanup = async () => {
@@ -53,7 +50,7 @@ describe('CompareZoomOverlay', () => {
     const zone = container.querySelector('.compare-zoom-zone');
     expect(zone.classList.contains('is-standalone')).toBe(true);
     const head = /** @type {HTMLElement} */ (container.querySelector('.odv-pane-tools-head'));
-    expect(head.getAttribute('aria-label')).toBe('Adjust the page: zoom, rotation, position and image');
+    expect(head.getAttribute('aria-label')).toBe('Adjust the page: zoom, rotation and image');
     expect(head.getAttribute('aria-expanded')).toBe('false');
     expect(head.classList.contains('is-adjusted')).toBe(true);
     // It is the zone's first control, the one focus returns to.
@@ -101,7 +98,7 @@ describe('CompareZoomOverlay', () => {
     await cleanup();
   });
 
-  it('holds zoom, rotation, move and the extra control, in that order', async () => {
+  it('holds zoom, rotation and the extra control, in that order', async () => {
     const extra = createElement('button', { type: 'button', 'data-extra': 'yes' });
     const { container, cleanup } = await renderZone({ extra });
     const labels = Array.from(container.querySelectorAll('.compare-zoom-overlay button, .compare-zoom-overlay .factor'))
@@ -109,7 +106,6 @@ describe('CompareZoomOverlay', () => {
     expect(labels).toEqual([
       'Increase pane zoom', 'Pane zoom factor ×1.0', 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°',
-      'Move the page: drag from here, or use the arrow keys (Shift: 10 px)',
       'extra',
     ]);
     await cleanup();
@@ -118,7 +114,6 @@ describe('CompareZoomOverlay', () => {
   it('has only the zoom controls without a dispatcher', async () => {
     const { container, control, cleanup } = await renderZone({ onAction: undefined });
     expect(control('rotate-left')).toBeNull();
-    expect(control('move')).toBeNull();
     expect(container.querySelectorAll('.compare-zoom-overlay button')).toHaveLength(2);
     await cleanup();
   });
@@ -132,58 +127,13 @@ describe('CompareZoomOverlay', () => {
     await cleanup();
   });
 
-  it('moves the page with the arrow keys on the move control, which the viewer shortcuts leave alone', async () => {
-    const { onAction, control, cleanup } = await renderZone();
-    const move = control('move');
-    expect(move.getAttribute('data-odv-shortcuts')).toBe('off');
-    expect(shouldIgnoreViewerShortcut({ target: move, key: 'ArrowLeft' })).toBe(true);
-
-    let event;
-    await act(() => {
-      event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-      move.dispatchEvent(event);
-    });
-    expect(event.defaultPrevented).toBe(true);
-    expect(onAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'primary', field: 'dx', delta: 1 });
-    await act(() => move.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', shiftKey: true, bubbles: true, cancelable: true })));
-    expect(onAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'primary', field: 'dy', delta: -10 });
-
-    // Another key is left to the page.
-    const calls = onAction.mock.calls.length;
-    await act(() => {
-      event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
-      move.dispatchEvent(event);
-    });
-    expect(event.defaultPrevented).toBe(false);
-    expect(onAction.mock.calls.length).toBe(calls);
-    await cleanup();
-  });
-
-  it('dragged, the move control sets the offset from where the page was, in the page\'s own pixels', async () => {
-    const { container, onAction, control, cleanup } = await renderZone({ transform: { scale: 2, dx: 5, dy: -4, rotation: 0 } });
-    const move = control('move');
-    const zone = container.querySelector('.compare-zoom-zone');
-
-    // A press that does not move is no drag.
-    await pointer(move, 'pointerdown', { clientX: 10, clientY: 10 });
-    expect(move.classList.contains('is-moving')).toBe(true);
-    expect(zone.classList.contains('is-expanded')).toBe(true);
-    await pointer(move, 'pointermove', { clientX: 11, clientY: 11 });
-    await pointer(move, 'pointerup', { clientX: 11, clientY: 11 });
+  it('has no move control: the ordinary viewer shows no page offset', async () => {
+    const { container, onAction, control, cleanup } = await renderZone();
+    expect(control('move')).toBeNull();
+    expect(container.querySelector('.compare-zoom-move')).toBeNull();
+    // Nothing in the zone takes the arrow keys for itself.
+    expect(container.querySelector('[data-odv-shortcuts="off"]')).toBeNull();
     expect(onAction).not.toHaveBeenCalled();
-    expect(move.classList.contains('is-moving')).toBe(false);
-
-    // 30 px right and 20 px down on the screen is 15 and 10 at scale 2.
-    await pointer(move, 'pointerdown', { clientX: 10, clientY: 10 });
-    await pointer(move, 'pointermove', { clientX: 40, clientY: 30 });
-    await pointer(move, 'pointerup', { clientX: 40, clientY: 30 });
-    expect(onAction).toHaveBeenLastCalledWith({ type: 'set', target: 'primary', transform: { dx: 20, dy: 6 } });
-
-    // A capture lost without a release ends the move just the same.
-    await pointer(move, 'pointerdown', { clientX: 10, clientY: 10 });
-    expect(move.classList.contains('is-moving')).toBe(true);
-    await pointer(move, 'lostpointercapture', { clientX: 10, clientY: 10 });
-    expect(move.classList.contains('is-moving')).toBe(false);
     await cleanup();
   });
 });

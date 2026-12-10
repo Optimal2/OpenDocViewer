@@ -5,8 +5,8 @@ toggles controls for the displayed page or both side-by-side pages. Its pressed/
 reflects visibility, and the session choice survives entering/leaving compare and fullscreen views.
 The button uses the toolbar's square icon-button layout in both densities; its accessible name and
 state-specific tooltip remain localized.
-Hiding controls disables fine drag and Ctrl/Cmd-wheel editing without changing any geometry or
-image adjustment. The toolbar button is the only switch in the ordinary viewer: a panel has no
+Hiding controls disables Ctrl/Cmd-wheel editing of the page's own zoom without changing any
+geometry or image adjustment. The toolbar button is the only switch in the ordinary viewer: a panel has no
 disclosure of its own there, so there is never a second button to press before the controls show.
 
 `fineTune.enabled` is the independent master capability (strict boolean, default `true`). When
@@ -38,6 +38,8 @@ compareTransforms = {
   primary: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // left pane
   compare: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // right pane
 }
+// A page zoomed on its own in the ordinary viewer also has `paneScale`, for example
+// { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5 }. The field is left out while it is 1.
 ```
 
 - `scale` multiplies the shared base zoom. `1` is 100 %. Resolution 0.001 (0.1 %). Range 0.1–8
@@ -46,6 +48,33 @@ compareTransforms = {
 - `dx`, `dy` are CSS pixels at transform scale 1. The rendered offset is `dx × scale`, so the
   alignment stays put when the page scale changes. Resolution 0.01 px, range ±20 000 px.
 - `rotation` is degrees clockwise in [0, 360) with 0.1° resolution.
+- `paneScale` is the page's own zoom in the ordinary viewer, with the range and resolution of
+  `scale`.
+
+### Two views of a page
+
+A page is shown in two kinds of view, and they do not show the same part of its transform:
+
+| Part | Ordinary viewer (one page, side by side) | Overlay and curtain views |
+| --- | --- | --- |
+| `scale`, `dx`, `dy` (the alignment) | saved, not shown | shown and edited |
+| `paneScale` (the page's own zoom) | shown and edited | saved, not shown |
+| `rotation` | shown and edited | shown and edited |
+
+The alignment exists to lay one page over the other, so it is shown only where the pages lie
+over each other. The ordinary viewer never shows a page moved. Its zoom of a page is apart from
+the alignment's zoom: either can be changed without the other following. The rotation is the
+page's and is the same in every view.
+
+`selectViewTransform(transform, view)` reads the part a view shows as a plain
+`{ scale, dx, dy, rotation }`: with `'standard'` the scale is `paneScale` and the offset is 0,
+with `'advanced'` it is the alignment. Every reducer action except `restore` takes an optional
+`view` and writes the same part back, leaving the other part of the page as it was; the default
+is `'advanced'`. `hooks/useCompareTransforms.js` hands the viewer a dispatcher that marks an
+action `view: 'standard'` unless the overlay or curtain view is open (`detached`) or the action
+names a view itself, and returns the ordinary viewer's reading of both pages (`viewTransforms`,
+`primaryTransform`, `compareTransform`). The overlay and curtain views read the raw context
+state.
 
 The state is plain JSON. A later view reads and writes it through the context:
 
@@ -58,10 +87,12 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 ## Presets write the same state
 
-- The per-pane ±0.1 zoom buttons (`CompareZoomOverlay`) dispatch `zoomStep`, a plain ±0.1 step.
-  A calibrated fraction is kept (100.5 % → 110.5 %), so + then − returns to the calibrated value.
-  The buttons disable at the transform limits (`COMPARE_TRANSFORM_LIMITS`, 10 %–800 %). Fit and
-  actual-size modes dispatch `resetScale`, as the old pane zoom reset did.
+- The per-pane ±0.1 zoom buttons (`CompareZoomOverlay`) dispatch `zoomStep` with
+  `view: 'standard'`, a plain ±0.1 step of the page's own zoom. A fraction is kept
+  (100.5 % → 110.5 %), so + then − returns to the value before. The buttons disable at the
+  transform limits (`COMPARE_TRANSFORM_LIMITS`, 10 %–800 %). Fit and actual-size modes dispatch
+  `resetScale` with `view: 'standard'`, as the old pane zoom reset did; the alignment's zoom is
+  left alone.
 - The 90° toolbar buttons, the panel's 90° quick buttons and Ctrl+Arrow shortcuts dispatch
   `rotate` (±90). A fine residual is kept.
 - Calibration and image adjustments belong to the page, by original page number, whichever
@@ -90,14 +121,22 @@ The state is plain JSON. A later view reads and writes it through the context:
 - The quarter turn is still drawn by the canvas (`DocumentRender.jsx`), so page layout, axis swap and
   fit modes behave as before. This is the only step that redraws, and it only happens when the angle
   crosses ±45° from a quarter turn.
-- Scale, offset and residual become one CSS transform on the page stage
-  (`.document-render-container`), with `transform-origin` at the page centre:
+- In the overlay and curtain views scale, offset and residual become one CSS transform on the
+  page stage (`.document-render-container`), with `transform-origin` at the page centre:
   `scale(s) translate(dx px, dy px) rotate(residual deg)`. The browser composites the existing
   full-resolution raster; nothing is re-rasterised per step, so fractional scales do not lose
-  quality.
-- Single-page and compare modes apply the same transform. Both panes lay out at shared base zoom.
-- The stage transform does not grow the scrollable area to the top or left. Use the offset to reach
-  those parts of a scaled-up page.
+  quality. The layers do not scroll, so a CSS transform is all they need.
+- In the ordinary viewer the page's own zoom is a layout size, not a CSS transform:
+  `DocumentRender`'s `paneScale` multiplies the base zoom the stage, the image, the canvas and
+  the text layer are laid out at. The pane's scroll area is therefore the whole zoomed page, and
+  the page is panned to every edge by scrolling or dragging. A CSS `scale()` would not do: it
+  grows the page around its centre without growing the scroll area to the top or left, which
+  left those parts of a zoomed page out of reach. Only a fine residual angle is a CSS transform
+  there (`buildCompareTransformCss({ rotation })`).
+- A step of the page's own zoom keeps the middle of the view where it was
+  (`DocumentViewerRender.jsx` rescales the pane's scroll position in a layout effect).
+- Single-page and compare modes apply the same reading of the page. Both panes share the base
+  zoom; fit modes and the print composition use the base zoom, not the page's own.
 
 ## One adjustment model per page
 
@@ -132,12 +171,15 @@ hides the panels, and both pages' panels follow it together. The overlay and cur
 The panel holds what the page can be adjusted with, in groups. Each group has a
 hairline frame of its own (the frame adds nothing to the height of a row of controls) and ends
 with its own reset. The overlay and curtain views show all four groups. The ordinary viewer
-shows the three layout groups (`imageGroup={false}`) and has the image adjustments in a
-floating panel of their own, see [The image panel](#the-image-panel):
+shows zoom and rotation (`positionGroup={false}`, `imageGroup={false}`): it shows no page
+offset, and it has the image adjustments in a floating panel of their own, see
+[The image panel](#the-image-panel):
 
 - Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %), Ctrl+wheel over the page
-  (1 % per notch).
-- Position: drag the page, arrow keys on the move control (1 px, Shift 10 px), numeric X/Y fields.
+  (1 % per notch). In the ordinary viewer it is the page's own zoom, in the overlay and curtain
+  views the alignment's.
+- Position, in the overlay and curtain views only: drag the page, arrow keys on the move control
+  (1 px, Shift 10 px), numeric X/Y fields.
 - Rotation: numeric field in degrees (0.1°, shown signed), −/+ buttons (0.1°, Shift 1°), and a 90°
   quick button on each side of the field. A quarter turn is added to the whole rotation and keeps
   the fine part, so 4,6° followed by the clockwise quick button reads 94,6° (and the
@@ -148,19 +190,23 @@ floating panel of their own, see [The image panel](#the-image-panel):
 - Resets, all of them icon buttons (`restart_alt`) named by their tooltip and accessible name:
   - Last in each group, the reset of that group and nothing else: **Reset zoom (100 %)**,
     **Reset position (X and Y to 0)**, **Reset rotation (0°)** (the whole rotation, quarter turns
-    included) and **Reset image (brightness, contrast, color)**. The three layout resets are
+    included) and **Reset image (brightness, contrast, color)**. The layout resets are
     `set` actions on the transform; the image reset is `onResetImage`.
   - After the groups and outside their frames, **Reset all (layout and image)** / *Återställ
-    allt (läge och bild)* — `resetPane`: identity transform (zoom 100 %, no offset, rotation 0
-    including the quarter turn) and neutral image. It shares a non-breaking wrapper with the
-    last group, so it never wraps onto a row of its own.
+    allt (läge och bild)* — `resetPane`: what the view shows of the transform back to neutral
+    (zoom 100 %, rotation 0 including the quarter turn, and in the overlay and curtain views
+    no offset) and neutral image. The part of the transform the view does not show is kept: a
+    reset in the ordinary viewer leaves the saved alignment, and a reset in the overlay or
+    curtain view leaves the page's own zoom. It shares a non-breaking wrapper with the last
+    group, so it never wraps onto a row of its own.
 
   Each reset is disabled while there is nothing for it to clear.
 
 Showing and hiding the panel is eased: the controls fade and slide in over 140 ms and out over
 110 ms (`hooks/usePresence.js` keeps the hidden panel mounted, inert, for that long). The page
 below takes its new height at once in both directions: a leaving panel is taken out of the flow
-and fades out over the page's top edge. The fine gestures follow the toggle without the delay.
+and fades out over the page's top edge. The page's Ctrl+wheel zoom follows the toggle without
+the delay.
 With `prefers-reduced-motion: reduce` nothing is animated and nothing lingers. In the overlay and
 curtain views the controls ease in the same way when a panel's disclosure expands them; they
 collapse at once.
@@ -180,12 +226,12 @@ way backwards, when the pointer and focus have left, or on Escape. Keyboard focu
 is shown around the frame, the whole shape, and not around the ring inside it; and while the
 one shown page has an adjustment the whole frame is filled, folded and unfolded:
 
-- zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1);
+- zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1, of the page's own zoom);
 - rotate left and right by 90° (`rotate`, which keeps the fine residual);
-- a move control: dragged, the page follows the pointer (`set` of `dx`/`dy`, once per animation
-  frame, a screen move of N px being N / scale); with focus it takes the arrow keys (1 px,
-  Shift: 10 px) and is left alone by the viewer's own shortcuts;
 - the image button, see [The image panel](#the-image-panel).
+
+There is no move control: the ordinary viewer shows no page offset, and a zoomed page is panned
+by scrolling its pane.
 
 In compare mode the ring is the pane marker ring, which also selects the pane. With one page
 shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it; while the
@@ -255,10 +301,11 @@ pane (and Shift), as before.
   (`tests/ui/compare-overlay.spec.mjs` and `compare-curtain.spec.mjs` compare the canvas pixels).
 - "Copy calibration" in the overlay view includes the image fields (see below).
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
-  the current fine transform inside the original page frame (white outside content, clipped at page
-  edges). Base zoom converts CSS offsets to raster pixels; quarter turns and filters are already
-  drawn. Panel visibility does not affect output. Overlay/curtain composition continues to read
-  raw `getActiveCanvas()` and applies transforms once in the shared stage frame.
+  the ordinary viewer's reading of the page (its own zoom and its fine angle, never an offset)
+  inside the original page frame (white outside content, clipped at page edges). Quarter turns
+  and filters are already drawn. Panel visibility does not affect output. Overlay/curtain
+  composition continues to read raw `getActiveCanvas()` and applies the alignment once in the
+  shared stage frame.
 - Multi-page printing (all pages, a range, a sequence, the selection; HTML and PDF) carries the
   edits of every page in the job, also for pages that are not on screen. The
   renderer hands its page-edit map to `getPrintablePageUrls` (`ViewerProvider.jsx`), which swaps an
@@ -268,10 +315,11 @@ pane (and Shift), as before.
   (`composePagePrintCanvas`), so a page prints the same whichever print scope includes it. An
   unedited page is not touched: it is handed out as its source image, and a session without
   edits takes the code path it took before. A page whose raster fails is printed from its source
-  and a warning is logged. The transform's offsets are CSS pixels, so the raster uses the view's
-  current base zoom, as the page would show if the user went to it now. The generated-PDF cache
-  key therefore carries the base zoom for a moved page (`pageEditsSignature`), and only for a
-  moved page, so zooming an unedited or merely turned document keeps its cached PDFs.
+  and a warning is logged. The page-edit map holds the ordinary viewer's reading of each page,
+  so a page that is only aligned in the overlay or curtain view is not an edited page here and
+  prints as its source. No page in the map is moved; `pageEditsSignature` still carries the
+  base zoom for a moved page, which is how an offset would have to be rastered, and never
+  meets one.
 - The user can leave the edits out. When the pages a multi-page print is set to include an
   edited page, the print dialog shows a checkbox whose label is the list of those pages,
   **Adjusted pages: 1, 5–7, 9** (`usePrintRangeDialog.js`: `adjustedPages`, listed by
@@ -288,14 +336,16 @@ pane (and Shift), as before.
   is shown, nor when no page of the job is edited; the detail then has no such field.
 - The thumbnails, the tiles of the print selection view and that view's page preview show the
   page's edits: the quarter turn and the image filter are applied to the image with CSS, and a
-  marker says the page is adjusted (`describePageEdit`). Zoom, position and a fine angle are
-  only marked. The preview turns the whole page box and bounds the image by the preview area's
+  marker says the page is adjusted (`describePageEdit`). The page's own zoom and a fine angle
+  are only marked; an alignment made in the overlay or curtain view does not mark the page.
+  The preview turns the whole page box and bounds the image by the preview area's
   sides, swapped for a sideways turn, so a turned page is fitted in the window like any other.
 - An edit made in the right pane is the page's edit like one made in the left: it shows in the
   thumbnails and follows the page into a multi-page print.
 
 `utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the session's
-transformed pages (`pageTransforms`), `usePaneImageAdjustments` its stored image
+transformed pages as the ordinary viewer shows them (`pageTransforms`: own zoom as `scale`,
+rotation, no offset), `usePaneImageAdjustments` its stored image
 adjustments (`pageImageAdjustments`), and `useDocumentViewer` joins them into
 `pageEdits`, a map of the edited pages by original page number. The map is the shared
 empty map while nothing is edited and keeps its identity while its content is unchanged.
@@ -303,11 +353,13 @@ empty map while nothing is edited and keeps its identity while its content is un
 ### Input behaviour
 
 Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on Enter or blur,
-revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control carries
-`data-odv-shortcuts="off"` so the viewer's arrow-key navigation does not also fire. While fine
-tuning is shown, drag and Ctrl+wheel over a page change that page's transform instead of scrolling
-or changing the shared zoom. During a drag the stage style is updated directly and the offset is committed to the
-context on release, so a drag does not re-render the viewer for every pointer move.
+revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control of the overlay
+and curtain panels carries `data-odv-shortcuts="off"` so the viewer's arrow-key navigation does
+not also fire. In the ordinary viewer a drag always scrolls the pane, with fine tuning shown or
+hidden; while fine tuning is shown, Ctrl+wheel over a page changes that page's own zoom
+instead of the shared zoom. In the overlay and curtain views a drag moves the top page: the
+stage style is updated directly and the offset is committed to the context on release, so a
+drag does not re-render the viewer for every pointer move.
 
 ## Overlay view
 
@@ -325,26 +377,32 @@ fields keep Escape to undo their typed value); leaving compare mode closes it.
   current top page, opacity and both pages' transforms. It uses the same options, direct/PDF
   choice and user print log (`pageCount: 1`) as the toolbar. Setting
   `compare.overlay.print.enabled: false` hides only this Print button.
-- Each layer is a `DocumentRender` with the page's own transform (`buildCompareTransformCss`) and
-  the shared base zoom. The layer viewports do not scroll; pan and zoom go through the transforms,
-  so both pages stay in the same coordinate space. In fit modes page A fits the overlay surface.
+- Each layer is a `DocumentRender` with the page's alignment and rotation
+  (`buildCompareTransformCss` of the raw transform) and the shared base zoom. The page's own
+  zoom from the ordinary viewer is not applied. The layer viewports do not scroll; pan and zoom
+  go through the transforms, so both pages stay in the same coordinate space. In fit modes page
+  A fits the overlay surface.
 - The overlay settings are a second piece of context state, `compareOverlay`
   (`src/utils/compareOverlay.js`): `{ opacity: 0–100 (default 50), top: 'compare' | 'primary' }`,
   changed through `dispatchCompareOverlay` (`setOpacity`, `stepOpacity`, `swap`, `markCalibrated`,
   `clearCalibrated`, `reset`). The
   slider sets the opacity of the page on top; swap changes which page that is.
-- Calibration uses the same `CompareTransformControls` as the compare view, one per page. Dragging
-  the stage moves the top page and Ctrl+wheel zooms it; nudge mode maps the arrow keys to the top
-  page (1 px, Shift 10 px). Slider keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
+- Calibration uses the same `CompareTransformControls` as the compare view, one per page, here
+  with the position group. Dragging the stage moves the top page and Ctrl+wheel zooms it; nudge
+  mode maps the arrow keys to the top page (1 px, Shift 10 px). Slider keys: Left/Right 1 %,
+  Shift 10 %, Home/End to the bounds.
 - Persistence: the transforms and the overlay settings live in the viewer context, so closing and
-  reopening the view (or a later curtain view) keeps them. `hooks/useCompareOverlay.js` only holds
+  reopening the view (or a later curtain view) keeps them. The alignment is saved with the page
+  like the rest of its transform, and the compare view it returns to does not show it.
+  `hooks/useCompareOverlay.js` only holds
   the open flag and a snapshot taken when the view opens:
   `{ transforms, imageAdjustments: { primary, compare } }`. "Reset to compare" restores all of it
   for both pages — the transforms (`{ type: 'restore' }`) and the brightness, contrast, grayscale
   and invert of each page — not only the layout.
 - "Copy calibration" writes `serializeCompareCalibration(transforms, imageAdjustments)` to the
   clipboard: `{ "version": 2, "A": {...transform, ...image}, "B": {...} }` with normalized values,
-  for support cases. `COMPARE_CALIBRATION_VERSION` is 2; text without `version` is the older
+  for support cases. The transform part is the alignment and the rotation; the page's own zoom
+  from the ordinary viewer is not in it. `COMPARE_CALIBRATION_VERSION` is 2; text without `version` is the older
   transform-only form (implicitly version 1). Nothing parses it back.
 - While the view is open, the viewer's keyboard navigation is suspended (`interactionSuspended`)
   so arrow keys never change pages behind it.
@@ -403,8 +461,8 @@ shared output pipeline.
 ## Measurement
 
 `tests/ui/compare-transform.spec.mjs` (last test) pans and rotates a 300 dpi A4 raster
-(2480 × 3508 px canvas) inside the real compare-pane stage for 240 animation frames, using the same
-CSS transform path. Three local runs (Playwright Chromium, headless, Windows 10, 2026-10-11; run 3
+(2480 × 3508 px canvas) inside the real compare-pane stage for 240 animation frames, using the
+CSS transform path of the overlay and curtain views. Three local runs (Playwright Chromium, headless, Windows 10, 2026-10-11; run 3
 inside the full UI suite):
 
 | Run | Median frame | p95 | Max | Median fps |

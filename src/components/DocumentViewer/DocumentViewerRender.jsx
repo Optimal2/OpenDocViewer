@@ -14,12 +14,15 @@
  *   - This wrapper simply provides a flexible container layout.
  *
  * DESIGN NOTES / GOTCHAS
- *   - Base zoom remains global/shared. In compare mode each page also has a free transform
- *     { scale, dx, dy, rotation } (utils/compareTransform.js, docs-src/compare-transform.md),
- *     applied as a CSS transform on the page stage so fine steps never re-rasterise the page.
- *     The per-pane ±0.1 zoom buttons and the 90° buttons are presets on that transform.
- *   - While a pane's fine-tuning bar is expanded, dragging the page and Ctrl+wheel over it change
- *     the transform instead of scrolling or changing the shared zoom.
+ *   - Base zoom remains global/shared. Each page also has a transform of its own
+ *     (utils/compareTransform.js, docs-src/compare-transform.md). This viewer is handed its
+ *     ordinary view of it: the page's pane zoom as `scale`, the rotation, and no offset (the
+ *     offset belongs to the overlay and curtain views).
+ *   - The pane zoom multiplies the size the page is laid out at (DocumentRender's `paneScale`),
+ *     so the pane scrolls over the whole zoomed page. Only a fine angle is a CSS transform on
+ *     the page stage. The per-pane ±0.1 zoom buttons and the 90° buttons are presets.
+ *   - Dragging a page always scrolls its pane. While the fine-tuning panels are shown,
+ *     Ctrl+wheel over a page changes that page's pane zoom instead of the shared zoom.
  *   - Sticky fit modes are still honored after each pane renders.
  *   - Per-pane floating zoom controls are rendered above the pane viewport so the
  *     scrollable document surface never overlaps the controls.
@@ -30,7 +33,7 @@
  *     fine-tuning capability (`isFineTuneEnabled`): with it off there is none.
  */
 
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
@@ -316,21 +319,8 @@ const DocumentViewerRender = ({
     if (hasComparePane) return;
     setImagePanel((current) => (current && current.pane !== 'primary' ? { ...current, pane: 'primary' } : current));
   }, [hasComparePane]);
-  const transformDragRef = useRef(/** @type {(null|{
-    pane: ViewerPaneKey,
-    pointerId: number,
-    stage: HTMLElement,
-    captureElement: HTMLElement,
-    transform: { scale:number, dx:number, dy:number, rotation:number },
-    startX: number,
-    startY: number,
-    dx: number,
-    dy: number,
-    moved: boolean,
-    captured: boolean
-  })} */ (null));
-  const transformPropsRef = useRef({ primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown });
-  transformPropsRef.current = { primaryTransform, compareTransform, onCompareTransformAction, fineTuneShown };
+  const transformPropsRef = useRef({ onCompareTransformAction, fineTuneShown });
+  transformPropsRef.current = { onCompareTransformAction, fineTuneShown };
 
   // Both panes follow the one toolbar toggle; `pane` only says which page a gesture is over.
   const isTransformPaneActive = useCallback(() => {
@@ -339,17 +329,8 @@ const DocumentViewerRender = ({
       && typeof current.onCompareTransformAction === 'function';
   }, []);
 
-  useEffect(() => {
-    const drag = transformDragRef.current;
-    if (!drag || isTransformPaneActive(drag.pane)) return;
-    transformDragRef.current = null;
-    drag.stage.style.transform = buildCompareTransformCss(drag.transform) || 'none';
-    try { drag.captureElement?.releasePointerCapture?.(drag.pointerId); } catch {}
-    setActivePanPane(null);
-  }, [fineTuneShown, isTransformPaneActive]);
-
   /**
-   * Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % page scale per notch.
+   * Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % pane zoom per notch.
    * @param {WheelEvent} event
    * @param {ViewerPaneKey} pane
    * @returns {boolean} true when the event was consumed.
@@ -428,6 +409,28 @@ const DocumentViewerRender = ({
     setPanePannable(pane, next);
     return next;
   }, [getPaneViewport, setPanePannable]);
+
+  // A pane zoom step keeps the middle of the view where it was: the page grows and shrinks
+  // around what the user is looking at, not around its top-left corner. The page has its new
+  // size when this runs (the page renderer is a child, so its layout comes first).
+  const paneScaleRef = useRef({ primary: postZoomLeft, compare: postZoomRight });
+  useLayoutEffect(() => {
+    const previous = paneScaleRef.current;
+    const next = { primary: postZoomLeft, compare: postZoomRight };
+    paneScaleRef.current = next;
+    for (const pane of /** @type {Array<ViewerPaneKey>} */ (['primary', 'compare'])) {
+      const from = Number(previous[pane]);
+      const to = Number(next[pane]);
+      if (!(from > 0) || !(to > 0) || from === to) continue;
+      const viewport = getPaneViewport(pane);
+      if (!viewport) continue;
+      const ratio = to / from;
+      const halfWidth = viewport.clientWidth / 2;
+      const halfHeight = viewport.clientHeight / 2;
+      viewport.scrollLeft = (viewport.scrollLeft + halfWidth) * ratio - halfWidth;
+      viewport.scrollTop = (viewport.scrollTop + halfHeight) * ratio - halfHeight;
+    }
+  }, [getPaneViewport, postZoomLeft, postZoomRight]);
 
   const applyPaneScrollPosition = useCallback((pane, position) => {
     const viewport = getPaneViewport(pane);
@@ -727,30 +730,8 @@ const DocumentViewerRender = ({
     const paneElement = getPaneElement(pane);
     const viewport = getPaneViewport(pane);
 
-    // Fine-tuning: the drag moves the page transform. The stage is updated directly while dragging
-    // (no React render per pointer move) and the offset is committed to the viewer context on release.
-    if (isTransformPaneActive(pane)) {
-      const stage = viewport?.querySelector?.('.document-render-container');
-      if (!paneElement || !(stage instanceof HTMLElement)) return;
-      if (isPointerOnViewportScrollbar(event, viewport)) return;
-      const current = transformPropsRef.current;
-      const transform = pane === 'compare' ? current.compareTransform : current.primaryTransform;
-      transformDragRef.current = {
-        pane,
-        pointerId: Number(event.pointerId),
-        stage,
-        captureElement: paneElement,
-        transform,
-        startX: Number(event.clientX) || 0,
-        startY: Number(event.clientY) || 0,
-        dx: transform.dx,
-        dy: transform.dy,
-        moved: false,
-        captured: false,
-      };
-      return;
-    }
-
+    // A drag pans the pane by scrolling it, with or without the fine-tuning panels: this viewer
+    // shows no page offset to drag.
     const canPan = isPannableViewport(viewport);
     setPanePannable(pane, canPan);
     if (!paneElement || !viewport || !canPan) return;
@@ -768,30 +749,9 @@ const DocumentViewerRender = ({
       moved: false,
       captured: false,
     };
-  }, [closeContextMenu, getPaneElement, getPaneViewport, isComparing, isTransformPaneActive, onSetActivePane, setPanePannable]);
+  }, [closeContextMenu, getPaneElement, getPaneViewport, isComparing, onSetActivePane, setPanePannable]);
 
   const handlePanePointerMove = useCallback((event, pane) => {
-    const drag = transformDragRef.current;
-    if (drag && drag.pane === pane && drag.pointerId === Number(event?.pointerId)) {
-      const moveX = (Number(event.clientX) || 0) - drag.startX;
-      const moveY = (Number(event.clientY) || 0) - drag.startY;
-      if (!drag.moved && Math.hypot(moveX, moveY) < PAN_POINTER_MOVE_THRESHOLD_PX) return;
-      drag.moved = true;
-      if (!drag.captured) {
-        drag.captured = true;
-        setActivePanPane(pane);
-        try { drag.captureElement?.setPointerCapture?.(drag.pointerId); } catch {}
-      }
-      // dx/dy are CSS px at transform scale 1, so a screen move of N px is N / scale.
-      const scale = drag.transform.scale || 1;
-      drag.dx = drag.transform.dx + moveX / scale;
-      drag.dy = drag.transform.dy + moveY / scale;
-      drag.stage.style.transform = buildCompareTransformCss({ ...drag.transform, dx: drag.dx, dy: drag.dy }) || 'none';
-      event?.preventDefault?.();
-      event?.stopPropagation?.();
-      return;
-    }
-
     const state = panStateRef.current;
     if (!state || state.pane !== pane || state.pointerId !== Number(event?.pointerId)) return;
 
@@ -812,27 +772,6 @@ const DocumentViewerRender = ({
   }, []);
 
   const finishPanePan = useCallback((event, pane) => {
-    const drag = transformDragRef.current;
-    if (drag && drag.pane === pane && drag.pointerId === Number(event?.pointerId)) {
-      transformDragRef.current = null;
-      setActivePanPane(null);
-      try {
-        if (drag.captureElement?.hasPointerCapture?.(drag.pointerId)) {
-          drag.captureElement.releasePointerCapture(drag.pointerId);
-        }
-      } catch {}
-      if (drag.moved) {
-        transformPropsRef.current.onCompareTransformAction?.({
-          type: 'set',
-          target: pane,
-          transform: { dx: drag.dx, dy: drag.dy },
-        });
-        event?.preventDefault?.();
-        event?.stopPropagation?.();
-      }
-      return;
-    }
-
     const state = panStateRef.current;
     if (!state || state.pane !== pane || state.pointerId !== Number(event?.pointerId)) return;
 
@@ -855,7 +794,7 @@ const DocumentViewerRender = ({
   // A native drag-and-drop started under the pointer (e.g. the loading indicator image) makes Chromium send
   // pointercancel, which would end a pan or fine-tuning drag after its first step.
   const handlePaneDragStart = useCallback((event) => {
-    if (transformDragRef.current || panStateRef.current) event.preventDefault();
+    if (panStateRef.current) event.preventDefault();
   }, []);
 
   useEffect(() => {
@@ -1026,10 +965,11 @@ const DocumentViewerRender = ({
     closeContextMenuRestoringFocus();
   }, [closeCompare, closeContextMenuRestoringFocus, contextMenuState]);
 
-  // The per-page compare transform (scale, offset, fine rotation) is a CSS transform on the page
-  // stage; both panes keep laying out at the shared base zoom.
-  const primarySurfaceTransform = buildCompareTransformCss(primaryTransform);
-  const compareSurfaceTransform = isComparing ? buildCompareTransformCss(compareTransform) : '';
+  // A page's pane zoom is the size it is laid out at (DocumentRender's `paneScale`), so the pane
+  // scrolls over all of it. Only a fine angle is left as a CSS transform on the page stage, and
+  // no offset is shown here: that belongs to the overlay and curtain views.
+  const primarySurfaceTransform = buildCompareTransformCss({ rotation: primaryTransform.rotation });
+  const compareSurfaceTransform = isComparing ? buildCompareTransformCss({ rotation: compareTransform.rotation }) : '';
   const primaryTransformActive = fineTuneShown && typeof onCompareTransformAction === 'function';
   const compareTransformActive = primaryTransformActive;
   const normalizedActivePane = isComparing && activePane === 'compare' ? 'compare' : 'primary';
@@ -1209,6 +1149,7 @@ const DocumentViewerRender = ({
               imageProperties={primaryImageProperties}
               imageHandlers={compareImageHandlers}
               imageGroup={false}
+              positionGroup={false}
               leaving={fineTunePanels.leaving}
               onAction={onCompareTransformAction}
             />
@@ -1219,7 +1160,6 @@ const DocumentViewerRender = ({
               'document-pane-frame',
               isComparing ? 'is-primary-pane' : 'is-single-pane',
               pannablePanes.primary ? 'is-pannable' : '',
-              primaryTransformActive ? 'is-transform-active' : '',
               activePanPane === 'primary' ? 'is-panning' : '',
             ].filter(Boolean).join(' ')}
             data-odv-transform-wheel={primaryTransformActive ? 'on' : undefined}
@@ -1242,7 +1182,6 @@ const DocumentViewerRender = ({
               value={postZoomLeft}
               onInc={() => bumpPostZoomLeft?.(1)}
               onDec={() => bumpPostZoomLeft?.(-1)}
-              transform={primaryTransform}
               onAction={onCompareTransformAction}
             />
             {renderEdgeScrollIndicator('primary')}
@@ -1251,6 +1190,7 @@ const DocumentViewerRender = ({
               ref={documentRenderRef}
               pageNumber={pageNumber}
               zoom={zoom}
+              paneScale={postZoomLeft}
               surfaceTransform={primarySurfaceTransform}
               pageTransform={primaryTransform}
               pageEdits={pageEdits}
@@ -1277,6 +1217,7 @@ const DocumentViewerRender = ({
                 imageProperties={compareImageProperties}
                 imageHandlers={compareImageHandlers}
                 imageGroup={false}
+                positionGroup={false}
                 leaving={fineTunePanels.leaving}
                 onAction={onCompareTransformAction}
               />
@@ -1287,7 +1228,6 @@ const DocumentViewerRender = ({
                 'document-pane-frame',
                 'is-compare-pane',
                 pannablePanes.compare ? 'is-pannable' : '',
-                compareTransformActive ? 'is-transform-active' : '',
                 activePanPane === 'compare' ? 'is-panning' : '',
               ].filter(Boolean).join(' ')}
               data-odv-transform-wheel={compareTransformActive ? 'on' : undefined}
@@ -1307,7 +1247,6 @@ const DocumentViewerRender = ({
                 value={postZoomRight}
                 onInc={() => bumpPostZoomRight?.(1)}
                 onDec={() => bumpPostZoomRight?.(-1)}
-                transform={compareTransform}
                 onAction={onCompareTransformAction}
               />
               {renderEdgeScrollIndicator('compare')}
@@ -1316,6 +1255,7 @@ const DocumentViewerRender = ({
                 ref={compareRef}
                 pageNumber={comparePageNumber}
                 zoom={zoom}
+                paneScale={postZoomRight}
                 surfaceTransform={compareSurfaceTransform}
                 pageTransform={compareTransform}
                 onRender={handleCompareRendered}

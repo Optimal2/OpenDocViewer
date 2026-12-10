@@ -18,11 +18,27 @@
  * at transform scale 1 (the rendered offset is `dx × scale`); `rotation` is degrees clockwise in
  * [0, 360) with 0.1 degree resolution.
  *
+ * `scale`, `dx` and `dy` are the alignment of the overlay and curtain views and are shown only
+ * there. The ordinary viewer (one page or two side by side) has a zoom of its own per page,
+ * `paneScale`, and shows no offset. `paneScale` is left out of the object while it is 1, so a
+ * page that was never zoomed in a pane is the plain four fields. The rotation is the page's in
+ * every view. A view reads and writes its part through `selectViewTransform` and the reducer's
+ * `view` (see `CompareTransformView`).
+ *
  * @typedef {Object} CompareTransform
  * @property {number} scale
  * @property {number} dx
  * @property {number} dy
  * @property {number} rotation
+ * @property {number=} paneScale
+ */
+
+/**
+ * Which part of a page's transform a view shows and changes:
+ * - `'standard'`: the ordinary viewer. Its scale is `paneScale`; the offset is not shown.
+ * - `'advanced'` (default): the overlay and curtain views. `scale`, `dx` and `dy`.
+ *
+ * @typedef {('standard'|'advanced')} CompareTransformView
  */
 
 /** @typedef {'primary'|'compare'} CompareTransformTarget */
@@ -110,12 +126,58 @@ export function normalizeTransformRotation(value) {
  */
 export function normalizeCompareTransform(value) {
   const source = value && typeof value === 'object' ? value : {};
+  const paneScale = normalizeScale(source.paneScale);
   return {
     scale: normalizeScale(source.scale),
     dx: normalizeOffset(source.dx),
     dy: normalizeOffset(source.dy),
     rotation: normalizeTransformRotation(source.rotation),
+    // Left out while 1, so an unzoomed page stays the plain four fields.
+    ...(paneScale === 1 ? null : { paneScale }),
   };
+}
+
+/**
+ * @param {(CompareTransform|null|undefined)} transform
+ * @returns {number} The page's zoom in the ordinary viewer (1 when never set).
+ */
+export function selectPaneScale(transform) {
+  return normalizeScale(transform?.paneScale);
+}
+
+/**
+ * The transform one view shows, as the plain four fields. The ordinary viewer shows its own
+ * zoom and no offset; the overlay and curtain views show the alignment.
+ *
+ * @param {(CompareTransform|null|undefined)} transform
+ * @param {CompareTransformView=} view
+ * @returns {CompareTransform}
+ */
+export function selectViewTransform(transform, view = 'advanced') {
+  const normalized = normalizeCompareTransform(transform);
+  if (view === 'standard') {
+    return { scale: selectPaneScale(normalized), dx: 0, dy: 0, rotation: normalized.rotation };
+  }
+  return { scale: normalized.scale, dx: normalized.dx, dy: normalized.dy, rotation: normalized.rotation };
+}
+
+/**
+ * Write what a view changed back into the page's transform. What the view does not show is
+ * kept: the ordinary viewer never changes the alignment, the overlay and curtain views never
+ * change the pane zoom.
+ *
+ * @param {CompareTransform} page
+ * @param {CompareTransformView} view
+ * @param {CompareTransform} shown The view's transform after the change.
+ * @returns {CompareTransform}
+ */
+function mergeViewTransform(page, view, shown) {
+  if (view === 'standard') {
+    return normalizeCompareTransform({ ...page, paneScale: shown.scale, rotation: shown.rotation });
+  }
+  return normalizeCompareTransform({
+    ...page, scale: shown.scale, dx: shown.dx, dy: shown.dy, rotation: shown.rotation,
+  });
 }
 
 /**
@@ -127,7 +189,8 @@ export function isIdentityCompareTransform(transform) {
     && transform.scale === 1
     && transform.dx === 0
     && transform.dy === 0
-    && transform.rotation === 0;
+    && transform.rotation === 0
+    && (transform.paneScale === undefined || transform.paneScale === 1);
 }
 
 /**
@@ -187,7 +250,8 @@ export function buildCompareTransformCss(transform) {
  * @returns {boolean}
  */
 function sameTransform(a, b) {
-  return TRANSFORM_FIELDS.every((field) => a[field] === b[field]);
+  return TRANSFORM_FIELDS.every((field) => a[field] === b[field])
+    && (a.paneScale ?? 1) === (b.paneScale ?? 1);
 }
 
 /**
@@ -221,6 +285,11 @@ function mapBoth(state, map) {
  * - `{ type: 'resetScale' }` scale 1 on both pages (fit/actual-size presets).
  * - `{ type: 'resetAlignment' }` keep only the nearest quarter turn on both pages (compare toggle).
  *
+ * Every action but `restore` takes an optional `view` (`CompareTransformView`, default
+ * `'advanced'`) and works on what that view shows: with `view: 'standard'` the scale is the
+ * page's pane zoom, a change of `dx`/`dy` is dropped, and a reset leaves the alignment of the
+ * overlay and curtain views alone. Without it the pane zoom is the part that is left alone.
+ *
  * @param {CompareTransformState} state
  * @param {Object} action
  * @returns {CompareTransformState}
@@ -229,22 +298,28 @@ export function compareTransformReducer(state, action) {
   const current = state || INITIAL_COMPARE_TRANSFORM_STATE;
   if (!action || typeof action !== 'object') return current;
   const target = normalizeTarget(action.target);
-  const page = current[target];
+  const view = action.view === 'standard' ? 'standard' : 'advanced';
+  // What the view shows of the target page, and how a change of it is written back.
+  const page = selectViewTransform(current[target], view);
+  const write = (next) => withTarget(current, target, mergeViewTransform(current[target], view, normalizeCompareTransform(next)));
+  const writeBoth = (map) => mapBoth(current, (item) => (
+    mergeViewTransform(item, view, normalizeCompareTransform(map(selectViewTransform(item, view))))
+  ));
 
   switch (action.type) {
     case 'set': {
       const patch = typeof action.transform === 'function' ? action.transform(page) : action.transform;
-      return withTarget(current, target, normalizeCompareTransform({ ...page, ...(patch || {}) }));
+      return write({ ...page, ...(patch || {}) });
     }
     case 'nudge': {
       if (!TRANSFORM_FIELDS.includes(action.field)) return current;
       const delta = finiteOr(action.delta, 0);
-      return withTarget(current, target, normalizeCompareTransform({ ...page, [action.field]: page[action.field] + delta }));
+      return write({ ...page, [action.field]: page[action.field] + delta });
     }
     case 'zoomStep': {
       // A plain ±0.1 step: a calibrated fraction (e.g. 1.005) is kept, so + then − returns to it.
       const step = finiteOr(action.sign, 1) >= 0 ? 0.1 : -0.1;
-      return withTarget(current, target, normalizeCompareTransform({ ...page, scale: page.scale + step }));
+      return write({ ...page, scale: page.scale + step });
     }
     case 'restore': {
       const saved = action.state;
@@ -256,15 +331,15 @@ export function compareTransformReducer(state, action) {
       );
     }
     case 'rotate':
-      return withTarget(current, target, normalizeCompareTransform({ ...page, rotation: page.rotation + finiteOr(action.delta, 0) }));
+      return write({ ...page, rotation: page.rotation + finiteOr(action.delta, 0) });
     case 'reset':
-      return withTarget(current, target, IDENTITY_COMPARE_TRANSFORM);
+      return write(IDENTITY_COMPARE_TRANSFORM);
     case 'resetAll':
-      return mapBoth(current, () => IDENTITY_COMPARE_TRANSFORM);
+      return writeBoth(() => IDENTITY_COMPARE_TRANSFORM);
     case 'resetScale':
-      return mapBoth(current, (item) => ({ ...item, scale: 1 }));
+      return writeBoth((item) => ({ ...item, scale: 1 }));
     case 'resetAlignment':
-      return mapBoth(current, (item) => ({
+      return writeBoth((item) => ({
         ...IDENTITY_COMPARE_TRANSFORM,
         rotation: splitTransformRotation(item.rotation).quarterTurn,
       }));

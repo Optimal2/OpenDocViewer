@@ -2,10 +2,13 @@
 // File: src/components/__tests__/pageFineTune.test.jsx
 /**
  * Page-bound fine tuning (hooks/useCompareTransforms.js, hooks/usePaneImageAdjustments.js): a
- * calibration and an image adjustment belong to the page, whichever pane shows it.
+ * page's pane zoom, rotation, alignment and image adjustment belong to the page, whichever pane
+ * shows it. The ordinary viewer is handed its own view of a page (pane zoom, rotation, no
+ * offset); the alignment (scale, dx, dy) is the overlay and curtain views', read here from the
+ * context state (`raw`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createElement, useReducer } from 'react';
+import { act, createElement, useContext, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { useCompareTransforms } from '../DocumentViewer/hooks/useCompareTransforms.js';
@@ -15,10 +18,11 @@ import { INITIAL_COMPARE_TRANSFORM_STATE, compareTransformReducer } from '../../
 let probe;
 let root;
 function Probe({ comparing, primaryKey, compareKey, sessionKey, detached }) {
+  const raw = useContext(ViewerContext).compareTransforms;
   const transforms = useCompareTransforms(comparing, { primaryKey, compareKey, sessionKey, detached });
   const images = usePaneImageAdjustments({ isComparing: comparing,
     dispatchCompareTransform: transforms.dispatchCompareTransform, primaryKey, compareKey, sessionKey, detached });
-  probe = { ...transforms, ...images };
+  probe = { ...transforms, ...images, raw };
   return null;
 }
 function Harness(props) {
@@ -34,36 +38,39 @@ describe('page-bound fine tuning', () => {
   const sessionKey = {};
   const render = (primaryKey, comparing = false, compareKey = 2) => act(() => root.render(createElement(Harness, { primaryKey, comparing, compareKey, sessionKey })));
 
-  it('keeps each page\'s calibration and image across navigation, mode changes and resets', async () => {
+  it('keeps each page\'s pane zoom, rotation and image across navigation, mode changes and resets', async () => {
     await render(1);
     await act(() => {
+      // The ordinary viewer shows no offset: the dx of this change is dropped.
       probe.dispatchCompareTransform({ type: 'set', target: 'primary', transform: { scale: 1.25, dx: 17, rotation: 3.4 } });
       probe.handleBrightnessChange({ target: { value: 123 } });
     });
     await render(1, true);
-    expect(probe.primaryTransform).toEqual({ scale: 1.25, dx: 17, dy: 0, rotation: 3.4 });
+    expect(probe.primaryTransform).toEqual({ scale: 1.25, dx: 0, dy: 0, rotation: 3.4 });
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 3.4, paneScale: 1.25 });
     await act(() => {
-      probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 29 } });
+      probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { scale: 0.8 } });
       probe.handleInvertChange(true, 'compare');
     });
     // The left pane moves on: its new page is neutral, the right pane's page keeps its values.
     await render(3, true);
     expect(probe.primaryTransform).toEqual(INITIAL_COMPARE_TRANSFORM_STATE.primary);
     expect(probe.primaryImageAdjustments.brightness).toBe(100);
-    expect(probe.compareTransform.dx).toBe(29);
+    expect(probe.compareTransform.scale).toBe(0.8);
     await act(() => probe.dispatchCompareTransform({ type: 'nudge', target: 'primary', field: 'dy', delta: 4 }));
-    expect(probe.primaryTransform).toEqual({ scale: 1, dx: 0, dy: 4, rotation: 0 });
+    expect(probe.primaryTransform).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
     // Compare mode left and entered again: every page has what it had.
     await render(1, false, null);
     expect(probe.primaryTransform.rotation).toBe(3.4);
     expect(probe.primaryImageAdjustments.brightness).toBe(123);
     await render(1, true);
-    expect(probe.compareTransform.dx).toBe(29);
+    expect(probe.compareTransform.scale).toBe(0.8);
     expect(probe.compareImageAdjustments.invert).toBe(true);
     await act(() => probe.compareImageHandlers.onResetPane('compare'));
-    expect(probe.compareTransform.dx).toBe(0);
+    expect(probe.compareTransform.scale).toBe(1);
     expect(probe.compareImageAdjustments.invert).toBe(false);
-    expect(probe.primaryTransform.dx).toBe(17);
+    expect(probe.primaryTransform.scale).toBe(1.25);
     await act(() => probe.resetPostZoom());
     expect(probe.primaryTransform.scale).toBe(1);
     expect(probe.primaryTransform.rotation).toBe(3.4);
@@ -94,11 +101,11 @@ describe('page-bound fine tuning', () => {
     expect(probe.compareImageAdjustments.contrast).toBe(140);
     // An edit made in the right pane is the page's: the left pane has it when it shows the page.
     await act(() => {
-      probe.dispatchCompareTransform({ type: 'nudge', target: 'compare', field: 'dx', delta: 12 });
+      probe.bumpPostZoomRight(1);
       probe.handleBrightnessChange({ target: { value: 80 } }, 'compare');
     });
     await render(1, false, null);
-    expect(probe.primaryTransform).toEqual({ scale: 1, dx: 12, dy: 0, rotation: 90 });
+    expect(probe.primaryTransform).toEqual({ scale: 1.1, dx: 0, dy: 0, rotation: 90 });
     expect(probe.primaryImageAdjustments.brightness).toBe(80);
   });
 
@@ -111,9 +118,9 @@ describe('page-bound fine tuning', () => {
     await act(() => probe.dispatchCompareTransform({ type: 'zoomStep', target: 'compare', sign: 1 }));
     expect(probe.compareTransform.scale).toBe(1.1);
     expect(probe.primaryTransform.scale).toBe(1.1);
-    await act(() => probe.dispatchCompareTransform({ type: 'nudge', target: 'primary', field: 'dy', delta: -6 }));
-    expect(probe.primaryTransform.dy).toBe(-6);
-    expect(probe.compareTransform.dy).toBe(-6);
+    await act(() => probe.dispatchCompareTransform({ type: 'nudge', target: 'primary', field: 'rotation', delta: -0.6 }));
+    expect(probe.primaryTransform.rotation).toBe(89.4);
+    expect(probe.compareTransform.rotation).toBe(89.4);
     await act(() => probe.handleInvertChange(true, 'compare'));
     expect(probe.primaryImageAdjustments.invert).toBe(true);
     await act(() => probe.compareImageHandlers.onResetPane('compare'));
@@ -126,6 +133,48 @@ describe('page-bound fine tuning', () => {
     expect(probe.primaryTransform.rotation).toBe(270);
   });
 
+  it('the alignment is saved with the page but shown only in the overlay and curtain views', async () => {
+    const show = (detached, compareKey = 2) => act(() => root.render(createElement(Harness, { primaryKey: 1, comparing: true, compareKey, sessionKey, detached })));
+    // The view is open: an action is the alignment's.
+    await show(true);
+    await act(() => probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { scale: 1.4, dx: 30, dy: -8 } }));
+    expect(probe.raw.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+    // The ordinary viewer never showed it, open or closed, and the page is not an edited page
+    // to the thumbnails and the multi-page print.
+    expect(probe.compareTransform).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    await show(false);
+    expect(probe.compareTransform).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.pageTransforms.has(2)).toBe(false);
+    expect(probe.raw.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+    // The pane zoom is its own value: a step in the pane leaves the alignment's zoom alone.
+    await act(() => probe.bumpPostZoomRight(1));
+    expect(probe.compareTransform.scale).toBe(1.1);
+    expect(probe.postZoomRight).toBe(1.1);
+    expect(probe.raw.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0, paneScale: 1.1 });
+    expect(probe.pageTransforms.get(2)).toEqual({ scale: 1.1, dx: 0, dy: 0, rotation: 0 });
+    // Both parts follow the page away from the screen and back.
+    await show(false, 3);
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    await show(false, 2);
+    expect(probe.raw.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0, paneScale: 1.1 });
+    // And the other way round: a zoom step in the view leaves the pane zoom alone.
+    await show(true);
+    await act(() => probe.dispatchCompareTransform({ type: 'nudge', target: 'compare', field: 'scale', delta: 0.1 }));
+    expect(probe.raw.compare).toEqual({ scale: 1.5, dx: 30, dy: -8, rotation: 0, paneScale: 1.1 });
+    expect(probe.postZoomRight).toBe(1.1);
+    // A reset clears what its own view shows: the alignment in the view ...
+    await act(() => probe.compareImageHandlers.onResetPane('compare'));
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.1 });
+    await act(() => probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 5 } }));
+    // ... and the pane zoom in the ordinary viewer, where the fit presets clear it too.
+    await show(false);
+    await act(() => probe.compareImageHandlers.onResetPane('compare'));
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 5, dy: 0, rotation: 0 });
+    await act(() => probe.bumpPostZoomRight(1));
+    await act(() => probe.resetPostZoom());
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 5, dy: 0, rotation: 0 });
+  });
+
   it('detached (overlay and curtain views): the two layers of one page are adjusted apart, and the page keeps the left one\'s', async () => {
     const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 4, comparing: true, compareKey: 4, sessionKey, detached })));
     await show(false);
@@ -134,17 +183,17 @@ describe('page-bound fine tuning', () => {
       probe.handleContrastChange({ target: { value: 120 } });
     });
     expect(probe.compareTransform.scale).toBe(1.2);
-    // The view opens: both layers start from the page's values.
+    // The view opens: both layers start from the page's values, and at the alignment's own zoom.
     await show(true);
-    expect(probe.compareTransform.scale).toBe(1.2);
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
     expect(probe.compareImageAdjustments.contrast).toBe(120);
     // The right layer is moved and adjusted: the left one stays.
     await act(() => {
       probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 120, dy: 40 } });
       probe.handleBrightnessChange({ target: { value: 140 } }, 'compare');
     });
-    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 120, dy: 40, rotation: 0 });
-    expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 120, dy: 40, rotation: 0, paneScale: 1.2 });
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
     expect(probe.compareImageAdjustments).toMatchObject({ brightness: 140, contrast: 120 });
     expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 120 });
     // And the left layer: the right one stays.
@@ -152,8 +201,8 @@ describe('page-bound fine tuning', () => {
       probe.dispatchCompareTransform({ type: 'rotate', target: 'primary', delta: 90 });
       probe.handleInvertChange(true, 'primary');
     });
-    expect(probe.primaryTransform.rotation).toBe(90);
-    expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 120, dy: 40, rotation: 0 });
+    expect(probe.raw.primary.rotation).toBe(90);
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 120, dy: 40, rotation: 0, paneScale: 1.2 });
     expect(probe.compareImageAdjustments.invert).toBe(false);
     // Reset to compare restores both layers, each to its own.
     await act(() => probe.restoreImageAdjustments({
@@ -169,11 +218,12 @@ describe('page-bound fine tuning', () => {
     await show(false);
     expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 90 });
     expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 90 });
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90, paneScale: 1.2 });
     expect(probe.compareImageAdjustments).toMatchObject({ brightness: 90, contrast: 120, invert: true });
     // Opened again, the right layer starts from the page, not from the copy it had.
     await show(true);
     expect(probe.compareImageAdjustments.brightness).toBe(90);
-    expect(probe.compareTransform.dx).toBe(0);
+    expect(probe.raw.compare.dx).toBe(0);
   });
 
   it('detached: the page keeps the left layer\'s transform also when the right layer was changed last', async () => {
@@ -183,8 +233,10 @@ describe('page-bound fine tuning', () => {
     await show(true);
     // Only the right layer is touched before the view closes.
     await act(() => probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 120, dy: 40 } }));
-    expect(probe.compareTransform.dx).toBe(120);
+    expect(probe.raw.compare.dx).toBe(120);
     await show(false);
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
+    expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
     expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
     expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
     expect(probe.pageTransforms.get(4)).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
@@ -198,24 +250,27 @@ describe('page-bound fine tuning', () => {
       probe.handleBrightnessChange({ target: { value: 140 } }, 'compare');
     });
     await show(false);
-    expect(probe.compareTransform.dx).toBe(30);
+    expect(probe.raw.compare.dx).toBe(30);
     expect(probe.compareImageAdjustments.brightness).toBe(140);
     expect(probe.pageImageAdjustments.get(2).brightness).toBe(140);
-    expect(probe.primaryTransform.dx).toBe(0);
+    expect(probe.raw.primary.dx).toBe(0);
   });
 
   it('a new bundle clears page calibration even when original page numbers repeat', async () => {
     await act(() => root.render(createElement(Harness, { primaryKey: 1, compareKey: 2, sessionKey: 'first' })));
     await act(() => {
-      probe.dispatchCompareTransform({ type: 'set', transform: { dx: 12 } });
+      probe.dispatchCompareTransform({ type: 'set', transform: { scale: 1.3 } });
+      probe.dispatchCompareTransform({ type: 'set', transform: { dx: 12 }, view: 'advanced' });
       probe.handleContrastChange({ target: { value: 140 } });
     });
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 12, dy: 0, rotation: 0, paneScale: 1.3 });
     await act(() => root.render(createElement(Harness, { primaryKey: 1, compareKey: 2, sessionKey: 'second' })));
-    expect(probe.primaryTransform.dx).toBe(0);
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.primaryTransform.scale).toBe(1);
     expect(probe.primaryImageAdjustments.contrast).toBe(100);
     // Reusing an earlier bundle object is still a new session boundary, never a resurrection.
     await act(() => root.render(createElement(Harness, { primaryKey: 1, compareKey: 2, sessionKey: 'first' })));
-    expect(probe.primaryTransform.dx).toBe(0);
+    expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
     expect(probe.primaryImageAdjustments.contrast).toBe(100);
   });
 });

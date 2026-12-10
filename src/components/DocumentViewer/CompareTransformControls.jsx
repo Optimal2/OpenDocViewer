@@ -215,6 +215,8 @@ ResetButton.propTypes = {
  * }=} props.imageHandlers The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp.
  * @param {boolean=} props.imageGroup Show the image group (default). False where the image
  *   adjustments have a panel of their own.
+ * @param {boolean=} props.positionGroup Show the position group (default). False in the ordinary
+ *   viewer, which shows no page offset: the offset belongs to the overlay and curtain views.
  * @param {boolean=} props.collapsible The panel has its own disclosure button (overlay and curtain
  *   views). Without it the controls are always shown and `expanded` is not read.
  * @param {boolean=} props.expanded With `collapsible`: whether the controls are shown.
@@ -224,8 +226,8 @@ ResetButton.propTypes = {
  * @returns {React.ReactElement}
  */
 const CompareTransformControls = ({
-  pane, transform, imageProperties, imageHandlers, imageGroup = true, collapsible = false, expanded = true, onExpandedChange,
-  leaving = false, onAction,
+  pane, transform, imageProperties, imageHandlers, imageGroup = true, positionGroup = true,
+  collapsible = false, expanded = true, onExpandedChange, leaving = false, onAction,
 }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
@@ -363,6 +365,7 @@ const CompareTransformControls = ({
             />
           </span>
 
+          {positionGroup ? (
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.moveGroup', { defaultValue: 'Position' })}>
             <button
               type="button"
@@ -406,6 +409,7 @@ const CompareTransformControls = ({
               onClick={() => set({ dx: 0, dy: 0 })}
             />
           </span>
+          ) : null}
 
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.rotationGroup', { defaultValue: 'Rotation' })}>
             <button
@@ -567,6 +571,7 @@ CompareTransformControls.propTypes = {
     onResetPane: PropTypes.func.isRequired,
   }),
   imageGroup: PropTypes.bool,
+  positionGroup: PropTypes.bool,
   collapsible: PropTypes.bool,
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,

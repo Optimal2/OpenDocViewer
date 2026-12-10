@@ -13,14 +13,13 @@
  *   [ zoom_out ]
  *   [ rotate −90° ]
  *   [ rotate +90° ]
- *   [ move ]
  *   [ image ]
  *
  * - The ring is `marker` in compare mode: the pane marker ring, which also selects the pane. With
  *   one page shown there is no marker, and the zone has a ring of its own that only opens it.
- * - Rotation and move need `onAction` (the compareTransformReducer dispatcher) and `transform`.
- *   The move control is dragged to move the page, and takes the arrow keys while it has focus
- *   (1 px, Shift: 10 px).
+ * - Rotation needs `onAction` (the compareTransformReducer dispatcher).
+ * - There is no move control: the ordinary viewer shows no page offset (the offset belongs to
+ *   the overlay and curtain views), and a zoomed page is panned by dragging or scrolling it.
  * - `extra` adds one more control at the end of the expanded column (the pane's image button).
  *
  * It collapses shortly after the pointer has left and focus has moved out, and at once on Escape.
@@ -28,7 +27,7 @@
  *   it), the pill when unfolded. The collapsed controls are hidden (not focusable, not in the
  *   accessibility tree), so scrolling and clicking the page around it stay natural.
  * - Accessible: titles/aria-labels, a focusable live-updating factor, Tab order ring → zoom in →
- *   factor → zoom out → rotation → move → image.
+ *   factor → zoom out → rotation → image.
  *
  * @component
  * @param {Object} props
@@ -42,7 +41,6 @@
  *   Without it the zone renders its own ring.
  * @param {boolean} [props.adjusted=false]  The page has an adjustment: the zone's whole shape is
  *   filled (only with the zone's own ring, that is with one page shown).
- * @param {{ scale:number, dx:number, dy:number, rotation:number }} [props.transform]  The page's transform.
  * @param {function(Object):void} [props.onAction]  compareTransformReducer action dispatcher.
  * @param {React.ReactNode} [props.extra=null]  One more control at the end of the column.
  * @returns {JSX.Element}
@@ -51,14 +49,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
-import { COMPARE_TRANSFORM_LIMITS, resolveTransformKeyAction } from '../../utils/compareTransform.js';
+import { COMPARE_TRANSFORM_LIMITS } from '../../utils/compareTransform.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 
 /** Delay before the zone collapses after the pointer/focus has left, so it does not flicker. */
 const COLLAPSE_DELAY_MS = 180;
-
-/** A press on the move control becomes a drag after this many pixels. */
-const MOVE_SLOP_PX = 3;
 
 /**
  * @param {EventTarget|null} target
@@ -75,7 +70,7 @@ function isKeyboardFocus(target) {
 /**
  * CompareZoomOverlay
  * Parent owns the page's transform and clamping; this component only owns the expanded/collapsed
- * state and the move control's drag.
+ * state.
  */
 const CompareZoomOverlay = ({
   value,
@@ -86,7 +81,6 @@ const CompareZoomOverlay = ({
   pane = 'primary',
   marker = null,
   adjusted = false,
-  transform,
   onAction,
   extra = null,
 }) => {
@@ -100,21 +94,12 @@ const CompareZoomOverlay = ({
   const atMax = v >= max - 1e-9;
 
   const [expanded, setExpanded] = useState(false);
-  const [moving, setMoving] = useState(false);
   const zoneRef = useRef(/** @type {HTMLDivElement|null} */ (null));
   const collapseTimerRef = useRef(0);
   const pointerInsideRef = useRef(false);
   const focusInsideRef = useRef(false);
   // After Escape the zone stays collapsed while focus remains on the ring.
   const suppressedRef = useRef(false);
-  const moveRef = useRef(/** @type {(null|{
-    pointerId: number, startX: number, startY: number, dx: number, dy: number, scale: number,
-    moved: boolean, frame: number, pending: (null|{ dx: number, dy: number })
-  })} */ (null));
-  const transformRef = useRef(transform);
-  transformRef.current = transform;
-  const onActionRef = useRef(onAction);
-  onActionRef.current = onAction;
 
   const cancelCollapse = useCallback(() => {
     if (collapseTimerRef.current) {
@@ -125,7 +110,7 @@ const CompareZoomOverlay = ({
 
   const sync = useCallback(() => {
     cancelCollapse();
-    if (pointerInsideRef.current || focusInsideRef.current || moveRef.current) {
+    if (pointerInsideRef.current || focusInsideRef.current) {
       setExpanded(true);
       return;
     }
@@ -136,12 +121,6 @@ const CompareZoomOverlay = ({
   }, [cancelCollapse]);
 
   useEffect(() => cancelCollapse, [cancelCollapse]);
-
-  useEffect(() => () => {
-    const move = moveRef.current;
-    if (move?.frame) window.cancelAnimationFrame(move.frame);
-    moveRef.current = null;
-  }, []);
 
   // A lifted finger sends no pointerleave of its own, so a tap elsewhere collapses a tapped zone.
   useEffect(() => {
@@ -216,82 +195,7 @@ const CompareZoomOverlay = ({
 
   const rotate = (delta) => onAction?.({ type: 'rotate', target, delta });
 
-  const handleMoveKeyDown = (event) => {
-    const action = resolveTransformKeyAction(event, target);
-    if (!action) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onAction?.(action);
-  };
-
-  const flushMove = () => {
-    const move = moveRef.current;
-    if (!move) return;
-    if (move.frame) {
-      window.cancelAnimationFrame(move.frame);
-      move.frame = 0;
-    }
-    if (!move.pending) return;
-    const pending = move.pending;
-    move.pending = null;
-    onActionRef.current?.({ type: 'set', target, transform: pending });
-  };
-
-  const handleMovePointerDown = (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    const current = transformRef.current || { scale: 1, dx: 0, dy: 0 };
-    moveRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      dx: Number(current.dx) || 0,
-      dy: Number(current.dy) || 0,
-      scale: Number(current.scale) || 1,
-      moved: false,
-      frame: 0,
-      pending: null,
-    };
-    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch {}
-    setMoving(true);
-    sync();
-  };
-
-  const handleMovePointerMove = (event) => {
-    const move = moveRef.current;
-    if (!move || move.pointerId !== event.pointerId) return;
-    const moveX = event.clientX - move.startX;
-    const moveY = event.clientY - move.startY;
-    if (!move.moved && Math.hypot(moveX, moveY) < MOVE_SLOP_PX) return;
-    move.moved = true;
-    // dx/dy are CSS px at transform scale 1, so a screen move of N px is N / scale.
-    move.pending = { dx: move.dx + moveX / move.scale, dy: move.dy + moveY / move.scale };
-    if (move.frame) return;
-    // Once per frame: every change lays the viewer out again.
-    move.frame = window.requestAnimationFrame(() => {
-      move.frame = 0;
-      if (moveRef.current === move) flushMove();
-    });
-  };
-
-  const finishMove = (event) => {
-    const move = moveRef.current;
-    if (!move || move.pointerId !== event.pointerId) return;
-    flushMove();
-    moveRef.current = null;
-    try {
-      if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-    } catch {}
-    setMoving(false);
-    // The pointer may have ended far from the zone: it is inside only when it is over the zone.
-    const box = zoneRef.current?.getBoundingClientRect();
-    pointerInsideRef.current = !!box && event.pointerType !== 'touch'
-      && event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom;
-    sync();
-  };
-
-  const headLabel = t('compareZoom.open', { defaultValue: 'Adjust the page: zoom, rotation, position and image' });
-  const moveLabel = t('compareZoom.move', { defaultValue: 'Move the page: drag from here, or use the arrow keys (Shift: 10 px)' });
+  const headLabel = t('compareZoom.open', { defaultValue: 'Adjust the page: zoom, rotation and image' });
   const rotateLeftLabel = t('toolbar.rotateLeft90', { defaultValue: 'Rotate left 90°' });
   const rotateRightLabel = t('toolbar.rotateRight90', { defaultValue: 'Rotate right 90°' });
 
@@ -304,7 +208,6 @@ const CompareZoomOverlay = ({
         pane === 'compare' ? 'is-compare' : 'is-primary',
         marker ? '' : 'is-standalone',
         expanded ? 'is-expanded' : '',
-        moving ? 'is-moving' : '',
       ].filter(Boolean).join(' ')}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -398,23 +301,6 @@ const CompareZoomOverlay = ({
               >
                 <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
               </button>
-              <button
-                type="button"
-                className={`odv-btn icon is-group-start compare-zoom-move${moving ? ' is-moving' : ''}`}
-                data-odv-zone-control="move"
-                data-odv-shortcuts="off"
-                draggable={false}
-                title={moveLabel}
-                aria-label={moveLabel}
-                onKeyDown={handleMoveKeyDown}
-                onPointerDown={handleMovePointerDown}
-                onPointerMove={handleMovePointerMove}
-                onPointerUp={finishMove}
-                onPointerCancel={finishMove}
-                onLostPointerCapture={finishMove}
-              >
-                <span className="material-icons" aria-hidden="true">open_with</span>
-              </button>
             </>
           ) : null}
           {extra}
@@ -433,12 +319,6 @@ CompareZoomOverlay.propTypes = {
   pane: PropTypes.oneOf(['primary', 'compare']),
   marker: PropTypes.node,
   adjusted: PropTypes.bool,
-  transform: PropTypes.shape({
-    scale: PropTypes.number.isRequired,
-    dx: PropTypes.number.isRequired,
-    dy: PropTypes.number.isRequired,
-    rotation: PropTypes.number.isRequired,
-  }),
   onAction: PropTypes.func,
   extra: PropTypes.node,
 };

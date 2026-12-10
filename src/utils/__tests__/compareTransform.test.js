@@ -19,6 +19,8 @@ import {
   parseLocaleNumber,
   resolveTransformKeyAction,
   selectCompareTransform,
+  selectPaneScale,
+  selectViewTransform,
   splitTransformRotation,
 } from '../compareTransform.js';
 
@@ -265,6 +267,123 @@ describe('formatTransformNumber', () => {
         expect(parseLocaleNumber(formatTransformNumber(value, 1, lang))).toBe(value);
       }
     }
+  });
+});
+
+describe('the two views of a page', () => {
+  const standard = (action) => ({ ...action, view: 'standard' });
+
+  it('leaves the pane zoom out of the object while it is 1', () => {
+    expect(normalizeCompareTransform({ scale: 2, paneScale: 1 })).toEqual({ scale: 2, dx: 0, dy: 0, rotation: 0 });
+    expect(Object.keys(normalizeCompareTransform({ paneScale: 1 }))).toEqual(['scale', 'dx', 'dy', 'rotation']);
+    expect(normalizeCompareTransform({ paneScale: 1.25 })).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.25 });
+    // The pane zoom has the range and the resolution of the scale.
+    expect(normalizeCompareTransform({ paneScale: 99 }).paneScale).toBe(COMPARE_TRANSFORM_LIMITS.maxScale);
+    expect(normalizeCompareTransform({ paneScale: 0 }).paneScale).toBe(COMPARE_TRANSFORM_LIMITS.minScale);
+    expect(normalizeCompareTransform({ paneScale: 1.23456 }).paneScale).toBe(1.235);
+    expect(normalizeCompareTransform({ paneScale: 'x' })).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    expect(selectPaneScale(null)).toBe(1);
+    expect(selectPaneScale({ paneScale: 1.5 })).toBe(1.5);
+  });
+
+  it('a pane zoom alone makes the page other than the identity', () => {
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1 })).toBe(true);
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.1 })).toBe(false);
+  });
+
+  it('the ordinary viewer is shown the pane zoom and the rotation, never the alignment', () => {
+    const page = { scale: 1.4, dx: 30, dy: -8, rotation: 91.5, paneScale: 0.7 };
+    expect(selectViewTransform(page, 'standard')).toEqual({ scale: 0.7, dx: 0, dy: 0, rotation: 91.5 });
+    expect(selectViewTransform(page, 'advanced')).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 91.5 });
+    expect(selectViewTransform(page)).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 91.5 });
+    expect(selectViewTransform(null, 'standard')).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    // The overlay and curtain views draw the alignment: the pane zoom is not in their CSS.
+    expect(buildCompareTransformCss(page)).toBe('scale(1.4) translate(30px, -8px) rotate(1.5deg)');
+    expect(buildCompareTransformCss({ paneScale: 2 })).toBe('');
+  });
+
+  it('an action of the ordinary viewer changes the pane zoom and leaves the alignment alone', () => {
+    const aligned = run([{ type: 'set', target: 'compare', transform: { scale: 1.4, dx: 30, dy: -8 } }]);
+    const state = run([
+      standard({ type: 'zoomStep', target: 'compare', sign: 1 }),
+      standard({ type: 'nudge', target: 'compare', field: 'scale', delta: 0.05 }),
+    ], aligned);
+    expect(state.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0, paneScale: 1.15 });
+    expect(state.primary).toBe(aligned.primary);
+    expect(run([standard({ type: 'set', target: 'compare', transform: { scale: 3 } })], state).compare.paneScale).toBe(3);
+    // The function form is handed what the view shows.
+    const seen = [];
+    run([standard({ type: 'set', target: 'compare', transform: (shown) => { seen.push(shown); return null; } })], state);
+    expect(seen).toEqual([{ scale: 1.15, dx: 0, dy: 0, rotation: 0 }]);
+  });
+
+  it('an offset set from the ordinary viewer is dropped: there is none to show', () => {
+    const state = run([
+      standard({ type: 'set', target: 'primary', transform: { dx: 12, dy: 5, rotation: 3 } }),
+      standard({ type: 'nudge', target: 'primary', field: 'dx', delta: 4 }),
+      standard({ type: 'nudge', target: 'primary', field: 'dy', delta: -4 }),
+    ]);
+    expect(state.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 3 });
+    // And an offset that is there stays what it was.
+    const aligned = run([{ type: 'set', target: 'primary', transform: { dx: 7 } }]);
+    expect(run([standard({ type: 'nudge', target: 'primary', field: 'dx', delta: 4 })], aligned)).toBe(aligned);
+  });
+
+  it('the rotation is the page\'s in both views', () => {
+    const state = run([
+      standard({ type: 'rotate', target: 'primary', delta: 90 }),
+      { type: 'nudge', target: 'primary', field: 'rotation', delta: 0.5 },
+    ]);
+    expect(selectViewTransform(state.primary, 'standard').rotation).toBe(90.5);
+    expect(selectViewTransform(state.primary, 'advanced').rotation).toBe(90.5);
+  });
+
+  it('an action of the overlay and curtain views leaves the pane zoom alone', () => {
+    const zoomed = run([standard({ type: 'set', target: 'primary', transform: { scale: 1.3 } })]);
+    const state = run([
+      { type: 'zoomStep', target: 'primary', sign: 1 },
+      { type: 'set', target: 'primary', transform: { dx: 9 } },
+    ], zoomed);
+    expect(state.primary).toEqual({ scale: 1.1, dx: 9, dy: 0, rotation: 0, paneScale: 1.3 });
+    expect(run([{ type: 'set', target: 'primary', transform: { scale: 2 }, view: 'advanced' }], state).primary.paneScale).toBe(1.3);
+  });
+
+  it('a reset clears what its own view shows and keeps the rest', () => {
+    const both = run([
+      { type: 'set', target: 'primary', transform: { scale: 1.4, dx: 30, dy: -8, rotation: 12 } },
+      { type: 'set', target: 'compare', transform: { scale: 0.9, dx: -3 } },
+      standard({ type: 'set', target: 'primary', transform: { scale: 1.3 } }),
+      standard({ type: 'set', target: 'compare', transform: { scale: 0.6 } }),
+    ]);
+    expect(run([standard({ type: 'reset', target: 'primary' })], both).primary)
+      .toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+    expect(run([{ type: 'reset', target: 'primary' }], both).primary)
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.3 });
+    // The fit and actual-size presets clear the pane zoom of both pages, and nothing else.
+    const fitted = run([standard({ type: 'resetScale' })], both);
+    expect(fitted.primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 12 });
+    expect(fitted.compare).toEqual({ scale: 0.9, dx: -3, dy: 0, rotation: 0 });
+    const unscaled = run([{ type: 'resetScale' }], both);
+    expect(unscaled.primary).toEqual({ scale: 1, dx: 30, dy: -8, rotation: 12, paneScale: 1.3 });
+    expect(unscaled.compare).toEqual({ scale: 1, dx: -3, dy: 0, rotation: 0, paneScale: 0.6 });
+    expect(run([standard({ type: 'resetAll' })], both).primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+    expect(run([{ type: 'resetAll' }], both).compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 0.6 });
+  });
+
+  it('restore replaces whole pages, pane zoom included, whatever the view', () => {
+    const saved = {
+      primary: { scale: 1.4, dx: 30, dy: -8, rotation: 12, paneScale: 1.3 },
+      compare: { scale: 1, dx: 0, dy: 0, rotation: 0 },
+    };
+    const dirty = run([standard({ type: 'set', target: 'compare', transform: { scale: 2 } })]);
+    expect(run([{ type: 'restore', state: saved }], dirty)).toEqual(saved);
+    expect(run([standard({ type: 'restore', state: saved })], dirty)).toEqual(saved);
+  });
+
+  it('keeps the state object when an action changes nothing in its view', () => {
+    const state = run([standard({ type: 'set', target: 'primary', transform: { scale: 1.3 } })]);
+    expect(run([standard({ type: 'set', target: 'primary', transform: { scale: 1.3 } })], state)).toBe(state);
+    expect(run([{ type: 'reset', target: 'primary' }], state)).toBe(state);
   });
 });
 

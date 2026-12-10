@@ -162,6 +162,7 @@ const DocumentViewer = () => {
     bumpPostZoomRight,
     primaryTransform,
     compareTransform,
+    viewTransforms,
     dispatchCompareTransform,
     compareOverlayOpen,
     compareOverlaySnapshot,
@@ -622,7 +623,7 @@ const DocumentViewer = () => {
         comparePageNumberDisplay={renderComparePageNumber}
         primaryImageProperties={primaryImageProperties}
         compareImageProperties={compareImageProperties}
-        compareTransforms={compareTransforms}
+        compareTransforms={viewTransforms}
         handleRotationChange={handleRotationChange}
         handleBrightnessChange={handleBrightnessChange}
         handleContrastChange={handleContrastChange}

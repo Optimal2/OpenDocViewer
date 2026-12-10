@@ -14,6 +14,13 @@
  * against the other, so there the two slots are changed apart also when both hold the same
  * page. When the view closes the page keeps what the left slot (page A) has.
  *
+ * A page's transform has two parts (utils/compareTransform.js). The alignment (`scale`, `dx`,
+ * `dy`) is shown and changed only in the overlay and curtain views, which read the context's
+ * state as it is. The ordinary viewer has a zoom of its own per page (`paneScale`) and shows no
+ * offset: what this hook returns as `primaryTransform`, `compareTransform` and `pageTransforms`
+ * is that view of each page, and the dispatcher it returns marks an action with the view on
+ * screen, so a zoom step in a pane never changes the alignment and a move never shows there.
+ *
  * @module useCompareTransforms
  */
 
@@ -23,6 +30,7 @@ import {
   INITIAL_COMPARE_TRANSFORM_STATE,
   isIdentityCompareTransform,
   selectCompareTransform,
+  selectViewTransform,
 } from '../../../utils/compareTransform.js';
 
 const NOOP_DISPATCH = () => {};
@@ -37,7 +45,8 @@ const EMPTY_PAGE_TRANSFORMS = new Map();
 function sameTransform(a, b) {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.scale === b.scale && a.dx === b.dx && a.dy === b.dy && a.rotation === b.rotation;
+  return a.scale === b.scale && a.dx === b.dx && a.dy === b.dy && a.rotation === b.rotation
+    && (a.paneScale ?? 1) === (b.paneScale ?? 1);
 }
 
 /**
@@ -60,11 +69,12 @@ function sameTransformMap(a, b) {
  * @param {(number|null)=} pages.compareKey Original secondary page number.
  * @param {*=} pages.sessionKey Bundle identity; replacing it clears saved page calibrations.
  * @param {boolean=} pages.detached True while the overlay or curtain view is open: the two slots
- *   are not kept equal while they hold the same page.
+ *   are not kept equal while they hold the same page, and an action is the alignment's.
  * @returns {{
  *   primaryTransform: { scale:number, dx:number, dy:number, rotation:number },
  *   pageTransforms: Map<*, { scale:number, dx:number, dy:number, rotation:number }>,
  *   compareTransform: { scale:number, dx:number, dy:number, rotation:number },
+ *   viewTransforms: { primary: Object, compare: Object },
  *   dispatchCompareTransform: function(Object): void,
  *   postZoomLeft: number,
  *   postZoomRight: number,
@@ -104,8 +114,27 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
   const primaryTransform = resolve('primary', primaryKey);
   const compareTransform = resolve('compare', compareKey);
 
-  // Every page of the session that is off the identity transform, the shown pages included, for
-  // the surfaces away from the large view (thumbnails, multi-page print: utils/pageEdits.js).
+  // What the ordinary viewer shows of the two pages: the pane zoom and the rotation, no offset.
+  // The objects keep their identity while their values do, so they are safe as memo dependencies.
+  const primaryShown = selectViewTransform(primaryTransform, 'standard');
+  const compareShown = selectViewTransform(compareTransform, 'standard');
+  const primaryViewTransform = useMemo(
+    () => ({ scale: primaryShown.scale, dx: 0, dy: 0, rotation: primaryShown.rotation }),
+    [primaryShown.rotation, primaryShown.scale]
+  );
+  const compareViewTransform = useMemo(
+    () => ({ scale: compareShown.scale, dx: 0, dy: 0, rotation: compareShown.rotation }),
+    [compareShown.rotation, compareShown.scale]
+  );
+  const viewTransforms = useMemo(
+    () => ({ primary: primaryViewTransform, compare: compareViewTransform }),
+    [compareViewTransform, primaryViewTransform]
+  );
+
+  // Every page of the session whose ordinary view is off the identity transform, the shown pages
+  // included, for the surfaces away from the large view (thumbnails, multi-page print:
+  // utils/pageEdits.js). Those surfaces are the ordinary viewer's, so a page that is only moved
+  // or scaled in the overlay or curtain view is not in the map.
   // During the render right after a navigation the pages just left are not in the bank yet (the
   // layout effect below stores them), so they are read from the live state here. The map keeps
   // its identity while its content is the same, so it is safe as a memo dependency.
@@ -118,7 +147,11 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
   }
   if (compareKey != null) collected.set(compareKey, compareTransform);
   if (primaryKey != null) collected.set(primaryKey, primaryTransform);
-  collected.forEach((transform, key) => { if (isIdentityCompareTransform(transform)) collected.delete(key); });
+  collected.forEach((transform, key) => {
+    const shown = selectViewTransform(transform, 'standard');
+    if (isIdentityCompareTransform(shown)) collected.delete(key);
+    else collected.set(key, shown);
+  });
   const pageTransforms = sameTransformMap(pagesRef.current, collected)
     ? pagesRef.current
     : (collected.size > 0 ? collected : EMPTY_PAGE_TRANSFORMS);
@@ -155,33 +188,51 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
     dispatch({ type: 'restore', state: { primary: primaryTransform, compare: compareTransform } });
   }, [compareKey, compareTransform, detached, dispatch, primaryKey, primaryTransform, sessionKey, state]);
 
+  // An action from the viewer belongs to the view on screen: the alignment while the overlay or
+  // curtain view is open, the ordinary viewer's own part of the page otherwise. An action that
+  // names its view keeps it.
+  const detachedRef = useRef(detached);
+  detachedRef.current = detached;
+  const dispatchForView = useCallback((action) => {
+    if (!action || typeof action !== 'object' || action.view || detachedRef.current) {
+      dispatch(action);
+      return;
+    }
+    dispatch({ ...action, view: 'standard' });
+  }, [dispatch]);
+
+  // The pane zoom buttons and the fit presets are the ordinary viewer's, whatever is open.
   /** @param {number} sign Use +1 to increase, -1 to decrease. */
   const bumpPostZoomLeft = useCallback((sign) => {
-    dispatch({ type: 'zoomStep', target: 'primary', sign });
+    dispatch({ type: 'zoomStep', target: 'primary', sign, view: 'standard' });
   }, [dispatch]);
 
   /** @param {number} sign Use +1 to increase, -1 to decrease. */
   const bumpPostZoomRight = useCallback((sign) => {
-    dispatch({ type: 'zoomStep', target: 'compare', sign });
+    dispatch({ type: 'zoomStep', target: 'compare', sign, view: 'standard' });
   }, [dispatch]);
 
-  /** Scale 1 on both pages (fit and actual-size presets). */
+  /** Pane zoom 1 on both pages (fit and actual-size presets). */
   const resetPostZoom = useCallback(() => {
-    dispatch({ type: 'resetScale' });
+    dispatch({ type: 'resetScale', view: 'standard' });
   }, [dispatch]);
 
   // Mode changes deliberately keep calibration. Only explicit resets and the fit/actual-size
   // presets change it.
 
   return useMemo(() => ({
-    primaryTransform,
-    compareTransform,
+    primaryTransform: primaryViewTransform,
+    compareTransform: compareViewTransform,
+    viewTransforms,
     pageTransforms,
-    dispatchCompareTransform: dispatch,
-    postZoomLeft: primaryTransform.scale,
-    postZoomRight: compareTransform.scale,
+    dispatchCompareTransform: dispatchForView,
+    postZoomLeft: primaryViewTransform.scale,
+    postZoomRight: compareViewTransform.scale,
     bumpPostZoomLeft,
     bumpPostZoomRight,
     resetPostZoom,
-  }), [bumpPostZoomLeft, bumpPostZoomRight, compareTransform, dispatch, pageTransforms, primaryTransform, resetPostZoom]);
+  }), [
+    bumpPostZoomLeft, bumpPostZoomRight, compareViewTransform, dispatchForView, pageTransforms,
+    primaryViewTransform, resetPostZoom, viewTransforms,
+  ]);
 }

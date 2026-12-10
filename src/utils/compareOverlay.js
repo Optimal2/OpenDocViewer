@@ -13,7 +13,7 @@
  * @module compareOverlay
  */
 
-import { normalizeCompareTransform, resolveTransformKeyAction } from './compareTransform.js';
+import { resolveTransformKeyAction, selectViewTransform } from './compareTransform.js';
 import { pickStoredImageAdjustments } from './imageAdjustments.js';
 
 /**
@@ -161,7 +161,9 @@ export const COMPARE_CALIBRATION_VERSION = 2;
  * The calibration as JSON for support cases. Nothing reads it back; the text is for a person:
  * `{ "version": 2, "A": page, "B": page }`, where A is the primary (left) page and B the compare
  * (right) page. Each page holds the transform fields where version 1 had them (scale, dx, dy,
- * rotation) followed by its image adjustment (brightness, contrast, grayscale, invert).
+ * rotation) followed by its image adjustment (brightness, contrast, grayscale, invert). The
+ * transform is the alignment of the overlay and curtain views; a page's pane zoom in the
+ * ordinary viewer is not part of it.
  *
  * @param {({ primary:Object, compare:Object }|null|undefined)} transforms
  * @param {({ primary:Object, compare:Object }|null|undefined)=} imageAdjustments Missing pages read as neutral.
@@ -169,7 +171,7 @@ export const COMPARE_CALIBRATION_VERSION = 2;
  */
 export function serializeCompareCalibration(transforms, imageAdjustments) {
   const page = (target) => ({
-    ...normalizeCompareTransform(transforms?.[target]),
+    ...selectViewTransform(transforms?.[target], 'advanced'),
     ...pickStoredImageAdjustments(imageAdjustments?.[target]),
   });
   return JSON.stringify({

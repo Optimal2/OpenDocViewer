@@ -126,6 +126,12 @@ describe('calibration JSON', () => {
     expect(JSON.parse(serializeCompareCalibration(null))).toEqual({ version: 2, A: NEUTRAL_PAGE, B: NEUTRAL_PAGE });
   });
 
+  it('holds the alignment only: a page\'s pane zoom in the ordinary viewer is not part of it', () => {
+    const page = JSON.parse(serializeCompareCalibration({ primary: { scale: 2, dx: 5, dy: 6, rotation: 1, paneScale: 1.5 } })).A;
+    expect(page).toMatchObject({ scale: 2, dx: 5, dy: 6, rotation: 1 });
+    expect('paneScale' in page).toBe(false);
+  });
+
   it('keeps the transform fields of the old { A, B } text where they were (version 1 had no version field)', () => {
     const page = JSON.parse(serializeCompareCalibration({ primary: { scale: 2, dx: 5, dy: 6, rotation: 1 } })).A;
     expect(page).toMatchObject({ scale: 2, dx: 5, dy: 6, rotation: 1 });

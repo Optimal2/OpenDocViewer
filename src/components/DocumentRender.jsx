@@ -114,6 +114,9 @@ function isBlobAssetUrl(url) {
  * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page frame.
  * @param {Map<number, Object>=} props.pageEdits Session edits by original page number (utils/pageEdits.js);
  *   the pages this pane hands to a multi-page print carry them. Only the primary pane passes it.
+ * @param {number=} props.paneScale The page's own zoom in the ordinary viewer (default 1). It
+ *   multiplies the size the page is laid out at, so the scroll area covers the whole zoomed page.
+ *   `zoom` stays the shared base zoom, which is what the fit modes and the print surfaces read.
  * @param {string=} props.surfaceTransform CSS transform for the page stage (compare view, see
  *   utils/compareTransform.js); applied around the page centre without re-rasterising the page.
  * @returns {React.ReactElement}
@@ -133,6 +136,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     customFitSizeLimits = null,
     onToggleFitZoomMode,
     onDisplayStateChange = NOOP,
+    paneScale = 1,
     surfaceTransform = '',
     pageTransform,
     pageEdits = null,
@@ -346,19 +350,28 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     };
   }, [canvasRenderSize, displayedAsset.pageIndex, displayedAsset.url, fallbackRenderSize, isCanvasEnabled, normalizedRotation]);
 
+  // The zoom the page is shown at: the shared base zoom times the page's own pane zoom. Only
+  // the size on screen follows it; everything that sets or reads the base zoom keeps `zoom`.
+  const displayZoom = useMemo(() => {
+    const base = Number(zoom || 0);
+    const own = Number(paneScale);
+    if (!Number.isFinite(base) || base <= 0) return zoom;
+    return Number.isFinite(own) && own > 0 && own !== 1 ? base * own : base;
+  }, [paneScale, zoom]);
+
   const stageWidthPx = useMemo(() => {
     const width = Number(effectiveRenderSize.width || 0);
-    const scale = Number(zoom || 0);
+    const scale = Number(displayZoom || 0);
     if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(scale) || scale <= 0) return null;
     return Math.max(1, Math.round(width * scale * 1000) / 1000);
-  }, [effectiveRenderSize.width, zoom]);
+  }, [displayZoom, effectiveRenderSize.width]);
 
   const stageHeightPx = useMemo(() => {
     const height = Number(effectiveRenderSize.height || 0);
-    const scale = Number(zoom || 0);
+    const scale = Number(displayZoom || 0);
     if (!Number.isFinite(height) || height <= 0 || !Number.isFinite(scale) || scale <= 0) return null;
     return Math.max(1, Math.round(height * scale * 1000) / 1000);
-  }, [effectiveRenderSize.height, zoom]);
+  }, [displayZoom, effectiveRenderSize.height]);
 
   const stageStyle = useMemo(
     () => ({
@@ -1132,7 +1145,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
             key={`${displayedAsset.pageIndex}:${imageRevision}:${displayedUrl}`}
             ref={imgRef}
             src={displayedUrl}
-            zoom={zoom}
+            zoom={displayZoom}
             pageNumber={displayedAsset.pageNumber || pageNumber}
             style={hiddenImageStyle}
             onLoad={handleVisibleImageLoad}
@@ -1160,7 +1173,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
             ref={canvasRef}
             naturalWidth={effectiveRenderSize.width || currentPage?.realWidth || 0}
             naturalHeight={effectiveRenderSize.height || currentPage?.realHeight || 0}
-            zoom={zoom}
+            zoom={displayZoom}
             pageNumber={displayedAsset.pageNumber || pageNumber}
           />
         )}
@@ -1170,7 +1183,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
             outcome={ocrEntry}
             renderWidth={effectiveRenderSize.width}
             renderHeight={effectiveRenderSize.height}
-            zoom={zoom}
+            zoom={displayZoom}
             rotation={normalizedRotation}
             pageNumber={displayedAsset.pageNumber || pageNumber}
             pageKey={displayedPageKey}

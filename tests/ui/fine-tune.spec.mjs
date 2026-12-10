@@ -10,9 +10,15 @@ async function compare(page) {
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
 }
+/** The alignment's offset: a field of the overlay and curtain views only. */
 async function setOffset(scope, value) {
   await field(scope, 'Horizontal offset in pixels').fill(value);
   await field(scope, 'Horizontal offset in pixels').press('Enter');
+}
+/** A fine angle: the page's, in every view. */
+async function setAngle(scope, value) {
+  await field(scope, 'Rotation in degrees').fill(value);
+  await field(scope, 'Rotation in degrees').press('Enter');
 }
 
 test('single and two-page toggle preserves geometry, page identity and session preference', async ({ page }, testInfo) => {
@@ -23,34 +29,34 @@ test('single and two-page toggle preserves geometry, page identity and session p
   await expect(bars(page)).toHaveCount(0);
   await toggle(page).click();
   await expect(bars(page)).toHaveCount(1);
-  await setOffset(bars(page), '17');
+  await setAngle(bars(page), '1.7');
   const stage = page.locator('.document-pane-frame.is-single-pane .document-render-container');
-  await expect(stage).toHaveCSS('transform', /17/);
+  await expect(stage).toHaveAttribute('style', /rotate\(1\.7deg\)/);
   const singleFrame = await page.locator('.document-pane-frame.is-single-pane').boundingBox();
   expect(singleFrame.height).toBeGreaterThan(100);
   expect(singleFrame.y + singleFrame.height).toBeLessThanOrEqual(901);
   await page.screenshot({ path: testInfo.outputPath('single-fine-tuning.png') });
   await toggle(page).click();
   await expect(bars(page)).toHaveCount(0);
-  await expect(stage).toHaveCSS('transform', /17/);
+  await expect(stage).toHaveAttribute('style', /rotate\(1\.7deg\)/);
   await page.locator('#thumbnail-3').click();
   await expect(stage).toHaveCSS('transform', 'none');
   await page.locator('#thumbnail-1').click();
-  await expect(stage).toHaveCSS('transform', /17/);
+  await expect(stage).toHaveAttribute('style', /rotate\(1\.7deg\)/);
   await compare(page);
   await expect(bars(page)).toHaveCount(0);
   await toggle(page).click();
   await expect(bars(page)).toHaveCount(2);
-  await expect(field(page.locator('.compare-transform-bar.is-primary'), 'Horizontal offset in pixels')).toHaveValue('17.0');
+  await expect(field(page.locator('.compare-transform-bar.is-primary'), 'Rotation in degrees')).toHaveValue('1.7');
   await page.screenshot({ path: testInfo.outputPath('two-page-fine-tuning.png') });
-  await setOffset(page.locator('.compare-transform-bar.is-compare'), '29');
-  await expect(field(page.locator('.compare-transform-bar.is-primary'), 'Horizontal offset in pixels')).toHaveValue('17.0');
+  await setAngle(page.locator('.compare-transform-bar.is-compare'), '2.9');
+  await expect(field(page.locator('.compare-transform-bar.is-primary'), 'Rotation in degrees')).toHaveValue('1.7');
   await page.locator('.compare-button').click();
   await expect(bars(page)).toHaveCount(1);
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(field(bars(page), 'Horizontal offset in pixels')).toHaveValue('17.0');
+  await expect(field(bars(page), 'Rotation in degrees')).toHaveValue('1.7');
   await compare(page);
-  await expect(field(page.locator('.compare-transform-bar.is-compare'), 'Horizontal offset in pixels')).toHaveValue('29.0');
+  await expect(field(page.locator('.compare-transform-bar.is-compare'), 'Rotation in degrees')).toHaveValue('2.9');
 });
 
 for (const toolbarMode of ['mirror', 'hide']) {
@@ -69,13 +75,17 @@ for (const toolbarMode of ['mirror', 'hide']) {
   });
 }
 
-test('single-page gestures are enabled only with panels visible; hiding keeps image and layout edits', async ({ page }) => {
+test('the page\'s own Ctrl+wheel zoom is enabled only with panels visible, a drag never moves the page; hiding keeps image and layout edits', async ({ page }) => {
   await loadSession(page);
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
   await toggle(page).click();
   const bar = page.locator('.compare-transform-bar.is-primary');
   const frame = page.locator('.document-pane-frame.is-single-pane');
-  await expect(frame).toHaveClass(/is-transform-active/);
+  const stage = frame.locator('.document-render-container');
+  await expect(frame).toHaveAttribute('data-odv-transform-wheel', 'on');
+  // The ordinary viewer shows no page offset: a drag scrolls the pane, when there is anything
+  // to scroll, and leaves the page where it is.
+  await expect(field(bar, 'Horizontal offset in pixels')).toHaveCount(0);
   const box = await frame.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -83,7 +93,7 @@ test('single-page gestures are enabled only with panels visible; hiding keeps im
   await page.mouse.down();
   await page.mouse.move(x + 30, y + 20, { steps: 4 });
   await page.mouse.up();
-  await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('30.0');
+  await expect(stage).toHaveCSS('transform', 'none');
   await page.keyboard.down('Control');
   await page.mouse.wheel(0, -100);
   await page.keyboard.up('Control');
@@ -93,14 +103,13 @@ test('single-page gestures are enabled only with panels visible; hiding keeps im
   await field(image, 'Brightness in percent (100 = unchanged)').fill('115');
   await field(image, 'Brightness in percent (100 = unchanged)').press('Enter');
   await toggle(page).click();
-  await expect(frame).not.toHaveClass(/is-transform-active/);
   await expect(frame).not.toHaveAttribute('data-odv-transform-wheel', 'on');
   await toggle(page).click();
-  await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('30.0');
+  await expect(field(bar, 'Page zoom in percent')).toHaveValue('101.0');
   await expect(field(image, 'Brightness in percent (100 = unchanged)')).toHaveValue('115');
   await bar.getByRole('button', { name: 'Reset all (layout and image)', exact: true }).click();
-  await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('0.0');
   await expect(field(bar, 'Page zoom in percent')).toHaveValue('100.0');
+  await expect(field(image, 'Brightness in percent (100 = unchanged)')).toHaveValue('100');
 });
 
 test('Swedish toggle is labelled and keyboard accessible', async ({ page }) => {
@@ -119,10 +128,17 @@ for (const normalVisible of [false, true]) {
   test(`fullscreen controls preserve normal visibility (${normalVisible}) and calibration`, async ({ page }) => {
     await loadSession(page);
     await compare(page);
-    if (normalVisible) await toggle(page).click();
+    await toggle(page).click();
+    // The ordinary viewer's own zoom of the right page: it is not the alignment's zoom.
+    const paneZoom = field(page.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent');
+    await paneZoom.fill('130');
+    await paneZoom.press('Enter');
+    await expect(paneZoom).toHaveValue('130.0');
+    if (!normalVisible) await toggle(page).click();
     await page.getByRole('button', { name: 'Overlay the two pages (transparency)', exact: true }).click();
     const overlay = page.locator('.compare-overlay-view');
     await expect(overlay.locator('.compare-transform-controls')).toHaveCount(2);
+    await expect(field(overlay.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
     await setOffset(overlay.locator('.compare-transform-bar.is-primary'), '12');
     await overlay.locator('.compare-overlay-close').click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', String(normalVisible));
@@ -138,8 +154,18 @@ for (const normalVisible of [false, true]) {
     await expect(slider).toHaveAttribute('aria-valuenow', String(before + 1));
     await curtain.locator('.compare-curtain-close').click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', String(normalVisible));
+    // The alignment is saved but not shown in the ordinary viewer: its panel has no offset, the
+    // page is not moved, and the page's own zoom is as it was left.
     if (!normalVisible) await toggle(page).click();
-    await expect(field(page.locator('.compare-transform-bar.is-compare'), 'Horizontal offset in pixels')).toHaveValue('24.0');
+    const compareBar = page.locator('.compare-transform-bar.is-compare');
+    await expect(field(compareBar, 'Horizontal offset in pixels')).toHaveCount(0);
+    await expect(field(compareBar, 'Page zoom in percent')).toHaveValue('130.0');
+    await expect(page.locator('.document-pane-frame.is-compare-pane .document-render-container')).toHaveCSS('transform', 'none');
+    // Shown again where it belongs.
+    await page.locator('.toolbar .compare-curtain-button').click();
+    await expect(field(curtain.locator('.compare-transform-bar.is-compare'), 'Horizontal offset in pixels')).toHaveValue('24.0');
+    await expect(field(curtain.locator('.compare-transform-bar.is-primary'), 'Horizontal offset in pixels')).toHaveValue('12.0');
+    await expect(field(curtain.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
   });
 }
 
@@ -153,10 +179,10 @@ test('site capability disables fine tuning and advanced views while simple compa
 });
 
 /** The panel's groups by accessible name, each with the reset it ends in. The image adjustments
- *  are not a group of the ordinary viewer's panel: they are in the floating image panel. */
+ *  are not a group of the ordinary viewer's panel: they are in the floating image panel. Nor is
+ *  the position: the alignment is shown in the overlay and curtain views only. */
 const GROUP_RESETS = [
   ['Zoom', 'Reset zoom (100 %)'],
-  ['Position', 'Reset position (X and Y to 0)'],
   ['Rotation', 'Reset rotation (0°)'],
 ];
 const IMAGE_RESET = 'Reset image (brightness, contrast, color)';
@@ -210,7 +236,7 @@ test('the panel has no switch of its own; each group is framed and ends with its
   // In a window too narrow for one row the panel wraps: the last group is not on the first row.
   // The widths are set here, far from the point where the row breaks, since that point depends
   // on the machine's fonts.
-  await page.setViewportSize({ width: 900, height: 900 });
+  await page.setViewportSize({ width: 600, height: 900 });
   await expect.poll(async () => {
     const layout = await panelLayout(bar);
     return layout.groups[layout.groups.length - 1].top > layout.groups[0].bottom;
@@ -260,8 +286,6 @@ test('each group resets itself and nothing else; the reset of everything clears 
   const allResets = [...GROUP_RESETS.map(([, label]) => label), IMAGE_RESET, RESET_ALL];
   const names = {
     zoom: 'Page zoom in percent',
-    dx: 'Horizontal offset in pixels',
-    dy: 'Vertical offset in pixels',
     rotation: 'Rotation in degrees',
     brightness: 'Brightness in percent (100 = unchanged)',
   };
@@ -273,28 +297,25 @@ test('each group resets itself and nothing else; the reset of everything clears 
   // Nothing adjusted: nothing to reset.
   for (const name of allResets) await expect(reset(name)).toBeDisabled();
 
-  for (const [key, value] of [['zoom', '103.5'], ['dx', '12'], ['dy', '-7'], ['rotation', '2.3'], ['brightness', '130']]) {
+  for (const [key, value] of [['zoom', '103.5'], ['rotation', '2.3'], ['brightness', '130']]) {
     await field(key === 'brightness' ? image : bar, names[key]).fill(value);
     await field(key === 'brightness' ? image : bar, names[key]).press('Enter');
   }
-  await expect.poll(values).toEqual({ zoom: '103.5', dx: '12.0', dy: '-7.0', rotation: '2.3', brightness: '130' });
+  await expect.poll(values).toEqual({ zoom: '103.5', rotation: '2.3', brightness: '130' });
   for (const name of allResets) await expect(reset(name)).toBeEnabled();
 
-  await reset('Reset position (X and Y to 0)').click();
-  await expect.poll(values).toEqual({ zoom: '103.5', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
-  await expect(reset('Reset position (X and Y to 0)')).toBeDisabled();
-
   await reset('Reset zoom (100 %)').click();
-  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '130' });
+  await expect.poll(values).toEqual({ zoom: '100.0', rotation: '2.3', brightness: '130' });
+  await expect(reset('Reset zoom (100 %)')).toBeDisabled();
 
   await reset(IMAGE_RESET).click();
-  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '2.3', brightness: '100' });
+  await expect.poll(values).toEqual({ zoom: '100.0', rotation: '2.3', brightness: '100' });
   // The page is still turned: the reset of everything is what is left to press.
   await expect(reset('Reset rotation (0°)')).toBeEnabled();
   await expect(reset(RESET_ALL)).toBeEnabled();
 
   await reset(RESET_ALL).click();
-  await expect.poll(values).toEqual({ zoom: '100.0', dx: '0.0', dy: '0.0', rotation: '0.0', brightness: '100' });
+  await expect.poll(values).toEqual({ zoom: '100.0', rotation: '0.0', brightness: '100' });
   for (const name of allResets) await expect(reset(name)).toBeDisabled();
 });
 
@@ -329,7 +350,7 @@ test('the panel eases in and out when it is shown and hidden, and not at all wit
   // Quick: well under a quarter of a second, so nobody waits for it.
   await expect(controls).toHaveCSS('animation-duration', '0.14s');
   await expect(controls).toHaveCSS('opacity', '1');
-  await expect(frame).toHaveClass(/is-transform-active/);
+  await expect(frame).toHaveAttribute('data-odv-transform-wheel', 'on');
   // Shown, the panel is in the flow and the page lies below it.
   const pageBelowTop = () => frame.evaluate((node) => Math.round(node.getBoundingClientRect().top - node.parentElement.getBoundingClientRect().top));
   expect(await pageBelowTop()).toBeGreaterThan(28);
@@ -337,7 +358,7 @@ test('the panel eases in and out when it is shown and hidden, and not at all wit
   await toggle(page).click();
   // Hidden takes effect at once for the page's gestures and for its place: the leaving panel
   // fades out over the page instead of holding it down, and is gone a moment later.
-  await expect(frame).not.toHaveClass(/is-transform-active/);
+  await expect(frame).not.toHaveAttribute('data-odv-transform-wheel', 'on');
   await expect(bars(page)).toHaveCount(0);
   expect(await page.evaluate(() => window.__odvLeavingPanels)).toEqual([
     { animation: 'odv-fine-tune-out', duration: '0.11s', inert: true, position: 'absolute', pageBelowTop: 0 },

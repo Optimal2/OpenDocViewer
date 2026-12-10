@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 75. Line count: 25736. JSDoc symbol count: 1081.
+File count: 75. Line count: 25813. JSDoc symbol count: 1085.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -59,12 +59,13 @@ Symbols:
 
 File: src/utils/compareTransform.js Free per\-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary \= lef...
 
-Exports: `COMPARE_TRANSFORM_LIMITS`, `IDENTITY_COMPARE_TRANSFORM`, `INITIAL_COMPARE_TRANSFORM_STATE`, `normalizeTransformRotation`, `normalizeCompareTransform`, `isIdentityCompareTransform`, `selectCompareTransform`, `splitTransformRotation`, `buildCompareTransformCss`, `compareTransformReducer`, `parseLocaleNumber`, `formatTransformNumber`, `resolveTransformKeyAction`
+Exports: `COMPARE_TRANSFORM_LIMITS`, `IDENTITY_COMPARE_TRANSFORM`, `INITIAL_COMPARE_TRANSFORM_STATE`, `normalizeTransformRotation`, `normalizeCompareTransform`, `selectPaneScale`, `selectViewTransform`, `isIdentityCompareTransform`, `selectCompareTransform`, `splitTransformRotation`, `buildCompareTransformCss`, `compareTransformReducer`, `parseLocaleNumber`, `formatTransformNumber`, `resolveTransformKeyAction`
 
 Symbols:
 
 - `module:compareTransform` (module) - File: src/utils/compareTransform.js Free per\-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary \= lef...
 - `module:compareTransform~CompareTransform` (typedef) - Per\-page transform.
+- `module:compareTransform~CompareTransformView` (typedef) - Which part of a page's transform a view shows and changes: 'standard' : the ordinary viewer.
 - `module:compareTransform~CompareTransformTarget` (typedef) - No description.
 - `module:compareTransform~CompareTransformState` (typedef) - No description.
 - `module:compareTransform.COMPARE_TRANSFORM_LIMITS` (constant) - Supported range.
@@ -74,7 +75,6 @@ Symbols:
 - `module:compareTransform~normalizeOffset` (function) - No description.
 - `module:compareTransform.normalizeTransformRotation` (function) - Normalize an angle to \[0, 360\) with 0.1 degree resolution.
 - `module:compareTransform.normalizeCompareTransform` (function) - No description.
-- `module:compareTransform.isIdentityCompareTransform` (function) - No description.
 
 ## src/utils/documentLoadingConfig.js
 

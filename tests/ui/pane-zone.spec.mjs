@@ -3,12 +3,13 @@
  * The pane's zone in a real browser (src/components/DocumentViewer/CompareZoomOverlay.jsx): the
  * ring at the top-left corner of a pane that unfolds into the page's quick adjustments.
  * - One page shown: the zone has a ring of its own. At rest only the ring shows; pointing at it
- *   unfolds zoom in, the factor, zoom out, rotate left, rotate right, move and image.
- * - Zoom and rotation write the page's transform, the same one the fine-tuning panel shows.
- * - The move control is dragged: the page follows the pointer and the zone stays open for as long
- *   as it is held. With focus it takes the arrow keys, and the viewer's own arrow keys stay out.
+ *   unfolds zoom in, the factor, zoom out, rotate left, rotate right and image.
+ * - Zoom and rotation write the page's own zoom and its rotation, the same values the
+ *   fine-tuning panel shows.
+ * - There is no move control: the ordinary viewer shows no page offset, and a zoomed page is
+ *   panned by scrolling its pane (tests/ui/compare-transform.spec.mjs).
  * - Escape folds the zone and hands focus to the ring, and a press on the ring opens it again.
- * - Compare mode, with a different page in each pane: rotation and move act on the page of
+ * - Compare mode, with a different page in each pane: rotation and zoom act on the page of
  *   their own pane. (Both panes showing the same page show one edit:
  *   tests/ui/page-edits-compare-and-preview.spec.mjs.)
  * - With fine tuning turned off there is no zone with one page shown.
@@ -25,25 +26,6 @@ const field = (page, name, pane = 'primary') => bar(page, pane).getByRole('spinb
 
 const ZOOM = 'Page zoom in percent';
 const ROTATION = 'Rotation in degrees';
-const DX = 'Horizontal offset in pixels';
-const DY = 'Vertical offset in pixels';
-
-/**
- * Presses the pane's move control and moves the pointer; leaves the button down.
- * @param {import('@playwright/test').Page} page
- * @param {('primary'|'compare')} pane
- * @param {number} dx
- * @param {number} dy
- */
-async function pressAndMove(page, pane, dx, dy) {
-  await zone(page, pane).hover();
-  const box = await control(page, 'move', pane).boundingBox();
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + dx, y + dy, { steps: 8 });
-}
 
 test('one page: the ring at the top-left unfolds the quick adjustments, and each of them changes the page', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
@@ -87,8 +69,10 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   }));
   expect(controls.map((item) => item.label)).toEqual([
     'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
-    'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Move the page/), expect.stringMatching(/^Image:/),
+    'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Image:/),
   ]);
+  // No move control: the ordinary viewer shows no page offset.
+  await expect(control(page, 'move')).toHaveCount(0);
   for (let index = 0; index < controls.length; index += 1) {
     const item = controls[index];
     if (index > 0) expect(item.y, String(item.label)).toBeGreaterThan(controls[index - 1].y + controls[index - 1].height - 1);
@@ -99,16 +83,11 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
     }
   }
 
-  // Dragged from the move control the page follows, and the zone stays open far from its box.
-  await pressAndMove(page, 'primary', 120, 60);
-  await expect(field(page, DX)).toHaveValue('120.0');
-  await expect(field(page, DY)).toHaveValue('60.0');
-  await expect(zone(page)).toHaveClass(/is-expanded/);
-  await expect(control(page, 'move')).toHaveClass(/is-moving/);
-  await page.mouse.up();
-  await expect(control(page, 'move')).not.toHaveClass(/is-moving/);
+  // Zoom writes the page's own zoom, and the zone folds when the pointer has left it.
+  await zone(page).getByRole('button', { name: 'Increase pane zoom' }).click();
+  await expect(field(page, ZOOM)).toHaveValue('110.0');
+  await page.mouse.move(frameBox.x + frameBox.width / 2, frameBox.y + frameBox.height / 2);
   await expect(zone(page)).not.toHaveClass(/is-expanded/);
-  await expect(field(page, DX)).toHaveValue('120.0');
   await expect(head).toHaveClass(/is-adjusted/);
   // An adjusted page fills the whole shape, the capsule, and not the ring inside it. The
   // ground is read once the fold has run out: until then it is on its way back from the
@@ -118,22 +97,11 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   expect(filled.shape).not.toBe(plain.shape);
   expect(filled.ring).toBe('rgba(0, 0, 0, 0)');
 
-  // The arrow keys on the move control, with the page number as the witness that the viewer's
-  // own arrow keys stay out.
-  const current = page.locator('#thumbnail-1');
-  await expect(current).toHaveAttribute('aria-current', 'page');
+  // Zoom out again, and rotation.
   await head.hover();
   await expect(zone(page)).toHaveClass(/is-expanded/);
-  await control(page, 'move').focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(field(page, DX)).toHaveValue('119.0');
-  await page.keyboard.press('Shift+ArrowDown');
-  await expect(field(page, DY)).toHaveValue('70.0');
-  await expect(current).toHaveAttribute('aria-current', 'page');
-
-  // Zoom and rotation.
-  await zone(page).getByRole('button', { name: 'Increase pane zoom' }).click();
-  await expect(field(page, ZOOM)).toHaveValue('110.0');
+  await zone(page).getByRole('button', { name: 'Decrease pane zoom' }).click();
+  await expect(field(page, ZOOM)).toHaveValue('100.0');
   await control(page, 'rotate-right').click();
   await expect(field(page, ROTATION)).toHaveValue('90.0');
   await control(page, 'rotate-left').click();
@@ -152,7 +120,7 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await expect(zone(page).getByRole('button', { name: 'Increase pane zoom' })).toBeFocused();
 });
 
-test('compare mode: rotation and move act on the page of their own pane', async ({ page }) => {
+test('compare mode: rotation and zoom act on the page of their own pane', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
   await page.locator('.toolbar .compare-button').click();
@@ -173,11 +141,11 @@ test('compare mode: rotation and move act on the page of their own pane', async 
   await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
   await expect(field(page, ROTATION, 'primary')).toHaveValue('0.0');
 
-  await pressAndMove(page, 'compare', -80, 40);
-  await page.mouse.up();
-  await expect(field(page, DX, 'compare')).toHaveValue('-80.0');
-  await expect(field(page, DY, 'compare')).toHaveValue('40.0');
-  await expect(field(page, DX, 'primary')).toHaveValue('0.0');
+  await zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }).click();
+  await zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }).click();
+  await expect(field(page, ZOOM, 'compare')).toHaveValue('120.0');
+  await expect(field(page, ZOOM, 'primary')).toHaveValue('100.0');
+  await expect(control(page, 'move', 'compare')).toHaveCount(0);
 
   await zone(page, 'primary').hover();
   await control(page, 'rotate-left', 'primary').click();
