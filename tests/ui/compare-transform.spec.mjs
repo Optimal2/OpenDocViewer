@@ -154,21 +154,25 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
       axis(node.scrollTop, node.clientHeight, stage.offsetHeight),
     ];
   });
+  /** How far the middle of the view is from `reference`, as a fraction of the page. */
+  const middleMoved = async (reference) => Math.max(...(await middleOfView()).map((value, index) => Math.abs(value - reference[index])));
+  // The page is drawn at its size before it is zoomed: a step of a page that has no size yet
+  // has no middle to keep.
+  await expect(frame.locator('img[data-page-number], canvas[data-page-number]').first()).toBeVisible();
+  await expect.poll(() => stageLayoutWidth(page, 'compare')).toBeGreaterThan(100);
   const middleBefore = await middleOfView();
   await zoom.fill('180');
   await zoom.press('Enter');
   await expect(zoom).toHaveValue('180.0');
   // The zoom step keeps the middle of the view where it was.
-  await expect.poll(async () => (await middleOfView()).map((value, index) => Math.abs(value - middleBefore[index]) < 0.01))
-    .toEqual([true, true]);
+  await expect.poll(() => middleMoved(middleBefore)).toBeLessThan(0.01);
   // And once more from a scrolled place, where the page no longer fits.
   await viewport.evaluate((node) => { node.scrollLeft = 60; node.scrollTop = 90; });
   const middleScrolled = await middleOfView();
   await zoom.fill('220');
   await zoom.press('Enter');
   await expect(zoom).toHaveValue('220.0');
-  await expect.poll(async () => (await middleOfView()).map((value, index) => Math.abs(value - middleScrolled[index]) < 0.01))
-    .toEqual([true, true]);
+  await expect.poll(() => middleMoved(middleScrolled)).toBeLessThan(0.01);
   await zoom.fill('180');
   await zoom.press('Enter');
   await expect(zoom).toHaveValue('180.0');

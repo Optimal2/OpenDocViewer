@@ -255,7 +255,8 @@ test('the fine-tuning panel of the ordinary viewer has no image group, and its r
   await page.locator('.toolbar .fine-tune-toggle').click();
   const bar = page.locator('.compare-transform-bar.is-primary');
   await expect(bar).toBeVisible();
-  await expect(bar.locator('.compare-transform-group')).toHaveCount(3);
+  // Zoom and rotation: the ordinary viewer shows no page offset, so no position group either.
+  await expect(bar.locator('.compare-transform-group')).toHaveCount(2);
   await expect(bar.locator('.compare-transform-field.is-image')).toHaveCount(0);
 
   await pressButton(page);
