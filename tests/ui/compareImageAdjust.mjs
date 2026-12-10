@@ -1,8 +1,8 @@
 /**
  * Shared helper for the compare overlay and curtain specs: sets and reads a page's image
  * adjustment (brightness, contrast, grayscale, invert) through the controls that hold it (the
- * page's panel in the overlay and curtain views, the floating image panel in the ordinary
- * viewer), and reads the pixel statistics of a drawn page canvas so the
+ * layer's card in the overlay view, the page's panel in the curtain view, the floating image
+ * panel in the ordinary viewer), and reads the pixel statistics of a drawn page canvas so the
  * same page can be compared between the side-by-side, overlay and curtain views.
  */
 import { expect } from '@playwright/test';
@@ -33,14 +33,34 @@ export const IMAGE_FIELDS = {
  */
 
 /**
- * The controls that hold a page's image adjustment. The overlay and curtain views keep them in
- * the page's panel, `bar` itself. The ordinary viewer has them in the floating image panel
- * (ImageAdjustPanel.jsx), which is opened for, or pointed at, the pane `bar` belongs to.
+ * Shows one tab of a layer's card in the overlay view's side panel (CompareLayerPanel.jsx).
  *
- * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page.
+ * @param {import('@playwright/test').Locator} card `.compare-layer-card` of the layer.
+ * @param {('Basic'|'Color')} name
+ * @returns {Promise<void>}
+ */
+export async function showLayerTab(card, name) {
+  // A tab that holds an adjustment carries a mark after its name.
+  const tab = card.getByRole('tab', { name: new RegExp(`^${name}`) });
+  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  await expect(card.locator('[role="tabpanel"]')).toHaveAttribute('data-odv-layer-tab', name.toLowerCase());
+}
+
+/**
+ * The controls that hold a page's image adjustment. The curtain view keeps them in the page's
+ * panel, `bar` itself; the overlay view on the Color tab of the layer's card, which is shown
+ * here. The ordinary viewer has them in the floating image panel (ImageAdjustPanel.jsx), which
+ * is opened for, or pointed at, the pane `bar` belongs to.
+ *
+ * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page, or the
+ *   layer's `.compare-layer-card`.
  * @returns {Promise<import('@playwright/test').Locator>}
  */
 export async function imageControls(bar) {
+  if (/\bcompare-layer-card\b/.test(String(await bar.getAttribute('class')))) {
+    await showLayerTab(bar, 'Color');
+    return bar;
+  }
   if (await bar.locator('.compare-transform-field.is-image').count() > 0) return bar;
   const page = bar.page();
   const pane = /\bis-compare\b/.test(String(await bar.getAttribute('class'))) ? 'compare' : 'primary';

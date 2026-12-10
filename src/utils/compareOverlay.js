@@ -33,6 +33,31 @@ export const COMPARE_OVERLAY_OPACITY = Object.freeze({
   largeStep: 10,
 });
 
+/**
+ * Width of the overlay view's side panel, with the same rules as the thumbnail pane
+ * (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than `min` it stays at `min` until the
+ * drag passes `collapseBelow`, where it snaps away.
+ */
+export const COMPARE_SIDE_PANEL_WIDTH = Object.freeze({
+  min: 288,
+  max: 480,
+  default: 320,
+  step: 16,
+  longStep: 48,
+  collapseBelow: 144,
+});
+
+/**
+ * Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).
+ * A slider sets its value roughly; the field beside it takes the whole range of the transform
+ * (utils/compareTransform.js COMPARE_TRANSFORM_LIMITS) and sets it exactly. Zoom is in percent,
+ * rotation in degrees shown signed, so that the slider's middle is 0.
+ */
+export const COMPARE_LAYER_SLIDERS = Object.freeze({
+  zoom: Object.freeze({ min: 50, max: 200, step: 0.1 }),
+  rotation: Object.freeze({ min: -180, max: 180, step: 0.1 }),
+});
+
 /** @type {CompareOverlayState} */
 export const INITIAL_COMPARE_OVERLAY_STATE = Object.freeze({
   opacity: COMPARE_OVERLAY_OPACITY.defaultValue,
@@ -141,14 +166,14 @@ export function resolveOverlayOpacityKeyAction(event) {
 }
 
 /**
- * Nudge mode: arrow keys move the top page only (1 px, Shift 10 px), as on the move control.
+ * The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.
  *
  * @param {(KeyboardEvent|Object|null)} event
- * @param {('primary'|'compare')} top
+ * @param {('primary'|'compare')} selected The layer selected in the side panel.
  * @returns {(Object|null)} A compareTransformReducer action, or null.
  */
-export function resolveOverlayNudgeKeyAction(event, top) {
-  return resolveTransformKeyAction(event, top);
+export function resolveOverlayNudgeKeyAction(event, selected) {
+  return resolveTransformKeyAction(event, selected);
 }
 
 /**

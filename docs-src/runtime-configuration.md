@@ -1351,8 +1351,9 @@ independently when the master capability is enabled.
 This switch is distinct from the session's **Fine tuning** toolbar selection. Ordinary panels start
 hidden; the selection survives mode changes and hides only controls/gestures, preserving edits.
 The ordinary panels have no switch of their own: the toolbar button alone shows and hides them.
-Overlay and curtain always open their own per-image controls expanded, each with a disclosure
-button of its own (those views have no toolbar toggle), and never write their visibility into
+The overlay view always has a card per layer in its side panel, and the curtain view always opens
+its own per-image controls expanded, each with a disclosure button of its own (those views have
+no toolbar toggle); neither writes its visibility into
 the ordinary viewer selection. `compare.adjust.toolbarMode` only mirrors/hides
 coarse image controls in compare mode; it is neither a capability nor a visibility preference.
 

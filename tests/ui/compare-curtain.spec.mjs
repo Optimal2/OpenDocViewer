@@ -41,12 +41,12 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await entry.click({ force: true });
   await expect(page.locator('.compare-curtain-view')).toHaveCount(0);
 
-  // The overlay view calibrates; its toolbar opens the curtain.
+  // The overlay view calibrates; the Curtain option of its mode switch opens the curtain.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const overlay = page.locator('.compare-overlay-view');
   await expect(overlay).toBeVisible();
-  await overlay.locator('.compare-transform-bar.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
-  await overlay.locator('.compare-transform-bar.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
+  await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
+  await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
 
   const curtain = page.locator('.compare-curtain-view');
@@ -108,8 +108,8 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(curtain).toHaveCount(0);
   await expect(overlay).toBeVisible();
 
-  // Close the overlay; now the compare toolbar entry is enabled and Close returns to compare.
-  await overlay.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  // Leave the overlay; now the compare toolbar entry is enabled and Close returns to compare.
+  await overlay.getByRole('button', { name: 'Leave the overlay view and return to the compare view' }).click();
   await expect(entry).toHaveAttribute('aria-disabled', 'false');
   await entry.click();
   await expect(curtain).toBeVisible();
@@ -141,8 +141,8 @@ test('curtain view: both pages show the same colour as side by side after calibr
   // Calibrate in the overlay view, then open the curtain from there.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const overlay = page.locator('.compare-overlay-view');
-  await overlay.locator('.compare-transform-bar.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
-  await overlay.locator('.compare-transform-bar.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
+  await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
+  await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
   await expect(page.locator('.compare-curtain-view')).toBeVisible();
 

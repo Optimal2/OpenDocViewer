@@ -35,6 +35,8 @@ import logger from '../../logging/systemLogger.js';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { useDocumentViewer } from './useDocumentViewer.js';
 import { resolveShownCompareViews } from './hooks/useCompareOverlay.js';
+import { usePaneWidth } from './hooks/usePaneWidth.js';
+import { COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
 import useNavigationModifierState from '../../hooks/useNavigationModifierState.js';
 import DocumentMetadataOverlayDialog from '../DocumentMetadataOverlayDialog.jsx';
 import DocumentMetadataMatrixOverlayDialog from '../DocumentMetadataMatrixOverlayDialog.jsx';
@@ -165,10 +167,8 @@ const DocumentViewer = () => {
     viewTransforms,
     dispatchCompareTransform,
     compareOverlayOpen,
-    compareOverlaySnapshot,
     openCompareOverlay,
     closeCompareOverlay,
-    resetCompareOverlayCalibration,
     compareCalibrated,
     compareCurtainOpen,
     openCompareCurtain,
@@ -192,6 +192,9 @@ const DocumentViewer = () => {
   const shownCompareViews = resolveShownCompareViews({ overlayOpen: compareOverlayOpen, curtainOpen: compareCurtainOpen });
   // The overlay and curtain views replace the toolbar and the viewer surface while open.
   const compareViewOpen = shownCompareViews.overlay || shownCompareViews.curtain;
+  // The width of the overlay view's side panel is kept here: the view is unmounted while the
+  // curtain view is shown and whenever it is left, and comes back at the width it had.
+  const compareSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
 
   const isDocumentLoading = useMemo(() => {
     if (loadingRunActive) return true;
@@ -542,8 +545,7 @@ const DocumentViewer = () => {
           imageHandlers={compareImageHandlers}
           overlay={compareOverlay}
           onOverlayAction={dispatchCompareOverlay}
-          canResetToCompare={!!compareOverlaySnapshot}
-          onResetToCompare={resetCompareOverlayCalibration}
+          sidePanel={compareSidePanel}
           onClose={closeCompareOverlay}
           onOpenCurtain={openCompareCurtain}
           onPrint={printEnabled ? openComposedPrintDialog : undefined}

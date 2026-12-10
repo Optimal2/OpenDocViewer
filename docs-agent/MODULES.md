@@ -68,7 +68,7 @@ File count: 22. Line count: 8656. JSDoc symbol count: 126.
 
 ## src/components/DocumentViewer
 
-File count: 20. Line count: 8604. JSDoc symbol count: 173.
+File count: 22. Line count: 9171. JSDoc symbol count: 178.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/CompareTransformControls.jsx` - Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 75. Line count: 25813. JSDoc symbol count: 1085.
+File count: 75. Line count: 25838. JSDoc symbol count: 1087.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.
@@ -206,7 +206,7 @@ File count: 75. Line count: 25813. JSDoc symbol count: 1085.
 - `src/utils/imageAdjustments.js` - File: src/utils/imageAdjustments.js Per\-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws.
 - `src/utils/pageEdits.js` - File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
 - `src/utils/pdfSignatureStatus.js` - Signature UI status helpers for browser integrity.
-- `src/utils/pdfResolution.js` - Pure, per\-page PDF display resolution policy shared by browser and worker renderers.
+- `src/utils/compareOverlay.js` - File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
 
 ## src/workers
 

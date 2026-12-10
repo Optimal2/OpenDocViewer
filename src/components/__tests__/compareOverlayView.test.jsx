@@ -2,8 +2,9 @@
 // File: src/components/__tests__/compareOverlayView.test.jsx
 /**
  * Overlay view of the compare mode (CompareOverlayView): both pages stacked with their own
- * transforms, the top page's opacity slider (bounds, keyboard), swap, nudge mode for the top page,
- * reset to the compare-view calibration, copy calibration, close; and every UI string present in
+ * transforms, the top layer's opacity slider (bounds, keyboard), swap, the side panel with one
+ * card per layer and its width, the selected layer that the arrow keys and Ctrl+wheel move, the
+ * reset of both layers, copy calibration, the mode switch, leave; and every UI string present in
  * both locales.
  */
 
@@ -15,6 +16,7 @@ import { INITIAL_COMPARE_OVERLAY_STATE, compareOverlayReducer } from '../../util
 import en from '../../../public/locales/en/common.json';
 import sv from '../../../public/locales/sv/common.json';
 import overlaySource from '../DocumentViewer/CompareOverlayView.jsx?raw';
+import layerSource from '../DocumentViewer/CompareLayerPanel.jsx?raw';
 import toolbarSource from '../DocumentToolbar/DocumentToolbar.jsx?raw';
 
 vi.mock('react-i18next', () => ({
@@ -53,7 +55,6 @@ async function renderView(props = {}) {
   const root = createRoot(container);
   const onTransformAction = vi.fn();
   const onClose = vi.fn();
-  const onResetToCompare = vi.fn();
   let overlay = props.overlay || INITIAL_COMPARE_OVERLAY_STATE;
   const onOverlayAction = vi.fn();
   const base = {
@@ -66,8 +67,6 @@ async function renderView(props = {}) {
     imagePropertiesB: IMAGE,
     transforms: { primary: IDENTITY, compare: IDENTITY },
     onTransformAction,
-    canResetToCompare: true,
-    onResetToCompare,
     onClose,
     ...props,
   };
@@ -82,7 +81,6 @@ async function renderView(props = {}) {
     onTransformAction,
     onOverlayAction,
     onClose,
-    onResetToCompare,
     getOverlay: () => overlay,
     cleanup: async () => {
       await act(() => root.unmount());
@@ -110,6 +108,37 @@ it('refuses a direct overlay render when fine tuning is disabled', async () => {
 /** @param {HTMLElement} container @param {string} label */
 function byLabel(container, label) {
   return /** @type {HTMLElement} */ (container.querySelector(`[aria-label="${label}"]`));
+}
+
+/** @param {HTMLElement} container @param {(1|2)} number */
+function card(container, number) {
+  return /** @type {HTMLElement} */ (container.querySelector(`.compare-side-panel [data-odv-layer="${number}"]`));
+}
+
+/** Move a range input as a user does: React reads the value from the native input event. */
+async function slide(input, value) {
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  await act(() => {
+    setValue.call(input, String(value));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+const RESET_LAYERS = 'Reset both layers: zoom, rotation, position and color';
+const LEAVE = 'Leave the overlay view and return to the compare view';
+const SWAP = 'Swap which layer is on top';
+
+/** Image handlers as the viewer gives them (hooks/usePaneImageAdjustments.js). */
+function imageHandlers(overrides = {}) {
+  return {
+    onBrightnessChange: vi.fn(),
+    onContrastChange: vi.fn(),
+    onGrayscaleChange: vi.fn(),
+    onInvertChange: vi.fn(),
+    onResetImage: vi.fn(),
+    onResetPane: vi.fn(),
+    ...overrides,
+  };
 }
 
 describe('CompareOverlayView', () => {
@@ -165,10 +194,16 @@ describe('CompareOverlayView', () => {
     await cleanup();
   });
 
-  it('swap puts page A on top and the slider then sets page A', async () => {
+  it('swap puts layer 1 on top and the slider then sets layer 1', async () => {
     const { container, getOverlay, cleanup } = await renderView();
-    await act(() => byLabel(container, 'Swap which page is on top').click());
+    const marked = () => [1, 2].map((number) => !!card(container, number).querySelector('.compare-layer-top'));
+    const opacityGroup = container.querySelector('.compare-overlay-opacity-group');
+    expect(marked()).toEqual([false, true]);
+    expect(opacityGroup.classList.contains('is-compare')).toBe(true);
+    await act(() => byLabel(container, SWAP).click());
     expect(getOverlay().top).toBe('primary');
+    expect(marked()).toEqual([true, false]);
+    expect(opacityGroup.classList.contains('is-primary')).toBe(true);
     const layerA = container.querySelector('.compare-overlay-layer.is-primary');
     const layerB = container.querySelector('.compare-overlay-layer.is-compare');
     expect(layerA.classList.contains('is-top')).toBe(true);
@@ -178,54 +213,166 @@ describe('CompareOverlayView', () => {
     await cleanup();
   });
 
-  it('nudge mode: arrow keys move only the top page; off by default', async () => {
+  it('the arrow keys move the selected layer: the one on top at first, then the one picked in the panel', async () => {
     const { container, onTransformAction, cleanup } = await renderView();
     const stage = container.querySelector('.compare-overlay-stage');
+    const select = (number) => card(container, number).querySelector('.compare-layer-select');
+    expect(select(2).getAttribute('aria-pressed')).toBe('true');
+    expect(select(1).getAttribute('aria-pressed')).toBe('false');
+    expect(stage.getAttribute('data-odv-selected-layer')).toBe('2');
+    // No mode to switch on first: the arrows move the layer at once.
     await press(stage, 'ArrowRight');
-    expect(onTransformAction).not.toHaveBeenCalled();
 
-    const nudge = byLabel(container, 'Nudge mode: arrow keys move the top page (Shift: 10 px)');
-    expect(nudge.getAttribute('aria-pressed')).toBe('false');
-    await act(() => nudge.click());
-    expect(nudge.getAttribute('aria-pressed')).toBe('true');
-    await press(stage, 'ArrowRight');
+    await act(() => select(1).click());
+    expect(select(1).getAttribute('aria-pressed')).toBe('true');
+    expect(select(2).getAttribute('aria-pressed')).toBe('false');
+    expect(card(container, 1).classList.contains('is-selected')).toBe(true);
+    expect(stage.getAttribute('data-odv-selected-layer')).toBe('1');
     await press(stage, 'ArrowUp', { shiftKey: true });
+
+    // Which layer lies on top is another matter: swapping leaves the selection where it is.
+    await act(() => byLabel(container, SWAP).click());
+    await act(() => byLabel(container, SWAP).click());
+    expect(stage.getAttribute('data-odv-selected-layer')).toBe('1');
+    await press(stage, 'ArrowLeft');
     expect(onTransformAction.mock.calls.map((call) => call[0])).toEqual([
       { type: 'nudge', target: 'compare', field: 'dx', delta: 1 },
-      { type: 'nudge', target: 'compare', field: 'dy', delta: -10 },
+      { type: 'nudge', target: 'primary', field: 'dy', delta: -10 },
+      { type: 'nudge', target: 'primary', field: 'dx', delta: -1 },
     ]);
 
-    // Arrow keys in the opacity slider still change the opacity, not the page.
+    // A control that uses the arrows itself keeps them: sliders, the tabs, the panel's edge.
     onTransformAction.mockClear();
     await press(container.querySelector('input.compare-overlay-opacity'), 'ArrowLeft');
+    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input[type="range"]'), 'ArrowRight');
+    await press(card(container, 1).querySelector('[role="tab"]'), 'ArrowDown');
+    await press(container.querySelector('.thumbnail-pane-edge-handle'), 'ArrowUp');
     expect(onTransformAction).not.toHaveBeenCalled();
     await cleanup();
   });
 
-  it('reset to compare and close call back; reset is disabled without a saved calibration', async () => {
-    const { container, onResetToCompare, onClose, cleanup } = await renderView();
-    await act(() => byLabel(container, 'Reset to the alignment from the compare view').click());
-    expect(onResetToCompare).toHaveBeenCalledTimes(1);
-    await act(() => byLabel(container, 'Close the overlay view and return to the compare view').click());
+  it('Ctrl+wheel over the stage zooms the selected layer 1 % per notch', async () => {
+    const { container, onTransformAction, cleanup } = await renderView();
+    const stage = container.querySelector('.compare-overlay-stage');
+    const wheel = (deltaY, init = {}) => act(() => {
+      stage.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true, ...init }));
+    });
+    await wheel(-100);
+    expect(onTransformAction).not.toHaveBeenCalled();
+    await wheel(-100, { ctrlKey: true });
+    await act(() => card(container, 1).querySelector('.compare-layer-select').click());
+    await wheel(100, { ctrlKey: true });
+    expect(onTransformAction.mock.calls.map((call) => call[0])).toEqual([
+      { type: 'nudge', target: 'compare', field: 'scale', delta: 0.01 },
+      { type: 'nudge', target: 'primary', field: 'scale', delta: -0.01 },
+    ]);
+    await cleanup();
+  });
+
+  it('reset clears both layers and is disabled while neither is adjusted', async () => {
+    const neutral = await renderView();
+    expect(byLabel(neutral.container, RESET_LAYERS).disabled).toBe(true);
+    await neutral.cleanup();
+
+    // The page's own zoom in the ordinary viewer is not this view's to reset.
+    const zoomedElsewhere = await renderView({ transforms: { primary: { ...IDENTITY, paneScale: 1.3 }, compare: IDENTITY } });
+    expect(byLabel(zoomedElsewhere.container, RESET_LAYERS).disabled).toBe(true);
+    await zoomedElsewhere.cleanup();
+
+    const moved = await renderView({ transforms: { primary: IDENTITY, compare: { ...IDENTITY, dx: 4 } } });
+    expect(byLabel(moved.container, RESET_LAYERS).disabled).toBe(false);
+    await act(() => byLabel(moved.container, RESET_LAYERS).click());
+    expect(moved.onTransformAction.mock.calls.map((call) => call[0])).toEqual([
+      { type: 'reset', target: 'primary' },
+      { type: 'reset', target: 'compare' },
+    ]);
+    await moved.cleanup();
+
+    // With the viewer's image handlers the reset is each layer's whole reset: layout and image.
+    const handlers = imageHandlers();
+    const coloured = await renderView({ imagePropertiesA: { ...IMAGE, brightness: 120 }, imageHandlers: handlers });
+    await act(() => byLabel(coloured.container, RESET_LAYERS).click());
+    expect(handlers.onResetPane.mock.calls).toEqual([['primary'], ['compare']]);
+    expect(coloured.onTransformAction).not.toHaveBeenCalled();
+    await coloured.cleanup();
+  });
+
+  it('Leave and Escape close the view; Escape also from a slider and from a tab', async () => {
+    const { container, onClose, cleanup } = await renderView();
+    const leave = byLabel(container, LEAVE);
+    // Leave is the first control of the toolbar.
+    expect(container.querySelector('.compare-overlay-toolbar button')).toBe(leave);
+    expect(leave.classList.contains('compare-overlay-close')).toBe(true);
+    await act(() => leave.click());
     expect(onClose).toHaveBeenCalledTimes(1);
     await press(container.querySelector('.compare-overlay-stage'), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(2);
+    await press(card(container, 1).querySelector('[data-odv-layer-row="rotation"] input[type="range"]'), 'Escape');
+    expect(onClose).toHaveBeenCalledTimes(3);
+    await press(card(container, 2).querySelector('[role="tab"]'), 'Escape');
+    expect(onClose).toHaveBeenCalledTimes(4);
+    // A text field keeps Escape: it undoes what was typed.
+    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input:not([type="range"])'), 'Escape');
+    expect(onClose).toHaveBeenCalledTimes(4);
     await cleanup();
-
-    const second = await renderView({ canResetToCompare: false });
-    expect(byLabel(second.container, 'Reset to the alignment from the compare view').disabled).toBe(true);
-    await second.cleanup();
   });
 
-  it('each page has the compare view\'s transform controls, writing its own target', async () => {
+  it('the side panel has one card per layer, each writing its own page', async () => {
     const { container, onTransformAction, cleanup } = await renderView();
-    const bars = container.querySelectorAll('.compare-transform-bar');
-    expect(bars).toHaveLength(2);
-    const barB = container.querySelector('.compare-transform-bar.is-compare');
-    expect(barB.querySelector('.compare-transform-toggle').getAttribute('aria-expanded')).toBe('true');
-    await act(() => byLabel(barB, 'Rotate 0.1° clockwise (Shift: 1°)').click());
-    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'compare', field: 'rotation', delta: 0.1 });
+    expect(container.querySelectorAll('.compare-side-panel .compare-layer-card')).toHaveLength(2);
+    // The fine-tuning bars of the compare view are not here: the cards replace them.
+    expect(container.querySelector('.compare-transform-bar')).toBeNull();
+    expect(card(container, 1).querySelector('.compare-layer-name').textContent).toBe('Layer 1');
+    expect(card(container, 1).querySelector('.compare-layer-page').textContent).toBe('page 1');
+    expect(card(container, 2).querySelector('.compare-layer-name').textContent).toBe('Layer 2');
+    expect(card(container, 2).querySelector('.compare-layer-page').textContent).toBe('page 2');
+    expect(card(container, 1).classList.contains('is-primary')).toBe(true);
+    expect(card(container, 2).classList.contains('is-compare')).toBe(true);
+
+    await act(() => byLabel(card(container, 2), 'Rotate right 90°').click());
+    await slide(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input[type="range"]'), 125);
+    expect(onTransformAction.mock.calls.map((call) => call[0])).toEqual([
+      { type: 'rotate', target: 'compare', delta: 90 },
+      { type: 'set', target: 'primary', transform: { scale: 1.25 } },
+    ]);
     await cleanup();
+  });
+
+  it('the side panel keeps a width of its own: the default, hidden from its edge and shown again', async () => {
+    const { container, cleanup } = await renderView();
+    const panel = () => /** @type {HTMLElement} */ (container.querySelector('.compare-side-panel'));
+    const handle = () => /** @type {HTMLElement} */ (container.querySelector('.thumbnail-pane-edge-handle'));
+    expect(panel().style.width).toBe('320px');
+    expect(handle().getAttribute('aria-label')).toBe('Layer panel width');
+    expect(handle().getAttribute('aria-valuenow')).toBe('320');
+    await press(handle(), 'ArrowRight');
+    expect(panel().style.width).toBe('336px');
+    await press(handle(), 'Enter');
+    expect(panel()).toBeNull();
+    expect(handle().getAttribute('aria-valuenow')).toBe('0');
+    // The stage and the toolbar stay; the pages are still there to look at.
+    expect(container.querySelector('.compare-overlay-stage')).not.toBeNull();
+    await act(() => byLabel(container, 'Show the layer panel').click());
+    expect(panel().style.width).toBe('336px');
+    await cleanup();
+  });
+
+  it('the side panel takes the caller\'s width state when it is given one', async () => {
+    const edge = { onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn(), onKey: vi.fn(() => true), onResetWidth: vi.fn(), onShow: vi.fn() };
+    const shown = await renderView({ sidePanel: { width: 360, collapseHint: true, edge } });
+    const panel = shown.container.querySelector('.compare-side-panel');
+    expect(panel.style.width).toBe('360px');
+    // A drag that will hide the panel if it goes on dims it, as the thumbnail pane.
+    expect(panel.classList.contains('is-collapse-hint')).toBe(true);
+    await press(shown.container.querySelector('.thumbnail-pane-edge-handle'), 'ArrowLeft', { shiftKey: true });
+    expect(edge.onKey).toHaveBeenCalledWith('ArrowLeft', true);
+    await shown.cleanup();
+
+    const hidden = await renderView({ sidePanel: { width: 0, collapseHint: false, edge } });
+    expect(hidden.container.querySelector('.compare-side-panel')).toBeNull();
+    await act(() => byLabel(hidden.container, 'Show the layer panel').click());
+    expect(edge.onShow).toHaveBeenCalledTimes(1);
+    await hidden.cleanup();
   });
 
   it('copy calibration writes { version, A, B } JSON with each page\'s image adjustment and reports it', async () => {
@@ -265,9 +412,27 @@ describe('CompareOverlayView availability gating', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the curtain entry by default', async () => {
-    const { container, cleanup } = await renderView({ onOpenCurtain: () => {} });
-    expect(container.querySelector('.compare-overlay-curtain')).not.toBeNull();
+  it('shows the mode switch by default: this view pressed, the curtain view one click away', async () => {
+    const onOpenCurtain = vi.fn();
+    const { container, cleanup } = await renderView({ onOpenCurtain });
+    const options = [...container.querySelectorAll('.compare-view-mode .compare-view-mode-option')];
+    expect(options.map((option) => [option.textContent, option.getAttribute('aria-pressed')])).toEqual([
+      ['Transparency', 'true'],
+      ['Curtain', 'false'],
+    ]);
+    const curtain = container.querySelector('.compare-overlay-curtain');
+    expect(curtain).toBe(options[1]);
+    expect(curtain.getAttribute('aria-label')).toBe('Curtain: show the calibrated pages with a draggable border');
+    await act(() => options[0].click());
+    expect(onOpenCurtain).not.toHaveBeenCalled();
+    await act(() => curtain.click());
+    expect(onOpenCurtain).toHaveBeenCalledTimes(1);
+    await cleanup();
+  });
+
+  it('has no mode switch without a way to open the curtain view', async () => {
+    const { container, cleanup } = await renderView();
+    expect(container.querySelector('.compare-view-mode')).toBeNull();
     await cleanup();
   });
 
@@ -276,6 +441,8 @@ describe('CompareOverlayView availability gating', () => {
     const { container, cleanup } = await renderView({ onOpenCurtain: () => {} });
     expect(container.querySelector('.compare-overlay-curtain')).toBeNull();
     expect(container.querySelector('.compare-curtain-button')).toBeNull();
+    // A switch with one option is no switch.
+    expect(container.querySelector('.compare-view-mode')).toBeNull();
     await cleanup();
   });
 
@@ -297,20 +464,29 @@ describe('CompareOverlayView availability gating', () => {
 });
 
 describe('overlay view strings', () => {
-  const source = overlaySource + toolbarSource;
+  const source = overlaySource + layerSource + toolbarSource;
   const keys = [...new Set([...source.matchAll(/t\('((?:compareOverlay|toolbar\.compareOverlay)\.[\w.]+)'/g)].map((m) => m[1]))];
 
   /** @param {Object} resources @param {string} key */
   const lookup = (resources, key) => key.split('.').reduce((node, part) => (node ? node[part] : undefined), resources);
 
   it('every compareOverlay key used in the code exists in English and Swedish', () => {
-    expect(keys.length).toBeGreaterThan(10);
+    expect(keys.length).toBeGreaterThan(25);
     expect(keys).toContain('toolbar.compareOverlay.open');
     for (const key of keys) {
       expect(typeof lookup(en, key), `en: ${key}`).toBe('string');
       expect(typeof lookup(sv, key), `sv: ${key}`).toBe('string');
       expect(lookup(sv, key), `sv differs from en: ${key}`).not.toBe('');
     }
+  });
+
+  it('no compareOverlay string is left without a use', () => {
+    const used = new Set(keys.filter((key) => key.startsWith('compareOverlay.')).map((key) => key.slice('compareOverlay.'.length)));
+    // The two layer names are picked by number, in one call.
+    expect(layerSource).toMatch(/number === 1 \? 'compareOverlay\.layer1' : 'compareOverlay\.layer2'/);
+    used.add('layer2');
+    expect(Object.keys(en.compareOverlay).filter((key) => !used.has(key))).toEqual([]);
+    expect(Object.keys(sv.compareOverlay).sort()).toEqual(Object.keys(en.compareOverlay).sort());
   });
 });
 

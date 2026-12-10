@@ -28,7 +28,7 @@ This index groups files by source-derived roles and risky source patterns. Treat
 - `src/components/DocumentViewer/hooks/useCompareTransforms.js` (239 lines) - File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer\-side access to the free per\-page compare transform kept in the viewer context \(utils/compareTransform.js,...
 - `src/hooks/useDocumentLoadSettled.js` (135 lines) - OpenDocViewer — has the document finished loading, as far as OCR is concerned?
 - `src/components/DocumentViewer/hooks/useCompareOverlay.js` (193 lines) - File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view \(CompareOverlayView.jsx\).
-- `src/hooks/useMinimumFontSize.js` (56 lines) - The smallest font size the browser lays text out at \(utils/ocrTextLayout.js, measureMinimumFontSize\), kept current for a component that has to size invisible text exactly: the OCR text layer.
+- `src/components/DocumentViewer/hooks/usePaneWidth.js` (132 lines) - State of a side pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
 
 ### Workers
 

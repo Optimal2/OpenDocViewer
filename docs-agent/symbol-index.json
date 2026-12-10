@@ -9573,7 +9573,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainButton.jsx",
-    "line": 24,
+    "line": 25,
     "description": "",
     "params": [
       {
@@ -9832,13 +9832,149 @@
     "examples": 0
   },
   {
+    "id": "clampToSlider",
+    "name": "clampToSlider",
+    "longname": "clampToSlider",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 47,
+    "description": "",
+    "params": [
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "range",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "number",
+        "description": "The value where the slider can show it."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel",
+    "name": "CompareLayerPanel",
+    "longname": "CompareLayerPanel",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 65,
+    "description": "",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.target",
+        "type": "'primary'|'compare'",
+        "optional": false,
+        "description": "The page the layer shows."
+      },
+      {
+        "name": "props.number",
+        "type": "number",
+        "optional": false,
+        "description": "1 or 2: the layer's number in the panel."
+      },
+      {
+        "name": "props.pageNumber",
+        "type": "number",
+        "optional": false,
+        "description": "The page's number in the session."
+      },
+      {
+        "name": "props.selected",
+        "type": "boolean",
+        "optional": false,
+        "description": "The layer the pointer and the arrow keys move."
+      },
+      {
+        "name": "props.top",
+        "type": "boolean",
+        "optional": false,
+        "description": "The layer lies on top (the opacity slider is its)."
+      },
+      {
+        "name": "props.onSelect",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.transform",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.imageProperties",
+        "type": "Object",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.imageHandlers",
+        "type": "Object",
+        "optional": true,
+        "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js)."
+      },
+      {
+        "name": "props.onAction",
+        "type": "function",
+        "optional": false,
+        "description": "compareTransformReducer action dispatcher."
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel~setImage",
+    "name": "setImage",
+    "longname": "CompareLayerPanel~setImage",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 103,
+    "description": "",
+    "params": [
+      {
+        "name": "handler",
+        "type": "'onBrightnessChange'|'onContrastChange'|'onGrayscaleChange'",
+        "optional": false,
+        "description": "@param {number} value"
+      }
+    ],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "CompareOverlayView",
     "name": "CompareOverlayView",
     "longname": "CompareOverlayView",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 104,
+    "line": 116,
     "description": "",
     "params": [
       {
@@ -9917,7 +10053,7 @@
         "name": "props.imageHandlers",
         "type": "Object",
         "optional": true,
-        "description": "Image adjustment handlers for the per-page panels (hooks/usePaneImageAdjustments.js compareImageHandlers )."
+        "description": "Image adjustment handlers for the layers' Color tabs (hooks/usePaneImageAdjustments.js compareImageHandlers )."
       },
       {
         "name": "props.overlay",
@@ -9932,16 +10068,10 @@
         "description": "compareOverlayReducer action dispatcher."
       },
       {
-        "name": "props.canResetToCompare",
-        "type": "boolean",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "props.onResetToCompare",
-        "type": "function",
-        "optional": false,
-        "description": ""
+        "name": "props.sidePanel",
+        "type": "Object",
+        "optional": true,
+        "description": "The side panel's width state (hooks/usePaneWidth.js) when the caller keeps it, so that the width outlives the view. Without it the view kee..."
       },
       {
         "name": "props.onClose",
@@ -9989,7 +10119,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 71,
+    "line": 82,
     "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
     "params": [
       {
@@ -10014,7 +10144,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 164,
+    "line": 176,
     "description": "",
     "params": [
       {
@@ -10034,7 +10164,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 191,
+    "line": 203,
     "description": "",
     "params": [
       {
@@ -10054,7 +10184,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 59,
+    "line": 70,
     "description": "",
     "params": [],
     "returns": [],
@@ -10368,7 +10498,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/compareViewKeys.js",
-    "line": 37,
+    "line": 39,
     "description": "",
     "params": [],
     "returns": [
@@ -10411,7 +10541,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/compareViewKeys.js",
-    "line": 31,
+    "line": 32,
     "description": "Escape closes the view unless a text field has focus (Escape undoes its typed value there).",
     "params": [
       {
@@ -10487,7 +10617,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 498,
+    "line": 501,
     "description": "",
     "params": [
       {
@@ -10512,7 +10642,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 371,
+    "line": 374,
     "description": "",
     "params": [],
     "returns": [
@@ -10530,7 +10660,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 364,
+    "line": 367,
     "description": "",
     "params": [
       {
@@ -10550,7 +10680,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 342,
+    "line": 345,
     "description": "Overview row activation: show the document's first page and keep the overview open.",
     "params": [],
     "returns": [],
@@ -10563,7 +10693,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 375,
+    "line": 378,
     "description": "",
     "params": [
       {
@@ -10583,7 +10713,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 289,
+    "line": 292,
     "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
     "params": [
       {
@@ -12237,13 +12367,51 @@
     "examples": 0
   },
   {
+    "id": "PaneEdgeActions",
+    "name": "PaneEdgeActions",
+    "longname": "PaneEdgeActions",
+    "kind": "typedef",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/hooks/usePaneWidth.js",
+    "line": 23,
+    "description": "",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "usePaneWidth",
+    "name": "usePaneWidth",
+    "longname": "usePaneWidth",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/hooks/usePaneWidth.js",
+    "line": 45,
+    "description": "",
+    "params": [
+      {
+        "name": "limits",
+        "type": "Object",
+        "optional": false,
+        "description": "The pane's PaneWidthLimits (utils/thumbnailPaneWidth.js). One object for the life of the pane: a module constant."
+      }
+    ],
+    "returns": [
+      {
+        "type": "Object",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "ThumbnailPaneEdgeActions",
     "name": "ThumbnailPaneEdgeActions",
     "longname": "ThumbnailPaneEdgeActions",
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
-    "line": 22,
+    "line": 14,
     "description": "",
     "params": [],
     "returns": [],
@@ -12256,7 +12424,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js",
-    "line": 45,
+    "line": 37,
     "description": "",
     "params": [],
     "returns": [
@@ -12849,7 +13017,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
-    "line": 29,
+    "line": 31,
     "description": "A press must move this far (CSS px) before it is a drag.",
     "params": [],
     "returns": [],
@@ -12862,7 +13030,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
-    "line": 43,
+    "line": 48,
     "description": "",
     "params": [
       {
@@ -12918,6 +13086,12 @@
         "type": "function",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "props.labels",
+        "type": "Object",
+        "optional": true,
+        "description": "The texts of another pane than the thumbnail pane: the separator's name, its tooltip while the pane is shown and while it is hidden, and th..."
       }
     ],
     "returns": [
@@ -30021,7 +30195,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 49,
+    "line": 74,
     "description": "Clamp an opacity to whole percents in [0, 100]; non-numbers fall back to the default.",
     "params": [
       {
@@ -30046,8 +30220,21 @@
     "kind": "constant",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 158,
+    "line": 183,
     "description": "Version of the calibration JSON.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
+    "name": "COMPARE_LAYER_SLIDERS",
+    "longname": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
+    "kind": "constant",
+    "scope": "static",
+    "file": "src/utils/compareOverlay.js",
+    "line": 56,
+    "description": "Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).",
     "params": [],
     "returns": [],
     "examples": 0
@@ -30061,6 +30248,19 @@
     "file": "src/utils/compareOverlay.js",
     "line": 28,
     "description": "Opacity range and steps of the overlay slider (percent).",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH",
+    "name": "COMPARE_SIDE_PANEL_WIDTH",
+    "longname": "module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH",
+    "kind": "constant",
+    "scope": "static",
+    "file": "src/utils/compareOverlay.js",
+    "line": 41,
+    "description": "Width of the overlay view's side panel, with the same rules as the thumbnail pane (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than min it stays at min until the drag p...",
     "params": [],
     "returns": [],
     "examples": 0
@@ -30085,7 +30285,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 91,
+    "line": 116,
     "description": "Reducer for the overlay settings.",
     "params": [
       {
@@ -30129,7 +30329,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 63,
+    "line": 88,
     "description": "The page under the top page.",
     "params": [
       {
@@ -30154,7 +30354,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 74,
+    "line": 99,
     "description": "True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.",
     "params": [
       {
@@ -30179,8 +30379,8 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 150,
-    "description": "Nudge mode: arrow keys move the top page only (1 px, Shift 10 px), as on the move control.",
+    "line": 175,
+    "description": "The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.",
     "params": [
       {
         "name": "event",
@@ -30189,10 +30389,10 @@
         "description": ""
       },
       {
-        "name": "top",
+        "name": "selected",
         "type": "'primary'|'compare'",
         "optional": false,
-        "description": ""
+        "description": "The layer selected in the side panel."
       }
     ],
     "returns": [
@@ -30210,7 +30410,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 124,
+    "line": 149,
     "description": "Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %.",
     "params": [
       {
@@ -30235,7 +30435,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 172,
+    "line": 197,
     "description": "The calibration as JSON for support cases.",
     "params": [
       {

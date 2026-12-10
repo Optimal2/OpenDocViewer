@@ -14,7 +14,7 @@ import CompareCurtainView from '../DocumentViewer/CompareCurtainView.jsx';
 import CompareOverlayView from '../DocumentViewer/CompareOverlayView.jsx';
 import CompareCurtainButton from '../DocumentViewer/CompareCurtainButton.jsx';
 import buttonSource from '../DocumentViewer/CompareCurtainButton.jsx?raw';
-import { elementAttributeBlock, elementAttributeValue } from './toolbarAttributeBlock.js';
+import { elementAttributeBlock } from './toolbarAttributeBlock.js';
 import { INITIAL_COMPARE_OVERLAY_STATE } from '../../utils/compareOverlay.js';
 import { canonicalClipPath } from './cssValueSerialization.js';
 import en from '../../../public/locales/en/common.json';
@@ -251,8 +251,6 @@ describe('Escape from a range input (overlay view)', () => {
       onTransformAction: () => {},
       overlay: INITIAL_COMPARE_OVERLAY_STATE,
       onOverlayAction: () => {},
-      canResetToCompare: true,
-      onResetToCompare: () => {},
       onClose,
       onOpenCurtain: () => {},
     })));
@@ -272,7 +270,7 @@ describe('Escape from a range input (overlay view)', () => {
   });
 });
 
-describe('CompareCurtainButton (entry from the compare and overlay toolbars)', () => {
+describe('CompareCurtainButton (entry from the compare toolbar)', () => {
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   });
@@ -312,21 +310,21 @@ describe('CompareCurtainButton (entry from the compare and overlay toolbars)', (
     await cleanup();
   });
 
-  it('is wired into the compare toolbar and the overlay toolbar', () => {
-    // Anchored to the CompareCurtainButton element's OWN attribute block in each
+  it('is wired into the compare toolbar; the overlay view opens the curtain from its mode switch', () => {
+    // Anchored to the CompareCurtainButton element's OWN attribute block in the
     // source file. The old `<CompareCurtainButton[\s\S]*?calibrated` idiom
     // stayed green when the prop was commented out or moved to a later
     // element in the same file. elementAttributeBlock fails loudly on >1
     // match, requires a word boundary, and tracks comment/string spans.
     const compareToolbarButton = elementAttributeBlock(toolbarSource, 'CompareCurtainButton');
     expect(compareToolbarButton).toMatch(/calibrated=\{compareCalibrated\}/);
-    // The overlay's curtain button is meant to be ALWAYS calibrated, so we
-    // lock the attribute's VALUE, read from the syntax tree: the shorthand
-    // `calibrated` and `calibrated={true}` pass; `calibrated={false}`,
-    // `calibrated = {undefined}`, `calibrated={!x}` or a missing attribute
-    // would disable the button permanently (CompareCurtainButton.jsx ignores
-    // clicks when not calibrated) and the lock MUST catch them.
-    expect(elementAttributeValue(overlaySource, 'CompareCurtainButton', 'calibrated').value).toBe(true);
+    // The overlay view is always calibrated, so its entry cannot be disabled: it is the
+    // "Curtain" option of the mode switch, a plain button with the opener as its click
+    // (read from the syntax tree; its behaviour is in compareOverlayView.test.jsx).
+    expect(overlaySource).not.toMatch(/CompareCurtainButton/);
+    const option = overlaySource.match(/<button(?:(?!<button)[\s\S])*?compare-overlay-curtain[\s\S]*?>/)?.[0] ?? '';
+    expect(option).toMatch(/onClick=\{onOpenCurtain\}/);
+    expect(option).not.toMatch(/disabled/);
   });
 });
 

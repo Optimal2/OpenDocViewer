@@ -2,8 +2,10 @@
 /**
  * File: src/components/DocumentViewer/ThumbnailPaneEdge.jsx
  *
- * The edge between the thumbnail pane and the page. It is the one control of the pane's width
- * (the rules are in utils/thumbnailPaneWidth.js, the state in hooks/useThumbnailPaneWidth.js):
+ * The edge between a side pane and the page. It is the one control of the pane's width (the
+ * rules are in utils/thumbnailPaneWidth.js, the state in hooks/usePaneWidth.js). The thumbnail
+ * pane has it, and so has the side panel of the overlay view (CompareOverlayView.jsx), which
+ * passes its own texts in `labels`:
  *
  * - Drag it to set the width. Dragged far enough to the left the pane snaps away.
  * - While the pane is hidden the edge stays at the window's left side, a little wider, with a
@@ -38,9 +40,12 @@ const DRAG_SLOP = 3;
  * @param {function(string, boolean): boolean} props.onKey  True when the key was handled.
  * @param {function(): void} props.onResetWidth
  * @param {function(): void} props.onShow
+ * @param {{ edge:string, edgeTitle:string, edgeHiddenTitle:string, show:string }=} props.labels
+ *   The texts of another pane than the thumbnail pane: the separator's name, its tooltip while
+ *   the pane is shown and while it is hidden, and the name of the button that shows it.
  * @returns {React.ReactElement}
  */
-const ThumbnailPaneEdge = ({ width, maxWidth, onDragStart, onDrag, onDragEnd, onKey, onResetWidth, onShow }) => {
+const ThumbnailPaneEdge = ({ width, maxWidth, onDragStart, onDrag, onDragEnd, onKey, onResetWidth, onShow, labels }) => {
   const { t } = useTranslation('common');
   const pressRef = useRef(/** @type {({ id:number, startX:number, moved:boolean }|null)} */ (null));
   const [dragging, setDragging] = useState(false);
@@ -81,11 +86,11 @@ const ThumbnailPaneEdge = ({ width, maxWidth, onDragStart, onDrag, onDragEnd, on
     event.stopPropagation();
   };
 
-  const edgeLabel = t('thumbnails.controls.edge', { defaultValue: 'Thumbnail pane width' });
+  const edgeLabel = labels?.edge || t('thumbnails.controls.edge', { defaultValue: 'Thumbnail pane width' });
   const edgeTitle = collapsed
-    ? t('thumbnails.controls.edgeHiddenTitle', { defaultValue: 'Drag to the right to show the thumbnails' })
-    : t('thumbnails.controls.edgeTitle', { defaultValue: 'Drag to change the width of the thumbnail pane; drag far to the left to hide it. Double-click for the default width.' });
-  const showLabel = t('thumbnails.controls.showPane', { defaultValue: 'Show thumbnails' });
+    ? labels?.edgeHiddenTitle || t('thumbnails.controls.edgeHiddenTitle', { defaultValue: 'Drag to the right to show the thumbnails' })
+    : labels?.edgeTitle || t('thumbnails.controls.edgeTitle', { defaultValue: 'Drag to change the width of the thumbnail pane; drag far to the left to hide it. Double-click for the default width.' });
+  const showLabel = labels?.show || t('thumbnails.controls.showPane', { defaultValue: 'Show thumbnails' });
 
   return (
     <div
@@ -140,6 +145,12 @@ ThumbnailPaneEdge.propTypes = {
   onKey: PropTypes.func.isRequired,
   onResetWidth: PropTypes.func.isRequired,
   onShow: PropTypes.func.isRequired,
+  labels: PropTypes.shape({
+    edge: PropTypes.string.isRequired,
+    edgeTitle: PropTypes.string.isRequired,
+    edgeHiddenTitle: PropTypes.string.isRequired,
+    show: PropTypes.string.isRequired,
+  }),
 };
 
 export default React.memo(ThumbnailPaneEdge);

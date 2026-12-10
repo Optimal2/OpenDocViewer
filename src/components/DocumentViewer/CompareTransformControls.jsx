@@ -583,6 +583,6 @@ CompareTransformControls.propTypes = {
   onAction: PropTypes.func.isRequired,
 };
 
-export { TransformNumberField };
+export { ResetButton, TransformNumberField, toSignedRotation };
 
 export default React.memo(CompareTransformControls);

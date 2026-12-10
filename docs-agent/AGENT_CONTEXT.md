@@ -23,10 +23,10 @@ Source commit: not embedded
 
 ## Stats
 
-- Source files: 230
-- Source lines: 78017
-- JSDoc symbols: 2289
-- Files with JSDoc: 224
+- Source files: 232
+- Source lines: 78609
+- JSDoc symbols: 2296
+- Files with JSDoc: 226
 - Low-confidence summaries: 2
 - Parse errors: 0
 
@@ -41,9 +41,9 @@ Source commit: not embedded
 - `src/utils/pageEdits.js` - File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
 - `src/logging/systemLogger.js` - src/logging/systemLogger.js OpenDocViewer — Frontend Logging Controller \(ESM\) \- Provide a small, dependency\-light logging facade for the browser app.
 - `src/utils/pdfSignatureStatus.js` - Signature UI status helpers for browser integrity.
+- `src/utils/compareOverlay.js` - File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
 - `src/utils/pdfResolution.js` - Pure, per\-page PDF display resolution policy shared by browser and worker renderers.
 - `src/utils/printPdf.js` - OpenDocViewer — Generated PDF print backend.
-- `src/utils/supportDiagnostics.js` - Support diagnostics helpers for opt\-in troubleshooting tools.
 
 ## Agent Notes
 

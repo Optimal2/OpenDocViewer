@@ -373,8 +373,43 @@ drag does not re-render the viewer for every pointer move.
 (`primary`, left) below, page B (`compare`, right) above. It is opened from a toolbar button
 (`toolbar.compareOverlay.open`) that only exists in compare mode with two pages shown, and it
 replaces the main toolbar and the viewer surface while open, like the print selection workspace.
-Close or Escape returns to the compare view (Escape also while the opacity slider has focus; text
+Leave or Escape returns to the compare view (Escape also while a slider or a tab has focus; text
 fields keep Escape to undo their typed value); leaving compare mode closes it.
+
+The view is a toolbar row over a side panel and the stage:
+
+```
+[leave] [swap] [reset] [copy] [print] | Opacity [--o--] 50 % | [Transparency|Curtain]
++ side panel -----+ : + stage ------------------------------------------------+
+| Layer 1, page A | : | page A below, page B above at the slider's opacity    |
+| Layer 2, page B | : |                                                       |
++-----------------+ : +-------------------------------------------------------+
+```
+
+- The toolbar's buttons are icons alone, with the name as tooltip and accessible name. Leave is
+  first. The mode switch is written out: it shows which of the two full-surface views this is,
+  and its Curtain option opens the curtain view. The switch is left out with
+  `compare.curtain.enabled: false`.
+- The side panel holds one card per layer (`CompareLayerPanel.jsx`): layer 1 is page A, layer 2
+  page B. Both cards are shown at once, and each has its settings on two tabs. **Basic** has the
+  zoom, the rotation with its quarter-turn buttons, and the position (the offset, in pixels).
+  **Color** has brightness, contrast, grayscale and invert. A row has a slider and a field: the
+  slider sets the value roughly, over the useful part of the range (`COMPARE_LAYER_SLIDERS`, zoom
+  50-200 %), and the field takes the whole range and sets it exactly. A tab that holds an
+  adjustment is marked, so that the one not shown is not forgotten.
+- The panel's width follows the thumbnail pane: the same edge (`ThumbnailPaneEdge.jsx`) and the
+  same rules (`utils/thumbnailPaneWidth.js`), through `hooks/usePaneWidth.js` with the panel's own
+  limits (`COMPARE_SIDE_PANEL_WIDTH`: 288 to 480 px, 320 by default, hidden when dragged under
+  144). Dragged narrower than the narrowest it dims, then snaps away; the edge stays with a
+  button that shows the panel at the width it had. The width is kept by `DocumentViewer.jsx`, so
+  it outlives the view and the curtain view opened from it. `useThumbnailPaneWidth` is the same
+  hook with the thumbnail pane's limits.
+- A card's header selects its layer. The **selected layer** is the one that dragging the stage
+  moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
+  nudge mode: the arrow keys always move the selected layer, except from a control that uses
+  them itself (a field, a slider, the tabs, the panel's edge). Which layer is selected and which
+  lies on top are separate: the layer on top is selected when the view opens, and swapping the
+  layers leaves the selection where it is. The card of the layer on top says so.
 
 - Availability: `compare.overlay.enabled: false` hides the entry button, refuses the open action
   in `useCompareOverlay` and prevents rendering through `resolveShownCompareViews`, even with a
@@ -393,18 +428,21 @@ fields keep Escape to undo their typed value); leaving compare mode closes it.
   changed through `dispatchCompareOverlay` (`setOpacity`, `stepOpacity`, `swap`, `markCalibrated`,
   `clearCalibrated`, `reset`). The
   slider sets the opacity of the page on top; swap changes which page that is.
-- Calibration uses the same `CompareTransformControls` as the compare view, one per page, here
-  with the position group. Dragging the stage moves the top page and Ctrl+wheel zooms it; nudge
-  mode maps the arrow keys to the top page (1 px, Shift 10 px). Slider keys: Left/Right 1 %,
-  Shift 10 %, Home/End to the bounds.
+- Calibration writes the same state as the compare view's `CompareTransformControls`, through the
+  cards' fields and sliders and through the stage (see the selected layer above). Opacity slider
+  keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
+- **Reset** in the toolbar clears both layers, and the reset in a card's header clears its layer:
+  the alignment, the rotation and the image, back to the neutral values. The page's own zoom in
+  the ordinary viewer is left alone (the reducer's `reset` in the default `'advanced'` view). The
+  button is disabled while nothing is adjusted.
 - Persistence: the transforms and the overlay settings live in the viewer context, so closing and
   reopening the view (or a later curtain view) keeps them. The alignment is saved with the page
   like the rest of its transform, and the compare view it returns to does not show it.
-  `hooks/useCompareOverlay.js` only holds
+  `hooks/useCompareOverlay.js` holds
   the open flag and a snapshot taken when the view opens:
-  `{ transforms, imageAdjustments: { primary, compare } }`. "Reset to compare" restores all of it
-  for both pages — the transforms (`{ type: 'restore' }`) and the brightness, contrast, grayscale
-  and invert of each page — not only the layout.
+  `{ transforms, imageAdjustments: { primary, compare } }`, with `resetCompareOverlayCalibration`
+  to restore it. No control calls that at present: the toolbar's reset clears to the neutral
+  values instead, on trial, and the snapshot is kept until that is settled.
 - "Copy calibration" writes `serializeCompareCalibration(transforms, imageAdjustments)` to the
   clipboard: `{ "version": 2, "A": {...transform, ...image}, "B": {...} }` with normalized values,
   for support cases. The transform part is the alignment and the rotation; the page's own zoom
@@ -414,6 +452,7 @@ fields keep Escape to undo their typed value); leaving compare mode closes it.
   so arrow keys never change pages behind it.
 
 Tests: `src/utils/__tests__/compareOverlay.test.js`, `src/components/__tests__/compareOverlayView.test.jsx`,
+`src/components/__tests__/compareLayerPanel.test.jsx`,
 `src/components/__tests__/useCompareOverlay.test.jsx`, `tests/ui/compare-overlay.spec.mjs`.
 
 ## Curtain view
@@ -427,7 +466,8 @@ page B above, page B clipped to one side of the border.
   `hasCompareCalibration()` reads it. Both reusable panels edit transforms and image adjustments
   through the same handlers as the other views, independently of normal panel visibility. Border
   pointer capture and slider keyboard handling remain separate from the calibration controls.
-- Entry: `CompareCurtainButton.jsx`, in the overlay view's toolbar and in the compare toolbar next
+- Entry: the Curtain option of the overlay view's mode switch, and `CompareCurtainButton.jsx` in
+  the compare toolbar next
   to the overlay button. Without a calibration the compare toolbar button is `aria-disabled` (still
   focusable, so its tooltip explains that the overlay view calibrates first). If the overlay is
   disabled by config, the curtain instead uses the compare view's own calibration and does not

@@ -1,20 +1,28 @@
 // File: tests/ui/compare-overlay.spec.mjs
 /**
- * Overlay view of the compare mode (CompareOverlayView.jsx, utils/compareOverlay.js): opened from
- * the toolbar only while two pages are compared, it stacks page A below page B with their own
- * transforms; the slider sets the top page's opacity, nudge mode moves the top page with the arrow
- * keys, and Close returns to the compare view with the calibration kept in the viewer context.
+ * Overlay view of the compare mode (CompareOverlayView.jsx, CompareLayerPanel.jsx,
+ * utils/compareOverlay.js): opened from the toolbar only while two pages are compared, it stacks
+ * page A below page B with their own transforms. A side panel holds one card per layer, with the
+ * settings on tabs; the layer selected there is the one that dragging and the arrow keys move.
+ * The slider sets the top layer's opacity, and Leave returns to the compare view with the
+ * calibration kept in the viewer context.
  * The pages' image adjustments travel along: the overlay draws the same colour as side by side,
- * "reset to compare" restores them, and the copied calibration carries them.
+ * the reset clears them with the layout, and the copied calibration carries them.
  * The alignment (zoom and offset) belongs to this view and the curtain view: it is saved with the
  * page and shown only there, and its zoom is apart from the page's own zoom in the ordinary
  * viewer. The rotation is the page's in every view.
+ * The side panel's edge is the thumbnail pane's (tests/ui/thumbnail-pane-edge.spec.mjs), with the
+ * panel's own widths (utils/compareOverlay.js COMPARE_SIDE_PANEL_WIDTH): 288 narrowest, 480
+ * widest, 320 default, hidden under 144.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
 import {
-  COLOUR_SESSION, drawnPixelStats, expectSamePixels, readImageAdjustment, setImageAdjustment,
+  COLOUR_SESSION, drawnPixelStats, expectSamePixels, readImageAdjustment, setImageAdjustment, showLayerTab,
 } from './compareImageAdjust.mjs';
+
+const LEAVE = 'Leave the overlay view and return to the compare view';
+const RESET_LAYERS = 'Reset both layers: zoom, rotation, position and color';
 
 /** @param {import('@playwright/test').Page} page @param {Object=} session Defaults to the signed-PDF fixtures. */
 async function openCompare(page, session = undefined) {
@@ -36,9 +44,17 @@ function layerTransform(page, target) {
     .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform);
 }
 
-/** @param {import('@playwright/test').Locator} bar @param {string} name */
-function field(bar, name) {
-  return bar.getByRole('spinbutton', { name });
+/** @param {import('@playwright/test').Locator} scope @param {string} name */
+function field(scope, name) {
+  return scope.getByRole('spinbutton', { name });
+}
+
+/**
+ * The card of one layer in the side panel: layer 1 is page A, layer 2 page B.
+ * @param {import('@playwright/test').Locator} view @param {(1|2)} number
+ */
+function layerCard(view, number) {
+  return view.locator(`.compare-side-panel .compare-layer-card[data-odv-layer="${number}"]`);
 }
 
 test('overlay view: open from compare, calibrate, close and reopen keep the calibration', async ({ page }) => {
@@ -62,29 +78,51 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.compare-overlay-layer.is-primary img, .compare-overlay-layer.is-primary canvas').first()).toBeVisible();
   await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
 
-  // Every button of the toolbar is an icon alone, with its name as tooltip and accessible name.
-  const toolbarButtons = await view.locator('.compare-overlay-toolbar button').evaluateAll((buttons) => buttons.map((button) => ({
+  // The toolbar's own buttons are icons alone, with the name as tooltip and accessible name.
+  // Leave comes first; then swap, reset and copy. Print follows the configuration.
+  const toolbarButtons = await view.locator('.compare-overlay-toolbar > button').evaluateAll((buttons) => buttons.map((button) => ({
     icons: button.querySelectorAll('.material-icons').length,
     text: Array.from(button.childNodes).filter((child) => !(child instanceof Element && child.classList.contains('material-icons')))
       .map((child) => child.textContent.trim()).join(''),
     named: !!button.getAttribute('aria-label') && button.getAttribute('title') === button.getAttribute('aria-label'),
   })));
-  // Swap, nudge, reset, copy and Close are always there; Curtain and Print follow the configuration.
-  expect(toolbarButtons.length).toBeGreaterThanOrEqual(5);
+  expect(toolbarButtons.length).toBeGreaterThanOrEqual(4);
   for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
+  await expect(view.locator('.compare-overlay-toolbar > button').first()).toHaveAttribute('aria-label', LEAVE);
+  // The mode switch is written out: this view pressed, the curtain view beside it.
+  const modes = view.locator('.compare-view-mode .compare-view-mode-option');
+  await expect(modes).toHaveText(['Transparency', 'Curtain']);
+  await expect(modes.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(modes.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  // The fine-tuning bars of the compare view are not here; the side panel has a card per layer.
+  await expect(view.locator('.compare-transform-bar')).toHaveCount(0);
+  await expect(view.locator('.compare-side-panel .compare-layer-card')).toHaveCount(2);
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  await expect(cardA.locator('.compare-layer-page')).toHaveText('page 1');
+  await expect(cardB.locator('.compare-layer-page')).toHaveText('page 2');
 
   // Page B lies on top at 50 %, with the page's angle and without the ordinary viewer's zoom.
+  // The layer on top is marked in its card and is the selected one at first.
   const layerB = page.locator('.compare-overlay-layer.is-compare');
-  const overlayBarB = view.locator('.compare-transform-bar.is-compare');
   await expect(layerB).toHaveClass(/is-top/);
   await expect(layerB).toHaveCSS('opacity', '0.5');
-  await expect(field(overlayBarB, 'Page zoom in percent')).toHaveValue('100.0');
+  await expect(cardB.locator('.compare-layer-top')).toHaveText('on top');
+  await expect(cardA.locator('.compare-layer-top')).toHaveCount(0);
+  await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cardA.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'false');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('100.0');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
-  // The alignment's own zoom, typed with a decimal comma.
-  await field(overlayBarB, 'Page zoom in percent').fill('101,5');
-  await field(overlayBarB, 'Page zoom in percent').press('Enter');
+  // The alignment's own zoom, typed with a decimal comma. The slider beside the field follows.
+  await field(cardB, 'Page zoom in percent').fill('101,5');
+  await field(cardB, 'Page zoom in percent').press('Enter');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0.5deg)');
+  await expect(cardB.getByRole('slider', { name: 'Zoom' })).toHaveValue('101.5');
+  await expect(cardB.getByRole('slider', { name: 'Rotation' })).toHaveValue('0.5');
   expect(await layerTransform(page, 'primary')).toBe('');
+  // The Basic tab now holds an adjustment, and says so.
+  await expect(cardB.getByRole('tab', { name: /^Basic/ })).toHaveClass(/is-adjusted/);
+  await expect(cardB.getByRole('tab', { name: /^Color/ })).not.toHaveClass(/is-adjusted/);
 
   // Opacity slider: Right +1 %, Shift+Left −10 %.
   const slider = view.locator('input.compare-overlay-opacity');
@@ -95,17 +133,16 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(slider).toHaveValue('41');
   await expect(layerB).toHaveCSS('opacity', '0.41');
 
-  // Nudge mode: arrow keys move only the top page.
-  await view.getByRole('button', { name: /Nudge mode/ }).click();
+  // The arrow keys move the selected layer only, with no mode to switch on first.
   await view.locator('.compare-overlay-stage').focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowDown');
-  await expect(field(overlayBarB, 'Horizontal offset in pixels')).toHaveValue('2.0');
-  await expect(field(overlayBarB, 'Vertical offset in pixels')).toHaveValue('10.0');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('2.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('10.0');
   expect(await layerTransform(page, 'primary')).toBe('');
 
-  // Drag moves the top page too: dx/dy are CSS px at scale 1, so 203 px at 101.5 % is 200.
+  // Drag moves the selected layer too: dx/dy are CSS px at scale 1, so 203 px at 101.5 % is 200.
   const stageBox = await view.locator('.compare-overlay-stage').boundingBox();
   const startX = Math.round(stageBox.x + stageBox.width / 2);
   const startY = Math.round(stageBox.y + stageBox.height / 2);
@@ -113,17 +150,19 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await page.mouse.down();
   await page.mouse.move(startX + 203, startY, { steps: 7 });
   await page.mouse.up();
-  await expect(field(overlayBarB, 'Horizontal offset in pixels')).toHaveValue('202.0');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('202.0');
 
-  // Swap: page A on top; the slider now sets page A.
-  await view.getByRole('button', { name: 'Swap which page is on top' }).click();
+  // Swap: page A on top; the slider now sets page A. The selection stays on layer 2.
+  await view.getByRole('button', { name: 'Swap which layer is on top' }).click();
   await expect(page.locator('.compare-overlay-layer.is-primary')).toHaveClass(/is-top/);
   await expect(page.locator('.compare-overlay-layer.is-primary')).toHaveCSS('opacity', '0.41');
   await expect(layerB).toHaveCSS('opacity', '1');
+  await expect(cardA.locator('.compare-layer-top')).toHaveText('on top');
+  await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
 
-  // Close: back to the compare view with both pages. The alignment is saved but not shown
+  // Leave: back to the compare view with both pages. The alignment is saved but not shown
   // there: page B has its own zoom from before, its angle, no offset field, and is not moved.
-  await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-primary-pane')).toBeVisible();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
@@ -135,28 +174,160 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   expect(await page.locator('.document-pane-frame.is-compare-pane .document-render-container')
     .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
 
-  // Reopen: the alignment, the opacity and the top page are kept.
+  // Reopen: the alignment, the opacity and the top page are kept. The layer on top is the
+  // selected one again.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   await expect(view.locator('input.compare-overlay-opacity')).toHaveValue('41');
   await expect(page.locator('.compare-overlay-layer.is-primary')).toHaveClass(/is-top/);
-  const reopenedBarB = view.locator('.compare-transform-bar.is-compare');
-  await expect(field(reopenedBarB, 'Page zoom in percent')).toHaveValue('101.5');
-  await expect(field(reopenedBarB, 'Horizontal offset in pixels')).toHaveValue('202.0');
-  await expect(field(reopenedBarB, 'Vertical offset in pixels')).toHaveValue('10.0');
+  await expect(cardA.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('101.5');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('202.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('10.0');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(202px, 10px) rotate(0.5deg)');
 
-  // Reset to compare restores the transforms from when the view was (re)opened.
-  await field(reopenedBarB, 'Horizontal offset in pixels').fill('-300');
-  await field(reopenedBarB, 'Horizontal offset in pixels').press('Enter');
-  await expect(field(reopenedBarB, 'Horizontal offset in pixels')).toHaveValue('-300.0');
-  await view.getByRole('button', { name: 'Reset to the alignment from the compare view' }).click();
-  await expect(field(reopenedBarB, 'Horizontal offset in pixels')).toHaveValue('202.0');
+  // Reset clears both layers: the alignment and the angle. Nothing is then left to reset.
+  const reset = view.getByRole('button', { name: RESET_LAYERS });
+  await expect(reset).toBeEnabled();
+  await reset.click();
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('100.0');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('');
+  await expect(reset).toBeDisabled();
+  await expect(cardB.getByRole('tab', { name: /^Basic/ })).not.toHaveClass(/is-adjusted/);
 
-  // Escape closes the view as well.
+  // Escape closes the view as well. The page's own zoom in the ordinary viewer was not the
+  // overlay view's to reset.
   await view.locator('.compare-overlay-stage').focus();
   await page.keyboard.press('Escape');
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  await expect(field(barAfter, 'Page zoom in percent')).toHaveValue('130.0');
+  await expect(field(barAfter, 'Rotation in degrees')).toHaveValue('0.0');
+});
+
+test('overlay view: the layer selected in the side panel is the one the pointer and the arrow keys move', async ({ page }) => {
+  await openCompare(page);
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  const stage = view.locator('.compare-overlay-stage');
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
+  await expect(stage).toHaveAttribute('data-odv-selected-layer', '2');
+
+  // Select layer 1, the layer below: it is the one that moves, and layer 2 stays.
+  await cardA.locator('.compare-layer-select').click();
+  await expect(cardA).toHaveClass(/is-selected/);
+  await expect(cardB).not.toHaveClass(/is-selected/);
+  await expect(stage).toHaveAttribute('data-odv-selected-layer', '1');
+  // The header keeps the focus, and the arrow keys move the layer from there too.
+  await page.keyboard.press('ArrowLeft');
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('-1.0');
+
+  const box = await stage.boundingBox();
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 61, y + 30, { steps: 6 });
+  await page.mouse.up();
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('60.0');
+  await expect(field(cardA, 'Vertical offset in pixels')).toHaveValue('30.0');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect.poll(() => layerTransform(page, 'primary')).toMatch(/translate\(60px, 30px\)/);
+  expect(await layerTransform(page, 'compare')).toBe('');
+
+  // A slider sets the value roughly: the arrow keys in it are its own, one step of 0.1.
+  const rotation = cardA.getByRole('slider', { name: 'Rotation' });
+  await rotation.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(field(cardA, 'Rotation in degrees')).toHaveValue('0.2');
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('60.0');
+
+  // The tabs keep their arrow keys as well, and each card has its own tab.
+  await cardA.getByRole('tab', { name: /^Basic/ }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(cardA.locator('[role="tabpanel"]')).toHaveAttribute('data-odv-layer-tab', 'color');
+  await expect(cardB.locator('[role="tabpanel"]')).toHaveAttribute('data-odv-layer-tab', 'basic');
+  await expect(cardA.getByRole('slider', { name: 'Brightness' })).toBeVisible();
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+
+  // The card's own reset clears its layer alone.
+  await field(cardB, 'Vertical offset in pixels').fill('7');
+  await field(cardB, 'Vertical offset in pixels').press('Enter');
+  await cardA.getByRole('button', { name: 'Reset Layer 1: zoom, rotation, position and color' }).click();
+  await showLayerTab(cardA, 'Basic');
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect(field(cardA, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('7.0');
+});
+
+test('overlay view: the side panel is dragged, hidden and shown like the thumbnail pane', async ({ page }) => {
+  await openCompare(page);
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  const panel = view.locator('.compare-side-panel');
+  const handle = view.locator('.thumbnail-pane-edge-handle');
+  const stage = view.locator('.compare-overlay-stage');
+  const panelWidth = async () => ((await panel.count()) === 0 ? 0 : Math.round((await panel.boundingBox()).width));
+  const pressAndMove = async (dx) => {
+    const box = await handle.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 8 });
+    return { y, half: box.width / 2 };
+  };
+
+  await expect.poll(panelWidth).toBe(320);
+  await expect(handle).toHaveAttribute('aria-label', 'Layer panel width');
+  await expect(handle).toHaveAttribute('aria-valuenow', '320');
+  // Both cards fit in the default width without a horizontal scroll.
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  const stageBefore = await stage.boundingBox();
+
+  // Dragged wider, the stage gives up the width; the widest is 480.
+  await pressAndMove(80);
+  await page.mouse.up();
+  await expect.poll(panelWidth).toBe(400);
+  await expect.poll(async () => Math.round((await stage.boundingBox()).width)).toBe(Math.round(stageBefore.width) - 80);
+  await pressAndMove(600);
+  await page.mouse.up();
+  await expect.poll(panelWidth).toBe(480);
+
+  // Narrower than the narrowest it holds 288, dimmed; past the collapse point it snaps away.
+  const press = await pressAndMove(-280);
+  await expect.poll(panelWidth).toBe(288);
+  await expect(panel).toHaveClass(/is-collapse-hint/);
+  await page.mouse.move(60 + press.half, press.y, { steps: 4 });
+  await expect(panel).toHaveCount(0);
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow', '0');
+  // Hidden, the pages stay and the stage has the panel's width too.
+  await expect(stage).toBeVisible();
+  expect((await stage.boundingBox()).width).toBeGreaterThan(stageBefore.width + 250);
+
+  // The show button brings the panel back at the width it had before the drag that hid it.
+  await view.getByRole('button', { name: 'Show the layer panel' }).click();
+  await expect.poll(panelWidth).toBe(480);
+  await handle.dblclick();
+  await expect.poll(panelWidth).toBe(320);
+
+  // The width outlives the view: to the curtain view and back, and out to the compare view.
+  await handle.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(panelWidth).toBe(336);
+  await view.locator('.compare-overlay-curtain').click();
+  await expect(page.locator('.compare-curtain-view')).toBeVisible();
+  await page.locator('.compare-curtain-view').getByRole('button', { name: 'Close the curtain view and go back' }).click();
+  await expect(view).toBeVisible();
+  await expect.poll(panelWidth).toBe(336);
+  await view.getByRole('button', { name: LEAVE }).click();
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  await expect.poll(panelWidth).toBe(336);
 });
 
 test('overlay view: copy calibration writes { version, A, B } as JSON', async ({ page, context }) => {
@@ -170,10 +341,10 @@ test('overlay view: copy calibration writes { version, A, B } as JSON', async ({
 
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const view = page.locator('.compare-overlay-view');
-  const primaryBar = view.locator('.compare-transform-bar.is-primary');
-  await field(primaryBar, 'Page zoom in percent').fill('99.9');
-  await field(primaryBar, 'Page zoom in percent').press('Enter');
-  await expect(field(primaryBar, 'Page zoom in percent')).toHaveValue('99.9');
+  const cardA = layerCard(view, 1);
+  await field(cardA, 'Page zoom in percent').fill('99.9');
+  await field(cardA, 'Page zoom in percent').press('Enter');
+  await expect(field(cardA, 'Page zoom in percent')).toHaveValue('99.9');
   await view.getByRole('button', { name: 'Copy the calibration as JSON (for support)' }).click();
   await expect(view.locator('.compare-overlay-status')).toHaveText('Calibration copied');
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -196,7 +367,7 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   await expect(view).toBeVisible();
   await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
 
-  // Dragging moves the top layer (B) and leaves the layer below where it is.
+  // Dragging moves the selected layer (B, on top) and leaves the layer below where it is.
   const stageBox = await view.locator('.compare-overlay-stage').boundingBox();
   const startX = Math.round(stageBox.x + stageBox.width / 2);
   const startY = Math.round(stageBox.y + stageBox.height / 2);
@@ -204,30 +375,34 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   await page.mouse.down();
   await page.mouse.move(startX + 120, startY + 40, { steps: 7 });
   await page.mouse.up();
-  const barA = view.locator('.compare-transform-bar.is-primary');
-  const barB = view.locator('.compare-transform-bar.is-compare');
-  await expect(field(barB, 'Horizontal offset in pixels')).toHaveValue('120.0');
-  await expect(field(barB, 'Vertical offset in pixels')).toHaveValue('40.0');
-  await expect(field(barA, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('120.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('40.0');
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('0.0');
   await expect.poll(() => layerTransform(page, 'compare')).toMatch(/translate\(120px, 40px\)/);
   expect(await layerTransform(page, 'primary')).toBe('');
 
-  // The same holds for the image: B's own, A untouched.
+  // The same holds for the image, on the cards' Color tabs: B's own, A untouched.
   const neutral = { brightness: 100, contrast: 100, grayscale: 0, invert: false };
   const changedB = { brightness: 140, contrast: 100, grayscale: 0, invert: true };
-  await setImageAdjustment(barB, changedB);
-  expect(await readImageAdjustment(barB)).toEqual(changedB);
-  expect(await readImageAdjustment(barA)).toEqual(neutral);
+  await setImageAdjustment(cardB, changedB);
+  expect(await readImageAdjustment(cardB)).toEqual(changedB);
+  expect(await readImageAdjustment(cardA)).toEqual(neutral);
+  await expect(cardB.getByRole('tab', { name: /^Color/ })).toHaveClass(/is-adjusted/);
+  await expect(cardA.getByRole('tab', { name: /^Color/ })).not.toHaveClass(/is-adjusted/);
 
   // And the other way: a change to A is not B's.
-  await field(barA, 'Rotation in degrees').fill('1.5');
-  await field(barA, 'Rotation in degrees').press('Enter');
-  await expect(field(barA, 'Rotation in degrees')).toHaveValue('1.5');
-  await expect(field(barB, 'Rotation in degrees')).toHaveValue('0.0');
-  await expect(field(barB, 'Horizontal offset in pixels')).toHaveValue('120.0');
+  await showLayerTab(cardA, 'Basic');
+  await showLayerTab(cardB, 'Basic');
+  await field(cardA, 'Rotation in degrees').fill('1.5');
+  await field(cardA, 'Rotation in degrees').press('Enter');
+  await expect(field(cardA, 'Rotation in degrees')).toHaveValue('1.5');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('120.0');
 
   // Closed, both panes show the one page again, with what layer A had.
-  await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await page.locator('.fine-tune-toggle').click();
   for (const pane of ['primary', 'compare']) {
@@ -239,10 +414,10 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   // Layer A's alignment is the page's: opened again, neither layer has layer B's offset.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   await expect(view).toBeVisible();
-  for (const bar of [barA, barB]) {
-    await expect(field(bar, 'Rotation in degrees')).toHaveValue('1.5');
-    await expect(field(bar, 'Horizontal offset in pixels')).toHaveValue('0.0');
-    await expect(field(bar, 'Vertical offset in pixels')).toHaveValue('0.0');
+  for (const card of [cardA, cardB]) {
+    await expect(field(card, 'Rotation in degrees')).toHaveValue('1.5');
+    await expect(field(card, 'Horizontal offset in pixels')).toHaveValue('0.0');
+    await expect(field(card, 'Vertical offset in pixels')).toHaveValue('0.0');
   }
 });
 
@@ -293,7 +468,7 @@ test('overlay view: both pages show the same colour as side by side', async ({ p
   await expectSamePixels(page, '.compare-overlay-layer.is-compare canvas', sideB);
 });
 
-test('overlay view: reset to compare restores the image adjustment of both pages', async ({ page }) => {
+test('overlay view: the image adjustment comes along, and reset clears layout and image of both layers', async ({ page }) => {
   await openCompare(page);
   await adjustBothPagesInCompare(page);
   const compareBar = page.locator('.compare-transform-bar.is-compare');
@@ -302,34 +477,43 @@ test('overlay view: reset to compare restores the image adjustment of both pages
 
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const view = page.locator('.compare-overlay-view');
-  const barA = view.locator('.compare-transform-bar.is-primary');
-  const barB = view.locator('.compare-transform-bar.is-compare');
-  expect(await readImageAdjustment(barA)).toEqual(START_A);
-  expect(await readImageAdjustment(barB)).toEqual(START_B);
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  // What the pages had side by side is what the layers open with, marked on the Color tabs.
+  await expect(cardA.getByRole('tab', { name: /^Color/ })).toHaveClass(/is-adjusted/);
+  expect(await readImageAdjustment(cardA)).toEqual(START_A);
+  expect(await readImageAdjustment(cardB)).toEqual(START_B);
+  // The sliders show the same numbers as the fields.
+  await expect(cardA.getByRole('slider', { name: 'Brightness' })).toHaveValue(String(START_A.brightness));
+  await expect(cardB.getByRole('slider', { name: 'Grayscale' })).toHaveValue(String(START_B.grayscale));
 
-  // Change all four image fields on both pages, plus the layout of B.
+  // Change all four image fields on both layers, plus the layout of B.
   const changedA = { brightness: 150, contrast: 60, grayscale: 0, invert: false };
   const changedB = { brightness: 110, contrast: 105, grayscale: 100, invert: true };
-  await setImageAdjustment(barA, changedA);
-  await setImageAdjustment(barB, changedB);
-  await barB.getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('-2');
-  await barB.getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
-  expect(await readImageAdjustment(barA)).toEqual(changedA);
-  expect(await readImageAdjustment(barB)).toEqual(changedB);
+  await setImageAdjustment(cardA, changedA);
+  await setImageAdjustment(cardB, changedB);
+  await showLayerTab(cardB, 'Basic');
+  await cardB.getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('-2');
+  await cardB.getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
+  expect(await readImageAdjustment(cardA)).toEqual(changedA);
+  expect(await readImageAdjustment(cardB)).toEqual(changedB);
 
-  // Reset restores the state from when the view was opened - not neutral values.
-  await view.getByRole('button', { name: 'Reset to the alignment from the compare view' }).click();
-  await expect(barB.getByRole('spinbutton', { name: 'Rotation in degrees' })).toHaveValue('0.5');
-  await expect.poll(() => readImageAdjustment(barA)).toEqual(START_A);
-  await expect.poll(() => readImageAdjustment(barB)).toEqual(START_B);
-  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
+  // Reset clears both layers to the neutral values: layout and image.
+  const neutral = { brightness: 100, contrast: 100, grayscale: 0, invert: false };
+  await view.getByRole('button', { name: RESET_LAYERS }).click();
+  await expect.poll(() => readImageAdjustment(cardA)).toEqual(neutral);
+  await expect.poll(() => readImageAdjustment(cardB)).toEqual(neutral);
+  await showLayerTab(cardB, 'Basic');
+  await expect(cardB.getByRole('spinbutton', { name: 'Rotation in degrees' })).toHaveValue('0.0');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('');
+  await expect(view.locator('.compare-layer-tab.is-adjusted')).toHaveCount(0);
 
-  // Back in the compare view the restored adjustment is the pages' state.
-  await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  // Back in the compare view the neutral adjustment is the pages' state.
+  await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
-  for (const [pane, values] of [['primary', START_A], ['compare', START_B]]) {
+  for (const pane of ['primary', 'compare']) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    expect(await readImageAdjustment(bar)).toEqual(values);
+    expect(await readImageAdjustment(bar), pane).toEqual(neutral);
   }
 });
 
@@ -366,7 +550,7 @@ test('overlay view: Print opens the one shared print dialog for the composed pag
   await expect(view).toBeVisible();
 
   // Back in the compare view the toolbar opens the same dialog for the side-by-side print.
-  await view.getByRole('button', { name: 'Close the overlay view and return to the compare view' }).click();
+  await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await page.locator('.toolbar > button.odv-btn--with-status-led').first().click();
   await expect(page.locator('.odv-prd-backdrop')).toHaveCount(1);

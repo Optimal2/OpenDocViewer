@@ -2,10 +2,11 @@
 /**
  * File: src/components/DocumentViewer/CompareCurtainButton.jsx
  *
- * Entry to the curtain view (CompareCurtainView.jsx), shown in the compare toolbar and in the
- * overlay view's toolbar. Without a calibration (the overlay view has not been opened in this
- * compare session) the button stays focusable but disabled (`aria-disabled`), so its tooltip can
- * explain that the overlay view calibrates first.
+ * Entry to the curtain view (CompareCurtainView.jsx), shown in the compare toolbar. Without a
+ * calibration (the overlay view has not been opened in this compare session) the button stays
+ * focusable but disabled (`aria-disabled`), so its tooltip can explain that the overlay view
+ * calibrates first. The overlay view itself opens the curtain from its mode switch
+ * (CompareOverlayView.jsx).
  *
  * @component
  */

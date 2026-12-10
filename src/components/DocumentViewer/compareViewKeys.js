@@ -23,13 +23,15 @@ export function isOwnKeyTarget(target) {
 
 /**
  * Escape closes the view unless a text field has focus (Escape undoes its typed value there).
- * A range input has no text to undo, so Escape from a slider still closes the view.
+ * A range input has no text to undo, so Escape from a slider still closes the view; so it does
+ * from a row of tabs, which keeps only its arrow keys.
  *
  * @param {*} target
  * @returns {boolean}
  */
 export function shouldEscapeCloseView(target) {
   if (target instanceof HTMLInputElement && target.type === 'range') return true;
+  if (target instanceof Element && target.closest('[role="tablist"]')) return true;
   return !isOwnKeyTarget(target);
 }
 

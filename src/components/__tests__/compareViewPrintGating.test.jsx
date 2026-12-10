@@ -153,8 +153,6 @@ function Viewer({ expose }) {
       onTransformAction: noop,
       overlay: { opacity: 50, top: 'compare' },
       onOverlayAction: noop,
-      canResetToCompare: false,
-      onResetToCompare: noop,
       onPrint: pipeline.openComposedPrintDialog,
     })) : null,
     shown.curtain ? createElement('div', { className: 'harness-curtain' }, createElement(CompareCurtainView, {

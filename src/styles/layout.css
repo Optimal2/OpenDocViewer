@@ -1566,20 +1566,20 @@
   flex-wrap: wrap;
 }
 
-.compare-overlay-title,
 .compare-overlay-opacity-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.compare-overlay-title {
-  font-weight: 600;
-}
-
+/* The slider takes the colour of the layer it acts on: the one on top. */
 .compare-overlay-opacity {
   width: 180px;
   accent-color: var(--thumbnail-compare-color);
+}
+
+.compare-overlay-opacity-group.is-primary .compare-overlay-opacity {
+  accent-color: var(--thumbnail-primary-color);
 }
 
 .compare-overlay-opacity-value {
@@ -1588,19 +1588,277 @@
   text-align: right;
 }
 
-.compare-overlay-nudge.is-active {
-  box-shadow: inset 0 0 0 2px var(--thumbnail-compare-color);
-}
-
 .compare-overlay-status {
   min-width: 0;
   font-size: 0.85rem;
 }
 
-.compare-overlay-close {
-  margin-left: auto;
+/* The two full-surface compare views as one switch: two written-out options in one frame. */
+.compare-view-mode {
+  display: inline-flex;
+  align-items: stretch;
 }
 
+.toolbar .compare-view-mode-option {
+  padding-inline: 12px;
+  border-radius: 0;
+  white-space: nowrap;
+}
+
+.toolbar .compare-view-mode-option:first-child {
+  border-radius: var(--border-radius) 0 0 var(--border-radius);
+}
+
+.toolbar .compare-view-mode-option:last-child {
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.toolbar .compare-view-mode-option.is-active {
+  font-weight: 600;
+}
+
+/* Side panel, its edge and the stage side by side. The edge is the thumbnail pane's. */
+.compare-overlay-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.compare-side-panel {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 2px 10px 8px 15px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* A drag has passed the narrowest width and will hide the panel if it goes on: the panel dims. */
+.compare-side-panel.is-collapse-hint {
+  opacity: 0.45;
+}
+
+/* One layer of the side panel (CompareLayerPanel.jsx). */
+.compare-layer-card {
+  --odv-transform-accent: var(--thumbnail-primary-color);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--odv-border-strong, var(--thumbnail-border-color));
+  border-radius: 8px;
+  background: var(--canvas-background-color);
+  color: var(--text-color);
+  font-size: 0.85rem;
+}
+
+.compare-layer-card.is-compare {
+  --odv-transform-accent: var(--thumbnail-compare-color);
+}
+
+.compare-layer-card.is-selected {
+  border-color: var(--odv-transform-accent);
+  box-shadow: 0 0 0 1px var(--odv-transform-accent);
+}
+
+.compare-layer-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 6px;
+}
+
+.compare-layer-select {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid color-mix(in srgb, var(--odv-transform-accent) 32%, var(--odv-border) 68%);
+  border-radius: 6px;
+  background: var(--background-color);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compare-layer-select:hover {
+  background: color-mix(in srgb, var(--background-color) 88%, var(--odv-transform-accent) 12%);
+}
+
+.compare-layer-select:focus-visible,
+.compare-layer-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--odv-transform-accent) 78%, var(--text-color) 22%);
+  outline-offset: 1px;
+}
+
+.compare-layer-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--odv-transform-accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.compare-layer-name {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.compare-layer-page {
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-layer-top {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--text-color) 45%, transparent 55%);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* The ring that says which layer is selected: empty, or filled in the layer's colour. */
+.compare-layer-ring {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  border: 2px solid color-mix(in srgb, var(--text-color) 62%, transparent 38%);
+  border-radius: 50%;
+}
+
+.compare-layer-card.is-selected .compare-layer-ring {
+  border-color: var(--odv-transform-accent);
+  background: radial-gradient(circle, var(--odv-transform-accent) 0 42%, transparent 48%);
+}
+
+.compare-layer-card .odv-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--odv-transform-accent) 40%, transparent 60%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-background-color) 92%, var(--odv-transform-accent) 8%);
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.compare-layer-card .odv-btn:hover,
+.compare-layer-card .odv-btn:focus-visible {
+  background: color-mix(in srgb, var(--canvas-background-color) 78%, var(--odv-transform-accent) 22%);
+}
+
+.compare-layer-card .odv-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--odv-transform-accent) 78%, var(--text-color) 22%);
+  outline-offset: 1px;
+}
+
+.compare-layer-card .odv-btn:disabled {
+  color: color-mix(in srgb, var(--text-color) 55%, transparent 45%);
+  cursor: default;
+}
+
+.compare-layer-card .material-icons {
+  font-size: 18px;
+  color: currentColor;
+}
+
+.compare-layer-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--odv-border-strong, var(--thumbnail-border-color));
+}
+
+.compare-layer-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 28px;
+  margin-bottom: -1px;
+  padding: 2px 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.compare-layer-tab:hover {
+  background: color-mix(in srgb, var(--background-color) 88%, var(--odv-transform-accent) 12%);
+}
+
+.compare-layer-tab[aria-selected="true"] {
+  border-color: var(--odv-border-strong, var(--thumbnail-border-color));
+  background: var(--canvas-background-color);
+  box-shadow: inset 0 2px 0 var(--odv-transform-accent);
+  font-weight: 600;
+}
+
+.compare-layer-tab-mark {
+  color: var(--odv-transform-accent);
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+/* The rows of a tab share the image panel's grid: icon, name, slider, value. */
+.compare-layer-rows {
+  display: grid;
+  grid-template-columns: auto auto minmax(72px, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 10px 10px 12px;
+}
+
+.compare-layer-row-wide,
+.compare-layer-offset {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 3 / -1;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.compare-layer-card .compare-transform-field.is-zoom input,
+.compare-layer-card .compare-transform-field.is-rotation input {
+  width: 4.4em;
+}
+
+.compare-layer-card .compare-transform-field.is-offset input {
+  width: 4.8em;
+}
+
+/* The row of fine-tuning bars above the curtain view's stage (CompareCurtainView.jsx). */
 .compare-overlay-calibration {
   display: flex;
   flex: none;
@@ -1609,35 +1867,12 @@
   padding: 0 15px;
 }
 
-.compare-overlay-calibration-page {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.compare-overlay-page-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  background: var(--thumbnail-primary-color);
-}
-
-.compare-overlay-calibration-page.is-compare .compare-overlay-page-tag {
-  background: var(--thumbnail-compare-color);
-}
-
 .compare-overlay-stage {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
-  margin: 0 15px;
+  margin: 0 15px 0 8px;
   overflow: hidden;
   cursor: move;
   touch-action: none;
@@ -2430,7 +2665,8 @@ canvas {
 
 /* The value reads as plain text until it is pointed at or focused: then it shows as the field it
    is. */
-.image-adjust-panel .compare-transform-field.image-adjust-value input {
+.image-adjust-panel .compare-transform-field.image-adjust-value input,
+.compare-layer-card .compare-transform-field.image-adjust-value input {
   width: 3.4em;
   padding-inline: 4px;
   border-color: transparent;
@@ -2439,12 +2675,15 @@ canvas {
 }
 
 .image-adjust-panel .compare-transform-field.image-adjust-value input:hover,
-.image-adjust-panel .compare-transform-field.image-adjust-value input:focus {
+.image-adjust-panel .compare-transform-field.image-adjust-value input:focus,
+.compare-layer-card .compare-transform-field.image-adjust-value input:hover,
+.compare-layer-card .compare-transform-field.image-adjust-value input:focus {
   border-color: var(--odv-border-strong, var(--thumbnail-border-color));
   background: var(--background-color);
 }
 
-.image-adjust-panel .compare-transform-field.image-adjust-value input.is-invalid {
+.image-adjust-panel .compare-transform-field.image-adjust-value input.is-invalid,
+.compare-layer-card .compare-transform-field.image-adjust-value input.is-invalid {
   border-color: #c62828;
 }
 

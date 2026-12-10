@@ -79,7 +79,7 @@ describe('overlay swap and nudge', () => {
     expect(run([{ type: 'swap' }, { type: 'setOpacity', value: 20 }, { type: 'reset' }])).toEqual(INITIAL_COMPARE_OVERLAY_STATE);
   });
 
-  it('nudge keys move only the page on top (1 px, Shift 10 px)', () => {
+  it('the arrow keys move only the layer they are given (1 px, Shift 10 px)', () => {
     expect(resolveOverlayNudgeKeyAction({ key: 'ArrowLeft' }, 'compare'))
       .toEqual({ type: 'nudge', target: 'compare', field: 'dx', delta: -1 });
     expect(resolveOverlayNudgeKeyAction({ key: 'ArrowDown', shiftKey: true }, 'primary'))

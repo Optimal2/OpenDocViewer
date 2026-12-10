@@ -137,9 +137,10 @@ for (const normalVisible of [false, true]) {
     if (!normalVisible) await toggle(page).click();
     await page.getByRole('button', { name: 'Overlay the two pages (transparency)', exact: true }).click();
     const overlay = page.locator('.compare-overlay-view');
-    await expect(overlay.locator('.compare-transform-controls')).toHaveCount(2);
-    await expect(field(overlay.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
-    await setOffset(overlay.locator('.compare-transform-bar.is-primary'), '12');
+    // The overlay view has a card per layer in its side panel, whatever the toggle says.
+    await expect(overlay.locator('.compare-layer-card')).toHaveCount(2);
+    await expect(field(overlay.locator('.compare-layer-card.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
+    await setOffset(overlay.locator('.compare-layer-card.is-primary'), '12');
     await overlay.locator('.compare-overlay-close').click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', String(normalVisible));
     await page.locator('.toolbar .compare-curtain-button').click();

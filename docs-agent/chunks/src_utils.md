@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 75. Line count: 25813. JSDoc symbol count: 1085.
+File count: 75. Line count: 25838. JSDoc symbol count: 1087.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -37,7 +37,7 @@ Symbols:
 
 File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
 
-Exports: `COMPARE_OVERLAY_OPACITY`, `INITIAL_COMPARE_OVERLAY_STATE`, `clampOverlayOpacity`, `getOverlayBottomTarget`, `hasCompareCalibration`, `compareOverlayReducer`, `resolveOverlayOpacityKeyAction`, `resolveOverlayNudgeKeyAction`, `COMPARE_CALIBRATION_VERSION`, `serializeCompareCalibration`
+Exports: `COMPARE_OVERLAY_OPACITY`, `COMPARE_SIDE_PANEL_WIDTH`, `COMPARE_LAYER_SLIDERS`, `INITIAL_COMPARE_OVERLAY_STATE`, `clampOverlayOpacity`, `getOverlayBottomTarget`, `hasCompareCalibration`, `compareOverlayReducer`, `resolveOverlayOpacityKeyAction`, `resolveOverlayNudgeKeyAction`, `COMPARE_CALIBRATION_VERSION`, `serializeCompareCalibration`
 
 Local imports: `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
 
@@ -46,14 +46,15 @@ Symbols:
 - `module:compareOverlay` (module) - File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
 - `module:compareOverlay~CompareOverlayState` (typedef) - No description.
 - `module:compareOverlay.COMPARE_OVERLAY_OPACITY` (constant) - Opacity range and steps of the overlay slider \(percent\).
+- `module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH` (constant) - Width of the overlay view's side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p...
+- `module:compareOverlay.COMPARE_LAYER_SLIDERS` (constant) - Ranges of the sliders on a layer's Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\).
 - `module:compareOverlay.clampOverlayOpacity` (function) - Clamp an opacity to whole percents in \[0, 100\]; non\-numbers fall back to the default.
 - `module:compareOverlay.getOverlayBottomTarget` (function) - The page under the top page.
 - `module:compareOverlay.hasCompareCalibration` (function) - True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.
 - `module:compareOverlay.compareOverlayReducer` (function) - Reducer for the overlay settings.
 - `module:compareOverlay.resolveOverlayOpacityKeyAction` (function) - Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up \+1 %, Shift ×10, Home 0 %, End 100 %.
-- `module:compareOverlay.resolveOverlayNudgeKeyAction` (function) - Nudge mode: arrow keys move the top page only \(1 px, Shift 10 px\), as on the move control.
+- `module:compareOverlay.resolveOverlayNudgeKeyAction` (function) - The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control.
 - `module:compareOverlay.COMPARE_CALIBRATION_VERSION` (constant) - Version of the calibration JSON.
-- `module:compareOverlay.serializeCompareCalibration` (function) - The calibration as JSON for support cases.
 
 ## src/utils/compareTransform.js
 

@@ -5,26 +5,33 @@
  * Overlay view of the compare mode: the two compared pages stacked in one coordinate space,
  * page A (left/primary) below and page B (right/compare) above, so differences show through.
  *
- *   [layers] Opacity [——●——] 50 %  [swap] [nudge] [reset to compare] [copy]      [close]
- *   [A: fine-tuning bar]  [B: fine-tuning bar]
- *   ┌ stage ─────────────────────────────────────────────────────────────────────────────┐
- *   │ page A with its transform, below; page B with its transform, above at 50 % opacity │
- *   └────────────────────────────────────────────────────────────────────────────────────┘
+ *   [leave] [swap] [reset] [copy] [print] | Opacity [——●——] 50 % | [Transparency|Curtain]
+ *   ┌ side panel ─────┐ ║ ┌ stage ───────────────────────────────────────────────────────┐
+ *   │ Layer 1 (page A)│ ║ │ page A with its transform, below; page B with its transform,  │
+ *   │ Layer 2 (page B)│ ║ │ above at 50 % opacity                                         │
+ *   └─────────────────┘ ║ └───────────────────────────────────────────────────────────────┘
  *
- * - Each page is drawn with its own transform from the viewer context (utils/compareTransform.js)
- *   and calibrated with the same fine-tuning bars as the compare view.
- * - The slider sets the opacity of the page on top (0 = invisible, 100 = opaque); Left/Right step
- *   1 %, Shift 10 %, Home/End go to the bounds. Swap exchanges which page lies on top.
- * - Dragging the stage moves the top page; Ctrl+wheel zooms it 1 % per notch. In nudge mode the
- *   arrow keys move the top page (1 px, Shift 10 px).
- * - "Reset to compare" restores the transforms from when the view was opened; "copy calibration"
- *   writes `{ A, B }` as JSON to the clipboard for support cases.
- * - Escape or Close returns to the compare view (Escape also from the opacity slider; text fields
- *   keep Escape for themselves). The calibration (transforms, top page, opacity) lives in the viewer
+ * - Each page is drawn with its own transform from the viewer context (utils/compareTransform.js).
+ * - The side panel holds one card per layer (CompareLayerPanel.jsx): layer 1 is page A, layer 2
+ *   page B. Both cards are shown at once, each with its settings on tabs. The panel's edge is the
+ *   thumbnail pane's edge (ThumbnailPaneEdge.jsx, hooks/usePaneWidth.js): it is dragged for the
+ *   width, snaps away when dragged far to the left, and shows the panel again from its button.
+ * - A card's header selects its layer. The selected layer is the one that dragging the stage
+ *   moves, that Ctrl+wheel zooms 1 % per notch and that the arrow keys move (1 px, Shift 10 px).
+ *   The arrow keys always do so, except from a control that uses them itself (a field, a slider,
+ *   the tabs, the panel's edge): there is no separate nudge mode. Which layer is selected and
+ *   which lies on top are separate: the layer that opens on top is selected at first.
+ * - The slider sets the opacity of the layer on top (0 = invisible, 100 = opaque); Left/Right step
+ *   1 %, Shift 10 %, Home/End go to the bounds. Swap exchanges which layer lies on top.
+ * - "Reset" clears both layers: alignment, rotation and color, as the reset of each card does for
+ *   its own layer. "Copy calibration" writes `{ A, B }` as JSON to the clipboard for support cases.
+ * - Escape or Leave returns to the compare view (Escape also from a slider; text fields keep
+ *   Escape for themselves). The calibration (transforms, top page, opacity) lives in the viewer
  *   context, so it survives closing and reopening the view.
- * - "Curtain" opens the curtain view (CompareCurtainView.jsx) with this calibration; its Close
- *   returns here.
- * - Every button of the toolbar is an icon alone; its name is the tooltip and the accessible name.
+ * - The mode switch shows which of the two views this is; "Curtain" opens the curtain view
+ *   (CompareCurtainView.jsx) with this calibration, and its Close returns here.
+ * - The buttons of the toolbar are icons alone, with the name as tooltip and accessible name; the
+ *   mode switch is the exception and is written out.
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
  *   and prints both pages composed onto ONE page with the current opacity, top page, transforms,
  *   zoom and stage size. Hidden when compare.overlay.print.enabled is false.
@@ -38,21 +45,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
-import CompareTransformControls from './CompareTransformControls.jsx';
+import CompareLayerPanel from './CompareLayerPanel.jsx';
+import ThumbnailPaneEdge from './ThumbnailPaneEdge.jsx';
+import { usePaneWidth } from './hooks/usePaneWidth.js';
 import {
   INITIAL_COMPARE_TRANSFORM_STATE,
   buildCompareTransformCss,
+  isIdentityCompareTransform,
   selectCompareTransform,
+  selectViewTransform,
 } from '../../utils/compareTransform.js';
-import { needsCanvas } from '../../utils/imageAdjustments.js';
+import { hasImageAdjustment, needsCanvas } from '../../utils/imageAdjustments.js';
 import {
   COMPARE_OVERLAY_OPACITY,
+  COMPARE_SIDE_PANEL_WIDTH,
   clampOverlayOpacity,
   resolveOverlayNudgeKeyAction,
   resolveOverlayOpacityKeyAction,
   serializeCompareCalibration,
 } from '../../utils/compareOverlay.js';
-import CompareCurtainButton from './CompareCurtainButton.jsx';
 import { hasActiveModalDialog, isOwnKeyTarget, shouldEscapeCloseView } from './compareViewKeys.js';
 import { isCompareCurtainEnabled, isCompareOverlayEnabled, isCompareOverlayPrintEnabled } from '../../utils/runtimeConfig.js';
 
@@ -88,12 +99,13 @@ function measureStage(stage) {
  * @param {{ rotation:number, brightness:number, contrast:number, grayscale:number, invert:boolean }} props.imagePropertiesB
  * @param {{ primary:Object, compare:Object }} props.transforms Per-page transforms (viewer context).
  * @param {function(Object): void} props.onTransformAction compareTransformReducer action dispatcher.
- * @param {Object=} props.imageHandlers Image adjustment handlers for the per-page panels
+ * @param {Object=} props.imageHandlers Image adjustment handlers for the layers' Color tabs
  *   (hooks/usePaneImageAdjustments.js `compareImageHandlers`).
  * @param {{ opacity:number, top:OverlayTarget }} props.overlay Overlay settings (viewer context).
  * @param {function(Object): void} props.onOverlayAction compareOverlayReducer action dispatcher.
- * @param {boolean} props.canResetToCompare
- * @param {function(): void} props.onResetToCompare
+ * @param {{ width:number, collapseHint:boolean, edge:Object }=} props.sidePanel The side panel's
+ *   width state (hooks/usePaneWidth.js) when the caller keeps it, so that the width outlives the
+ *   view. Without it the view keeps its own.
  * @param {function(): void} props.onClose
  * @param {function(): void=} props.onOpenCurtain Opens the curtain view with this calibration.
  * @param {function(Object): *=} props.onPrint Opens the shared print dialog for this view (usePrintPipeline).
@@ -116,8 +128,7 @@ const CompareOverlayView = ({
   imageHandlers,
   overlay,
   onOverlayAction,
-  canResetToCompare,
-  onResetToCompare,
+  sidePanel,
   onClose,
   onOpenCurtain,
   onPrint,
@@ -130,10 +141,11 @@ const CompareOverlayView = ({
   const transformA = selectCompareTransform(transforms, 'primary');
   const transformB = selectCompareTransform(transforms, 'compare');
 
-  const [barsExpanded, setBarsExpanded] = useState(
-    /** @type {Record<OverlayTarget, boolean>} */ ({ primary: true, compare: true })
-  );
-  const [nudgeMode, setNudgeMode] = useState(false);
+  const ownSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
+  const panel = sidePanel || ownSidePanel;
+  // The layer the pointer, Ctrl+wheel and the arrow keys move. The layer on top is selected when
+  // the view opens; swapping the layers afterwards leaves the selection where it is.
+  const [selected, setSelected] = useState(/** @type {OverlayTarget} */ (top));
   const [copyStatus, setCopyStatus] = useState(/** @type {(''|'copied'|'failed')} */ (''));
   const [dragging, setDragging] = useState(false);
 
@@ -155,10 +167,10 @@ const CompareOverlayView = ({
   })} */ (null));
 
   // Window listeners read the latest props without re-subscribing on every transform change.
-  const latestRef = useRef({ top, opacity, zoom, transforms, onTransformAction, onClose, nudgeMode });
-  latestRef.current = { top, opacity, zoom, transforms, onTransformAction, onClose, nudgeMode };
+  const latestRef = useRef({ top, selected, opacity, zoom, transforms, onTransformAction, onClose });
+  latestRef.current = { top, selected, opacity, zoom, transforms, onTransformAction, onClose };
 
-  // Escape closes the view; in nudge mode the arrow keys move the top page.
+  // Escape closes the view; the arrow keys move the selected layer.
   useEffect(() => {
     /** @param {KeyboardEvent} event */
     const onKeyDown = (event) => {
@@ -172,8 +184,8 @@ const CompareOverlayView = ({
         latest.onClose();
         return;
       }
-      if (!latest.nudgeMode || isOwnKeyTarget(event.target)) return;
-      const action = resolveOverlayNudgeKeyAction(event, latest.top);
+      if (isOwnKeyTarget(event.target)) return;
+      const action = resolveOverlayNudgeKeyAction(event, latest.selected);
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -183,7 +195,7 @@ const CompareOverlayView = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Ctrl/Cmd+wheel over the stage: ±1 % scale on the top page (native listener, so it can cancel).
+  // Ctrl/Cmd+wheel over the stage: ±1 % scale on the selected layer (native listener, so it can cancel).
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
@@ -195,7 +207,7 @@ const CompareOverlayView = ({
       const deltaY = Number(event.deltaY) || 0;
       if (deltaY === 0) return;
       const latest = latestRef.current;
-      latest.onTransformAction({ type: 'nudge', target: latest.top, field: 'scale', delta: deltaY < 0 ? 0.01 : -0.01 });
+      latest.onTransformAction({ type: 'nudge', target: latest.selected, field: 'scale', delta: deltaY < 0 ? 0.01 : -0.01 });
     };
     stage.addEventListener('wheel', onWheel, { passive: false });
     return () => stage.removeEventListener('wheel', onWheel);
@@ -205,18 +217,18 @@ const CompareOverlayView = ({
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
   }, []);
 
-  // Dragging the stage moves the top page. The layer's stage style is updated directly while
-  // dragging and the offset is committed to the viewer context on release (as in the compare view).
+  // Dragging the stage moves the selected layer. The layer's stage style is updated directly
+  // while dragging and the offset is committed to the viewer context on release.
   const handlePointerDown = (event) => {
     if (event.button !== 0 || event.isPrimary === false) return;
     const latest = latestRef.current;
-    const layer = layerRefs.current[latest.top];
+    const layer = layerRefs.current[latest.selected];
     const pageStage = layer?.querySelector?.('.document-render-container');
     if (!(pageStage instanceof HTMLElement)) return;
-    const transform = selectCompareTransform(latest.transforms, latest.top);
+    const transform = selectCompareTransform(latest.transforms, latest.selected);
     dragRef.current = {
       pointerId: Number(event.pointerId),
-      target: latest.top,
+      target: latest.selected,
       stage: pageStage,
       transform,
       startX: Number(event.clientX) || 0,
@@ -314,21 +326,44 @@ const CompareOverlayView = ({
     else if (zoomMode === 'FIT_CUSTOM') renderRefA.current?.fitToCustomWidth?.();
   }, [zoomMode]);
 
-  const pageLabel = (target) => (target === 'primary'
-    ? t('compareOverlay.pageA', { defaultValue: 'Page A (left)' })
-    : t('compareOverlay.pageB', { defaultValue: 'Page B (right)' }));
+  const layerLabel = (target) => (target === 'primary'
+    ? t('compareOverlay.layer1', { defaultValue: 'Layer 1' })
+    : t('compareOverlay.layer2', { defaultValue: 'Layer 2' }));
 
   const opacityLabel = t('compareOverlay.opacity', {
-    page: pageLabel(top),
-    defaultValue: `Opacity of the top page: ${pageLabel(top)}`,
+    layer: layerLabel(top),
+    defaultValue: `Opacity of the layer on top: ${layerLabel(top)}`,
   });
-  const nudgeLabel = t('compareOverlay.nudge', { defaultValue: 'Nudge mode: arrow keys move the top page (Shift: 10 px)' });
-  const swapLabel = t('compareOverlay.swap', { defaultValue: 'Swap which page is on top' });
-  const resetLabel = t('compareOverlay.resetToCompare', { defaultValue: 'Reset to the alignment from the compare view' });
+  const swapLabel = t('compareOverlay.swap', { defaultValue: 'Swap which layer is on top' });
+  const resetLabel = t('compareOverlay.resetLayers', { defaultValue: 'Reset both layers: zoom, rotation, position and color' });
   const copyLabel = t('compareOverlay.copy', { defaultValue: 'Copy the calibration as JSON (for support)' });
-  const closeLabel = t('compareOverlay.close', { defaultValue: 'Close the overlay view and return to the compare view' });
+  const closeLabel = t('compareOverlay.close', { defaultValue: 'Leave the overlay view and return to the compare view' });
   const printLabel = t('compareOverlay.print', { defaultValue: 'Print the overlay view as one page' });
+  const curtainLabel = t('compareCurtain.open', { defaultValue: 'Curtain: show the calibrated pages with a draggable border' });
   const showPrint = typeof onPrint === 'function' && isCompareOverlayPrintEnabled();
+  const showModeSwitch = typeof onOpenCurtain === 'function' && isCompareCurtainEnabled();
+
+  // What the reset of both layers has to clear. The page's own zoom in the ordinary viewer may
+  // ride along in a transform: it is not this view's.
+  const adjusted = TARGETS.some((target) => (
+    !isIdentityCompareTransform(selectViewTransform(target === 'primary' ? transformA : transformB, 'advanced'))
+    || hasImageAdjustment(target === 'primary' ? imagePropertiesA : imagePropertiesB)
+  ));
+  const handleResetLayers = () => {
+    for (const target of TARGETS) {
+      if (imageHandlers) imageHandlers.onResetPane(target);
+      else onTransformAction({ type: 'reset', target });
+    }
+  };
+
+  const panelLabels = {
+    edge: t('compareOverlay.panelEdge', { defaultValue: 'Layer panel width' }),
+    edgeTitle: t('compareOverlay.panelEdgeTitle', {
+      defaultValue: 'Drag to change the width of the layer panel; drag far to the left to hide it. Double-click for the default width.',
+    }),
+    edgeHiddenTitle: t('compareOverlay.panelEdgeHiddenTitle', { defaultValue: 'Drag to the right to show the layer panel' }),
+    show: t('compareOverlay.showPanel', { defaultValue: 'Show the layer panel' }),
+  };
 
   const renderLayer = (target) => {
     const isTop = target === top;
@@ -371,12 +406,65 @@ const CompareOverlayView = ({
         role="toolbar"
         aria-label={t('compareOverlay.toolbar', { defaultValue: 'Overlay view controls' })}
       >
-        <span className="compare-overlay-title">
-          <span className="material-icons" aria-hidden="true">layers</span>
-          <span>{t('compareOverlay.title', { defaultValue: 'Overlay' })}</span>
-        </span>
+        {/* Leave comes first, where the button that opened the view is in the ordinary toolbar. */}
+        <button
+          type="button"
+          className="odv-btn compare-overlay-close"
+          title={closeLabel}
+          aria-label={closeLabel}
+          onClick={onClose}
+        >
+          <span className="material-icons" aria-hidden="true">exit_to_app</span>
+        </button>
 
-        <label className="compare-overlay-opacity-group" title={opacityLabel}>
+        <button
+          type="button"
+          className="odv-btn compare-overlay-swap"
+          title={swapLabel}
+          aria-label={swapLabel}
+          onClick={() => onOverlayAction({ type: 'swap' })}
+        >
+          <span className="material-icons" aria-hidden="true">swap_vert</span>
+        </button>
+
+        <button
+          type="button"
+          className="odv-btn compare-overlay-reset"
+          title={resetLabel}
+          aria-label={resetLabel}
+          disabled={!adjusted}
+          onClick={handleResetLayers}
+        >
+          <span className="material-icons" aria-hidden="true">restart_alt</span>
+        </button>
+
+        <button
+          type="button"
+          className="odv-btn compare-overlay-copy"
+          title={copyLabel}
+          aria-label={copyLabel}
+          onClick={handleCopy}
+        >
+          <span className="material-icons" aria-hidden="true">content_copy</span>
+        </button>
+
+        {/* Print entry: hidden when compare.overlay.print.enabled is false */}
+        {showPrint ? (
+          <button
+            type="button"
+            className="odv-btn compare-overlay-print"
+            title={printLabel}
+            aria-label={printLabel}
+            disabled={printDisabled}
+            onClick={handlePrint}
+          >
+            <span className="material-icons" aria-hidden="true">print</span>
+          </button>
+        ) : null}
+
+        <div className="separator" />
+
+        <label className={`compare-overlay-opacity-group is-${top}`} title={opacityLabel}>
           <span className="compare-overlay-opacity-label">
             {t('compareOverlay.opacityShort', { defaultValue: 'Opacity' })}
           </span>
@@ -395,65 +483,31 @@ const CompareOverlayView = ({
           <output className="compare-overlay-opacity-value" aria-hidden="true">{`${opacity} %`}</output>
         </label>
 
-        <button
-          type="button"
-          className="odv-btn"
-          title={swapLabel}
-          aria-label={swapLabel}
-          onClick={() => onOverlayAction({ type: 'swap' })}
-        >
-          <span className="material-icons" aria-hidden="true">swap_vert</span>
-        </button>
-
-        <button
-          type="button"
-          className={`odv-btn compare-overlay-nudge ${nudgeMode ? 'is-active' : ''}`}
-          title={nudgeLabel}
-          aria-label={nudgeLabel}
-          aria-pressed={nudgeMode}
-          onClick={() => setNudgeMode((current) => !current)}
-        >
-          <span className="material-icons" aria-hidden="true">control_camera</span>
-        </button>
-
-        <button
-          type="button"
-          className="odv-btn"
-          title={resetLabel}
-          aria-label={resetLabel}
-          disabled={!canResetToCompare}
-          onClick={onResetToCompare}
-        >
-          <span className="material-icons" aria-hidden="true">restore</span>
-        </button>
-
-        <button
-          type="button"
-          className="odv-btn"
-          title={copyLabel}
-          aria-label={copyLabel}
-          onClick={handleCopy}
-        >
-          <span className="material-icons" aria-hidden="true">content_copy</span>
-        </button>
-
-        {/* Curtain entry: hidden when compare.curtain.enabled is false */}
-        {typeof onOpenCurtain === 'function' && isCompareCurtainEnabled() ? (
-          <CompareCurtainButton calibrated onOpen={onOpenCurtain} className="compare-overlay-curtain" />
-        ) : null}
-
-        {/* Print entry: hidden when compare.overlay.print.enabled is false */}
-        {showPrint ? (
-          <button
-            type="button"
-            className="odv-btn compare-overlay-print"
-            title={printLabel}
-            aria-label={printLabel}
-            disabled={printDisabled}
-            onClick={handlePrint}
-          >
-            <span className="material-icons" aria-hidden="true">print</span>
-          </button>
+        {/* The two full-surface compare views as one switch. The curtain option is hidden when
+            compare.curtain.enabled is false, and with it the switch. */}
+        {showModeSwitch ? (
+          <>
+            <div className="separator" />
+            <div
+              className="compare-view-mode"
+              role="group"
+              aria-label={t('compareOverlay.mode', { defaultValue: 'Compare view' })}
+            >
+              <button type="button" className="odv-btn compare-view-mode-option is-active" aria-pressed="true">
+                {t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' })}
+              </button>
+              <button
+                type="button"
+                className="odv-btn compare-view-mode-option compare-overlay-curtain"
+                aria-pressed="false"
+                aria-label={curtainLabel}
+                title={curtainLabel}
+                onClick={onOpenCurtain}
+              >
+                {t('compareCurtain.title', { defaultValue: 'Curtain' })}
+              </button>
+            </div>
+          </>
         ) : null}
 
         <span className="compare-overlay-status" role="status" aria-live="polite">
@@ -461,54 +515,65 @@ const CompareOverlayView = ({
           {copyStatus === 'failed' ? t('compareOverlay.copyFailed', { defaultValue: 'Could not copy the calibration' }) : null}
         </span>
 
-        <button
-          type="button"
-          className="odv-btn compare-overlay-close"
-          title={closeLabel}
-          aria-label={closeLabel}
-          onClick={onClose}
-        >
-          <span className="material-icons" aria-hidden="true">close</span>
-        </button>
-
         {printDialogs}
       </div>
 
-      <div className="compare-overlay-calibration">
-        {TARGETS.map((target) => (
-          <div key={target} className={`compare-overlay-calibration-page is-${target}`}>
-            <span className="compare-overlay-page-tag" aria-hidden="true">{target === 'primary' ? 'A' : 'B'}</span>
-            <CompareTransformControls
-              pane={target}
-              transform={target === 'primary' ? transformA : transformB}
-              imageProperties={target === 'primary' ? imagePropertiesA : imagePropertiesB}
-              imageHandlers={imageHandlers}
-              collapsible
-              expanded={barsExpanded[target]}
-              onExpandedChange={(expanded) => setBarsExpanded((current) => ({ ...current, [target]: expanded }))}
-              onAction={onTransformAction}
-            />
-          </div>
-        ))}
-      </div>
+      <div className="compare-overlay-body">
+        {panel.width > 0 ? (
+          <aside
+            className={`compare-side-panel${panel.collapseHint ? ' is-collapse-hint' : ''}`}
+            style={{ width: `${panel.width}px`, minWidth: `${panel.width}px` }}
+            aria-label={t('compareOverlay.panel', { defaultValue: 'Layers' })}
+          >
+            {TARGETS.map((target, index) => (
+              <CompareLayerPanel
+                key={target}
+                target={target}
+                number={index === 0 ? 1 : 2}
+                pageNumber={target === 'primary' ? pageNumberA : pageNumberB}
+                selected={selected === target}
+                top={top === target}
+                onSelect={setSelected}
+                transform={target === 'primary' ? transformA : transformB}
+                imageProperties={target === 'primary' ? imagePropertiesA : imagePropertiesB}
+                imageHandlers={imageHandlers}
+                onAction={onTransformAction}
+              />
+            ))}
+          </aside>
+        ) : null}
+        {/* The panel's edge is its one width control and stays in place while the panel is hidden. */}
+        <ThumbnailPaneEdge
+          width={panel.width}
+          maxWidth={COMPARE_SIDE_PANEL_WIDTH.max}
+          onDragStart={panel.edge.onDragStart}
+          onDrag={panel.edge.onDrag}
+          onDragEnd={panel.edge.onDragEnd}
+          onKey={panel.edge.onKey}
+          onResetWidth={panel.edge.onResetWidth}
+          onShow={panel.edge.onShow}
+          labels={panelLabels}
+        />
 
-      <div
-        ref={stageRef}
-        className={['compare-overlay-stage', dragging ? 'is-dragging' : '', nudgeMode ? 'is-nudge' : ''].filter(Boolean).join(' ')}
-        role="group"
-        tabIndex={0}
-        aria-label={t('compareOverlay.stage', {
-          defaultValue: 'Overlaid pages. Drag to move the top page; Ctrl+wheel zooms it.',
-        })}
-        onPointerDown={handlePointerDown}
-        // A native drag-and-drop would send pointercancel and end the drag after its first step.
-        onDragStart={(event) => { if (dragRef.current) event.preventDefault(); }}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-        onLostPointerCapture={finishDrag}
-      >
-        {TARGETS.map(renderLayer)}
+        <div
+          ref={stageRef}
+          className={['compare-overlay-stage', dragging ? 'is-dragging' : ''].filter(Boolean).join(' ')}
+          role="group"
+          tabIndex={0}
+          aria-label={t('compareOverlay.stage', {
+            defaultValue: 'Overlaid pages. Drag to move the selected layer; Ctrl+wheel zooms it and the arrow keys move it.',
+          })}
+          data-odv-selected-layer={selected === 'primary' ? 1 : 2}
+          onPointerDown={handlePointerDown}
+          // A native drag-and-drop would send pointercancel and end the drag after its first step.
+          onDragStart={(event) => { if (dragRef.current) event.preventDefault(); }}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+        >
+          {TARGETS.map(renderLayer)}
+        </div>
       </div>
     </div>
   );
@@ -547,8 +612,11 @@ CompareOverlayView.propTypes = {
     top: PropTypes.oneOf(['primary', 'compare']).isRequired,
   }).isRequired,
   onOverlayAction: PropTypes.func.isRequired,
-  canResetToCompare: PropTypes.bool.isRequired,
-  onResetToCompare: PropTypes.func.isRequired,
+  sidePanel: PropTypes.shape({
+    width: PropTypes.number.isRequired,
+    collapseHint: PropTypes.bool.isRequired,
+    edge: PropTypes.object.isRequired,
+  }),
   onClose: PropTypes.func.isRequired,
   onOpenCurtain: PropTypes.func,
   onPrint: PropTypes.func,

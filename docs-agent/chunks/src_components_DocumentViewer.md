@@ -1,10 +1,10 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 20. Line count: 8604. JSDoc symbol count: 173.
+File count: 22. Line count: 9171. JSDoc symbol count: 178.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
-Entry to the curtain view \(CompareCurtainView.jsx\), shown in the compare toolbar and in the overlay view's toolbar.
+Entry to the curtain view \(CompareCurtainView.jsx\), shown in the compare toolbar.
 
 Exports: `CompareCurtainButton`
 
@@ -28,13 +28,27 @@ Symbols:
 - `CompareCurtainView` (function) - No description.
 - `<anonymous>~onKeyDown` (function) - No description.
 
+## src/components/DocumentViewer/CompareLayerPanel.jsx
+
+One layer of the overlay view's side panel \(CompareOverlayView.jsx\): everything one of the two pages can be adjusted with there, on two tabs.
+
+Exports: `CompareLayerPanel`
+
+Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/CompareTransformControls.jsx`
+
+Symbols:
+
+- `clampToSlider` (function) - No description.
+- `CompareLayerPanel` (function) - No description.
+- `CompareLayerPanel~setImage` (function) - No description.
+
 ## src/components/DocumentViewer/CompareOverlayView.jsx
 
 Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through.
 
 Exports: `CompareOverlayView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/components/DocumentViewer/CompareCurtainButton.jsx`, `src/components/DocumentViewer/compareViewKeys.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerPanel.jsx`, `src/components/DocumentViewer/ThumbnailPaneEdge.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/components/DocumentViewer/compareViewKeys.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
@@ -48,7 +62,7 @@ Symbols:
 
 Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
 
-Exports: `TransformNumberField`, `CompareTransformControls`
+Exports: `ResetButton`, `TransformNumberField`, `toSignedRotation`, `CompareTransformControls`
 
 Local imports: `src/utils/runtimeConfig.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
 
@@ -211,13 +225,26 @@ Symbols:
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~handleInvertChange` (constant) - Accepts a checkbox event \( target.checked \), a \{ target: \{ value \} \} event or a plain value.
 - `module:usePaneImageAdjustments.usePaneImageAdjustments~clearImageAdjustments` (constant) - Image only; the transform is kept.
 
+## src/components/DocumentViewer/hooks/usePaneWidth.js
+
+State of a side pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
+
+Exports: `usePaneWidth`
+
+Local imports: `src/utils/thumbnailPaneWidth.js`
+
+Symbols:
+
+- `PaneEdgeActions` (typedef) - No description.
+- `usePaneWidth` (function) - No description.
+
 ## src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js
 
 State of the thumbnail pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
 
 Exports: `useThumbnailPaneWidth`
 
-Local imports: `src/utils/thumbnailPaneWidth.js`
+Local imports: `src/utils/thumbnailPaneWidth.js`, `src/components/DocumentViewer/hooks/usePaneWidth.js`
 
 Symbols:
 
@@ -297,7 +324,7 @@ Symbols:
 
 ## src/components/DocumentViewer/ThumbnailPaneEdge.jsx
 
-The edge between the thumbnail pane and the page.
+The edge between a side pane and the page.
 
 Exports: `ThumbnailPaneEdge`
 
