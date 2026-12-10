@@ -5,15 +5,17 @@
  * Open/close state of the compare overlay view (CompareOverlayView.jsx). The calibration itself
  * stays in the viewer context: the per-page transforms (`compareTransforms`) and the overlay
  * settings (`compareOverlay`: top page and its opacity). Opening and closing the view therefore
- * never touches them; only "reset to compare" restores what was saved when the view opened: the
- * transforms of both pages and, when the caller passes them, both panes' stored image adjustment
- * (brightness, contrast, grayscale, invert). The image rotation is not saved: it is derived from
- * the transform's quarter turn and follows the restored transform.
+ * never touches them. A snapshot is saved when the view opens: the transforms of both pages and,
+ * when the caller passes them, both panes' stored image adjustment (brightness, contrast,
+ * grayscale, invert). `resetCompareOverlayCalibration` restores it; the image rotation is not
+ * saved, it is derived from the transform's quarter turn and follows the restored transform.
+ * No control calls that restore at present: the overlay view's reset clears both layers to the
+ * neutral values instead, on trial, and the snapshot is kept until that is settled.
  *
  * The curtain view (CompareCurtainView.jsx) shows the same calibration with a draggable border.
  * It opens only once a calibration exists (`compareOverlay.calibrated`, set when the overlay view
  * opens and cleared when compare mode ends). Opened from the overlay view, the overlay view stays
- * open underneath (hidden), so Close returns to it with its "reset to compare" point intact;
+ * open underneath (hidden), so Close returns to it as it was left;
  * opened from the compare view, Close returns to the compare view.
  *
  * Availability (`compare.overlay.enabled` / `compare.curtain.enabled` in the runtime config): a

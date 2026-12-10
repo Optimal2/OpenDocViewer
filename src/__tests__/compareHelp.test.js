@@ -62,11 +62,11 @@ describe('help dialog entries for the compare views', () => {
     expect(sv).not.toBe(en);
   });
 
-  it.each(['en', 'sv'])('%s: the fine-tune entry names the toolbar button, the full reset and the overlay disclosure as labelled in the UI', (lng) => {
+  it.each(['en', 'sv'])('%s: the fine-tune entry names the toolbar button, the full reset and the curtain view\'s disclosure as labelled in the UI', (lng) => {
     const fineTune = locales[lng].help.sections.compare.fineTune;
     const panel = locales[lng].compareTransform;
     // The toolbar button that shows the panels, the reset of everything, and the disclosure
-    // button that only the overlay and curtain views have.
+    // button that only the curtain view has (the overlay view has a card per layer instead).
     for (const label of [locales[lng].toolbar.fineTune.label, panel.resetAll, panel.toggle]) {
       expect(fineTune).toContain(label);
     }

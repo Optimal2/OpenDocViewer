@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 232,
-    "sourceLineCount": 78609,
+    "sourceLineCount": 78611,
     "docletCount": 2296,
     "documentedFileCount": 226,
     "lowConfidenceSummaryCount": 2,
@@ -845,7 +845,7 @@
           {
             "path": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
             "score": 36,
-            "lines": 193,
+            "lines": 195,
             "summary": "File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view (CompareOverlayView.jsx)."
           },
           {
@@ -1397,7 +1397,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 22,
-      "lineCount": 9171,
+      "lineCount": 9173,
       "docletCount": 178,
       "importantFiles": [
         {
@@ -25172,7 +25172,7 @@
     },
     {
       "path": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
-      "lines": 193,
+      "lines": 195,
       "extension": ".js",
       "jsdocBlockCount": 4,
       "sourceSummary": "Open/close state of the compare overlay view (CompareOverlayView.jsx).",
@@ -25187,7 +25187,7 @@
             "useRef",
             "useState"
           ],
-          "line": 28,
+          "line": 30,
           "kind": "static"
         },
         {
@@ -25195,7 +25195,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 29,
+          "line": 31,
           "kind": "static"
         },
         {
@@ -25203,7 +25203,7 @@
           "specifiers": [
             "INITIAL_COMPARE_TRANSFORM_STATE"
           ],
-          "line": 30,
+          "line": 32,
           "kind": "static"
         },
         {
@@ -25211,7 +25211,7 @@
           "specifiers": [
             "hasCompareCalibration"
           ],
-          "line": 31,
+          "line": 33,
           "kind": "static"
         },
         {
@@ -25219,7 +25219,7 @@
           "specifiers": [
             "pickStoredImageAdjustments"
           ],
-          "line": 32,
+          "line": 34,
           "kind": "static"
         },
         {
@@ -25229,7 +25229,7 @@
             "isCompareCurtainEnabled",
             "isCompareOverlayEnabled"
           ],
-          "line": 33,
+          "line": 35,
           "kind": "static"
         }
       ],
@@ -25237,29 +25237,29 @@
         {
           "name": "resolveShownCompareViews",
           "kind": "function",
-          "line": 49
+          "line": 51
         },
         {
           "name": "useCompareOverlay",
           "kind": "function",
-          "line": 76
+          "line": 78
         }
       ],
       "declarations": [
         {
           "name": "NOOP_DISPATCH",
           "kind": "component",
-          "line": 39
+          "line": 41
         },
         {
           "name": "resolveShownCompareViews",
           "kind": "function",
-          "line": 49
+          "line": 51
         },
         {
           "name": "useCompareOverlay",
           "kind": "function",
-          "line": 76
+          "line": 78
         }
       ],
       "parseError": null,
@@ -25290,7 +25290,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
-          "line": 49,
+          "line": 51,
           "description": "Render gate for the compare views: a view is shown only while it is open AND enabled in the runtime config, so a stale open flag can never surface a disabled view.",
           "params": [
             {
@@ -25321,7 +25321,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
-          "line": 76,
+          "line": 78,
           "description": "",
           "params": [
             {
@@ -25371,7 +25371,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 29,
+          "line": 31,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -25380,7 +25380,7 @@
           "specifiers": [
             "INITIAL_COMPARE_TRANSFORM_STATE"
           ],
-          "line": 30,
+          "line": 32,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -25389,7 +25389,7 @@
           "specifiers": [
             "hasCompareCalibration"
           ],
-          "line": 31,
+          "line": 33,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -25398,7 +25398,7 @@
           "specifiers": [
             "pickStoredImageAdjustments"
           ],
-          "line": 32,
+          "line": 34,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -25409,7 +25409,7 @@
             "isCompareCurtainEnabled",
             "isCompareOverlayEnabled"
           ],
-          "line": 33,
+          "line": 35,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -25425,7 +25425,7 @@
             "useRef",
             "useState"
           ],
-          "line": 28,
+          "line": 30,
           "kind": "static"
         }
       ],
@@ -107601,7 +107601,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
-      "line": 49,
+      "line": 51,
       "description": "Render gate for the compare views: a view is shown only while it is open AND enabled in the runtime config, so a stale open flag can never surface a disabled view.",
       "params": [
         {
@@ -107645,7 +107645,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/useCompareOverlay.js",
-      "line": 76,
+      "line": 78,
       "description": "",
       "params": [
         {

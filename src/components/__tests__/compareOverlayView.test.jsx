@@ -210,6 +210,11 @@ describe('CompareOverlayView', () => {
     expect(layerA.style.opacity).toBe('0.5');
     expect(layerB.style.opacity).toBe('1');
     expect(Number(layerA.style.zIndex)).toBeGreaterThan(Number(layerB.style.zIndex));
+    // The slider is now layer 1's: a step changes that layer and leaves layer 2 opaque.
+    await press(container.querySelector('input.compare-overlay-opacity'), 'ArrowRight');
+    expect(getOverlay().opacity).toBe(51);
+    expect(layerA.style.opacity).toBe('0.51');
+    expect(layerB.style.opacity).toBe('1');
     await cleanup();
   });
 
@@ -220,7 +225,9 @@ describe('CompareOverlayView', () => {
     expect(select(2).getAttribute('aria-pressed')).toBe('true');
     expect(select(1).getAttribute('aria-pressed')).toBe('false');
     expect(stage.getAttribute('data-odv-selected-layer')).toBe('2');
-    // No mode to switch on first: the arrows move the layer at once.
+    // No mode to switch on first: the toolbar has no toggle, and the arrows move the layer at once.
+    expect(container.querySelector('.compare-overlay-nudge')).toBeNull();
+    expect(container.querySelectorAll('.compare-overlay-toolbar [aria-pressed]')).toHaveLength(0);
     await press(stage, 'ArrowRight');
 
     await act(() => select(1).click());
@@ -320,8 +327,14 @@ describe('CompareOverlayView', () => {
   it('the side panel has one card per layer, each writing its own page', async () => {
     const { container, onTransformAction, cleanup } = await renderView();
     expect(container.querySelectorAll('.compare-side-panel .compare-layer-card')).toHaveLength(2);
-    // The fine-tuning bars of the compare view are not here: the cards replace them.
+    // The fine-tuning bars of the compare view are not here: the cards replace them, and the
+    // toolbar is the one row above the panel and the stage.
     expect(container.querySelector('.compare-transform-bar')).toBeNull();
+    expect(container.querySelector('.compare-overlay-calibration')).toBeNull();
+    expect([...container.querySelector('.compare-overlay-view').children].map((node) => node.className)).toEqual([
+      'toolbar compare-overlay-toolbar',
+      'compare-overlay-body',
+    ]);
     expect(card(container, 1).querySelector('.compare-layer-name').textContent).toBe('Layer 1');
     expect(card(container, 1).querySelector('.compare-layer-page').textContent).toBe('page 1');
     expect(card(container, 2).querySelector('.compare-layer-name').textContent).toBe('Layer 2');

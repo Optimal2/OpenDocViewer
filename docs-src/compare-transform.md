@@ -359,11 +359,12 @@ empty map while nothing is edited and keeps its identity while its content is un
 ### Input behaviour
 
 Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on Enter or blur,
-revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control of the overlay
-and curtain panels carries `data-odv-shortcuts="off"` so the viewer's arrow-key navigation does
-not also fire. In the ordinary viewer a drag always scrolls the pane, with fine tuning shown or
+revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control of the curtain
+view's panels carries `data-odv-shortcuts="off"` so the viewer's arrow-key navigation does
+not also fire; in the overlay view the tabs of a card and the side panel's edge carry it, so
+that their arrow keys do not also move the selected layer. In the ordinary viewer a drag always scrolls the pane, with fine tuning shown or
 hidden; while fine tuning is shown, Ctrl+wheel over a page changes that page's own zoom
-instead of the shared zoom. In the overlay and curtain views a drag moves the top page: the
+instead of the shared zoom. In the overlay view a drag moves the selected layer, and in the curtain view the top page: the
 stage style is updated directly and the offset is committed to the context on release, so a
 drag does not re-render the viewer for every pointer move.
 
@@ -480,7 +481,7 @@ page B above, page B clipped to one side of the border.
   `compare.curtain.print.enabled: false` hides only this Print button.
 - Return: `hooks/useCompareOverlay.js` holds `curtainOpen` next to the overlay's open flag. Opened
   from the overlay view, the overlay stays open but hidden (`compareOverlayOpen` is false while the
-  curtain shows), so Close returns to it with its "reset to compare" snapshot intact; opened from
+  curtain shows), so Close returns to it as it was left; opened from
   the compare view, Close returns there. Escape closes like Close (also from a slider).
 - Geometry (`src/utils/compareCurtain.js`): `buildCurtainClipPath(mode, p)` is
   `inset(p% 0% 0% 0%)` in horizontal mode (horizontal line, page B below) and
