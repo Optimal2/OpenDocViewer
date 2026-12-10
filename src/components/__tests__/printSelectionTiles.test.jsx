@@ -146,7 +146,7 @@ describe('print selection workspace tiles', () => {
     expect(sheet().className).not.toMatch(/is-turned-/);
     expect(sheet().getAttribute('data-odv-page-turn')).toBe('0');
     expect(sheet().querySelector('img').style.filter).toBe('');
-    expect(marker().getAttribute('title')).toMatch(/zoom, position and fine angle are not shown here/);
+    expect(marker().getAttribute('title')).toMatch(/zoom and fine angle are not shown here/);
 
     // Page 3: not adjusted, no marker.
     await act(() => { next().click(); });

@@ -142,6 +142,33 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
   const frame = page.locator('.document-pane-frame.is-compare-pane');
   const viewport = frame.locator('.document-render-viewport');
   const zoom = bar.getByRole('spinbutton', { name: 'Page zoom in percent' });
+  /**
+   * The point of the page in the middle of the pane, as a fraction of the page on each axis. A
+   * page that fits in the pane is shown whole, and its middle counts as the point.
+   */
+  const middleOfView = () => viewport.evaluate((node) => {
+    const stage = /** @type {HTMLElement} */ (node.querySelector('.document-render-container'));
+    const axis = (scroll, client, size) => (size <= client ? 0.5 : (scroll + client / 2) / size);
+    return [
+      axis(node.scrollLeft, node.clientWidth, stage.offsetWidth),
+      axis(node.scrollTop, node.clientHeight, stage.offsetHeight),
+    ];
+  });
+  const middleBefore = await middleOfView();
+  await zoom.fill('180');
+  await zoom.press('Enter');
+  await expect(zoom).toHaveValue('180.0');
+  // The zoom step keeps the middle of the view where it was.
+  await expect.poll(async () => (await middleOfView()).map((value, index) => Math.abs(value - middleBefore[index]) < 0.01))
+    .toEqual([true, true]);
+  // And once more from a scrolled place, where the page no longer fits.
+  await viewport.evaluate((node) => { node.scrollLeft = 60; node.scrollTop = 90; });
+  const middleScrolled = await middleOfView();
+  await zoom.fill('220');
+  await zoom.press('Enter');
+  await expect(zoom).toHaveValue('220.0');
+  await expect.poll(async () => (await middleOfView()).map((value, index) => Math.abs(value - middleScrolled[index]) < 0.01))
+    .toEqual([true, true]);
   await zoom.fill('180');
   await zoom.press('Enter');
   await expect(zoom).toHaveValue('180.0');
@@ -202,6 +229,18 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
   await page.keyboard.up('Control');
   await expect(zoom).toHaveValue('181.0');
   expect(await stageLayoutWidth(page, 'primary')).toBe(primaryWidthBefore);
+
+  // Another page coming into the pane is not a zoom step: from an unzoomed page, the zoomed
+  // page is not shown scrolled to somewhere in its middle.
+  await page.locator('#thumbnail-3').click();
+  await expect(frame.locator('[data-page-number="3"]')).toBeVisible();
+  await expect(zoom).toHaveValue('100.0');
+  await expect.poll(() => paneScroll(page, 'compare')).toEqual([0, 0]);
+  await page.locator('#thumbnail-2').click();
+  await expect(frame.locator('[data-page-number="2"]')).toBeVisible();
+  await expect(zoom).toHaveValue('181.0');
+  await page.waitForTimeout(300);
+  expect(await paneScroll(page, 'compare')).toEqual([0, 0]);
 
   // Hiding fine tuning leaves the page's zoom and hands Ctrl+wheel back to the shared zoom.
   await page.locator('.fine-tune-toggle').click();

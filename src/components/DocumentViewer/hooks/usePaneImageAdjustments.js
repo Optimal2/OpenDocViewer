@@ -17,8 +17,10 @@
  *
  * Resets, per pane:
  * - `clearImageAdjustments(target)`  image only; the transform is kept ("Reset image").
- * - `resetPane(target)`              transform to identity (rotation 0 including the quarter turn)
- *                                    and image to neutral ("Reset all" in the compare panel).
+ * - `resetPane(target)`              what the view on screen shows of the transform to neutral
+ *                                    (rotation 0 including the quarter turn; the ordinary
+ *                                    viewer's own zoom, or in the overlay and curtain views the
+ *                                    alignment) and image to neutral ("Reset all" in the panel).
  * - `resetImageProperties(target)`   the main toolbar reset. In compare mode it is `resetPane`, so
  *                                    toolbar and panel end in the same state; outside compare mode
  *                                    it keeps its earlier scope (rotation 0 and image neutral, a

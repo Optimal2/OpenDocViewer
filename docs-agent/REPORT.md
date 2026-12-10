@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 230
-- Source lines: 77986
-- JSDoc symbols: 2288
+- Source lines: 78017
+- JSDoc symbols: 2289
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -37,7 +37,7 @@
 - `src/components/DocumentThumbnailList.jsx`: 1636 lines
 - `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1624 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
-- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1450 lines
+- `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1472 lines
 - `src/PerformanceMonitor.jsx`: 1421 lines
 - `src/utils/runtimeConfig.js`: 1311 lines
 - `src/components/DocumentRender.jsx`: 1220 lines

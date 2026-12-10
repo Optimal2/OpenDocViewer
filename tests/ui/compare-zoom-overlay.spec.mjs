@@ -5,8 +5,8 @@
  * top and a chevron in its lip below the ring, and the controls are hidden; hover (on the ring or
  * on the lip), keyboard focus or a tap expands the zone: the capsule's own frame grows downwards
  * over controls that stand still, into a
- * vertical control (zoom in, factor, zoom out, rotate left, rotate right, move, and last the
- * pane's image button, which opens the floating image panel; the rotation and move controls are
+ * vertical control (zoom in, factor, zoom out, rotate left, rotate right, and last the
+ * pane's image button, which opens the floating image panel; the rotation controls are
  * measured in pane-zone.spec.mjs), which collapses again when the pointer and focus
  * have left, or at once on Escape. The zone stays inside even a very narrow pane, clear of the
  * page-turn edge indicator, and does not take clicks outside the shape it shows.
@@ -132,19 +132,18 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
     }
     expect(m.controls.map((control) => control.label)).toEqual([
       'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
-      'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Move the page/),
+      'Rotate left 90°', 'Rotate right 90°',
       expect.stringMatching(/^Image of the (left|right) page/),
     ]);
     // Stacked top to bottom below the ring, on one vertical axis, each fully opaque.
-    const [zoomIn, factor, zoomOut, rotateLeft, rotateRight, move, image] = m.controls;
+    const [zoomIn, factor, zoomOut, rotateLeft, rotateRight, image] = m.controls;
     expect(zoomIn.y).toBeGreaterThanOrEqual(m.ring.bottom - 1);
     expect(factor.y).toBeGreaterThan(zoomIn.bottom - 1);
     expect(zoomOut.y).toBeGreaterThan(factor.bottom - 1);
-    // Rotation and move follow the zoom controls; the image button comes last.
+    // Rotation follows the zoom controls; the image button comes last.
     expect(rotateLeft.y).toBeGreaterThan(zoomOut.bottom - 1);
     expect(rotateRight.y).toBeGreaterThan(rotateLeft.bottom - 1);
-    expect(move.y).toBeGreaterThan(rotateRight.bottom - 1);
-    expect(image.y).toBeGreaterThan(move.bottom - 1);
+    expect(image.y).toBeGreaterThan(rotateRight.bottom - 1);
     for (const control of m.controls) {
       expect(control.opacity, control.label).toBe(1);
       expect(Math.abs((control.x + control.width / 2) - (m.ring.x + m.ring.width / 2))).toBeLessThanOrEqual(1);

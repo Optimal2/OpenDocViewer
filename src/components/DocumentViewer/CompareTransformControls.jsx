@@ -40,6 +40,7 @@ import {
   isIdentityCompareTransform,
   parseLocaleNumber,
   resolveTransformKeyAction,
+  selectViewTransform,
 } from '../../utils/compareTransform.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
 
@@ -246,7 +247,10 @@ const CompareTransformControls = ({
   });
 
   const imageAdjusted = hasImageAdjustment(imageProperties);
-  const layoutAdjusted = !isIdentityCompareTransform(transform);
+  // The panel shows the scale, the offset and the rotation of the transform it is given. The
+  // overlay and curtain views hand it the page's whole transform, where the ordinary viewer's
+  // own zoom (`paneScale`) may ride along: that zoom is not the panel's to show or reset.
+  const layoutAdjusted = !isIdentityCompareTransform(selectViewTransform(transform, 'advanced'));
   const imageBadgeLabel = t('compareTransform.imageBadge', { defaultValue: 'Image adjusted (brightness, contrast or color)' });
   const brightness = Number(imageProperties?.brightness ?? 100);
   const contrast = Number(imageProperties?.contrast ?? 100);

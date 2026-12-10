@@ -239,13 +239,16 @@ import { createContext } from 'react';
  */
 
 /**
- * Per-page compare transform (utils/compareTransform.js): `scale` multiplies the base zoom
+ * Per-page transform (utils/compareTransform.js): `scale` multiplies the base zoom
  * (1 = 100 %), `dx`/`dy` are CSS px at transform scale 1, `rotation` is degrees in [0, 360).
+ * `scale`, `dx` and `dy` are the alignment, shown in the overlay and curtain views only;
+ * `paneScale` is the page's own zoom in the ordinary viewer and is left out while it is 1.
  * @typedef {Object} CompareTransform
  * @property {number} scale
  * @property {number} dx
  * @property {number} dy
  * @property {number} rotation
+ * @property {number} [paneScale]
  */
 
 /**

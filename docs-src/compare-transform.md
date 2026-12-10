@@ -134,9 +134,15 @@ The state is plain JSON. A later view reads and writes it through the context:
   left those parts of a zoomed page out of reach. Only a fine residual angle is a CSS transform
   there (`buildCompareTransformCss({ rotation })`).
 - A step of the page's own zoom keeps the middle of the view where it was
-  (`DocumentViewerRender.jsx` rescales the pane's scroll position in a layout effect).
+  (`DocumentViewerRender.jsx` sets the pane's scroll position in a layout effect, from the page
+  point that was in the middle of the pane; a page that fitted keeps its middle there). Another
+  page coming into the pane with another zoom is not a step, and the scroll position is then
+  left alone.
 - Single-page and compare modes apply the same reading of the page. Both panes share the base
-  zoom; fit modes and the print composition use the base zoom, not the page's own.
+  zoom, and the fit modes fit the page at the base zoom, not at the page's own. A print of the
+  page shows its own zoom inside the page frame, see
+  [Where the adjustment travels](#where-the-adjustment-travels); the overlay and curtain
+  compositions use the base zoom and the alignment only.
 
 ## One adjustment model per page
 

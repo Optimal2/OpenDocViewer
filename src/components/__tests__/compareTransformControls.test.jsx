@@ -433,6 +433,23 @@ describe('CompareTransformControls', () => {
     await cleanup();
   });
 
+  it('has nothing to reset for a page that only has the ordinary viewer\'s own zoom', async () => {
+    // The overlay and curtain views hand the panel the page's whole transform. Its `paneScale`
+    // is not shown there, and the view's reset keeps it, so it must not enable the reset.
+    i18nState.language = 'en';
+    const { container, cleanup } = await renderBar({ transform: { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.3 } });
+    expect(/** @type {HTMLInputElement} */ (byLabel(container, 'Page zoom in percent')).value).toBe('100.0');
+    expect(/** @type {HTMLButtonElement} */ (byLabel(container, RESET_ALL)).disabled).toBe(true);
+    for (const label of [GROUP_RESETS.Zoom, GROUP_RESETS.Position, GROUP_RESETS.Rotation]) {
+      expect(/** @type {HTMLButtonElement} */ (byLabel(container, label)).disabled, label).toBe(true);
+    }
+    await cleanup();
+    // With an alignment as well, there is something to reset.
+    const aligned = await renderBar({ transform: { scale: 1, dx: 4, dy: 0, rotation: 0, paneScale: 1.3 } });
+    expect(/** @type {HTMLButtonElement} */ (byLabel(aligned.container, RESET_ALL)).disabled).toBe(false);
+    await aligned.cleanup();
+  });
+
   it('has the position group by default (the overlay and curtain views)', async () => {
     const { container, cleanup } = await renderBar({});
     const groups = Array.from(container.querySelectorAll('.compare-transform-group')).map((node) => node.getAttribute('aria-label'));

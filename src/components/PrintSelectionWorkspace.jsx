@@ -2412,7 +2412,7 @@ const PrintSelectionWorkspace = ({
             <div
               className="print-selection-lightbox-edited"
               title={lightboxEdit.fine
-                ? t('printSelectionWorkspace.previewEditedFineTooltip', { defaultValue: 'The page is shown with its turn and image adjustment. Its zoom, position and fine angle are not shown here.' })
+                ? t('printSelectionWorkspace.previewEditedFineTooltip', { defaultValue: 'The page is shown with its turn and image adjustment. Its zoom and fine angle are not shown here.' })
                 : t('thumbnails.editedBadgeTooltip', { defaultValue: 'Adjusted page. The print dialog asks whether the adjustment follows.' })}
             >
               <span className="material-icons" aria-hidden="true">tune</span>

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/contexts
 
-File count: 5. Line count: 3681. JSDoc symbol count: 102.
+File count: 5. Line count: 3684. JSDoc symbol count: 102.
 
 ## src/contexts/readAloudContext.js
 
@@ -49,7 +49,7 @@ Symbols:
 
 ## src/contexts/viewerContext.js
 
-Per\-page compare transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
+Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
 
 Exports: `ViewerContext`
 
@@ -64,7 +64,7 @@ Symbols:
 - `ViewerRuntimeDiagnostics` (typedef) - No description.
 - `ViewerPageLoadState` (typedef) - No description.
 - `ViewerContextValue` (typedef) - No description.
-- `CompareTransform` (typedef) - Per\-page compare transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
+- `CompareTransform` (typedef) - Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
 - `CompareOverlayState` (typedef) - No description.
 - `CompareTransformState` (typedef) - No description.
 

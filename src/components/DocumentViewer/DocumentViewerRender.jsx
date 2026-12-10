@@ -412,25 +412,47 @@ const DocumentViewerRender = ({
 
   // A pane zoom step keeps the middle of the view where it was: the page grows and shrinks
   // around what the user is looking at, not around its top-left corner. The page has its new
-  // size when this runs (the page renderer is a child, so its layout comes first).
-  const paneScaleRef = useRef({ primary: postZoomLeft, compare: postZoomRight });
+  // size when this runs (the page renderer is a child, so its layout comes first). Another page
+  // coming into the pane with another zoom is not a zoom step: the scroll position is then left
+  // to the navigation.
+  const paneScaleRef = useRef({
+    primary: { scale: postZoomLeft, page: pageNumber },
+    compare: { scale: postZoomRight, page: comparePageNumber },
+  });
   useLayoutEffect(() => {
     const previous = paneScaleRef.current;
-    const next = { primary: postZoomLeft, compare: postZoomRight };
+    const next = {
+      primary: { scale: postZoomLeft, page: pageNumber },
+      compare: { scale: postZoomRight, page: comparePageNumber },
+    };
     paneScaleRef.current = next;
     for (const pane of /** @type {Array<ViewerPaneKey>} */ (['primary', 'compare'])) {
-      const from = Number(previous[pane]);
-      const to = Number(next[pane]);
+      const from = Number(previous[pane].scale);
+      const to = Number(next[pane].scale);
+      if (previous[pane].page !== next[pane].page) continue;
       if (!(from > 0) || !(to > 0) || from === to) continue;
       const viewport = getPaneViewport(pane);
-      if (!viewport) continue;
+      const stage = viewport?.querySelector('.document-render-container');
+      if (!viewport || !(stage instanceof HTMLElement)) continue;
       const ratio = to / from;
-      const halfWidth = viewport.clientWidth / 2;
-      const halfHeight = viewport.clientHeight / 2;
-      viewport.scrollLeft = (viewport.scrollLeft + halfWidth) * ratio - halfWidth;
-      viewport.scrollTop = (viewport.scrollTop + halfHeight) * ratio - halfHeight;
+      /**
+       * The scroll position that keeps the page point in the middle of the pane, on one axis.
+       * @param {number} scroll The scroll position before the step.
+       * @param {number} client The pane's size.
+       * @param {number} size The page's size after the step.
+       * @returns {number}
+       */
+      const anchor = (scroll, client, size) => {
+        const before = size / ratio;
+        // A page that fitted in the pane was shown whole, centred or not: its middle stays in
+        // the middle.
+        const fraction = before <= client ? 0.5 : (scroll + client / 2) / before;
+        return fraction * size - client / 2;
+      };
+      viewport.scrollLeft = anchor(viewport.scrollLeft, viewport.clientWidth, stage.offsetWidth);
+      viewport.scrollTop = anchor(viewport.scrollTop, viewport.clientHeight, stage.offsetHeight);
     }
-  }, [getPaneViewport, postZoomLeft, postZoomRight]);
+  }, [comparePageNumber, getPaneViewport, pageNumber, postZoomLeft, postZoomRight]);
 
   const applyPaneScrollPosition = useCallback((pane, position) => {
     const viewport = getPaneViewport(pane);
