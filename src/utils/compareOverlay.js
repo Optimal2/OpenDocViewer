@@ -187,8 +187,8 @@ export const COMPARE_CALIBRATION_VERSION = 2;
  * `{ "version": 2, "A": page, "B": page }`, where A is the primary (left) page and B the compare
  * (right) page. Each page holds the transform fields where version 1 had them (scale, dx, dy,
  * rotation) followed by its image adjustment (brightness, contrast, grayscale, invert). The
- * transform is the alignment of the overlay and curtain views; a page's pane zoom in the
- * ordinary viewer is not part of it.
+ * transform is the alignment of the overlay and curtain views, with their rotation; a page's
+ * pane zoom and pane rotation in the ordinary viewer are not part of it.
  *
  * @param {({ primary:Object, compare:Object }|null|undefined)} transforms
  * @param {({ primary:Object, compare:Object }|null|undefined)=} imageAdjustments Missing pages read as neutral.

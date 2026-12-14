@@ -3,8 +3,9 @@
  * The page's adjustment in the ordinary viewer (utils/compareTransform.js,
  * docs-src/compare-transform.md): the toolbar's Fine tuning toggle gives each compared page one
  * adjustment panel whose numeric fields, fine buttons, 90° quick buttons and Ctrl+wheel write the
- * page's own zoom and its rotation. The ordinary viewer shows no page offset: the alignment
- * belongs to the overlay and curtain views (tests/ui/compare-overlay.spec.mjs). The page's own
+ * page's own zoom and its own rotation. The ordinary viewer shows no page offset: the alignment
+ * belongs to the overlay and curtain views, which also have a rotation of their own
+ * (tests/ui/compare-overlay.spec.mjs). The page's own
  * zoom is a layout size, so a zoomed page is panned by scrolling its pane, to every edge; only a
  * fine angle is a CSS transform on the page stage. The page's image adjustment is written by the
  * floating image panel, opened from the image button under the pane's ring

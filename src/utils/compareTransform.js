@@ -18,12 +18,14 @@
  * at transform scale 1 (the rendered offset is `dx × scale`); `rotation` is degrees clockwise in
  * [0, 360) with 0.1 degree resolution.
  *
- * `scale`, `dx` and `dy` are the alignment of the overlay and curtain views and are shown only
- * there. The ordinary viewer (one page or two side by side) has a zoom of its own per page,
- * `paneScale`, and shows no offset. `paneScale` is left out of the object while it is 1, so a
- * page that was never zoomed in a pane is the plain four fields. The rotation is the page's in
- * every view. A view reads and writes its part through `selectViewTransform` and the reducer's
- * `view` (see `CompareTransformView`).
+ * `scale`, `dx`, `dy` and `rotation` are the alignment of the overlay and curtain views and are
+ * shown only there. The ordinary viewer (one page or two side by side) has a zoom and a rotation
+ * of its own per page, `paneScale` and `paneRotation`, and shows no offset. Neither view's part
+ * follows the other: a page turned in the ordinary viewer is not turned in the overlay and
+ * curtain views, and the other way round. `paneScale` is left out of the object while it is 1
+ * and `paneRotation` while it is 0, so a page that was never zoomed or turned in a pane is the
+ * plain four fields. A view reads and writes its part through `selectViewTransform` and the
+ * reducer's `view` (see `CompareTransformView`).
  *
  * @typedef {Object} CompareTransform
  * @property {number} scale
@@ -31,12 +33,14 @@
  * @property {number} dy
  * @property {number} rotation
  * @property {number=} paneScale
+ * @property {number=} paneRotation
  */
 
 /**
  * Which part of a page's transform a view shows and changes:
- * - `'standard'`: the ordinary viewer. Its scale is `paneScale`; the offset is not shown.
- * - `'advanced'` (default): the overlay and curtain views. `scale`, `dx` and `dy`.
+ * - `'standard'`: the ordinary viewer. Its scale is `paneScale` and its rotation `paneRotation`;
+ *   the offset is not shown.
+ * - `'advanced'` (default): the overlay and curtain views. `scale`, `dx`, `dy` and `rotation`.
  *
  * @typedef {('standard'|'advanced')} CompareTransformView
  */
@@ -127,13 +131,15 @@ export function normalizeTransformRotation(value) {
 export function normalizeCompareTransform(value) {
   const source = value && typeof value === 'object' ? value : {};
   const paneScale = normalizeScale(source.paneScale);
+  const paneRotation = normalizeTransformRotation(source.paneRotation);
   return {
     scale: normalizeScale(source.scale),
     dx: normalizeOffset(source.dx),
     dy: normalizeOffset(source.dy),
     rotation: normalizeTransformRotation(source.rotation),
-    // Left out while 1, so an unzoomed page stays the plain four fields.
+    // Left out while neutral, so a page untouched in a pane stays the plain four fields.
     ...(paneScale === 1 ? null : { paneScale }),
+    ...(paneRotation === 0 ? null : { paneRotation }),
   };
 }
 
@@ -146,8 +152,16 @@ export function selectPaneScale(transform) {
 }
 
 /**
+ * @param {(CompareTransform|null|undefined)} transform
+ * @returns {number} The page's rotation in the ordinary viewer, in degrees (0 when never set).
+ */
+export function selectPaneRotation(transform) {
+  return normalizeTransformRotation(transform?.paneRotation);
+}
+
+/**
  * The transform one view shows, as the plain four fields. The ordinary viewer shows its own
- * zoom and no offset; the overlay and curtain views show the alignment.
+ * zoom and rotation and no offset; the overlay and curtain views show the alignment.
  *
  * @param {(CompareTransform|null|undefined)} transform
  * @param {CompareTransformView=} view
@@ -156,7 +170,7 @@ export function selectPaneScale(transform) {
 export function selectViewTransform(transform, view = 'advanced') {
   const normalized = normalizeCompareTransform(transform);
   if (view === 'standard') {
-    return { scale: selectPaneScale(normalized), dx: 0, dy: 0, rotation: normalized.rotation };
+    return { scale: selectPaneScale(normalized), dx: 0, dy: 0, rotation: selectPaneRotation(normalized) };
   }
   return { scale: normalized.scale, dx: normalized.dx, dy: normalized.dy, rotation: normalized.rotation };
 }
@@ -164,7 +178,7 @@ export function selectViewTransform(transform, view = 'advanced') {
 /**
  * Write what a view changed back into the page's transform. What the view does not show is
  * kept: the ordinary viewer never changes the alignment, the overlay and curtain views never
- * change the pane zoom.
+ * change the pane zoom or the pane rotation.
  *
  * @param {CompareTransform} page
  * @param {CompareTransformView} view
@@ -173,7 +187,7 @@ export function selectViewTransform(transform, view = 'advanced') {
  */
 function mergeViewTransform(page, view, shown) {
   if (view === 'standard') {
-    return normalizeCompareTransform({ ...page, paneScale: shown.scale, rotation: shown.rotation });
+    return normalizeCompareTransform({ ...page, paneScale: shown.scale, paneRotation: shown.rotation });
   }
   return normalizeCompareTransform({
     ...page, scale: shown.scale, dx: shown.dx, dy: shown.dy, rotation: shown.rotation,
@@ -190,7 +204,8 @@ export function isIdentityCompareTransform(transform) {
     && transform.dx === 0
     && transform.dy === 0
     && transform.rotation === 0
-    && (transform.paneScale === undefined || transform.paneScale === 1);
+    && (transform.paneScale === undefined || transform.paneScale === 1)
+    && (transform.paneRotation === undefined || transform.paneRotation === 0);
 }
 
 /**
@@ -251,7 +266,8 @@ export function buildCompareTransformCss(transform) {
  */
 function sameTransform(a, b) {
   return TRANSFORM_FIELDS.every((field) => a[field] === b[field])
-    && (a.paneScale ?? 1) === (b.paneScale ?? 1);
+    && (a.paneScale ?? 1) === (b.paneScale ?? 1)
+    && (a.paneRotation ?? 0) === (b.paneRotation ?? 0);
 }
 
 /**
@@ -287,8 +303,9 @@ function mapBoth(state, map) {
  *
  * Every action but `restore` takes an optional `view` (`CompareTransformView`, default
  * `'advanced'`) and works on what that view shows: with `view: 'standard'` the scale is the
- * page's pane zoom, a change of `dx`/`dy` is dropped, and a reset leaves the alignment of the
- * overlay and curtain views alone. Without it the pane zoom is the part that is left alone.
+ * page's pane zoom and the rotation its pane rotation, a change of `dx`/`dy` is dropped, and a
+ * reset leaves the alignment of the overlay and curtain views alone. Without it the pane zoom
+ * and the pane rotation are the part that is left alone.
  *
  * @param {CompareTransformState} state
  * @param {Object} action

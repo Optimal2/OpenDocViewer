@@ -8,9 +8,9 @@
  * calibration kept in the viewer context.
  * The pages' image adjustments travel along: the overlay draws the same colour as side by side,
  * the reset clears them with the layout, and the copied calibration carries them.
- * The alignment (zoom and offset) belongs to this view and the curtain view: it is saved with the
- * page and shown only there, and its zoom is apart from the page's own zoom in the ordinary
- * viewer. The rotation is the page's in every view.
+ * The alignment (zoom, offset and rotation) belongs to this view and the curtain view: it is
+ * saved with the page and shown only there. Its zoom and its rotation are apart from the page's
+ * own zoom and rotation in the ordinary viewer: neither follows the other.
  * The side panel's edge is the thumbnail pane's (tests/ui/thumbnail-pane-edge.spec.mjs), with the
  * panel's own widths (utils/compareOverlay.js COMPARE_SIDE_PANEL_WIDTH): 288 narrowest, 480
  * widest, 320 default, hidden under 144.
@@ -60,8 +60,8 @@ function layerCard(view, number) {
 test('overlay view: open from compare, calibrate, close and reopen keep the calibration', async ({ page }) => {
   await openCompare(page);
 
-  // In the compare view page B gets a zoom of its own and a fine angle. The zoom is the
-  // ordinary viewer's and stays there; the angle is the page's and follows it.
+  // In the compare view page B gets a zoom of its own and a fine angle. Both are the ordinary
+  // viewer's and stay there.
   const compareBar = page.locator('.compare-transform-bar.is-compare');
   await field(compareBar, 'Page zoom in percent').fill('130');
   await field(compareBar, 'Page zoom in percent').press('Enter');
@@ -102,7 +102,7 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(cardA.locator('.compare-layer-page')).toHaveText('page 1');
   await expect(cardB.locator('.compare-layer-page')).toHaveText('page 2');
 
-  // Page B lies on top at 50 %, with the page's angle and without the ordinary viewer's zoom.
+  // Page B lies on top at 50 %, without the ordinary viewer's zoom and angle.
   // The layer on top is marked in its card and is the selected one at first.
   const layerB = page.locator('.compare-overlay-layer.is-compare');
   await expect(layerB).toHaveClass(/is-top/);
@@ -112,13 +112,18 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
   await expect(cardA.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'false');
   await expect(field(cardB, 'Page zoom in percent')).toHaveValue('100.0');
-  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
-  // The alignment's own zoom, typed with a decimal comma. The slider beside the field follows.
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
+  expect(await layerTransform(page, 'compare')).toBe('');
+  // The alignment's own zoom and angle, typed with a decimal comma. The sliders beside the
+  // fields follow.
   await field(cardB, 'Page zoom in percent').fill('101,5');
   await field(cardB, 'Page zoom in percent').press('Enter');
-  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0.5deg)');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0deg)');
+  await field(cardB, 'Rotation in degrees').fill('0,3');
+  await field(cardB, 'Rotation in degrees').press('Enter');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0.3deg)');
   await expect(cardB.getByRole('slider', { name: 'Zoom' })).toHaveValue('101.5');
-  await expect(cardB.getByRole('slider', { name: 'Rotation' })).toHaveValue('0.5');
+  await expect(cardB.getByRole('slider', { name: 'Rotation' })).toHaveValue('0.3');
   expect(await layerTransform(page, 'primary')).toBe('');
   // The Basic tab now holds an adjustment, and says so.
   await expect(cardB.getByRole('tab', { name: /^Basic/ })).toHaveClass(/is-adjusted/);
@@ -161,7 +166,7 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
 
   // Leave: back to the compare view with both pages. The alignment is saved but not shown
-  // there: page B has its own zoom from before, its angle, no offset field, and is not moved.
+  // there: page B has its own zoom and angle from before, no offset field, and is not moved.
   await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-primary-pane')).toBeVisible();
@@ -183,9 +188,10 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(field(cardB, 'Page zoom in percent')).toHaveValue('101.5');
   await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('202.0');
   await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('10.0');
-  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(202px, 10px) rotate(0.5deg)');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.3');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(202px, 10px) rotate(0.3deg)');
 
-  // Reset clears both layers: the alignment and the angle. Nothing is then left to reset.
+  // Reset clears both layers: the alignment with its angle. Nothing is then left to reset.
   const reset = view.getByRole('button', { name: RESET_LAYERS });
   await expect(reset).toBeEnabled();
   await reset.click();
@@ -196,14 +202,95 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(reset).toBeDisabled();
   await expect(cardB.getByRole('tab', { name: /^Basic/ })).not.toHaveClass(/is-adjusted/);
 
-  // Escape closes the view as well. The page's own zoom in the ordinary viewer was not the
-  // overlay view's to reset.
+  // Escape closes the view as well. The page's own zoom and angle in the ordinary viewer were
+  // not the overlay view's to reset.
   await view.locator('.compare-overlay-stage').focus();
   await page.keyboard.press('Escape');
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await expect(field(barAfter, 'Page zoom in percent')).toHaveValue('130.0');
-  await expect(field(barAfter, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect(field(barAfter, 'Rotation in degrees')).toHaveValue('0.5');
+});
+
+/**
+ * Whether the page inside `selector` is drawn lying (wider than tall). The fixture pages are
+ * upright, so a lying page is one drawn with a quarter turn. A turned page is drawn by a canvas,
+ * whose bitmap has the turned size; an upright one is the plain image.
+ * @param {import('@playwright/test').Page} page @param {string} selector
+ * @returns {Promise<(boolean|null)>} null while no page surface is there.
+ */
+function drawnLying(page, selector) {
+  return page.evaluate((scope) => {
+    const canvas = /** @type {(HTMLCanvasElement|null)} */ (document.querySelector(`${scope} canvas[data-page-number]`));
+    if (canvas) return canvas.width > canvas.height;
+    const image = /** @type {(HTMLImageElement|null)} */ (document.querySelector(`${scope} img[data-page-number]`));
+    return image && image.naturalWidth > 0 ? image.naturalWidth > image.naturalHeight : null;
+  }, selector);
+}
+
+test('rotation: a turn in the ordinary viewer is not a turn in the overlay and curtain views, and the other way round', async ({ page }) => {
+  await openCompare(page);
+  const PANE_B = '.document-pane-frame.is-compare-pane';
+  const LAYER_A = '.compare-overlay-layer.is-primary';
+  const LAYER_B = '.compare-overlay-layer.is-compare';
+  const barA = page.locator('.compare-transform-bar.is-primary');
+  const barB = page.locator('.compare-transform-bar.is-compare');
+  await expect.poll(() => drawnLying(page, PANE_B)).toBe(false);
+
+  // Page B is turned a quarter in the compare view, in its panel's rotation field.
+  await field(barB, 'Rotation in degrees').fill('90');
+  await field(barB, 'Rotation in degrees').press('Enter');
+  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.0');
+  await expect.poll(() => drawnLying(page, PANE_B)).toBe(true);
+
+  // The overlay view: both layers are upright, and layer B's rotation reads 0.
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  await expect(view).toBeVisible();
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect.poll(() => drawnLying(page, LAYER_B)).toBe(false);
+  await expect.poll(() => drawnLying(page, LAYER_A)).toBe(false);
+  expect(await layerTransform(page, 'compare')).toBe('');
+
+  // Layer A is turned a quarter here, and a little more: the canvas draws the quarter turn.
+  await field(cardA, 'Rotation in degrees').fill('91.5');
+  await field(cardA, 'Rotation in degrees').press('Enter');
+  await expect.poll(() => drawnLying(page, LAYER_A)).toBe(true);
+  await expect.poll(() => layerTransform(page, 'primary')).toBe('scale(1) translate(0px, 0px) rotate(1.5deg)');
+  await expect.poll(() => drawnLying(page, LAYER_B)).toBe(false);
+
+  // The curtain view shows the same layers: A lying, B upright.
+  await view.getByRole('button', { name: 'Curtain: show the calibrated pages with a draggable border' }).click();
+  const curtain = page.locator('.compare-curtain-view');
+  await expect(curtain).toBeVisible();
+  await expect.poll(() => drawnLying(page, '.compare-curtain-layer.is-primary')).toBe(true);
+  await expect.poll(() => drawnLying(page, '.compare-curtain-layer.is-compare')).toBe(false);
+  // The curtain view was opened from the overlay view and closes back to it.
+  await page.keyboard.press('Escape');
+  await expect(curtain).toHaveCount(0);
+  await expect(view).toBeVisible();
+  await view.getByRole('button', { name: LEAVE }).click();
+  await expect(view).toHaveCount(0);
+
+  // Back in the compare view: page A is upright and reads 0, page B is still turned a quarter.
+  await expect(page.locator(PANE_B)).toBeVisible();
+  await expect(field(barA, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.0');
+  await expect.poll(() => drawnLying(page, '.document-pane-frame.is-primary-pane')).toBe(false);
+  await expect.poll(() => drawnLying(page, PANE_B)).toBe(true);
+  // Page A's stage has no fine angle left over from the overlay view.
+  expect(await page.locator('.document-pane-frame.is-primary-pane .document-render-container')
+    .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('');
+
+  // And the overlay view has kept its own: A turned, B upright.
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  await expect(view).toBeVisible();
+  await expect(field(cardA, 'Rotation in degrees')).toHaveValue('91.5');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
+  await expect.poll(() => drawnLying(page, LAYER_A)).toBe(true);
+  await expect.poll(() => drawnLying(page, LAYER_B)).toBe(false);
 });
 
 test('overlay view: the layer selected in the side panel is the one the pointer and the arrow keys move', async ({ page }) => {
@@ -401,13 +488,14 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
   await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('120.0');
 
-  // Closed, both panes show the one page again, with what layer A had.
+  // Closed, both panes show the one page again, with the image layer A had. The angle was the
+  // overlay view's: the panes show none.
   await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await page.locator('.fine-tune-toggle').click();
   for (const pane of ['primary', 'compare']) {
     const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    await expect(field(bar, 'Rotation in degrees'), pane).toHaveValue('1.5');
+    await expect(field(bar, 'Rotation in degrees'), pane).toHaveValue('0.0');
     await expect(field(bar, 'Horizontal offset in pixels'), pane).toHaveCount(0);
     expect(await readImageAdjustment(bar), pane).toEqual(neutral);
   }

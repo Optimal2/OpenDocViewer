@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 75. Line count: 25838. JSDoc symbol count: 1087.
+File count: 75. Line count: 25855. JSDoc symbol count: 1088.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -60,7 +60,7 @@ Symbols:
 
 File: src/utils/compareTransform.js Free per\-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary \= lef...
 
-Exports: `COMPARE_TRANSFORM_LIMITS`, `IDENTITY_COMPARE_TRANSFORM`, `INITIAL_COMPARE_TRANSFORM_STATE`, `normalizeTransformRotation`, `normalizeCompareTransform`, `selectPaneScale`, `selectViewTransform`, `isIdentityCompareTransform`, `selectCompareTransform`, `splitTransformRotation`, `buildCompareTransformCss`, `compareTransformReducer`, `parseLocaleNumber`, `formatTransformNumber`, `resolveTransformKeyAction`
+Exports: `COMPARE_TRANSFORM_LIMITS`, `IDENTITY_COMPARE_TRANSFORM`, `INITIAL_COMPARE_TRANSFORM_STATE`, `normalizeTransformRotation`, `normalizeCompareTransform`, `selectPaneScale`, `selectPaneRotation`, `selectViewTransform`, `isIdentityCompareTransform`, `selectCompareTransform`, `splitTransformRotation`, `buildCompareTransformCss`, `compareTransformReducer`, `parseLocaleNumber`, `formatTransformNumber`, `resolveTransformKeyAction`
 
 Symbols:
 

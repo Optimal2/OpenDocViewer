@@ -15,11 +15,12 @@
  * page. When the view closes the page keeps what the left slot (page A) has.
  *
  * A page's transform has two parts (utils/compareTransform.js). The alignment (`scale`, `dx`,
- * `dy`) is shown and changed only in the overlay and curtain views, which read the context's
- * state as it is. The ordinary viewer has a zoom of its own per page (`paneScale`) and shows no
- * offset: what this hook returns as `primaryTransform`, `compareTransform` and `pageTransforms`
- * is that view of each page, and the dispatcher it returns marks an action with the view on
- * screen, so a zoom step in a pane never changes the alignment and a move never shows there.
+ * `dy`, `rotation`) is shown and changed only in the overlay and curtain views, which read the
+ * context's state as it is. The ordinary viewer has a zoom and a rotation of its own per page
+ * (`paneScale`, `paneRotation`) and shows no offset: what this hook returns as
+ * `primaryTransform`, `compareTransform` and `pageTransforms` is that view of each page, and the
+ * dispatcher it returns marks an action with the view on screen, so a zoom step or a turn in a
+ * pane never changes the alignment and a move never shows there.
  *
  * @module useCompareTransforms
  */
@@ -46,7 +47,8 @@ function sameTransform(a, b) {
   if (a === b) return true;
   if (!a || !b) return false;
   return a.scale === b.scale && a.dx === b.dx && a.dy === b.dy && a.rotation === b.rotation
-    && (a.paneScale ?? 1) === (b.paneScale ?? 1);
+    && (a.paneScale ?? 1) === (b.paneScale ?? 1)
+    && (a.paneRotation ?? 0) === (b.paneRotation ?? 0);
 }
 
 /**
@@ -114,7 +116,7 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
   const primaryTransform = resolve('primary', primaryKey);
   const compareTransform = resolve('compare', compareKey);
 
-  // What the ordinary viewer shows of the two pages: the pane zoom and the rotation, no offset.
+  // What the ordinary viewer shows of the two pages: the pane zoom and pane rotation, no offset.
   // The objects keep their identity while their values do, so they are safe as memo dependencies.
   const primaryShown = selectViewTransform(primaryTransform, 'standard');
   const compareShown = selectViewTransform(compareTransform, 'standard');

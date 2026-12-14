@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 232,
-    "sourceLineCount": 78611,
-    "docletCount": 2296,
+    "sourceLineCount": 78648,
+    "docletCount": 2297,
     "documentedFileCount": 226,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -582,9 +582,9 @@
     {
       "path": "src/utils/compareTransform.js",
       "score": 117,
-      "lines": 428,
-      "incomingLocalImports": 16,
-      "doclets": 28,
+      "lines": 445,
+      "incomingLocalImports": 17,
+      "doclets": 29,
       "summary": "File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page ( primary = lef...",
       "summaryConfidence": "high"
     },
@@ -681,7 +681,7 @@
     {
       "path": "src/contexts/viewerContext.js",
       "score": 91,
-      "lines": 270,
+      "lines": 272,
       "incomingLocalImports": 13,
       "doclets": 12,
       "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360).",
@@ -732,7 +732,7 @@
           {
             "path": "src/contexts/viewerContext.js",
             "score": 91,
-            "lines": 270,
+            "lines": 272,
             "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360)."
           },
           {
@@ -797,7 +797,7 @@
           {
             "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
             "score": 43,
-            "lines": 218,
+            "lines": 219,
             "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the..."
           },
           {
@@ -825,16 +825,16 @@
             "summary": "Read the selected recognised text aloud: the state behind the page's context menu entry and the toolbar's \"Reading language\" section (contexts/readAloudContext.js)."
           },
           {
+            "path": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
+            "score": 39,
+            "lines": 241,
+            "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,..."
+          },
+          {
             "path": "src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js",
             "score": 39,
             "lines": 311,
             "summary": "Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer."
-          },
-          {
-            "path": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-            "score": 38,
-            "lines": 239,
-            "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,..."
           },
           {
             "path": "src/hooks/useDocumentLoadSettled.js",
@@ -1397,7 +1397,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 22,
-      "lineCount": 9173,
+      "lineCount": 9191,
       "docletCount": 178,
       "importantFiles": [
         {
@@ -1430,7 +1430,7 @@
         {
           "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
           "score": 49,
-          "lines": 1472,
+          "lines": 1473,
           "incomingLocalImports": 1,
           "doclets": 24,
           "summary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -1448,10 +1448,19 @@
         {
           "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
           "score": 43,
-          "lines": 218,
+          "lines": 219,
           "incomingLocalImports": 1,
           "doclets": 15,
           "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
+          "summaryConfidence": "high"
+        },
+        {
+          "path": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
+          "score": 39,
+          "lines": 241,
+          "incomingLocalImports": 1,
+          "doclets": 8,
+          "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,...",
           "summaryConfidence": "high"
         },
         {
@@ -1461,15 +1470,6 @@
           "incomingLocalImports": 1,
           "doclets": 10,
           "summary": "Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer.",
-          "summaryConfidence": "high"
-        },
-        {
-          "path": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "score": 38,
-          "lines": 239,
-          "incomingLocalImports": 1,
-          "doclets": 8,
-          "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,...",
           "summaryConfidence": "high"
         }
       ]
@@ -1521,13 +1521,13 @@
     {
       "name": "src/contexts",
       "fileCount": 5,
-      "lineCount": 3684,
+      "lineCount": 3686,
       "docletCount": 102,
       "importantFiles": [
         {
           "path": "src/contexts/viewerContext.js",
           "score": 91,
-          "lines": 270,
+          "lines": 272,
           "incomingLocalImports": 13,
           "doclets": 12,
           "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360).",
@@ -2003,8 +2003,8 @@
     {
       "name": "src/utils",
       "fileCount": 75,
-      "lineCount": 25838,
-      "docletCount": 1087,
+      "lineCount": 25855,
+      "docletCount": 1088,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -2036,9 +2036,9 @@
         {
           "path": "src/utils/compareTransform.js",
           "score": 117,
-          "lines": 428,
-          "incomingLocalImports": 16,
-          "doclets": 28,
+          "lines": 445,
+          "incomingLocalImports": 17,
+          "doclets": 29,
           "summary": "File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page ( primary = lef...",
           "summaryConfidence": "high"
         },
@@ -22783,7 +22783,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "lines": 835,
+      "lines": 849,
       "extension": ".jsx",
       "jsdocBlockCount": 8,
       "sourceSummary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -22939,11 +22939,20 @@
           "kind": "static"
         },
         {
+          "source": "../../utils/compareTransform.js",
+          "specifiers": [
+            "selectCompareTransform",
+            "splitTransformRotation"
+          ],
+          "line": 40,
+          "kind": "static"
+        },
+        {
           "source": "../../hooks/useNavigationModifierState.js",
           "specifiers": [
             "useNavigationModifierState"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -22951,7 +22960,7 @@
           "specifiers": [
             "DocumentMetadataOverlayDialog"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -22959,7 +22968,7 @@
           "specifiers": [
             "DocumentMetadataMatrixOverlayDialog"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static"
         },
         {
@@ -22967,7 +22976,7 @@
           "specifiers": [
             "SignatureDetailsDialog"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -22975,7 +22984,7 @@
           "specifiers": [
             "SignatureOverviewDialog"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -22983,7 +22992,7 @@
           "specifiers": [
             "ViewerProblemNotice"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static"
         },
         {
@@ -22992,7 +23001,7 @@
             "buildDocumentMetadataMatrixView",
             "buildDocumentMetadataView"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -23003,7 +23012,7 @@
             "getPageSignatureDocumentKey",
             "summarizeSignatureDocuments"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -23018,7 +23027,7 @@
             "isPageTextEnabled",
             "isReadAloudEnabled"
           ],
-          "line": 53,
+          "line": 54,
           "kind": "static"
         }
       ],
@@ -23026,34 +23035,34 @@
         {
           "name": "DocumentViewer",
           "kind": "default",
-          "line": 834
+          "line": 848
         }
       ],
       "declarations": [
         {
           "name": "DocumentViewer",
           "kind": "component",
-          "line": 64
+          "line": 65
         },
         {
           "name": "isEditableTarget",
           "kind": "function",
-          "line": 367
+          "line": 381
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 374
+          "line": 388
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 378
+          "line": 392
         },
         {
           "name": "allowNativeContextMenu",
           "kind": "function",
-          "line": 501
+          "line": 515
         }
       ],
       "parseError": null,
@@ -23069,7 +23078,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 292,
+          "line": 306,
           "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
           "params": [
             {
@@ -23100,7 +23109,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 345,
+          "line": 359,
           "description": "Overview row activation: show the document's first page and keep the overview open.",
           "params": [],
           "returns": [],
@@ -23113,7 +23122,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 367,
+          "line": 381,
           "description": "",
           "params": [
             {
@@ -23133,7 +23142,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 374,
+          "line": 388,
           "description": "",
           "params": [],
           "returns": [
@@ -23151,7 +23160,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 378,
+          "line": 392,
           "description": "",
           "params": [
             {
@@ -23171,7 +23180,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 501,
+          "line": 515,
           "description": "",
           "params": [
             {
@@ -23337,11 +23346,21 @@
           "resolved": "src/utils/compareOverlay.js"
         },
         {
+          "source": "../../utils/compareTransform.js",
+          "specifiers": [
+            "selectCompareTransform",
+            "splitTransformRotation"
+          ],
+          "line": 40,
+          "kind": "static",
+          "resolved": "src/utils/compareTransform.js"
+        },
+        {
           "source": "../../hooks/useNavigationModifierState.js",
           "specifiers": [
             "useNavigationModifierState"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static",
           "resolved": "src/hooks/useNavigationModifierState.js"
         },
@@ -23350,7 +23369,7 @@
           "specifiers": [
             "DocumentMetadataOverlayDialog"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/DocumentMetadataOverlayDialog.jsx"
         },
@@ -23359,7 +23378,7 @@
           "specifiers": [
             "DocumentMetadataMatrixOverlayDialog"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static",
           "resolved": "src/components/DocumentMetadataMatrixOverlayDialog.jsx"
         },
@@ -23368,7 +23387,7 @@
           "specifiers": [
             "SignatureDetailsDialog"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static",
           "resolved": "src/components/SignatureDetailsDialog.jsx"
         },
@@ -23377,7 +23396,7 @@
           "specifiers": [
             "SignatureOverviewDialog"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static",
           "resolved": "src/components/SignatureOverviewDialog.jsx"
         },
@@ -23386,7 +23405,7 @@
           "specifiers": [
             "ViewerProblemNotice"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static",
           "resolved": "src/components/ViewerProblemNotice.jsx"
         },
@@ -23396,7 +23415,7 @@
             "buildDocumentMetadataMatrixView",
             "buildDocumentMetadataView"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static",
           "resolved": "src/utils/documentMetadata.js"
         },
@@ -23408,7 +23427,7 @@
             "getPageSignatureDocumentKey",
             "summarizeSignatureDocuments"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static",
           "resolved": "src/utils/pdfSignatureDocuments.js"
         },
@@ -23424,7 +23443,7 @@
             "isPageTextEnabled",
             "isReadAloudEnabled"
           ],
-          "line": 53,
+          "line": 54,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -23454,14 +23473,14 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 37,
+      "importanceScore": 38,
       "summary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "lines": 1472,
+      "lines": 1473,
       "extension": ".jsx",
       "jsdocBlockCount": 44,
       "sourceSummary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -23477,7 +23496,7 @@
             "useRef",
             "useState"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -23485,7 +23504,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -23493,7 +23512,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -23501,7 +23520,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -23509,7 +23528,7 @@
           "specifiers": [
             "CompareZoomOverlay"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -23517,7 +23536,7 @@
           "specifiers": [
             "CompareTransformControls"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -23525,7 +23544,7 @@
           "specifiers": [
             "ImageAdjustPanel"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static"
         },
         {
@@ -23533,7 +23552,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -23543,7 +23562,7 @@
             "buildCompareTransformCss",
             "isIdentityCompareTransform"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -23552,7 +23571,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static"
         },
         {
@@ -23560,7 +23579,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -23569,7 +23588,7 @@
             "hasActiveModalDialog",
             "isEditableTarget"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -23577,7 +23596,7 @@
           "specifiers": [
             "usePresence"
           ],
-          "line": 48,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -23585,7 +23604,7 @@
           "specifiers": [
             "bundleDocumentHasMetadata"
           ],
-          "line": 49,
+          "line": 50,
           "kind": "static"
         },
         {
@@ -23593,7 +23612,7 @@
           "specifiers": [
             "KeyTips"
           ],
-          "line": 50,
+          "line": 51,
           "kind": "static"
         },
         {
@@ -23601,7 +23620,7 @@
           "specifiers": [
             "ReadAloudContext"
           ],
-          "line": 51,
+          "line": 52,
           "kind": "static"
         },
         {
@@ -23609,7 +23628,7 @@
           "specifiers": [
             "ReadAloudMenuItem"
           ],
-          "line": 52,
+          "line": 53,
           "kind": "static"
         }
       ],
@@ -23617,149 +23636,149 @@
         {
           "name": "DocumentViewerRender",
           "kind": "default",
-          "line": 1471
+          "line": 1472
         }
       ],
       "declarations": [
         {
           "name": "getPageSelectionContext",
           "kind": "function",
-          "line": 74
+          "line": 75
         },
         {
           "name": "isPaneInteractiveTarget",
           "kind": "function",
-          "line": 97
+          "line": 98
         },
         {
           "name": "isPannableViewport",
           "kind": "function",
-          "line": 110
+          "line": 111
         },
         {
           "name": "isPointerOnViewportScrollbar",
           "kind": "function",
-          "line": 121
+          "line": 122
         },
         {
           "name": "getWheelDeltaYPx",
           "kind": "function",
-          "line": 148
+          "line": 149
         },
         {
           "name": "isAtScrollTop",
           "kind": "function",
-          "line": 160
+          "line": 161
         },
         {
           "name": "isAtScrollBottom",
           "kind": "function",
-          "line": 168
+          "line": 169
         },
         {
           "name": "preventDefaultIfCancelable",
           "kind": "function",
-          "line": 179
+          "line": 180
         },
         {
           "name": "DocumentViewerRender",
           "kind": "component",
-          "line": 227
+          "line": 228
         },
         {
           "name": "next",
           "kind": "object",
-          "line": 424
+          "line": 425
         },
         {
           "name": "anchor",
           "kind": "function",
-          "line": 445
+          "line": 446
         },
         {
           "name": "apply",
           "kind": "function",
-          "line": 467
+          "line": 468
         },
         {
           "name": "tick",
           "kind": "function",
-          "line": 487
+          "line": 488
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 611
+          "line": 612
         },
         {
           "name": "listenerOptions",
           "kind": "object",
-          "line": 632
+          "line": 633
         },
         {
           "name": "removeOptions",
           "kind": "object",
-          "line": 633
+          "line": 634
         },
         {
           "name": "listener",
           "kind": "function",
-          "line": 643
+          "line": 644
         },
         {
           "name": "handleResize",
           "kind": "function",
-          "line": 681
+          "line": 682
         },
         {
           "name": "contextMenuItems",
           "kind": "function",
-          "line": 706
+          "line": 707
         },
         {
           "name": "handleContextMenuKeyDown",
           "kind": "function",
-          "line": 714
+          "line": 715
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 846
+          "line": 847
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 852
+          "line": 853
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 923
+          "line": 924
         },
         {
           "name": "renderEdgeScrollIndicator",
           "kind": "component",
-          "line": 1016
+          "line": 1017
         },
         {
           "name": "toggleImagePanel",
           "kind": "function",
-          "line": 1046
+          "line": 1047
         },
         {
           "name": "closeImagePanel",
           "kind": "function",
-          "line": 1057
+          "line": 1058
         },
         {
           "name": "renderImageButton",
           "kind": "component",
-          "line": 1078
+          "line": 1079
         },
         {
           "name": "renderPaneSelector",
           "kind": "component",
-          "line": 1117
+          "line": 1118
         }
       ],
       "parseError": null,
@@ -23775,7 +23794,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 54,
+          "line": 55,
           "description": "",
           "params": [],
           "returns": [],
@@ -23788,7 +23807,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 58,
+          "line": 59,
           "description": "",
           "params": [],
           "returns": [],
@@ -23801,7 +23820,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 74,
+          "line": 75,
           "description": "",
           "params": [
             {
@@ -23832,7 +23851,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 91,
+          "line": 92,
           "description": "How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.",
           "params": [],
           "returns": [],
@@ -23845,7 +23864,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 97,
+          "line": 98,
           "description": "",
           "params": [
             {
@@ -23870,7 +23889,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 110,
+          "line": 111,
           "description": "",
           "params": [
             {
@@ -23895,7 +23914,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 121,
+          "line": 122,
           "description": "",
           "params": [
             {
@@ -23926,7 +23945,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 148,
+          "line": 149,
           "description": "",
           "params": [
             {
@@ -23957,7 +23976,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 160,
+          "line": 161,
           "description": "",
           "params": [
             {
@@ -23982,7 +24001,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 168,
+          "line": 169,
           "description": "",
           "params": [
             {
@@ -24007,7 +24026,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 179,
+          "line": 180,
           "description": "",
           "params": [
             {
@@ -24032,7 +24051,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 227,
+          "line": 228,
           "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
           "params": [
             {
@@ -24261,7 +24280,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 338,
+          "line": 339,
           "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % pane zoom per notch.",
           "params": [
             {
@@ -24292,7 +24311,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 445,
+          "line": 446,
           "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
           "params": [
             {
@@ -24329,7 +24348,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 527,
+          "line": 528,
           "description": "",
           "params": [
             {
@@ -24360,7 +24379,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 706,
+          "line": 707,
           "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
           "params": [],
           "returns": [],
@@ -24373,7 +24392,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 714,
+          "line": 715,
           "description": "",
           "params": [
             {
@@ -24393,7 +24412,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 846,
+          "line": 847,
           "description": "",
           "params": [
             {
@@ -24413,7 +24432,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 852,
+          "line": 853,
           "description": "",
           "params": [
             {
@@ -24433,7 +24452,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 880,
+          "line": 881,
           "description": "",
           "params": [
             {
@@ -24470,7 +24489,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 923,
+          "line": 924,
           "description": "",
           "params": [
             {
@@ -24490,7 +24509,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1016,
+          "line": 1017,
           "description": "",
           "params": [
             {
@@ -24515,7 +24534,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1046,
+          "line": 1047,
           "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
           "params": [
             {
@@ -24546,7 +24565,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1078,
+          "line": 1079,
           "description": "",
           "params": [
             {
@@ -24572,7 +24591,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
         },
@@ -24581,7 +24600,7 @@
           "specifiers": [
             "CompareZoomOverlay"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareZoomOverlay.jsx"
         },
@@ -24590,7 +24609,7 @@
           "specifiers": [
             "CompareTransformControls"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareTransformControls.jsx"
         },
@@ -24599,7 +24618,7 @@
           "specifiers": [
             "ImageAdjustPanel"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ImageAdjustPanel.jsx"
         },
@@ -24608,7 +24627,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -24619,7 +24638,7 @@
             "buildCompareTransformCss",
             "isIdentityCompareTransform"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -24629,7 +24648,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -24638,7 +24657,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         },
@@ -24648,7 +24667,7 @@
             "hasActiveModalDialog",
             "isEditableTarget"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useViewerEffects.js"
         },
@@ -24657,7 +24676,7 @@
           "specifiers": [
             "usePresence"
           ],
-          "line": 48,
+          "line": 49,
           "kind": "static",
           "resolved": "src/hooks/usePresence.js"
         },
@@ -24666,7 +24685,7 @@
           "specifiers": [
             "bundleDocumentHasMetadata"
           ],
-          "line": 49,
+          "line": 50,
           "kind": "static",
           "resolved": "src/utils/documentMetadata.js"
         },
@@ -24675,7 +24694,7 @@
           "specifiers": [
             "KeyTips"
           ],
-          "line": 50,
+          "line": 51,
           "kind": "static",
           "resolved": "src/components/KeyTips.jsx"
         },
@@ -24684,7 +24703,7 @@
           "specifiers": [
             "ReadAloudContext"
           ],
-          "line": 51,
+          "line": 52,
           "kind": "static",
           "resolved": "src/contexts/readAloudContext.js"
         },
@@ -24693,7 +24712,7 @@
           "specifiers": [
             "ReadAloudMenuItem"
           ],
-          "line": 52,
+          "line": 53,
           "kind": "static",
           "resolved": "src/components/ReadAloudMenuItem.jsx"
         }
@@ -24710,7 +24729,7 @@
             "useRef",
             "useState"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -24718,7 +24737,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -24726,7 +24745,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         }
       ],
@@ -25437,7 +25456,7 @@
     },
     {
       "path": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "lines": 239,
+      "lines": 241,
       "extension": ".js",
       "jsdocBlockCount": 8,
       "sourceSummary": "Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js, docs-src/compare-transform.md).",
@@ -25451,7 +25470,7 @@
             "useMemo",
             "useRef"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static"
         },
         {
@@ -25459,7 +25478,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static"
         },
         {
@@ -25470,7 +25489,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static"
         }
       ],
@@ -25478,39 +25497,39 @@
         {
           "name": "useCompareTransforms",
           "kind": "function",
-          "line": 86
+          "line": 88
         }
       ],
       "declarations": [
         {
           "name": "NOOP_DISPATCH",
           "kind": "component",
-          "line": 36
+          "line": 37
         },
         {
           "name": "sameTransform",
           "kind": "function",
-          "line": 45
+          "line": 46
         },
         {
           "name": "sameTransformMap",
           "kind": "function",
-          "line": 57
+          "line": 59
         },
         {
           "name": "useCompareTransforms",
           "kind": "function",
-          "line": 86
+          "line": 88
         },
         {
           "name": "other",
           "kind": "function",
-          "line": 106
+          "line": 108
         },
         {
           "name": "resolve",
           "kind": "function",
-          "line": 107
+          "line": 109
         }
       ],
       "parseError": null,
@@ -25541,7 +25560,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 38,
+          "line": 39,
           "description": "The page-transform map of a session without transformed pages.",
           "params": [],
           "returns": [],
@@ -25554,7 +25573,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 45,
+          "line": 46,
           "description": "",
           "params": [
             {
@@ -25585,7 +25604,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 57,
+          "line": 59,
           "description": "",
           "params": [
             {
@@ -25616,7 +25635,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 86,
+          "line": 88,
           "description": "",
           "params": [
             {
@@ -25671,7 +25690,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 206,
+          "line": 208,
           "description": "",
           "params": [
             {
@@ -25691,7 +25710,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 211,
+          "line": 213,
           "description": "",
           "params": [
             {
@@ -25711,7 +25730,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-          "line": 216,
+          "line": 218,
           "description": "Pane zoom 1 on both pages (fit and actual-size presets).",
           "params": [],
           "returns": [],
@@ -25725,7 +25744,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -25737,7 +25756,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         }
@@ -25752,19 +25771,19 @@
             "useMemo",
             "useRef"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 38,
+      "importanceScore": 39,
       "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,...",
       "summaryConfidence": "high",
       "summarySource": "module-doclet"
     },
     {
       "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "lines": 218,
+      "lines": 219,
       "extension": ".js",
       "jsdocBlockCount": 16,
       "sourceSummary": "Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the per-page compare transform (utils/compareTransform.js).",
@@ -25778,7 +25797,7 @@
             "useRef",
             "useState"
           ],
-          "line": 34,
+          "line": 35,
           "kind": "static"
         },
         {
@@ -25788,7 +25807,7 @@
             "normalizeInvert",
             "pickStoredImageAdjustments"
           ],
-          "line": 35,
+          "line": 36,
           "kind": "static"
         }
       ],
@@ -25796,34 +25815,34 @@
         {
           "name": "DEFAULT_IMAGE_ADJUSTMENTS",
           "kind": "variable",
-          "line": 42
+          "line": 43
         },
         {
           "name": "usePaneImageAdjustments",
           "kind": "function",
-          "line": 79
+          "line": 80
         }
       ],
       "declarations": [
         {
           "name": "normalizeTarget",
           "kind": "function",
-          "line": 57
+          "line": 58
         },
         {
           "name": "readPercent200",
           "kind": "function",
-          "line": 65
+          "line": 66
         },
         {
           "name": "usePaneImageAdjustments",
           "kind": "function",
-          "line": 79
+          "line": 80
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 122
+          "line": 123
         }
       ],
       "parseError": null,
@@ -25854,7 +25873,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 42,
+          "line": 43,
           "description": "Neutral per-page image adjustment state.",
           "params": [],
           "returns": [],
@@ -25867,7 +25886,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 51,
+          "line": 52,
           "description": "The stored pages of a session without any.",
           "params": [],
           "returns": [],
@@ -25880,7 +25899,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 57,
+          "line": 58,
           "description": "",
           "params": [
             {
@@ -25905,7 +25924,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 65,
+          "line": 66,
           "description": "",
           "params": [
             {
@@ -25930,7 +25949,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 79,
+          "line": 80,
           "description": "",
           "params": [
             {
@@ -25986,7 +26005,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 121,
+          "line": 122,
           "description": "",
           "params": [
             {
@@ -26006,7 +26025,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 127,
+          "line": 128,
           "description": "",
           "params": [
             {
@@ -26026,7 +26045,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 132,
+          "line": 133,
           "description": "",
           "params": [
             {
@@ -26046,7 +26065,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 137,
+          "line": 138,
           "description": "",
           "params": [
             {
@@ -26066,7 +26085,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 145,
+          "line": 146,
           "description": "Accepts a checkbox event ( target.checked ), a { target: { value } } event or a plain value.",
           "params": [
             {
@@ -26086,7 +26105,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 153,
+          "line": 154,
           "description": "Image only; the transform is kept.",
           "params": [],
           "returns": [],
@@ -26099,7 +26118,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 162,
+          "line": 163,
           "description": "Restore both panes' stored image fields (brightness, contrast, grayscale, invert) from a saved { primary, compare } ; the transform, and with it the quarter turn, is not touched.",
           "params": [
             {
@@ -26119,7 +26138,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 169,
+          "line": 170,
           "description": "Everything for one pane: identity transform (no quarter turn either) and neutral image.",
           "params": [],
           "returns": [],
@@ -26132,7 +26151,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 176,
+          "line": 177,
           "description": "The main toolbar reset: resetPane in compare mode, its earlier scope otherwise.",
           "params": [],
           "returns": [],
@@ -26148,7 +26167,7 @@
             "normalizeInvert",
             "pickStoredImageAdjustments"
           ],
-          "line": 35,
+          "line": 36,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         }
@@ -26163,7 +26182,7 @@
             "useRef",
             "useState"
           ],
-          "line": 34,
+          "line": 35,
           "kind": "static"
         }
       ],
@@ -35947,7 +35966,7 @@
     },
     {
       "path": "src/contexts/viewerContext.js",
-      "lines": 270,
+      "lines": 272,
       "extension": ".js",
       "jsdocBlockCount": 13,
       "sourceSummary": null,
@@ -35965,7 +35984,7 @@
         {
           "name": "ViewerContext",
           "kind": "default",
-          "line": 269
+          "line": 271
         }
       ],
       "declarations": [],
@@ -36114,7 +36133,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/contexts/viewerContext.js",
-          "line": 254,
+          "line": 256,
           "description": "",
           "params": [],
           "returns": [],
@@ -36127,7 +36146,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/contexts/viewerContext.js",
-          "line": 261,
+          "line": 263,
           "description": "",
           "params": [],
           "returns": [],
@@ -57191,203 +57210,213 @@
     },
     {
       "path": "src/utils/compareTransform.js",
-      "lines": 428,
+      "lines": 445,
       "extension": ".js",
-      "jsdocBlockCount": 30,
+      "jsdocBlockCount": 31,
       "sourceSummary": "Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page (`primary` = left pane, `compare` = right pane).",
       "imports": [],
       "exports": [
         {
           "name": "COMPARE_TRANSFORM_LIMITS",
           "kind": "variable",
-          "line": 57
+          "line": 61
         },
         {
           "name": "IDENTITY_COMPARE_TRANSFORM",
           "kind": "variable",
-          "line": 64
+          "line": 68
         },
         {
           "name": "INITIAL_COMPARE_TRANSFORM_STATE",
           "kind": "variable",
-          "line": 67
+          "line": 71
         },
         {
           "name": "normalizeTransformRotation",
           "kind": "function",
-          "line": 118
+          "line": 122
         },
         {
           "name": "normalizeCompareTransform",
           "kind": "function",
-          "line": 127
+          "line": 131
         },
         {
           "name": "selectPaneScale",
           "kind": "function",
-          "line": 144
+          "line": 150
+        },
+        {
+          "name": "selectPaneRotation",
+          "kind": "function",
+          "line": 158
         },
         {
           "name": "selectViewTransform",
           "kind": "function",
-          "line": 156
+          "line": 170
         },
         {
           "name": "isIdentityCompareTransform",
           "kind": "function",
-          "line": 187
+          "line": 201
         },
         {
           "name": "selectCompareTransform",
           "kind": "function",
-          "line": 211
+          "line": 226
         },
         {
           "name": "splitTransformRotation",
           "kind": "function",
-          "line": 223
+          "line": 238
         },
         {
           "name": "buildCompareTransformCss",
           "kind": "function",
-          "line": 240
+          "line": 255
         },
         {
           "name": "compareTransformReducer",
           "kind": "function",
-          "line": 297
+          "line": 314
         },
         {
           "name": "parseLocaleNumber",
           "kind": "function",
-          "line": 359
+          "line": 376
         },
         {
           "name": "formatTransformNumber",
           "kind": "function",
-          "line": 388
+          "line": 405
         },
         {
           "name": "resolveTransformKeyAction",
           "kind": "function",
-          "line": 417
+          "line": 434
         }
       ],
       "declarations": [
         {
           "name": "roundTo",
           "kind": "function",
-          "line": 79
+          "line": 83
         },
         {
           "name": "finiteOr",
           "kind": "function",
-          "line": 89
+          "line": 93
         },
         {
           "name": "normalizeScale",
           "kind": "function",
-          "line": 98
+          "line": 102
         },
         {
           "name": "normalizeOffset",
           "kind": "function",
-          "line": 107
+          "line": 111
         },
         {
           "name": "normalizeTransformRotation",
           "kind": "function",
-          "line": 118
+          "line": 122
         },
         {
           "name": "normalizeCompareTransform",
           "kind": "function",
-          "line": 127
+          "line": 131
         },
         {
           "name": "selectPaneScale",
           "kind": "function",
-          "line": 144
+          "line": 150
+        },
+        {
+          "name": "selectPaneRotation",
+          "kind": "function",
+          "line": 158
         },
         {
           "name": "selectViewTransform",
           "kind": "function",
-          "line": 156
+          "line": 170
         },
         {
           "name": "mergeViewTransform",
           "kind": "function",
-          "line": 174
+          "line": 188
         },
         {
           "name": "isIdentityCompareTransform",
           "kind": "function",
-          "line": 187
+          "line": 201
         },
         {
           "name": "normalizeTarget",
           "kind": "function",
-          "line": 200
+          "line": 215
         },
         {
           "name": "selectCompareTransform",
           "kind": "function",
-          "line": 211
+          "line": 226
         },
         {
           "name": "splitTransformRotation",
           "kind": "function",
-          "line": 223
+          "line": 238
         },
         {
           "name": "buildCompareTransformCss",
           "kind": "function",
-          "line": 240
+          "line": 255
         },
         {
           "name": "sameTransform",
           "kind": "function",
-          "line": 252
+          "line": 267
         },
         {
           "name": "withTarget",
           "kind": "function",
-          "line": 263
+          "line": 279
         },
         {
           "name": "mapBoth",
           "kind": "function",
-          "line": 273
+          "line": 289
         },
         {
           "name": "compareTransformReducer",
           "kind": "function",
-          "line": 297
+          "line": 314
         },
         {
           "name": "write",
           "kind": "function",
-          "line": 304
+          "line": 321
         },
         {
           "name": "writeBoth",
           "kind": "function",
-          "line": 305
+          "line": 322
         },
         {
           "name": "parseLocaleNumber",
           "kind": "function",
-          "line": 359
+          "line": 376
         },
         {
           "name": "formatTransformNumber",
           "kind": "function",
-          "line": 388
+          "line": 405
         },
         {
           "name": "resolveTransformKeyAction",
           "kind": "function",
-          "line": 417
+          "line": 434
         }
       ],
       "parseError": null,
@@ -57429,7 +57458,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 36,
+          "line": 39,
           "description": "Which part of a page's transform a view shows and changes: 'standard' : the ordinary viewer.",
           "params": [],
           "returns": [],
@@ -57442,7 +57471,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 44,
+          "line": 48,
           "description": "",
           "params": [],
           "returns": [],
@@ -57455,7 +57484,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 46,
+          "line": 50,
           "description": "",
           "params": [],
           "returns": [],
@@ -57468,7 +57497,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 57,
+          "line": 61,
           "description": "Supported range.",
           "params": [],
           "returns": [],
@@ -57481,7 +57510,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 79,
+          "line": 83,
           "description": "",
           "params": [
             {
@@ -57512,7 +57541,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 89,
+          "line": 93,
           "description": "",
           "params": [
             {
@@ -57543,7 +57572,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 98,
+          "line": 102,
           "description": "",
           "params": [
             {
@@ -57568,7 +57597,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 107,
+          "line": 111,
           "description": "",
           "params": [
             {
@@ -57593,7 +57622,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 118,
+          "line": 122,
           "description": "Normalize an angle to [0, 360) with 0.1 degree resolution.",
           "params": [
             {
@@ -57618,7 +57647,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 127,
+          "line": 131,
           "description": "",
           "params": [
             {
@@ -57643,7 +57672,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 144,
+          "line": 150,
           "description": "",
           "params": [
             {
@@ -57662,13 +57691,38 @@
           "examples": 0
         },
         {
+          "id": "module:compareTransform.selectPaneRotation",
+          "name": "selectPaneRotation",
+          "longname": "module:compareTransform.selectPaneRotation",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/compareTransform.js",
+          "line": 158,
+          "description": "",
+          "params": [
+            {
+              "name": "transform",
+              "type": "CompareTransform|null|undefined",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": "The page's rotation in the ordinary viewer, in degrees (0 when never set)."
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "module:compareTransform.selectViewTransform",
           "name": "selectViewTransform",
           "longname": "module:compareTransform.selectViewTransform",
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 156,
+          "line": 170,
           "description": "The transform one view shows, as the plain four fields.",
           "params": [
             {
@@ -57699,7 +57753,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 174,
+          "line": 188,
           "description": "Write what a view changed back into the page's transform.",
           "params": [
             {
@@ -57736,7 +57790,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 187,
+          "line": 201,
           "description": "",
           "params": [
             {
@@ -57761,7 +57815,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 200,
+          "line": 215,
           "description": "",
           "params": [
             {
@@ -57786,7 +57840,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 211,
+          "line": 226,
           "description": "Read one page's transform.",
           "params": [
             {
@@ -57817,7 +57871,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 223,
+          "line": 238,
           "description": "Split a free angle into the quarter turn drawn by the canvas and the residual applied as CSS.",
           "params": [
             {
@@ -57842,7 +57896,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 240,
+          "line": 255,
           "description": "CSS transform the renderer applies to the page stage (transform-origin: page centre).",
           "params": [
             {
@@ -57867,7 +57921,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 252,
+          "line": 267,
           "description": "",
           "params": [
             {
@@ -57898,7 +57952,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 263,
+          "line": 279,
           "description": "",
           "params": [
             {
@@ -57935,7 +57989,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 273,
+          "line": 289,
           "description": "",
           "params": [
             {
@@ -57966,7 +58020,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 297,
+          "line": 314,
           "description": "Reducer for the per-page transform state.",
           "params": [
             {
@@ -57997,7 +58051,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 359,
+          "line": 376,
           "description": "Parse a number typed by the user in either Swedish ( 12,5 ) or English ( 12.5 ) notation.",
           "params": [
             {
@@ -58022,7 +58076,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 388,
+          "line": 405,
           "description": "Format a number for a transform field in the UI language, without digit grouping.",
           "params": [
             {
@@ -58059,7 +58113,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 403,
+          "line": 420,
           "description": "Arrow key → pan axis and direction.",
           "params": [],
           "returns": [],
@@ -58072,7 +58126,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 417,
+          "line": 434,
           "description": "Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px.",
           "params": [
             {
@@ -58100,7 +58154,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 16,
+      "incomingLocalImports": 17,
       "importanceScore": 117,
       "summary": "File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page ( primary = lef...",
       "summaryConfidence": "high",
@@ -106438,7 +106492,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 501,
+      "line": 515,
       "description": "",
       "params": [
         {
@@ -106463,7 +106517,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 374,
+      "line": 388,
       "description": "",
       "params": [],
       "returns": [
@@ -106481,7 +106535,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 367,
+      "line": 381,
       "description": "",
       "params": [
         {
@@ -106501,7 +106555,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 345,
+      "line": 359,
       "description": "Overview row activation: show the document's first page and keep the overview open.",
       "params": [],
       "returns": [],
@@ -106514,7 +106568,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 378,
+      "line": 392,
       "description": "",
       "params": [
         {
@@ -106534,7 +106588,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 292,
+      "line": 306,
       "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
       "params": [
         {
@@ -106565,7 +106619,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 445,
+      "line": 446,
       "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
       "params": [
         {
@@ -106602,7 +106656,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 706,
+      "line": 707,
       "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
       "params": [],
       "returns": [],
@@ -106615,7 +106669,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 227,
+      "line": 228,
       "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
       "params": [
         {
@@ -106844,7 +106898,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 91,
+      "line": 92,
       "description": "How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.",
       "params": [],
       "returns": [],
@@ -106857,7 +106911,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 74,
+      "line": 75,
       "description": "",
       "params": [
         {
@@ -106888,7 +106942,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 148,
+      "line": 149,
       "description": "",
       "params": [
         {
@@ -106919,7 +106973,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 714,
+      "line": 715,
       "description": "",
       "params": [
         {
@@ -106939,7 +106993,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 852,
+      "line": 853,
       "description": "",
       "params": [
         {
@@ -106959,7 +107013,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 880,
+      "line": 881,
       "description": "",
       "params": [
         {
@@ -106996,7 +107050,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 527,
+      "line": 528,
       "description": "",
       "params": [
         {
@@ -107027,7 +107081,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 846,
+      "line": 847,
       "description": "",
       "params": [
         {
@@ -107047,7 +107101,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 338,
+      "line": 339,
       "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % pane zoom per notch.",
       "params": [
         {
@@ -107078,7 +107132,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 168,
+      "line": 169,
       "description": "",
       "params": [
         {
@@ -107103,7 +107157,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 160,
+      "line": 161,
       "description": "",
       "params": [
         {
@@ -107128,7 +107182,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 97,
+      "line": 98,
       "description": "",
       "params": [
         {
@@ -107153,7 +107207,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 110,
+      "line": 111,
       "description": "",
       "params": [
         {
@@ -107178,7 +107232,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 121,
+      "line": 122,
       "description": "",
       "params": [
         {
@@ -107209,7 +107263,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 923,
+      "line": 924,
       "description": "",
       "params": [
         {
@@ -107229,7 +107283,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 179,
+      "line": 180,
       "description": "",
       "params": [
         {
@@ -107254,7 +107308,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1016,
+      "line": 1017,
       "description": "",
       "params": [
         {
@@ -107279,7 +107333,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1078,
+      "line": 1079,
       "description": "",
       "params": [
         {
@@ -107304,7 +107358,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1046,
+      "line": 1047,
       "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
       "params": [
         {
@@ -107335,7 +107389,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 58,
+      "line": 59,
       "description": "",
       "params": [],
       "returns": [],
@@ -107348,7 +107402,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 54,
+      "line": 55,
       "description": "",
       "params": [],
       "returns": [],
@@ -107694,7 +107748,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 206,
+      "line": 208,
       "description": "",
       "params": [
         {
@@ -107714,7 +107768,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 211,
+      "line": 213,
       "description": "",
       "params": [
         {
@@ -107734,7 +107788,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 38,
+      "line": 39,
       "description": "The page-transform map of a session without transformed pages.",
       "params": [],
       "returns": [],
@@ -107747,7 +107801,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 216,
+      "line": 218,
       "description": "Pane zoom 1 on both pages (fit and actual-size presets).",
       "params": [],
       "returns": [],
@@ -107760,7 +107814,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 45,
+      "line": 46,
       "description": "",
       "params": [
         {
@@ -107791,7 +107845,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 57,
+      "line": 59,
       "description": "",
       "params": [
         {
@@ -107835,7 +107889,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/useCompareTransforms.js",
-      "line": 86,
+      "line": 88,
       "description": "",
       "params": [
         {
@@ -107890,7 +107944,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 153,
+      "line": 154,
       "description": "Image only; the transform is kept.",
       "params": [],
       "returns": [],
@@ -107903,7 +107957,7 @@
       "kind": "constant",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 42,
+      "line": 43,
       "description": "Neutral per-page image adjustment state.",
       "params": [],
       "returns": [],
@@ -107916,7 +107970,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 51,
+      "line": 52,
       "description": "The stored pages of a session without any.",
       "params": [],
       "returns": [],
@@ -107929,7 +107983,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 127,
+      "line": 128,
       "description": "",
       "params": [
         {
@@ -107949,7 +108003,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 132,
+      "line": 133,
       "description": "",
       "params": [
         {
@@ -107969,7 +108023,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 137,
+      "line": 138,
       "description": "",
       "params": [
         {
@@ -107989,7 +108043,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 145,
+      "line": 146,
       "description": "Accepts a checkbox event ( target.checked ), a { target: { value } } event or a plain value.",
       "params": [
         {
@@ -108009,7 +108063,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 57,
+      "line": 58,
       "description": "",
       "params": [
         {
@@ -108034,7 +108088,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 121,
+      "line": 122,
       "description": "",
       "params": [
         {
@@ -108054,7 +108108,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 65,
+      "line": 66,
       "description": "",
       "params": [
         {
@@ -108079,7 +108133,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 176,
+      "line": 177,
       "description": "The main toolbar reset: resetPane in compare mode, its earlier scope otherwise.",
       "params": [],
       "returns": [],
@@ -108092,7 +108146,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 169,
+      "line": 170,
       "description": "Everything for one pane: identity transform (no quarter turn either) and neutral image.",
       "params": [],
       "returns": [],
@@ -108105,7 +108159,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 162,
+      "line": 163,
       "description": "Restore both panes' stored image fields (brightness, contrast, grayscale, invert) from a saved { primary, compare } ; the transform, and with it the quarter turn, is not touched.",
       "params": [
         {
@@ -108138,7 +108192,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 79,
+      "line": 80,
       "description": "",
       "params": [
         {
@@ -113471,7 +113525,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/contexts/viewerContext.js",
-      "line": 254,
+      "line": 256,
       "description": "",
       "params": [],
       "returns": [],
@@ -113497,7 +113551,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/contexts/viewerContext.js",
-      "line": 261,
+      "line": 263,
       "description": "",
       "params": [],
       "returns": [],
@@ -126287,7 +126341,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 403,
+      "line": 420,
       "description": "Arrow key → pan axis and direction.",
       "params": [],
       "returns": [],
@@ -126300,7 +126354,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 240,
+      "line": 255,
       "description": "CSS transform the renderer applies to the page stage (transform-origin: page centre).",
       "params": [
         {
@@ -126325,7 +126379,7 @@
       "kind": "constant",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 57,
+      "line": 61,
       "description": "Supported range.",
       "params": [],
       "returns": [],
@@ -126364,7 +126418,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 297,
+      "line": 314,
       "description": "Reducer for the per-page transform state.",
       "params": [
         {
@@ -126395,7 +126449,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 46,
+      "line": 50,
       "description": "",
       "params": [],
       "returns": [],
@@ -126408,7 +126462,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 44,
+      "line": 48,
       "description": "",
       "params": [],
       "returns": [],
@@ -126421,7 +126475,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 36,
+      "line": 39,
       "description": "Which part of a page's transform a view shows and changes: 'standard' : the ordinary viewer.",
       "params": [],
       "returns": [],
@@ -126434,7 +126488,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 89,
+      "line": 93,
       "description": "",
       "params": [
         {
@@ -126465,7 +126519,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 388,
+      "line": 405,
       "description": "Format a number for a transform field in the UI language, without digit grouping.",
       "params": [
         {
@@ -126502,7 +126556,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 187,
+      "line": 201,
       "description": "",
       "params": [
         {
@@ -126527,7 +126581,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 273,
+      "line": 289,
       "description": "",
       "params": [
         {
@@ -126558,7 +126612,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 174,
+      "line": 188,
       "description": "Write what a view changed back into the page's transform.",
       "params": [
         {
@@ -126595,7 +126649,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 127,
+      "line": 131,
       "description": "",
       "params": [
         {
@@ -126620,7 +126674,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 107,
+      "line": 111,
       "description": "",
       "params": [
         {
@@ -126645,7 +126699,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 98,
+      "line": 102,
       "description": "",
       "params": [
         {
@@ -126670,7 +126724,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 200,
+      "line": 215,
       "description": "",
       "params": [
         {
@@ -126695,7 +126749,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 118,
+      "line": 122,
       "description": "Normalize an angle to [0, 360) with 0.1 degree resolution.",
       "params": [
         {
@@ -126720,7 +126774,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 359,
+      "line": 376,
       "description": "Parse a number typed by the user in either Swedish ( 12,5 ) or English ( 12.5 ) notation.",
       "params": [
         {
@@ -126745,7 +126799,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 417,
+      "line": 434,
       "description": "Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px.",
       "params": [
         {
@@ -126776,7 +126830,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 79,
+      "line": 83,
       "description": "",
       "params": [
         {
@@ -126807,7 +126861,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 252,
+      "line": 267,
       "description": "",
       "params": [
         {
@@ -126838,7 +126892,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 211,
+      "line": 226,
       "description": "Read one page's transform.",
       "params": [
         {
@@ -126863,13 +126917,38 @@
       "examples": 0
     },
     {
+      "id": "module:compareTransform.selectPaneRotation",
+      "name": "selectPaneRotation",
+      "longname": "module:compareTransform.selectPaneRotation",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/compareTransform.js",
+      "line": 158,
+      "description": "",
+      "params": [
+        {
+          "name": "transform",
+          "type": "CompareTransform|null|undefined",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": "The page's rotation in the ordinary viewer, in degrees (0 when never set)."
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "module:compareTransform.selectPaneScale",
       "name": "selectPaneScale",
       "longname": "module:compareTransform.selectPaneScale",
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 144,
+      "line": 150,
       "description": "",
       "params": [
         {
@@ -126894,7 +126973,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 156,
+      "line": 170,
       "description": "The transform one view shows, as the plain four fields.",
       "params": [
         {
@@ -126925,7 +127004,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 223,
+      "line": 238,
       "description": "Split a free angle into the quarter turn drawn by the canvas and the residual applied as CSS.",
       "params": [
         {
@@ -126950,7 +127029,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 263,
+      "line": 279,
       "description": "",
       "params": [
         {

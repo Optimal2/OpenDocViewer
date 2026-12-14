@@ -37,6 +37,7 @@ import { useDocumentViewer } from './useDocumentViewer.js';
 import { resolveShownCompareViews } from './hooks/useCompareOverlay.js';
 import { usePaneWidth } from './hooks/usePaneWidth.js';
 import { COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
+import { selectCompareTransform, splitTransformRotation } from '../../utils/compareTransform.js';
 import useNavigationModifierState from '../../hooks/useNavigationModifierState.js';
 import DocumentMetadataOverlayDialog from '../DocumentMetadataOverlayDialog.jsx';
 import DocumentMetadataMatrixOverlayDialog from '../DocumentMetadataMatrixOverlayDialog.jsx';
@@ -195,6 +196,19 @@ const DocumentViewer = () => {
   // The width of the overlay view's side panel is kept here: the view is unmounted while the
   // curtain view is shown and whenever it is left, and comes back at the width it had.
   const compareSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
+  // The overlay and curtain views have a rotation of their own (the alignment's, read from the
+  // context as it is). Their canvases draw that quarter turn, not the ordinary viewer's, so a
+  // page turned in one kind of view is never turned in the other (utils/compareTransform.js).
+  const alignedQuarterTurnA = splitTransformRotation(selectCompareTransform(compareTransforms, 'primary').rotation).quarterTurn;
+  const alignedQuarterTurnB = splitTransformRotation(selectCompareTransform(compareTransforms, 'compare').rotation).quarterTurn;
+  const alignedImagePropertiesA = useMemo(
+    () => ({ ...primaryImageProperties, rotation: alignedQuarterTurnA }),
+    [alignedQuarterTurnA, primaryImageProperties]
+  );
+  const alignedImagePropertiesB = useMemo(
+    () => ({ ...compareImageProperties, rotation: alignedQuarterTurnB }),
+    [alignedQuarterTurnB, compareImageProperties]
+  );
 
   const isDocumentLoading = useMemo(() => {
     if (loadingRunActive) return true;
@@ -538,8 +552,8 @@ const DocumentViewer = () => {
           setZoom={setZoom}
           zoomMode={zoomState?.mode}
           customFitSizeLimits={customFitSizeLimits}
-          imagePropertiesA={primaryImageProperties}
-          imagePropertiesB={compareImageProperties}
+          imagePropertiesA={alignedImagePropertiesA}
+          imagePropertiesB={alignedImagePropertiesB}
           transforms={compareTransforms}
           onTransformAction={dispatchCompareTransform}
           imageHandlers={compareImageHandlers}
@@ -563,8 +577,8 @@ const DocumentViewer = () => {
           setZoom={setZoom}
           zoomMode={zoomState?.mode}
           customFitSizeLimits={customFitSizeLimits}
-          imagePropertiesA={primaryImageProperties}
-          imagePropertiesB={compareImageProperties}
+          imagePropertiesA={alignedImagePropertiesA}
+          imagePropertiesB={alignedImagePropertiesB}
           transforms={compareTransforms}
           onClose={closeCompareCurtain}
           onTransformAction={dispatchCompareTransform}

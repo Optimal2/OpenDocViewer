@@ -19,6 +19,7 @@ import {
   parseLocaleNumber,
   resolveTransformKeyAction,
   selectCompareTransform,
+  selectPaneRotation,
   selectPaneScale,
   selectViewTransform,
   splitTransformRotation,
@@ -286,20 +287,41 @@ describe('the two views of a page', () => {
     expect(selectPaneScale({ paneScale: 1.5 })).toBe(1.5);
   });
 
-  it('a pane zoom alone makes the page other than the identity', () => {
-    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1 })).toBe(true);
-    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.1 })).toBe(false);
+  it('leaves the pane rotation out of the object while it is 0', () => {
+    expect(normalizeCompareTransform({ rotation: 90, paneRotation: 0 })).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90 });
+    expect(Object.keys(normalizeCompareTransform({ paneRotation: 360 }))).toEqual(['scale', 'dx', 'dy', 'rotation']);
+    expect(normalizeCompareTransform({ paneRotation: 90 })).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 90 });
+    // The pane rotation has the range and the resolution of the rotation.
+    expect(normalizeCompareTransform({ paneRotation: -90 }).paneRotation).toBe(270);
+    expect(normalizeCompareTransform({ paneRotation: 450.04 }).paneRotation).toBe(90);
+    expect(normalizeCompareTransform({ paneRotation: 12.34 }).paneRotation).toBe(12.3);
+    expect(normalizeCompareTransform({ paneRotation: 'x' })).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    expect(selectPaneRotation(null)).toBe(0);
+    expect(selectPaneRotation({ paneRotation: 180 })).toBe(180);
+    // Both pane fields together, in a fixed order.
+    expect(normalizeCompareTransform({ paneRotation: 90, paneScale: 1.5 }))
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5, paneRotation: 90 });
   });
 
-  it('the ordinary viewer is shown the pane zoom and the rotation, never the alignment', () => {
-    const page = { scale: 1.4, dx: 30, dy: -8, rotation: 91.5, paneScale: 0.7 };
-    expect(selectViewTransform(page, 'standard')).toEqual({ scale: 0.7, dx: 0, dy: 0, rotation: 91.5 });
+  it('a pane zoom or a pane rotation alone makes the page other than the identity', () => {
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1 })).toBe(true);
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.1 })).toBe(false);
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 0 })).toBe(true);
+    expect(isIdentityCompareTransform({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 90 })).toBe(false);
+  });
+
+  it('the ordinary viewer is shown the pane zoom and the pane rotation, never the alignment', () => {
+    const page = { scale: 1.4, dx: 30, dy: -8, rotation: 91.5, paneScale: 0.7, paneRotation: 270 };
+    expect(selectViewTransform(page, 'standard')).toEqual({ scale: 0.7, dx: 0, dy: 0, rotation: 270 });
     expect(selectViewTransform(page, 'advanced')).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 91.5 });
     expect(selectViewTransform(page)).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 91.5 });
     expect(selectViewTransform(null, 'standard')).toEqual(IDENTITY_COMPARE_TRANSFORM);
-    // The overlay and curtain views draw the alignment: the pane zoom is not in their CSS.
+    // A page turned only in the overlay and curtain views is upright in the ordinary viewer.
+    expect(selectViewTransform({ rotation: 91.5 }, 'standard')).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    // The overlay and curtain views draw the alignment: neither pane field is in their CSS.
     expect(buildCompareTransformCss(page)).toBe('scale(1.4) translate(30px, -8px) rotate(1.5deg)');
     expect(buildCompareTransformCss({ paneScale: 2 })).toBe('');
+    expect(buildCompareTransformCss({ paneRotation: 91.5 })).toBe('');
   });
 
   it('an action of the ordinary viewer changes the pane zoom and leaves the alignment alone', () => {
@@ -323,19 +345,40 @@ describe('the two views of a page', () => {
       standard({ type: 'nudge', target: 'primary', field: 'dx', delta: 4 }),
       standard({ type: 'nudge', target: 'primary', field: 'dy', delta: -4 }),
     ]);
-    expect(state.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 3 });
+    expect(state.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 3 });
     // And an offset that is there stays what it was.
     const aligned = run([{ type: 'set', target: 'primary', transform: { dx: 7 } }]);
     expect(run([standard({ type: 'nudge', target: 'primary', field: 'dx', delta: 4 })], aligned)).toBe(aligned);
   });
 
-  it('the rotation is the page\'s in both views', () => {
-    const state = run([
-      standard({ type: 'rotate', target: 'primary', delta: 90 }),
+  it('each kind of view has a rotation of its own: neither follows the other', () => {
+    // Turned in the ordinary viewer: the overlay and curtain views still show the page upright.
+    const turnedInPane = run([standard({ type: 'rotate', target: 'primary', delta: 90 })]);
+    expect(turnedInPane.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 90 });
+    expect(selectViewTransform(turnedInPane.primary, 'standard').rotation).toBe(90);
+    expect(selectViewTransform(turnedInPane.primary, 'advanced').rotation).toBe(0);
+    // Turned in the overlay and curtain views: the ordinary viewer keeps what it had.
+    const turnedInBoth = run([
       { type: 'nudge', target: 'primary', field: 'rotation', delta: 0.5 },
+      { type: 'rotate', target: 'primary', delta: -90 },
+    ], turnedInPane);
+    expect(turnedInBoth.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 270.5, paneRotation: 90 });
+    expect(selectViewTransform(turnedInBoth.primary, 'standard').rotation).toBe(90);
+    expect(selectViewTransform(turnedInBoth.primary, 'advanced').rotation).toBe(270.5);
+    // The other page is untouched by either.
+    expect(turnedInBoth.compare).toBe(INITIAL_COMPARE_TRANSFORM_STATE.compare);
+    // Every way of changing the rotation stays in its own view: set, nudge and the 90 degree preset.
+    const fine = run([
+      standard({ type: 'set', target: 'compare', transform: { rotation: 4.6 } }),
+      standard({ type: 'nudge', target: 'compare', field: 'rotation', delta: 0.1 }),
+      standard({ type: 'rotate', target: 'compare', delta: 90 }),
     ]);
-    expect(selectViewTransform(state.primary, 'standard').rotation).toBe(90.5);
-    expect(selectViewTransform(state.primary, 'advanced').rotation).toBe(90.5);
+    expect(fine.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneRotation: 94.7 });
+    expect(run([{ type: 'set', target: 'compare', transform: { rotation: 180 } }], fine).compare)
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 180, paneRotation: 94.7 });
+    // A full turn back in the ordinary viewer leaves the plain four fields again.
+    expect(run([standard({ type: 'rotate', target: 'primary', delta: -90 })], turnedInPane).primary)
+      .toEqual(IDENTITY_COMPARE_TRANSFORM);
   });
 
   it('an action of the overlay and curtain views leaves the pane zoom alone', () => {
@@ -352,27 +395,39 @@ describe('the two views of a page', () => {
     const both = run([
       { type: 'set', target: 'primary', transform: { scale: 1.4, dx: 30, dy: -8, rotation: 12 } },
       { type: 'set', target: 'compare', transform: { scale: 0.9, dx: -3 } },
-      standard({ type: 'set', target: 'primary', transform: { scale: 1.3 } }),
+      standard({ type: 'set', target: 'primary', transform: { scale: 1.3, rotation: 90 } }),
       standard({ type: 'set', target: 'compare', transform: { scale: 0.6 } }),
     ]);
+    // The ordinary viewer's reset: its zoom and its rotation, never the alignment's rotation.
     expect(run([standard({ type: 'reset', target: 'primary' })], both).primary)
-      .toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+      .toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 12 });
+    // The overlay and curtain views' reset: the alignment with its rotation, never the pane's.
     expect(run([{ type: 'reset', target: 'primary' }], both).primary)
-      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.3 });
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.3, paneRotation: 90 });
     // The fit and actual-size presets clear the pane zoom of both pages, and nothing else.
     const fitted = run([standard({ type: 'resetScale' })], both);
-    expect(fitted.primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 12 });
+    expect(fitted.primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 12, paneRotation: 90 });
     expect(fitted.compare).toEqual({ scale: 0.9, dx: -3, dy: 0, rotation: 0 });
     const unscaled = run([{ type: 'resetScale' }], both);
-    expect(unscaled.primary).toEqual({ scale: 1, dx: 30, dy: -8, rotation: 12, paneScale: 1.3 });
+    expect(unscaled.primary).toEqual({ scale: 1, dx: 30, dy: -8, rotation: 12, paneScale: 1.3, paneRotation: 90 });
     expect(unscaled.compare).toEqual({ scale: 1, dx: -3, dy: 0, rotation: 0, paneScale: 0.6 });
-    expect(run([standard({ type: 'resetAll' })], both).primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0 });
+    expect(run([standard({ type: 'resetAll' })], both).primary).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 12 });
+    expect(run([{ type: 'resetAll' }], both).primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.3, paneRotation: 90 });
     expect(run([{ type: 'resetAll' }], both).compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 0.6 });
+    // The alignment reset keeps the nearest quarter turn of the view it is sent from.
+    const turned = run([
+      { type: 'set', target: 'primary', transform: { rotation: 94.6 } },
+      standard({ type: 'set', target: 'primary', transform: { rotation: 184.6 } }),
+    ], both);
+    expect(run([{ type: 'resetAlignment' }], turned).primary)
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90, paneScale: 1.3, paneRotation: 184.6 });
+    expect(run([standard({ type: 'resetAlignment' })], turned).primary)
+      .toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 94.6, paneRotation: 180 });
   });
 
-  it('restore replaces whole pages, pane zoom included, whatever the view', () => {
+  it('restore replaces whole pages, pane zoom and pane rotation included, whatever the view', () => {
     const saved = {
-      primary: { scale: 1.4, dx: 30, dy: -8, rotation: 12, paneScale: 1.3 },
+      primary: { scale: 1.4, dx: 30, dy: -8, rotation: 12, paneScale: 1.3, paneRotation: 90 },
       compare: { scale: 1, dx: 0, dy: 0, rotation: 0 },
     };
     const dirty = run([standard({ type: 'set', target: 'compare', transform: { scale: 2 } })]);

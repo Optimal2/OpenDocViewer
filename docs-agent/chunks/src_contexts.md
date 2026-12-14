@@ -1,6 +1,6 @@
 # OpenDocViewer / src/contexts
 
-File count: 5. Line count: 3684. JSDoc symbol count: 102.
+File count: 5. Line count: 3686. JSDoc symbol count: 102.
 
 ## src/contexts/readAloudContext.js
 

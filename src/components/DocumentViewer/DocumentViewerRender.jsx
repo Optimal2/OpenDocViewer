@@ -16,8 +16,9 @@
  * DESIGN NOTES / GOTCHAS
  *   - Base zoom remains global/shared. Each page also has a transform of its own
  *     (utils/compareTransform.js, docs-src/compare-transform.md). This viewer is handed its
- *     ordinary view of it: the page's pane zoom as `scale`, the rotation, and no offset (the
- *     offset belongs to the overlay and curtain views).
+ *     ordinary view of it: the page's pane zoom as `scale`, its pane rotation as `rotation`,
+ *     and no offset (the offset belongs to the overlay and curtain views, which also have a
+ *     rotation of their own).
  *   - The pane zoom multiplies the size the page is laid out at (DocumentRender's `paneScale`),
  *     so the pane scrolls over the whole zoomed page. Only a fine angle is a CSS transform on
  *     the page stage. The per-pane ±0.1 zoom buttons and the 90° buttons are presets.

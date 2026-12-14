@@ -38,8 +38,9 @@ compareTransforms = {
   primary: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // left pane
   compare: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // right pane
 }
-// A page zoomed on its own in the ordinary viewer also has `paneScale`, for example
-// { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5 }. The field is left out while it is 1.
+// A page zoomed or turned on its own in the ordinary viewer also has `paneScale` and
+// `paneRotation`, for example { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5, paneRotation: 90 }.
+// `paneScale` is left out while it is 1 and `paneRotation` while it is 0.
 ```
 
 - `scale` multiplies the shared base zoom. `1` is 100 %. Resolution 0.001 (0.1 %). Range 0.1–8
@@ -50,6 +51,8 @@ compareTransforms = {
 - `rotation` is degrees clockwise in [0, 360) with 0.1° resolution.
 - `paneScale` is the page's own zoom in the ordinary viewer, with the range and resolution of
   `scale`.
+- `paneRotation` is the page's own rotation in the ordinary viewer, with the range and
+  resolution of `rotation`.
 
 ### Two views of a page
 
@@ -57,18 +60,20 @@ A page is shown in two kinds of view, and they do not show the same part of its 
 
 | Part | Ordinary viewer (one page, side by side) | Overlay and curtain views |
 | --- | --- | --- |
-| `scale`, `dx`, `dy` (the alignment) | saved, not shown | shown and edited |
+| `scale`, `dx`, `dy`, `rotation` (the alignment) | saved, not shown | shown and edited |
 | `paneScale` (the page's own zoom) | shown and edited | saved, not shown |
-| `rotation` | shown and edited | shown and edited |
+| `paneRotation` (the page's own rotation) | shown and edited | saved, not shown |
 
 The alignment exists to lay one page over the other, so it is shown only where the pages lie
-over each other. The ordinary viewer never shows a page moved. Its zoom of a page is apart from
-the alignment's zoom: either can be changed without the other following. The rotation is the
-page's and is the same in every view.
+over each other. The ordinary viewer never shows a page moved. Its zoom and its rotation of a
+page are apart from the alignment's: either can be changed without the other following. A page
+turned in the ordinary viewer, by a quarter or by a fine angle, is not turned in the overlay and
+curtain views, and a page turned there is not turned in the ordinary viewer, its thumbnail or
+a multi-page print (decided 2026-12-14; until then the rotation was the page's in every view).
 
 `selectViewTransform(transform, view)` reads the part a view shows as a plain
-`{ scale, dx, dy, rotation }`: with `'standard'` the scale is `paneScale` and the offset is 0,
-with `'advanced'` it is the alignment. Every reducer action except `restore` takes an optional
+`{ scale, dx, dy, rotation }`: with `'standard'` the scale is `paneScale`, the rotation is
+`paneRotation` and the offset is 0, with `'advanced'` it is the alignment. Every reducer action except `restore` takes an optional
 `view` and writes the same part back, leaving the other part of the page as it was; the default
 is `'advanced'`. `hooks/useCompareTransforms.js` hands the viewer a dispatcher that marks an
 action `view: 'standard'` unless the overlay or curtain view is open (`detached`) or the action
@@ -120,7 +125,10 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 - The quarter turn is still drawn by the canvas (`DocumentRender.jsx`), so page layout, axis swap and
   fit modes behave as before. This is the only step that redraws, and it only happens when the angle
-  crosses ±45° from a quarter turn.
+  crosses ±45° from a quarter turn. Each kind of view draws the quarter turn of its own rotation:
+  the ordinary viewer's image properties carry the pane rotation's (`useDocumentViewer.js`), and
+  the overlay and curtain views are handed image properties with the alignment's
+  (`DocumentViewer.jsx`, `alignedImagePropertiesA` and `alignedImagePropertiesB`).
 - In the overlay and curtain views scale, offset and residual become one CSS transform on the
   page stage (`.document-render-container`), with `transform-origin` at the page centre:
   `scale(s) translate(dx px, dy px) rotate(residual deg)`. The browser composites the existing
@@ -152,7 +160,7 @@ state is the page's transform above plus its image adjustment, held per page by
 
 ```js
 imageProperties = {
-  rotation: 0,      // derived from the transform's quarter turn, never stored on its own
+  rotation: 0,      // the quarter turn of the rotation the view shows, never stored on its own
   brightness: 100,  // percent, 100 = unchanged
   contrast: 100,    // percent, 100 = unchanged
   grayscale: 0,     // percent 0–100, 0 = in colour
@@ -351,7 +359,7 @@ pane (and Shift), as before.
 
 `utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the session's
 transformed pages as the ordinary viewer shows them (`pageTransforms`: own zoom as `scale`,
-rotation, no offset), `usePaneImageAdjustments` its stored image
+own rotation as `rotation`, no offset), `usePaneImageAdjustments` its stored image
 adjustments (`pageImageAdjustments`), and `useDocumentViewer` joins them into
 `pageEdits`, a map of the edited pages by original page number. The map is the shared
 empty map while nothing is edited and keeps its identity while its content is unchanged.
@@ -421,7 +429,7 @@ The view is a toolbar row over a side panel and the stage:
   `compare.overlay.print.enabled: false` hides only this Print button.
 - Each layer is a `DocumentRender` with the page's alignment and rotation
   (`buildCompareTransformCss` of the raw transform) and the shared base zoom. The page's own
-  zoom from the ordinary viewer is not applied. The layer viewports do not scroll; pan and zoom
+  zoom and rotation from the ordinary viewer are not applied. The layer viewports do not scroll; pan and zoom
   go through the transforms, so both pages stay in the same coordinate space. In fit modes page
   A fits the overlay surface.
 - The overlay settings are a second piece of context state, `compareOverlay`
@@ -433,8 +441,9 @@ The view is a toolbar row over a side panel and the stage:
   cards' fields and sliders and through the stage (see the selected layer above). Opacity slider
   keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
 - **Reset** in the toolbar clears both layers, and the reset in a card's header clears its layer:
-  the alignment, the rotation and the image, back to the neutral values. The page's own zoom in
-  the ordinary viewer is left alone (the reducer's `reset` in the default `'advanced'` view). The
+  the alignment with its rotation and the image, back to the neutral values. The page's own
+  zoom and rotation in the ordinary viewer are left alone (the reducer's `reset` in the default
+  `'advanced'` view). The
   button is disabled while nothing is adjusted.
 - Persistence: the transforms and the overlay settings live in the viewer context, so closing and
   reopening the view (or a later curtain view) keeps them. The alignment is saved with the page
@@ -446,8 +455,8 @@ The view is a toolbar row over a side panel and the stage:
   values instead, on trial, and the snapshot is kept until that is settled.
 - "Copy calibration" writes `serializeCompareCalibration(transforms, imageAdjustments)` to the
   clipboard: `{ "version": 2, "A": {...transform, ...image}, "B": {...} }` with normalized values,
-  for support cases. The transform part is the alignment and the rotation; the page's own zoom
-  from the ordinary viewer is not in it. `COMPARE_CALIBRATION_VERSION` is 2; text without `version` is the older
+  for support cases. The transform part is the alignment with its rotation; the page's own zoom
+  and rotation from the ordinary viewer are not in it. `COMPARE_CALIBRATION_VERSION` is 2; text without `version` is the older
   transform-only form (implicitly version 1). Nothing parses it back.
 - While the view is open, the viewer's keyboard navigation is suspended (`interactionSuspended`)
   so arrow keys never change pages behind it.

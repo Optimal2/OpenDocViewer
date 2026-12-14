@@ -1834,7 +1834,7 @@ export function useDocumentViewer() {
 
     // per-page compare transform (viewer context) and its ±0.1 pane-zoom presets. The two
     // transforms, and `viewTransforms` holding both, are the ordinary viewer's view of the pages
-    // (pane zoom, rotation, no offset); the dispatcher writes to the view on screen.
+    // (pane zoom, pane rotation, no offset); the dispatcher writes to the view on screen.
     primaryTransform,
     compareTransform,
     viewTransforms,
