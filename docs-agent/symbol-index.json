@@ -17984,7 +17984,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2865,
+    "line": 2868,
     "description": "",
     "params": [
       {
@@ -18175,7 +18175,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2870,
+    "line": 2873,
     "description": "",
     "params": [
       {
@@ -19306,7 +19306,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2860,
+    "line": 2863,
     "description": "Write one page's transform: a partial transform or current =&gt; partial .",
     "params": [
       {

@@ -90,7 +90,7 @@ File count: 4. Line count: 1790. JSDoc symbol count: 52.
 
 ## src/contexts
 
-File count: 5. Line count: 3686. JSDoc symbol count: 102.
+File count: 5. Line count: 3689. JSDoc symbol count: 102.
 
 - `src/contexts/viewerContext.js` - Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
 - `src/contexts/ViewerProvider.jsx` - OpenDocViewer — Viewer state provider.

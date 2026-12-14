@@ -2853,7 +2853,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   }, []);
 
   /**
-   * Write one page's transform: a partial transform or `current => partial`.
+   * Write one page's transform: a partial transform or `current => partial`. It writes the
+   * alignment of the overlay and curtain views (`scale`, `dx`, `dy`, `rotation`); the page's own
+   * zoom and rotation in the ordinary viewer are written with
+   * `dispatchCompareTransform({ type: 'set', target, transform, view: 'standard' })`.
    * @param {('primary'|'compare')} target
    * @param {(Object|function(Object): Object)} transform
    */

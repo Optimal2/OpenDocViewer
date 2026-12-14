@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 232,
-    "sourceLineCount": 78648,
+    "sourceLineCount": 78651,
     "docletCount": 2297,
     "documentedFileCount": 226,
     "lowConfidenceSummaryCount": 2,
@@ -738,7 +738,7 @@
           {
             "path": "src/contexts/ViewerProvider.jsx",
             "score": 57,
-            "lines": 2989,
+            "lines": 2992,
             "summary": "OpenDocViewer — Viewer state provider."
           },
           {
@@ -1521,7 +1521,7 @@
     {
       "name": "src/contexts",
       "fileCount": 5,
-      "lineCount": 3686,
+      "lineCount": 3689,
       "docletCount": 102,
       "importantFiles": [
         {
@@ -1536,7 +1536,7 @@
         {
           "path": "src/contexts/ViewerProvider.jsx",
           "score": 57,
-          "lines": 2989,
+          "lines": 2992,
           "incomingLocalImports": 1,
           "doclets": 72,
           "summary": "OpenDocViewer — Viewer state provider.",
@@ -36173,7 +36173,7 @@
     },
     {
       "path": "src/contexts/ViewerProvider.jsx",
-      "lines": 2989,
+      "lines": 2992,
       "extension": ".jsx",
       "jsdocBlockCount": 80,
       "sourceSummary": "OpenDocViewer — Viewer state provider.",
@@ -38346,7 +38346,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/contexts/ViewerProvider.jsx",
-          "line": 2860,
+          "line": 2863,
           "description": "Write one page's transform: a partial transform or current =&gt; partial .",
           "params": [
             {
@@ -38372,7 +38372,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/contexts/ViewerProvider.jsx",
-          "line": 2865,
+          "line": 2868,
           "description": "",
           "params": [
             {
@@ -38392,7 +38392,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/contexts/ViewerProvider.jsx",
-          "line": 2870,
+          "line": 2873,
           "description": "",
           "params": [
             {
@@ -113859,7 +113859,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/contexts/ViewerProvider.jsx",
-      "line": 2865,
+      "line": 2868,
       "description": "",
       "params": [
         {
@@ -114050,7 +114050,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/contexts/ViewerProvider.jsx",
-      "line": 2870,
+      "line": 2873,
       "description": "",
       "params": [
         {
@@ -115181,7 +115181,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/contexts/ViewerProvider.jsx",
-      "line": 2860,
+      "line": 2863,
       "description": "Write one page's transform: a partial transform or current =&gt; partial .",
       "params": [
         {

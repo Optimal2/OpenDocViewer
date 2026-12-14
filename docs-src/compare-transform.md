@@ -85,7 +85,9 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 - `compareTransforms` — the state above.
 - `getCompareTransform(target)` — selector for `'primary'` or `'compare'`.
-- `setCompareTransform(target, partialOrUpdater)` — merge and normalize.
+- `setCompareTransform(target, partialOrUpdater)` — merge and normalize. It writes the
+  alignment of the overlay and curtain views, rotation included; the ordinary viewer's part of
+  a page is written with a `set` action marked `view: 'standard'`.
 - `dispatchCompareTransform(action)` — reducer actions: `set`, `nudge`, `zoomStep`, `rotate`,
   `reset`, `resetAll`, `resetScale`, `resetAlignment`, `restore` (see the JSDoc in
   `compareTransform.js`).
@@ -210,8 +212,9 @@ offset, and it has the image adjustments in a floating panel of their own, see
     allt (läge och bild)* — `resetPane`: what the view shows of the transform back to neutral
     (zoom 100 %, rotation 0 including the quarter turn, and in the overlay and curtain views
     no offset) and neutral image. The part of the transform the view does not show is kept: a
-    reset in the ordinary viewer leaves the saved alignment, and a reset in the overlay or
-    curtain view leaves the page's own zoom. It shares a non-breaking wrapper with the last
+    reset in the ordinary viewer leaves the saved alignment with its rotation, and a reset in
+    the overlay or curtain view leaves the page's own zoom and rotation. It shares a
+    non-breaking wrapper with the last
     group, so it never wraps onto a row of its own.
 
   Each reset is disabled while there is nothing for it to clear.

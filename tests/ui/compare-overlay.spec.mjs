@@ -237,11 +237,16 @@ test('rotation: a turn in the ordinary viewer is not a turn in the overlay and c
   const barB = page.locator('.compare-transform-bar.is-compare');
   await expect.poll(() => drawnLying(page, PANE_B)).toBe(false);
 
-  // Page B is turned a quarter in the compare view, in its panel's rotation field.
-  await field(barB, 'Rotation in degrees').fill('90');
+  // Page B is turned a quarter and a fine angle in the compare view, in its panel's rotation
+  // field. Its thumbnail follows; page A's is upright and unmarked.
+  const thumbA = page.locator('#thumbnail-1 .thumbnail-image-stage');
+  const thumbB = page.locator('#thumbnail-2 .thumbnail-image-stage');
+  await field(barB, 'Rotation in degrees').fill('90.5');
   await field(barB, 'Rotation in degrees').press('Enter');
-  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.0');
+  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.5');
   await expect.poll(() => drawnLying(page, PANE_B)).toBe(true);
+  await expect(thumbB.locator('img.thumbnail')).toHaveClass(/is-sideways/);
+  await expect(thumbA.locator('img.thumbnail')).not.toHaveClass(/is-sideways/);
 
   // The overlay view: both layers are upright, and layer B's rotation reads 0.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
@@ -277,12 +282,17 @@ test('rotation: a turn in the ordinary viewer is not a turn in the overlay and c
   // Back in the compare view: page A is upright and reads 0, page B is still turned a quarter.
   await expect(page.locator(PANE_B)).toBeVisible();
   await expect(field(barA, 'Rotation in degrees')).toHaveValue('0.0');
-  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.0');
+  await expect(field(barB, 'Rotation in degrees')).toHaveValue('90.5');
   await expect.poll(() => drawnLying(page, '.document-pane-frame.is-primary-pane')).toBe(false);
   await expect.poll(() => drawnLying(page, PANE_B)).toBe(true);
   // Page A's stage has no fine angle left over from the overlay view.
   expect(await page.locator('.document-pane-frame.is-primary-pane .document-render-container')
     .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('');
+  // The thumbnails follow the ordinary viewer: page B's is turned, and page A's, turned only
+  // in the overlay view, is upright and not marked as adjusted.
+  await expect(thumbB.locator('img.thumbnail')).toHaveClass(/is-sideways/);
+  await expect(thumbA.locator('img.thumbnail')).not.toHaveClass(/is-sideways/);
+  await expect(thumbA.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
 
   // And the overlay view has kept its own: A turned, B upright.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
