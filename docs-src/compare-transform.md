@@ -245,7 +245,21 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
 
 - zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1, of the page's own zoom);
 - rotate left and right by 90° (`rotate`, which keeps the fine residual);
-- the image button, see [The image panel](#the-image-panel).
+- the image button, see [The image panel](#the-image-panel);
+- the resolution control, on a PDF page only: it renders the page once more at a higher
+  resolution (the viewer context's `enhancePdfPageResolution`). A page of any other kind has no
+  such control at all. Where a page's boost stands is read through
+  `utils/pdfResolutionBoost.js` (`readPdfResolutionBoostStatus`): available, pending, done or
+  maxed; in the last three the control says so and does nothing, and it is filled while pending
+  or done;
+- the reset, always the last control: `resetPane` for that pane's page, which takes back
+  everything the zone changes on it (the page's own zoom, its rotation and its image). A raised
+  resolution is not an adjustment and is not taken back. On an untouched page the reset says
+  there is nothing to reset and does nothing.
+
+A control of the zone that has nothing to do is marked `aria-disabled` and stays a focusable
+button: a real `disabled` would drop the keyboard focus that holds the zone open the moment
+the control was used.
 
 There is no move control: the ordinary viewer shows no page offset, and a zoomed page is panned
 by scrolling its pane.
@@ -262,8 +276,8 @@ In the ordinary viewer the image adjustments are in a floating panel
 (`components/DocumentViewer/ImageAdjustPanel.jsx`), opened from an image button in the zone at
 the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`):
 
-- The button is the last control of the pane's zone (`CompareZoomOverlay`'s `extra`), see
-  [The pane's zone](#the-panes-zone), and shows with the zone's other controls.
+- The button is a control of the pane's zone (`CompareZoomOverlay`'s `extra`, after the
+  rotation), see [The pane's zone](#the-panes-zone), and shows with the zone's other controls.
   The button is filled while the panel is open for its pane or its page's image is adjusted.
 - The button belongs to the fine-tuning capability: with `isFineTuneEnabled()` false there is
   none, as there was no image group before.

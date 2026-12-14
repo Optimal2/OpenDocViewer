@@ -32,6 +32,8 @@
  *     for that pane's page. One panel is open at a time; the other pane's button points the
  *     open panel at that pane, and the same button closes it. The button belongs to the
  *     fine-tuning capability (`isFineTuneEnabled`): with it off there is none.
+ *   - The same zone ends with the page's resolution control, on a PDF page only
+ *     (utils/pdfResolutionBoost.js), and with the reset of the page's zoom, rotation and image.
  */
 
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -44,6 +46,7 @@ import ImageAdjustPanel from './ImageAdjustPanel.jsx';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss, isIdentityCompareTransform } from '../../utils/compareTransform.js';
 import { hasImageAdjustment, needsCanvas } from '../../utils/imageAdjustments.js';
+import { readPdfResolutionBoostStatus } from '../../utils/pdfResolutionBoost.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 import { hasActiveModalDialog, isEditableTarget } from './hooks/useViewerEffects.js';
 import usePresence from '../../hooks/usePresence.js';
@@ -270,7 +273,7 @@ const DocumentViewerRender = ({
   // panels stay mounted a moment longer than that, to be animated out (styles/layout.css).
   const fineTuneShown = fineTuneVisible && isFineTuneEnabled();
   const fineTunePanels = usePresence(fineTuneShown, FINE_TUNE_LEAVE_MS);
-  const { bundle } = useContext(ViewerContext);
+  const { bundle, enhancePdfPageResolution, pdfResolutionBoostState } = useContext(ViewerContext);
   // Null unless OCR and read-aloud are on (ReadAloudProvider is mounted by DocumentViewer).
   const readAloud = useContext(ReadAloudContext);
   const contextMenuRef = useRef(/** @type {(HTMLDivElement|null)} */ (null));
@@ -1112,8 +1115,31 @@ const DocumentViewerRender = ({
     );
   };
 
-  // The ring of the one shown page's zone is filled while that page has any adjustment.
+  // A page with any adjustment: its zone's reset has something to take back, and the ring of the
+  // one shown page's zone is filled.
   const primaryAdjusted = !isIdentityCompareTransform(primaryTransform) || hasImageAdjustment(primaryImageProperties);
+  const compareAdjusted = !isIdentityCompareTransform(compareTransform) || hasImageAdjustment(compareImageProperties);
+
+  /**
+   * The last two controls of a pane's zone: the resolution control of the page the pane shows
+   * (a PDF page only) and the reset of that page's zoom, rotation and image.
+   * @param {ViewerPaneKey} pane
+   * @returns {{ adjusted:boolean, resolutionBoost:(string|null), onBoostResolution:function():void, onReset:(function():void|undefined) }}
+   */
+  const paneZoneActions = (pane) => {
+    const originalPageNumber = pane === 'compare' ? comparePageNumber : pageNumber;
+    const pageIndex = Math.max(0, Math.floor(Number(originalPageNumber) || 1) - 1);
+    const shownPage = Array.isArray(allPages) ? (allPages[pageIndex] || null) : null;
+    const resetPane = compareImageHandlers?.onResetPane;
+    return {
+      adjusted: pane === 'compare' ? compareAdjusted : primaryAdjusted,
+      resolutionBoost: typeof enhancePdfPageResolution === 'function'
+        ? readPdfResolutionBoostStatus(shownPage, pdfResolutionBoostState)
+        : null,
+      onBoostResolution: () => { void enhancePdfPageResolution?.(pageIndex); },
+      onReset: typeof resetPane === 'function' ? () => resetPane(pane) : undefined,
+    };
+  };
 
   const renderPaneSelector = (pane) => {
     const isComparePane = pane === 'compare';
@@ -1200,8 +1226,8 @@ const DocumentViewerRender = ({
             <CompareZoomOverlay
               pane="primary"
               marker={isComparing ? renderPaneSelector('primary') : null}
-              adjusted={primaryAdjusted}
               extra={renderImageButton('primary')}
+              {...paneZoneActions('primary')}
               value={postZoomLeft}
               onInc={() => bumpPostZoomLeft?.(1)}
               onDec={() => bumpPostZoomLeft?.(-1)}
@@ -1267,6 +1293,7 @@ const DocumentViewerRender = ({
                 pane="compare"
                 marker={renderPaneSelector('compare')}
                 extra={renderImageButton('compare')}
+                {...paneZoneActions('compare')}
                 value={postZoomRight}
                 onInc={() => bumpPostZoomRight?.(1)}
                 onDec={() => bumpPostZoomRight?.(-1)}

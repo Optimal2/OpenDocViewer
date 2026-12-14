@@ -3,19 +3,23 @@
  * The pane's zone in a real browser (src/components/DocumentViewer/CompareZoomOverlay.jsx): the
  * ring at the top-left corner of a pane that unfolds into the page's quick adjustments.
  * - One page shown: the zone has a ring of its own. At rest only the ring shows; pointing at it
- *   unfolds zoom in, the factor, zoom out, rotate left, rotate right and image.
+ *   unfolds zoom in, the factor, zoom out, rotate left, rotate right, image, resolution and reset.
+ * - The resolution control is there on a PDF page only, and works once per page.
+ * - The reset is the last control: it takes back the page's zoom, rotation and image, and has
+ *   nothing to do on an untouched page.
  * - Zoom and rotation write the page's own zoom and its rotation, the same values the
  *   fine-tuning panel shows.
  * - There is no move control: the ordinary viewer shows no page offset, and a zoomed page is
  *   panned by scrolling its pane (tests/ui/compare-transform.spec.mjs).
  * - Escape folds the zone and hands focus to the ring, and a press on the ring opens it again.
- * - Compare mode, with a different page in each pane: rotation and zoom act on the page of
- *   their own pane. (Both panes showing the same page show one edit:
+ * - Compare mode, with a different page in each pane: rotation, zoom and the reset act on the
+ *   page of their own pane. (Both panes showing the same page show one edit:
  *   tests/ui/page-edits-compare-and-preview.spec.mjs.)
  * - With fine tuning turned off there is no zone with one page shown.
  *
  * The fine-tuning panel's fields are the witnesses of what the zone wrote.
  */
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
 
@@ -26,6 +30,18 @@ const field = (page, name, pane = 'primary') => bar(page, pane).getByRole('spinb
 
 const ZOOM = 'Page zoom in percent';
 const ROTATION = 'Rotation in degrees';
+const RESET = 'Reset the page: zoom, rotation and image';
+const NOTHING_TO_RESET = 'Nothing to reset: the page has no adjustments';
+
+/** Unfold a pane's zone and wait until its column has settled. */
+async function unfold(page, pane = 'primary') {
+  await zone(page, pane).locator('.odv-pane-selector').hover();
+  await expect(zone(page, pane)).toHaveClass(/is-expanded/);
+  await expect.poll(() => zone(page, pane).locator('.compare-zoom-overlay').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return `${style.opacity} ${style.transform}`;
+  })).toBe('1 none');
+}
 
 test('one page: the ring at the top-left unfolds the quick adjustments, and each of them changes the page', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
@@ -70,7 +86,12 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   expect(controls.map((item) => item.label)).toEqual([
     'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
     'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Image:/),
+    'Increase PDF page resolution', NOTHING_TO_RESET,
   ]);
+  // The whole column is inside the frame that is drawn around it.
+  const shape = await zone(page).locator('.compare-zoom-frame').boundingBox();
+  const last = controls[controls.length - 1];
+  expect(last.y + last.height).toBeLessThanOrEqual(shape.y + shape.height);
   // No move control: the ordinary viewer shows no page offset.
   await expect(control(page, 'move')).toHaveCount(0);
   for (let index = 0; index < controls.length; index += 1) {
@@ -151,6 +172,126 @@ test('compare mode: rotation and zoom act on the page of their own pane', async 
   await control(page, 'rotate-left', 'primary').click();
   await expect(field(page, ROTATION, 'primary')).toHaveValue('-90.0');
   await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
+
+  // The reset of a pane takes back that pane's page, and leaves the other page as it is.
+  await control(page, 'reset', 'primary').click();
+  await expect(field(page, ROTATION, 'primary')).toHaveValue('0.0');
+  await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
+  await expect(field(page, ZOOM, 'compare')).toHaveValue('120.0');
+  await expect(control(page, 'reset', 'primary')).toHaveAttribute('aria-disabled', 'true');
+  await unfold(page, 'compare');
+  await expect(control(page, 'reset', 'compare')).not.toHaveAttribute('aria-disabled', /.*/);
+  await control(page, 'reset', 'compare').click();
+  await expect(field(page, ROTATION, 'compare')).toHaveValue('0.0');
+  await expect(field(page, ZOOM, 'compare')).toHaveValue('100.0');
+});
+
+test('the reset is the last control: it takes back zoom, rotation and image, and then has nothing to do', async ({ page }) => {
+  await loadSession(page, { siteConfig: {} });
+  const frame = page.locator('.document-pane-frame.is-single-pane');
+  await expect(frame.locator('img[data-page-number]')).toBeVisible();
+  await page.locator('.toolbar .fine-tune-toggle').click();
+  await expect(bar(page)).toBeVisible();
+  const head = zone(page).locator('.odv-pane-tools-head');
+  const reset = control(page, 'reset');
+
+  // An untouched page: the reset says there is nothing to take back, and a press does nothing.
+  await unfold(page);
+  await expect(reset).toHaveAttribute('aria-label', NOTHING_TO_RESET);
+  await expect(reset).toHaveAttribute('aria-disabled', 'true');
+  // It stays a focusable button: `aria-disabled`, not `disabled`. (Playwright reads both as
+  // disabled, so the press is forced.)
+  expect(await reset.evaluate((node) => node.disabled)).toBe(false);
+  await reset.click({ force: true });
+  await expect(field(page, ZOOM)).toHaveValue('100.0');
+  // It is the last control of the column.
+  expect(await zone(page).locator('.compare-zoom-overlay').evaluate((node) => {
+    const buttons = node.querySelectorAll('button');
+    return buttons[buttons.length - 1].getAttribute('data-odv-zone-control');
+  })).toBe('reset');
+
+  // Zoom, a quarter turn and a darker image.
+  await zone(page).getByRole('button', { name: 'Increase pane zoom' }).click();
+  await control(page, 'rotate-right').click();
+  await zone(page).locator('[data-odv-image-button]').click();
+  const panel = page.locator('.image-adjust-panel');
+  await expect(panel).toBeVisible();
+  const brightness = panel.locator('[data-odv-image-row="brightness"] input[type="range"]');
+  await brightness.fill('140');
+  await expect(brightness).toHaveValue('140');
+  await expect(field(page, ZOOM)).toHaveValue('110.0');
+  await expect(field(page, ROTATION)).toHaveValue('90.0');
+  await expect(head).toHaveClass(/is-adjusted/);
+  await expect(zone(page).locator('[data-odv-image-button]')).toHaveClass(/is-adjusted/);
+
+  // One press takes all three back; the keyboard focus that pressed it stays on the control.
+  await unfold(page);
+  await expect(reset).toHaveAttribute('aria-label', RESET);
+  await expect(reset).not.toHaveAttribute('aria-disabled', /.*/);
+  await reset.focus();
+  await page.keyboard.press('Enter');
+  await expect(field(page, ZOOM)).toHaveValue('100.0');
+  await expect(field(page, ROTATION)).toHaveValue('0.0');
+  await expect(brightness).toHaveValue('100');
+  await expect(head).not.toHaveClass(/is-adjusted/);
+  await expect(zone(page).locator('[data-odv-image-button]')).not.toHaveClass(/is-adjusted/);
+  await expect(reset).toHaveAttribute('aria-disabled', 'true');
+  await expect(reset).toBeFocused();
+  await expect(zone(page)).toHaveClass(/is-expanded/);
+});
+
+test('the resolution control is there on a PDF page only, and works once per page', async ({ page }) => {
+  // Page 1 is a PDF page, page 2 a PNG image.
+  await loadSession(page, {
+    siteConfig: {},
+    session: {
+      session: { id: 'ui-pane-zone-resolution' },
+      documents: [
+        { documentId: 'doc-pdf', files: ['/ui-fixtures/unsigned.pdf'] },
+        { documentId: 'doc-png', files: ['/ui-fixtures/zone-image.png'] },
+      ],
+    },
+    extraFixtures: new Map([['zone-image.png', { body: readFileSync('public/sample.png'), contentType: 'image/png' }]]),
+  });
+  const frame = page.locator('.document-pane-frame.is-single-pane');
+  await expect(frame.locator('img[data-page-number="1"]')).toBeVisible();
+  const resolution = control(page, 'resolution');
+
+  // The PDF page: the control stands between the image button and the reset.
+  await unfold(page);
+  await expect(resolution).toBeVisible();
+  await expect(resolution).toHaveAttribute('aria-label', 'Increase PDF page resolution');
+  await expect(resolution).not.toHaveAttribute('aria-disabled', /.*/);
+  expect(await zone(page).locator('.compare-zoom-overlay').evaluate((node) => Array.from(node.querySelectorAll('button'))
+    .slice(-3).map((button) => button.getAttribute('data-odv-zone-control') || (button.hasAttribute('data-odv-image-button') ? 'image' : ''))))
+    .toEqual(['image', 'resolution', 'reset']);
+  const before = await frame.locator('img[data-page-number="1"]').evaluate((node) => node.naturalWidth);
+
+  // A press renders the page once more; after it the control has nothing more to do.
+  await resolution.click();
+  await expect(resolution).toHaveAttribute('data-odv-resolution-boost', /^(done|maxed)$/);
+  await expect(resolution).toHaveAttribute('aria-disabled', 'true');
+  const state = await resolution.getAttribute('data-odv-resolution-boost');
+  if (state === 'done') {
+    await expect(resolution).toHaveClass(/is-on/);
+    await expect.poll(() => frame.locator('img[data-page-number="1"]').evaluate((node) => node.naturalWidth)).toBeGreaterThan(before);
+  }
+  // The reset does not take a raised resolution back: the page has no adjustment.
+  await expect(control(page, 'reset')).toHaveAttribute('aria-disabled', 'true');
+
+  // The PNG page: no resolution control, and the reset is still the last control.
+  await page.locator('#thumbnail-2').click();
+  await expect(frame.locator('img[data-page-number="2"]')).toBeVisible();
+  await unfold(page);
+  await expect(resolution).toHaveCount(0);
+  await expect(control(page, 'reset')).toBeVisible();
+  await expect(zone(page).locator('[data-odv-image-button]')).toBeVisible();
+
+  // Back on the PDF page the control is there again, and remembers that it was used.
+  await page.locator('#thumbnail-1').click();
+  await expect(frame.locator('[data-page-number="1"]')).toBeVisible();
+  await unfold(page);
+  await expect(resolution).toHaveAttribute('data-odv-resolution-boost', state);
 });
 
 test('with fine tuning turned off there is no zone with one page shown', async ({ page }) => {

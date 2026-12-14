@@ -2,8 +2,9 @@
 // File: src/components/__tests__/compareZoomOverlay.test.jsx
 /**
  * The pane's zone (CompareZoomOverlay): the ring it opens from (the pane marker ring it is given,
- * or one of its own), the rotation controls with the actions they dispatch, and the rule that
- * it holds no move control (the ordinary viewer shows no page offset).
+ * or one of its own), the rotation controls with the actions they dispatch, the rule that
+ * it holds no move control (the ordinary viewer shows no page offset), and its last two controls:
+ * the resolution control, which only a PDF page has, and the reset.
  * How the zone unfolds and where it sits is measured in a real browser
  * (tests/ui/pane-zone.spec.mjs, tests/ui/compare-zoom-overlay.spec.mjs).
  */
@@ -98,17 +99,79 @@ describe('CompareZoomOverlay', () => {
     await cleanup();
   });
 
-  it('holds zoom, rotation and the extra control, in that order', async () => {
+  it('holds zoom, rotation, the extra control, resolution and reset, in that order', async () => {
     const extra = createElement('button', { type: 'button', 'data-extra': 'yes' });
-    const { container, cleanup } = await renderZone({ extra });
+    const { container, cleanup } = await renderZone({
+      extra, adjusted: true, resolutionBoost: 'available', onBoostResolution: vi.fn(), onReset: vi.fn(),
+    });
     const labels = Array.from(container.querySelectorAll('.compare-zoom-overlay button, .compare-zoom-overlay .factor'))
       .map((node) => node.getAttribute('aria-label') || (node.getAttribute('data-extra') ? 'extra' : ''));
     expect(labels).toEqual([
       'Increase pane zoom', 'Pane zoom factor ×1.0', 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°',
       'extra',
+      'Increase PDF page resolution',
+      'Reset the page: zoom, rotation and image',
     ]);
     await cleanup();
+  });
+
+  it('has no resolution control on a page that is not a PDF page, and no reset without a handler', async () => {
+    const { control, cleanup } = await renderZone({ resolutionBoost: null, onBoostResolution: vi.fn() });
+    expect(control('resolution')).toBeNull();
+    expect(control('reset')).toBeNull();
+    await cleanup();
+  });
+
+  it('raises the resolution of a PDF page once, and says so when there is nothing more to do', async () => {
+    const onBoostResolution = vi.fn();
+    const first = await renderZone({ resolutionBoost: 'available', onBoostResolution });
+    expect(first.control('resolution').getAttribute('aria-disabled')).toBeNull();
+    expect(first.control('resolution').classList.contains('is-on')).toBe(false);
+    await act(() => first.control('resolution').click());
+    expect(onBoostResolution).toHaveBeenCalledTimes(1);
+    await first.cleanup();
+
+    const states = [
+      ['pending', 'Increasing PDF page resolution…', true],
+      ['done', 'Resolution boost already applied to this PDF page', true],
+      ['maxed', 'This PDF page already renders at the maximum safe resolution', false],
+    ];
+    for (const [state, label, filled] of states) {
+      const { control, cleanup } = await renderZone({ resolutionBoost: state, onBoostResolution });
+      const button = control('resolution');
+      // It stays a focusable button (no `disabled`), so keyboard focus is not dropped with it.
+      expect(button.disabled, state).toBe(false);
+      expect(button.getAttribute('aria-disabled'), state).toBe('true');
+      expect(button.getAttribute('aria-label'), state).toBe(label);
+      expect(button.classList.contains('is-on'), state).toBe(filled);
+      await act(() => button.click());
+      await cleanup();
+    }
+    expect(onBoostResolution).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets an adjusted page, and has nothing to do on an untouched one', async () => {
+    const onReset = vi.fn();
+    const untouched = await renderZone({ adjusted: false, onReset });
+    const idle = untouched.control('reset');
+    expect(idle.disabled).toBe(false);
+    expect(idle.getAttribute('aria-disabled')).toBe('true');
+    expect(idle.getAttribute('aria-label')).toBe('Nothing to reset: the page has no adjustments');
+    await act(() => idle.click());
+    expect(onReset).not.toHaveBeenCalled();
+    await untouched.cleanup();
+
+    const adjusted = await renderZone({ adjusted: true, onReset, marker: createElement('button', { type: 'button' }) });
+    const button = adjusted.control('reset');
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe('Reset the page: zoom, rotation and image');
+    // The last control of the column.
+    const buttons = adjusted.container.querySelectorAll('.compare-zoom-overlay button');
+    expect(buttons[buttons.length - 1]).toBe(button);
+    await act(() => button.click());
+    expect(onReset).toHaveBeenCalledTimes(1);
+    await adjusted.cleanup();
   });
 
   it('has only the zoom controls without a dispatcher', async () => {

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 22. Line count: 9191. JSDoc symbol count: 178.
+File count: 22. Line count: 9286. JSDoc symbol count: 179.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -124,7 +124,7 @@ OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane
 
 Exports: `DocumentViewerRender`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/components/DocumentViewer/ImageAdjustPanel.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/components/DocumentViewer/ImageAdjustPanel.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`
 
 Symbols:
 

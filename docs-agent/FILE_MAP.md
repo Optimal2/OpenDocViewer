@@ -61,9 +61,9 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentViewer/CompareOverlayView.jsx</code> | 628 | 1 | 5 | high | Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through. |
 | <code>src/components/DocumentViewer/CompareTransformControls.jsx</code> | 589 | 4 | 5 | high | Fine-tuning panel for one page: everything the page can be adjusted with - its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\). |
 | <code>src/components/DocumentViewer/compareViewKeys.js</code> | 43 | 2 | 4 | high | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
-| <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 327 | 1 | 3 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
+| <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 395 | 1 | 3 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
 | <code>src/components/DocumentViewer/DocumentViewer.jsx</code> | 849 | 1 | 6 | high | OpenDocViewer — Document Viewer \(Container\) Tie together: • Toolbar \(actions, zoom, adjustments\) • Thumbnails \(navigation + selection reset\) • Main renderer \(canvas/img\) This component wires ViewerContext state into the |
-| <code>src/components/DocumentViewer/DocumentViewerRender.jsx</code> | 1473 | 1 | 24 | high | OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane \(and optional comparison pane\) by delegating all heavy lifting to &lt;DocumentRender /&gt;. |
+| <code>src/components/DocumentViewer/DocumentViewerRender.jsx</code> | 1500 | 1 | 25 | high | OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane \(and optional comparison pane\) by delegating all heavy lifting to &lt;DocumentRender /&gt;. |
 | <code>src/components/DocumentViewer/DocumentViewerThumbnails.jsx</code> | 141 | 1 | 1 | high | OpenDocViewer — Document Viewer Thumbnails \(Wrapper\) Provides the deterministic thumbnail list for the viewer shell. |
 | <code>src/components/DocumentViewer/DocumentViewerToolbar.jsx</code> | 425 | 1 | 5 | high | Toolbar adapter for the document viewer. |
 | <code>src/components/DocumentViewer/hooks/useCompareOverlay.js</code> | 195 | 2 | 3 | high | File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view \(CompareOverlayView.jsx\). |
@@ -199,6 +199,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/pdfPrebuildPlan.js</code> | 362 | 2 | 18 | high | OpenDocViewer - generated-PDF prebuild planning. |
 | <code>src/utils/pdfPrintCacheKey.js</code> | 126 | 4 | 8 | high | Generated-PDF cache key helpers. |
 | <code>src/utils/pdfResolution.js</code> | 133 | 6 | 7 | high | Pure, per-page PDF display resolution policy shared by browser and worker renderers. |
+| <code>src/utils/pdfResolutionBoost.js</code> | 55 | 1 | 4 | high | What a control needs to know about the PDF resolution boost of one page: whether the page is a PDF page at all, and where its boost stands. |
 | <code>src/utils/pdfResolutionRuntime.js</code> | 51 | 6 | 4 | high | Browser measurements and diagnostic state kept outside the pure PDF resolution policy. |
 | <code>src/utils/pdfSignatureDocuments.js</code> | 257 | 5 | 11 | high | Per-document aggregation of PDF signature reports. |
 | <code>src/utils/pdfSignatureInspector.js</code> | 211 | 2 | 5 | high | PDF signature inspection - the single entry point for application code. |

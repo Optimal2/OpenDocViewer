@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 75. Line count: 25855. JSDoc symbol count: 1088.
+File count: 76. Line count: 25910. JSDoc symbol count: 1092.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -722,6 +722,19 @@ Symbols:
 - `resolvePdfResolutionBoost` (function) - Double the current effective scale for a one\-shot boost.
 - `applyPdfScaleOverride` (function) - Apply an explicit per\-render scale override to a normalized policy, the same way getPdfResolutionInputs does on the main thread: the override becomes a fixed scale and raises maxS...
 - `resolvePdfViewportResolution` (function) - Resolve a scale\-one, already rotated PDF.js viewport and retain inputs for cache/boost checks.
+
+## src/utils/pdfResolutionBoost.js
+
+What a control needs to know about the PDF resolution boost of one page: whether the page is a PDF page at all, and where its boost stands.
+
+Exports: `makePdfResolutionPageKey`, `isPdfPage`, `readPdfResolutionBoostStatus`
+
+Symbols:
+
+- `PdfResolutionBoostStatus` (typedef) - available : the page can be rendered once more at a higher resolution.
+- `makePdfResolutionPageKey` (function) - The key the viewer context files a page's boost under.
+- `isPdfPage` (function) - No description.
+- `readPdfResolutionBoostStatus` (function) - Where the boost of one page stands.
 
 ## src/utils/pdfResolutionRuntime.js
 

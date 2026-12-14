@@ -10566,7 +10566,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 56,
+    "line": 70,
     "description": "Delay before the zone collapses after the pointer/focus has left, so it does not flicker.",
     "params": [],
     "returns": [],
@@ -10579,7 +10579,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 75,
+    "line": 89,
     "description": "CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state.",
     "params": [],
     "returns": [],
@@ -10592,7 +10592,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-    "line": 62,
+    "line": 76,
     "description": "",
     "params": [
       {
@@ -10744,7 +10744,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 446,
+    "line": 449,
     "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
     "params": [
       {
@@ -10781,7 +10781,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 707,
+    "line": 710,
     "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
     "params": [],
     "returns": [],
@@ -10794,7 +10794,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 228,
+    "line": 231,
     "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
     "params": [
       {
@@ -11023,7 +11023,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 92,
+    "line": 95,
     "description": "How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.",
     "params": [],
     "returns": [],
@@ -11036,7 +11036,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 75,
+    "line": 78,
     "description": "",
     "params": [
       {
@@ -11067,7 +11067,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 149,
+    "line": 152,
     "description": "",
     "params": [
       {
@@ -11098,7 +11098,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 715,
+    "line": 718,
     "description": "",
     "params": [
       {
@@ -11118,7 +11118,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 853,
+    "line": 856,
     "description": "",
     "params": [
       {
@@ -11138,7 +11138,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 881,
+    "line": 884,
     "description": "",
     "params": [
       {
@@ -11175,7 +11175,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 528,
+    "line": 531,
     "description": "",
     "params": [
       {
@@ -11206,7 +11206,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 847,
+    "line": 850,
     "description": "",
     "params": [
       {
@@ -11226,7 +11226,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 339,
+    "line": 342,
     "description": "Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % pane zoom per notch.",
     "params": [
       {
@@ -11257,7 +11257,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 169,
+    "line": 172,
     "description": "",
     "params": [
       {
@@ -11282,7 +11282,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 161,
+    "line": 164,
     "description": "",
     "params": [
       {
@@ -11307,7 +11307,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 98,
+    "line": 101,
     "description": "",
     "params": [
       {
@@ -11332,7 +11332,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 111,
+    "line": 114,
     "description": "",
     "params": [
       {
@@ -11357,7 +11357,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 122,
+    "line": 125,
     "description": "",
     "params": [
       {
@@ -11388,7 +11388,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 924,
+    "line": 927,
     "description": "",
     "params": [
       {
@@ -11402,13 +11402,38 @@
     "examples": 0
   },
   {
+    "id": "DocumentViewerRender~paneZoneActions",
+    "name": "paneZoneActions",
+    "longname": "DocumentViewerRender~paneZoneActions",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
+    "line": 1129,
+    "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
+    "params": [
+      {
+        "name": "pane",
+        "type": "ViewerPaneKey",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "Object",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "preventDefaultIfCancelable",
     "name": "preventDefaultIfCancelable",
     "longname": "preventDefaultIfCancelable",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 180,
+    "line": 183,
     "description": "",
     "params": [
       {
@@ -11433,7 +11458,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1017,
+    "line": 1020,
     "description": "",
     "params": [
       {
@@ -11458,7 +11483,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1079,
+    "line": 1082,
     "description": "",
     "params": [
       {
@@ -11483,7 +11508,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1047,
+    "line": 1050,
     "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
     "params": [
       {
@@ -11514,7 +11539,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 59,
+    "line": 62,
     "description": "",
     "params": [],
     "returns": [],
@@ -11527,7 +11552,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 55,
+    "line": 58,
     "description": "",
     "params": [],
     "returns": [],
@@ -39911,6 +39936,100 @@
     "description": "Resolve a scale-one, already rotated PDF.js viewport and retain inputs for cache/boost checks.",
     "params": [],
     "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "isPdfPage",
+    "name": "isPdfPage",
+    "longname": "isPdfPage",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/pdfResolutionBoost.js",
+    "line": 35,
+    "description": "",
+    "params": [
+      {
+        "name": "page",
+        "type": "*",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "boolean",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "makePdfResolutionPageKey",
+    "name": "makePdfResolutionPageKey",
+    "longname": "makePdfResolutionPageKey",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/pdfResolutionBoost.js",
+    "line": 25,
+    "description": "The key the viewer context files a page's boost under.",
+    "params": [
+      {
+        "name": "page",
+        "type": "*",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
+        "description": "Empty when the page has no source to name it by."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "PdfResolutionBoostStatus",
+    "name": "PdfResolutionBoostStatus",
+    "longname": "PdfResolutionBoostStatus",
+    "kind": "typedef",
+    "scope": "global",
+    "file": "src/utils/pdfResolutionBoost.js",
+    "line": 12,
+    "description": "available : the page can be rendered once more at a higher resolution.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "readPdfResolutionBoostStatus",
+    "name": "readPdfResolutionBoostStatus",
+    "longname": "readPdfResolutionBoostStatus",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/pdfResolutionBoost.js",
+    "line": 46,
+    "description": "Where the boost of one page stands.",
+    "params": [
+      {
+        "name": "page",
+        "type": "*",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "boostState",
+        "type": "Object|null|undefined",
+        "optional": false,
+        "description": "The viewer context's pdfResolutionBoostState ; a missing list reads as empty."
+      }
+    ],
+    "returns": [
+      {
+        "type": "PdfResolutionBoostStatus|null",
+        "description": "Null when the page is not a PDF page: there is no boost to offer."
+      }
+    ],
     "examples": 0
   },
   {

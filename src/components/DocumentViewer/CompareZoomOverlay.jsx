@@ -14,20 +14,30 @@
  *   [ rotate −90° ]
  *   [ rotate +90° ]
  *   [ image ]
+ *   [ resolution ]    PDF pages only
+ *   [ reset ]
  *
  * - The ring is `marker` in compare mode: the pane marker ring, which also selects the pane. With
  *   one page shown there is no marker, and the zone has a ring of its own that only opens it.
  * - Rotation needs `onAction` (the compareTransformReducer dispatcher).
  * - There is no move control: the ordinary viewer shows no page offset (the offset belongs to
  *   the overlay and curtain views), and a zoomed page is panned by dragging or scrolling it.
- * - `extra` adds one more control at the end of the expanded column (the pane's image button).
+ * - `extra` adds one more control after the rotation (the pane's image button).
+ * - The resolution control needs `resolutionBoost`, which a page has only when it is a PDF page:
+ *   on any other page the control is not there at all. It renders the page once more at a higher
+ *   resolution; once that is running, done or not possible it says so and does nothing.
+ * - The reset is the last control. It needs `onReset` and takes back everything the zone
+ *   changes on the page (its zoom, its rotation and its image); with nothing to take back
+ *   (`adjusted` false) it says so and does nothing.
+ * - A control that has nothing to do is marked `aria-disabled` and keeps its place in the Tab
+ *   order: a real `disabled` would drop the keyboard focus that holds the zone open.
  *
  * It collapses shortly after the pointer has left and focus has moved out, and at once on Escape.
  * - Only the shape on screen takes pointer events: the capsule at rest (the ring and the lip below
  *   it), the pill when unfolded. The collapsed controls are hidden (not focusable, not in the
  *   accessibility tree), so scrolling and clicking the page around it stay natural.
  * - Accessible: titles/aria-labels, a focusable live-updating factor, Tab order ring → zoom in →
- *   factor → zoom out → rotation → image.
+ *   factor → zoom out → rotation → image → resolution → reset.
  *
  * @component
  * @param {Object} props
@@ -39,10 +49,14 @@
  * @param {('primary'|'compare')} [props.pane='primary']  Pane tone: blue (primary) or orange (compare).
  * @param {React.ReactNode} [props.marker=null]  The pane marker ring (first focusable element).
  *   Without it the zone renders its own ring.
- * @param {boolean} [props.adjusted=false]  The page has an adjustment: the zone's whole shape is
- *   filled (only with the zone's own ring, that is with one page shown).
+ * @param {boolean} [props.adjusted=false]  The page has an adjustment: the reset has something
+ *   to take back, and with the zone's own ring (one page shown) the zone's whole shape is filled.
  * @param {function(Object):void} [props.onAction]  compareTransformReducer action dispatcher.
- * @param {React.ReactNode} [props.extra=null]  One more control at the end of the column.
+ * @param {React.ReactNode} [props.extra=null]  One more control after the rotation.
+ * @param {('available'|'pending'|'done'|'maxed'|null)} [props.resolutionBoost=null]
+ *   Where the page's PDF resolution boost stands; null on a page that is not a PDF page.
+ * @param {function():void} [props.onBoostResolution]  Render the page at a higher resolution.
+ * @param {function():void} [props.onReset]  Take back the page's zoom, rotation and image.
  * @returns {JSX.Element}
  */
 
@@ -83,6 +97,9 @@ const CompareZoomOverlay = ({
   adjusted = false,
   onAction,
   extra = null,
+  resolutionBoost = null,
+  onBoostResolution,
+  onReset,
 }) => {
   const { t } = useTranslation('common');
   const v = Number.isFinite(value) ? value : 1.0;
@@ -199,6 +216,25 @@ const CompareZoomOverlay = ({
   const rotateLeftLabel = t('toolbar.rotateLeft90', { defaultValue: 'Rotate left 90°' });
   const rotateRightLabel = t('toolbar.rotateRight90', { defaultValue: 'Rotate right 90°' });
 
+  // The resolution control: only a PDF page has one.
+  const showResolution = !!resolutionBoost && typeof onBoostResolution === 'function';
+  const canBoostResolution = resolutionBoost === 'available';
+  const resolutionLabel = resolutionBoost === 'pending'
+    ? t('toolbar.enhancePdfResolutionPending', { defaultValue: 'Increasing PDF page resolution…' })
+    : resolutionBoost === 'done'
+      ? t('toolbar.enhancePdfResolutionDone', { defaultValue: 'Resolution boost already applied to this PDF page' })
+      : resolutionBoost === 'maxed'
+        ? t('toolbar.enhancePdfResolutionMaxed', { defaultValue: 'This PDF page already renders at the maximum safe resolution' })
+        : t('toolbar.enhancePdfResolution', { defaultValue: 'Increase PDF page resolution' });
+  const boostResolution = () => { if (canBoostResolution) onBoostResolution?.(); };
+
+  // The reset: the last control, with something to do only while the page is adjusted.
+  const showReset = typeof onReset === 'function';
+  const resetLabel = adjusted
+    ? t('compareZoom.reset', { defaultValue: 'Reset the page: zoom, rotation and image' })
+    : t('compareZoom.resetNothing', { defaultValue: 'Nothing to reset: the page has no adjustments' });
+  const reset = () => { if (adjusted) onReset?.(); };
+
   if (!isFineTuneEnabled()) return marker ? <div className="compare-zoom-zone">{marker}</div> : null;
   return (
     <div
@@ -304,6 +340,35 @@ const CompareZoomOverlay = ({
             </>
           ) : null}
           {extra}
+          {showResolution ? (
+            <button
+              type="button"
+              className={`odv-btn icon${resolutionBoost === 'pending' || resolutionBoost === 'done' ? ' is-on' : ''}`}
+              data-odv-zone-control="resolution"
+              data-odv-resolution-boost={resolutionBoost}
+              onClick={boostResolution}
+              draggable={false}
+              title={resolutionLabel}
+              aria-label={resolutionLabel}
+              aria-disabled={canBoostResolution ? undefined : true}
+            >
+              <span className="material-icons" aria-hidden="true">high_quality</span>
+            </button>
+          ) : null}
+          {showReset ? (
+            <button
+              type="button"
+              className="odv-btn icon is-group-start"
+              data-odv-zone-control="reset"
+              onClick={reset}
+              draggable={false}
+              title={resetLabel}
+              aria-label={resetLabel}
+              aria-disabled={adjusted ? undefined : true}
+            >
+              <span className="material-icons" aria-hidden="true">restart_alt</span>
+            </button>
+          ) : null}
         </div>
       </div>
     </div>
@@ -321,6 +386,9 @@ CompareZoomOverlay.propTypes = {
   adjusted: PropTypes.bool,
   onAction: PropTypes.func,
   extra: PropTypes.node,
+  resolutionBoost: PropTypes.oneOf(['available', 'pending', 'done', 'maxed']),
+  onBoostResolution: PropTypes.func,
+  onReset: PropTypes.func,
 };
 
 export default React.memo(CompareZoomOverlay);
