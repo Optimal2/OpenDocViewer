@@ -161,7 +161,8 @@ for (const density of DENSITIES) {
 
       expect(Math.round(metrics.toolbarHeight)).toBe(density.toolbarHeight);
       expect(metrics.buttonHeights).toEqual([density.buttonHeight]);
-      expect(metrics.groupHeights).toEqual([density.groupHeight, density.groupHeight, density.groupHeight]);
+      // Two framed groups: page navigation and zoom. The image controls are in the pages' zones.
+      expect(metrics.groupHeights).toEqual([density.groupHeight, density.groupHeight]);
       expect(metrics.minButtonWidth).toBeGreaterThanOrEqual(density.buttonHeight);
       // No split button is left: every button is a full one.
       expect(metrics.splitArrows).toBe(0);
@@ -171,7 +172,7 @@ for (const density of DENSITIES) {
       expect(metrics.endButtons).toEqual([density.buttonHeight, density.buttonHeight]);
 
       // Frame border, at least 2px of air, button: on every side of a group's first and last button.
-      expect(metrics.frameGaps).toHaveLength(3);
+      expect(metrics.frameGaps).toHaveLength(2);
       for (const gaps of metrics.frameGaps.flat()) {
         for (const side of ['left', 'right', 'top', 'bottom']) expect(gaps[side], side).toBeGreaterThanOrEqual(2);
       }
@@ -194,7 +195,7 @@ for (const density of DENSITIES) {
         // 4px in-group spacing, 12px between groups, then settings/help at 4px.
         expect(metrics.gapsInsideGroups.length).toBeGreaterThanOrEqual(10);
         for (const gap of metrics.gapsInsideGroups) expect(gap).toBeCloseTo(4, 0);
-        expect(metrics.gapsBetweenGroups.length).toBeGreaterThanOrEqual(4);
+        expect(metrics.gapsBetweenGroups.length).toBeGreaterThanOrEqual(3);
         for (const gap of metrics.gapsBetweenGroups) expect(gap).toBeCloseTo(12, 0);
         expect(metrics.overviewToEnd).toBeCloseTo(12, 0);
         expect(metrics.endGaps).toEqual([4]);

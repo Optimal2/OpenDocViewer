@@ -1,6 +1,6 @@
 // File: tests/ui/rotate-quarter-turns.spec.mjs
 /**
- * The 90° toolbar buttons, four times round, in a real browser: after every quarter turn the page
+ * The 90° buttons of the page's zone, four times round, in a real browser: after every quarter turn the page
  * canvas holds painted pixels and has the orientation the turn asks for. Before the fix in
  * CanvasRenderer.jsx the second press (180°) showed an empty page: the parent drew the rotated
  * page into the canvas, then React re-applied the canvas's width/height attributes with the size
@@ -29,7 +29,7 @@ function readPageCanvas(page) {
   });
 }
 
-test('four quarter turns with the toolbar button: the page stays painted at 90°, 180°, 270° and 0°', async ({ page }) => {
+test('four quarter turns with the buttons of the page\'s zone: the page stays painted at 90°, 180°, 270° and 0°', async ({ page }) => {
   await loadSession(page);
   const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
   await expect(image).toBeVisible();
@@ -37,9 +37,13 @@ test('four quarter turns with the toolbar button: the page stays painted at 90°
   expect(natural.width).toBeGreaterThan(0);
   expect(natural.height).toBeGreaterThan(natural.width);
 
-  // The installed browser may start the viewer in Swedish; both names are accepted.
-  const rotateRight = page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ });
-  const rotateLeft = page.getByRole('button', { name: /^(Rotate left|Rotera vänster) 90°$/ });
+  // The 90° buttons are in the page's zone, which unfolds when its ring is pointed at and
+  // stays unfolded while the pointer is on it.
+  const zone = page.locator('.compare-zoom-zone.is-primary');
+  await zone.locator('.odv-pane-selector').hover();
+  await expect(zone).toHaveClass(/is-expanded/);
+  const rotateRight = zone.locator('[data-odv-zone-control="rotate-right"]');
+  const rotateLeft = zone.locator('[data-odv-zone-control="rotate-left"]');
   const canvas = page.locator('.document-pane-frame.is-single-pane canvas[data-page-number]');
 
   /**

@@ -43,7 +43,7 @@ const PRINT_HELP = {
 const COMPARE_KEYS = [
   'compare.overlay.enabled', 'compare.overlay.print.enabled',
   'compare.curtain.enabled', 'compare.curtain.print.enabled',
-  'compare.adjust.toolbarMode', 'fineTune.enabled',
+  'fineTune.enabled',
 ];
 
 describe('help dialog entries for the compare views', () => {
@@ -82,14 +82,17 @@ describe('help dialog entries for the compare views', () => {
     expect(fineTune).not.toMatch(/Fine-tune bar|en rad Finjustera/);
   });
 
-  it.each(['en', 'sv'])('%s: the adjustments entry qualifies the toolbar controls for compare.adjust.toolbarMode hide', (lng) => {
+  it.each(['en', 'sv'])('%s: the adjustments entry sends the reader to the page\'s ring, and to the toolbar only with fine tuning turned off', (lng) => {
     const body = locales[lng].help.sections.adjustments.body;
-    const toggle = locales[lng].toolbar.fineTune.label;
-    expect(body).toContain("compare.adjust.toolbarMode: 'hide'");
-    expect(body).toContain(toggle);
-    expect(body).toContain(lng === 'sv' ? 'Utanför jämförelsevyn finns' : 'Outside compare mode,');
-    // The old wording claimed the controls were always in the toolbar, also in compare mode.
-    expect(body).not.toMatch(/are always available in the toolbar|finns alltid tillgängliga i verktygsfältet/);
+    expect(body).toContain('fineTune.enabled');
+    expect(body).toContain(lng === 'sv' ? 'ringen i sidans övre vänstra hörn' : 'the ring in the page’s top-left corner');
+    expect(body).toContain(lng === 'sv' ? 'PDF-sida' : 'PDF page');
+    // The retired key is not offered, and the controls are not said to be in the toolbar always.
+    expect(body).not.toContain('toolbarMode');
+    expect(body).not.toMatch(/are always in the toolbar|finns alltid i verktygsfältet|are always available in the toolbar|finns alltid tillgängliga i verktygsfältet/);
+    // The fine-tune entry no longer speaks of the toolbar's image buttons in compare mode.
+    const fineTune = locales[lng].help.sections.compare.fineTune;
+    expect(fineTune).not.toMatch(/toolbar’s image buttons|verktygsfältets bildknappar|toolbar’s reset button|verktygsfältets återställningsknapp/);
     // The JSX fallback must match the English locale text.
     if (lng === 'en') expect(source).toContain(`defaultValue: ${JSON.stringify(body)}`);
   });

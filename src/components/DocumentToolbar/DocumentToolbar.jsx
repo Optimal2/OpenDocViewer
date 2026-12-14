@@ -29,7 +29,6 @@ import OcrToolbarActions from './OcrToolbarActions.jsx';
 import ManualOverlayDialog from './ManualOverlayDialog.jsx';
 import AboutOverlayDialog from './AboutOverlayDialog.jsx';
 import {
-  getCompareAdjustToolbarMode,
   getPrintDefaultMode,
   getRuntimeConfig,
   isCompareCurtainEnabled,
@@ -40,6 +39,7 @@ import {
   isPageTextEnabled,
 } from '../../utils/runtimeConfig.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
+import { isPdfPage, readPdfResolutionBoostStatus } from '../../utils/pdfResolutionBoost.js';
 import { isIdentityCompareTransform, selectCompareTransform } from '../../utils/compareTransform.js';
 import {
   clearPrintDefaultModePreference,
@@ -186,24 +186,6 @@ function thumbnailSliderValueToPercent(value) {
 }
 
 /**
- * @param {*} page
- * @returns {string}
- */
-function makePdfResolutionPageKey(page) {
-  const sourceKey = String(page?.sourceKey || '');
-  const sourcePageIndex = Math.max(0, Number(page?.pageIndex) || 0);
-  return sourceKey ? `${sourceKey}:${sourcePageIndex}` : '';
-}
-
-/**
- * @param {*} page
- * @returns {boolean}
- */
-function isPdfPage(page) {
-  return String(page?.fileExtension || '').toLowerCase() === 'pdf';
-}
-
-/**
  * Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.
  *
  * The component owns only local toolbar UI state. Page rendering, zoom math, and print execution
@@ -315,15 +297,11 @@ const DocumentToolbar = ({
   const isCtrlPressed = navigationModifierState.ctrl;
   const compareTargetAvailable = typeof setComparePageNumber === 'function' && totalPages > 0;
   const comparePaneVisible = compareTargetAvailable && isComparing && Number.isFinite(comparePageNumber);
-  // compare.adjust.toolbarMode 'hide': the coarse image controls give way while fine tuning is
-  // shown, since every displayed page then has a panel (CompareTransformControls) that holds
-  // them. Outside compare mode the key has no effect.
-  const hideCoarseAdjustments = !!isComparing && !!fineTuneVisible && isFineTuneEnabled()
-    && getCompareAdjustToolbarMode() === 'hide';
-
-  useEffect(() => {
-    if (hideCoarseAdjustments) setOpenAdjustmentMenu(null);
-  }, [hideCoarseAdjustments]);
+  // The image controls (rotation, resolution, brightness, contrast, reset) belong to the zone at
+  // the top-left corner of each page (DocumentViewer/CompareZoomOverlay.jsx). That zone is part
+  // of the fine-tuning capability, so only an installation that has turned fine tuning off
+  // (`fineTune.enabled: false`), and so has no zone, gets them in the toolbar instead.
+  const showImageTools = !isFineTuneEnabled();
 
   useEffect(() => {
     if (!openAdjustmentMenu) return undefined;
@@ -524,29 +502,21 @@ const DocumentToolbar = ({
   const editingPageNumber = editingTargetMode === 'compare' ? compareNavigationPageDisplay : pageNumberDisplay;
   const editingPageIndex = Math.max(0, Math.floor(Number(editingPageNumber) || 1) - 1);
   const editingPage = Array.isArray(allPages) ? (allPages[editingPageIndex] || null) : null;
-  const editingPageResolutionKey = makePdfResolutionPageKey(editingPage);
-  const pdfResolutionBoostedKeys = viewerContext?.pdfResolutionBoostState?.boostedKeys || [];
-  const pdfResolutionPendingKeys = viewerContext?.pdfResolutionBoostState?.pendingKeys || [];
-  const pdfResolutionMaxedKeys = viewerContext?.pdfResolutionBoostState?.maxedKeys || [];
-  const isEditingPdfPage = isPdfPage(editingPage);
-  const isPdfResolutionBoosted = !!editingPageResolutionKey && pdfResolutionBoostedKeys.includes(editingPageResolutionKey);
-  const isPdfResolutionPending = !!editingPageResolutionKey && pdfResolutionPendingKeys.includes(editingPageResolutionKey);
-  const isPdfResolutionMaxed = !!editingPageResolutionKey && pdfResolutionMaxedKeys.includes(editingPageResolutionKey);
-  const canBoostPdfResolution = isEditingPdfPage
-    && !isPdfResolutionBoosted
-    && !isPdfResolutionPending
-    && !isPdfResolutionMaxed
+  // Null on a page that is not a PDF page (utils/pdfResolutionBoost.js).
+  const pdfResolutionBoost = readPdfResolutionBoostStatus(editingPage, viewerContext?.pdfResolutionBoostState);
+  const isEditingPdfPage = pdfResolutionBoost !== null;
+  const isPdfResolutionBoosted = pdfResolutionBoost === 'done';
+  const isPdfResolutionPending = pdfResolutionBoost === 'pending';
+  const isPdfResolutionMaxed = pdfResolutionBoost === 'maxed';
+  const canBoostPdfResolution = pdfResolutionBoost === 'available'
     && typeof viewerContext?.enhancePdfPageResolution === 'function';
   const editingGroupTitle = editingTargetMode === 'compare'
     ? t('toolbar.editingTargetCompare', { defaultValue: 'Editing the right compare page' })
     : t('toolbar.editingTargetPrimary', { defaultValue: 'Editing the primary / left page' });
-  // Fine tuning exists only in compare mode, so only there does the tooltip say the 90° step keeps it.
-  const rotateLeftTitle = isComparing
-    ? t('toolbar.rotateLeft90KeepsFine', { defaultValue: 'Rotates −90° and keeps the fine tuning (4.6° → −85.4°)' })
-    : t('toolbar.rotateLeft90');
-  const rotateRightTitle = isComparing
-    ? t('toolbar.rotateRight90KeepsFine', { defaultValue: 'Rotates 90° and keeps the fine tuning (4.6° → 94.6°)' })
-    : t('toolbar.rotateRight90');
+  // The group is shown only with fine tuning turned off, so there is no fine angle for a
+  // quarter turn to keep: the tooltips are the buttons' plain names.
+  const rotateLeftTitle = t('toolbar.rotateLeft90');
+  const rotateRightTitle = t('toolbar.rotateRight90');
   // In compare mode the reset is the panel's full reset (hooks/usePaneImageAdjustments.js), so it says so.
   const resetAdjustmentsLabel = isComparing
     ? t('compareTransform.resetAll', { defaultValue: 'Reset all (layout and image)' })
@@ -1209,16 +1179,16 @@ const DocumentToolbar = ({
         <CompareCurtainButton calibrated={compareCalibrated} onOpen={openCompareCurtain} />
       ) : null}
 
+      {/* The image controls: only without the pages' zones, that is with fine tuning turned off
+          (see `showImageTools`). Canvas rendering activates only when a non-neutral adjustment exists. */}
+      {showImageTools ? (<>
       <div className="separator" />
 
-      {/* Editing controls are visible except in compare mode with toolbarMode 'hide' while a pane panel is
-          expanded. Canvas rendering activates only when a non-neutral adjustment exists. */}
       <div
         className={`zoom-fixed-group editing-tools ${editingTargetMode === 'compare' ? 'editing-target-compare' : 'editing-target-primary'}`}
         aria-label={t('toolbar.imageAdjustments')}
         title={editingGroupTitle}
       >
-        {hideCoarseAdjustments ? null : (<>
         <button
           type="button"
           onClick={(event) => handleRotationButtonClick(event, -90)}
@@ -1237,7 +1207,6 @@ const DocumentToolbar = ({
         >
           <span className="material-icons" aria-hidden="true">rotate_right</span>
         </button>
-        </>)}
 
         <button
           type="button"
@@ -1250,7 +1219,6 @@ const DocumentToolbar = ({
           <span className="material-icons" aria-hidden="true">high_quality</span>
         </button>
 
-        {hideCoarseAdjustments ? null : (<>
         <div className="toolbar-menu-shell toolbar-adjustment-shell">
           <button
             ref={brightnessButtonRef}
@@ -1392,8 +1360,8 @@ const DocumentToolbar = ({
         >
           <span className="material-icons" aria-hidden="true">restart_alt</span>
         </button>
-        </>)}
       </div>
+      </>) : null}
 
       <div className="toolbar-spacer" />
 

@@ -7,7 +7,6 @@ import {
   isCompareCurtainPrintEnabled,
   isCompareOverlayEnabled,
   isCompareOverlayPrintEnabled,
-  getCompareAdjustToolbarMode,
   getViewerCustomFitWidthFactorPercent,
   getPrintDefaultMode,
   getPrintSelectionWorkspaceConfig,
@@ -223,7 +222,6 @@ it('keeps the compare view switches on by default and deep-merges a single site 
   expect(base.compare).toEqual({
     overlay: { enabled: true, print: { enabled: true } },
     curtain: { enabled: true, print: { enabled: true } },
-    adjust: { toolbarMode: 'mirror' },
   });
   expect(base).toMatchObject({ overlay: true, overlayPrint: true, curtain: true, curtainPrint: true });
 
@@ -231,7 +229,7 @@ it('keeps the compare view switches on by default and deep-merges a single site 
   expect(site).toMatchObject({ overlay: true, overlayPrint: false, curtain: true, curtainPrint: true });
 });
 
-it('ships toolbarMode mirror and deep-merges a site file that sets only compare.adjust.toolbarMode', () => {
+it('accepts a site file that still sets the retired compare.adjust.toolbarMode and keeps the sibling keys', () => {
   const read = (siteConfig) => {
     const dom = new JSDOM('<!doctype html>', { runScripts: 'outside-only' });
     try {
@@ -240,7 +238,6 @@ it('ships toolbarMode mirror and deep-merges a site file that sets only compare.
       vi.stubGlobal('window', dom.window);
       return {
         compare: JSON.parse(JSON.stringify(dom.window.__ODV_CONFIG__.compare)),
-        toolbarMode: getCompareAdjustToolbarMode(),
         overlay: isCompareOverlayEnabled(),
         curtain: isCompareCurtainEnabled(),
       };
@@ -249,26 +246,20 @@ it('ships toolbarMode mirror and deep-merges a site file that sets only compare.
     }
   };
 
-  expect(read(null).toolbarMode).toBe('mirror');
+  // The shipped config no longer carries the key.
+  expect(read(null).compare.adjust).toBeUndefined();
 
-  const site = read({ compare: { adjust: { toolbarMode: 'hide' } } });
-  // The site override wins over the shipped default ...
-  expect(site.toolbarMode).toBe('hide');
-  // ... and the sibling compare keys survive untouched.
-  expect(site.compare).toEqual({
-    overlay: { enabled: true, print: { enabled: true } },
-    curtain: { enabled: true, print: { enabled: true } },
-    adjust: { toolbarMode: 'hide' },
-  });
-  expect(site).toMatchObject({ overlay: true, curtain: true });
-
-  // A site file that switches a view off keeps the shipped toolbarMode.
-  const viewOff = read({ compare: { curtain: { enabled: false } } });
-  expect(viewOff.toolbarMode).toBe('mirror');
-  expect(viewOff.compare.adjust).toEqual({ toolbarMode: 'mirror' });
-
-  // An invalid site value is kept in the merged config but read back fail-safe.
-  expect(read({ compare: { adjust: { toolbarMode: 'Hidden' } } }).toolbarMode).toBe('mirror');
+  // A site file from before the key was retired merges as any unknown key does: it is kept in
+  // the merged config, nothing reads it, and the sibling compare keys survive untouched.
+  for (const toolbarMode of ['mirror', 'hide', 'Hidden']) {
+    const site = read({ compare: { adjust: { toolbarMode } } });
+    expect(site.compare).toEqual({
+      overlay: { enabled: true, print: { enabled: true } },
+      curtain: { enabled: true, print: { enabled: true } },
+      adjust: { toolbarMode },
+    });
+    expect(site).toMatchObject({ overlay: true, curtain: true });
+  }
 });
 
 

@@ -1354,36 +1354,33 @@ The ordinary panels have no switch of their own: the toolbar button alone shows 
 The overlay view always has a card per layer in its side panel, and the curtain view always opens
 its own per-image controls expanded, each with a disclosure button of its own (those views have
 no toolbar toggle); neither writes its visibility into
-the ordinary viewer selection. `compare.adjust.toolbarMode` only mirrors/hides
-coarse image controls in compare mode; it is neither a capability nor a visibility preference.
+the ordinary viewer selection.
+
+With `fineTune.enabled: false` the pages have no zone at their top-left corner, and the main
+toolbar holds the image controls instead (the 90° buttons, the PDF resolution control,
+brightness, contrast and the reset); see the next section.
 
 Configuration loads before React mounts; installations apply changes by reloading the viewer.
 There is no live configuration subscription. If a host replaces configuration and causes a render,
 advanced views are blocked and their stale open flags discarded. Opens and print submits read the
 current configuration again, including delayed print dispatches.
 
-### Toolbar image controls in compare mode
+### Where the image controls are
 
-In compare mode each compared page has one adjustment panel (zoom, position, rotation and its
-resets) and an image button under its marker ring that opens the floating image panel
-(brightness, contrast, grayscale, invert). `compare.adjust.toolbarMode` decides what
-the main toolbar's coarse image controls (the 90° buttons, brightness, contrast and reset) do
-meanwhile:
+Each page has a zone at its top-left corner: a ring that unfolds into zoom steps, the 90°
+buttons, the image button (brightness, contrast, grayscale, invert in a floating panel), the PDF
+resolution control on a PDF page, and the reset of the page. The main toolbar holds none of
+these while fine tuning is enabled.
 
-| Key | Default | Values |
-| --- | --- | --- |
-| `compare.adjust.toolbarMode` | `'mirror'` | `'mirror'`: the toolbar controls stay, change the same page state as the panel and show the target page's current values (a value chip on brightness and contrast, the reset marked while there is anything to reset). `'hide'`: the toolbar controls are hidden while fine tuning is shown (the toolbar's **Fine tuning** button) and return when it is hidden. |
+| `fineTune.enabled` | Image controls |
+| --- | --- |
+| `true` (default) | In the zone of each page. The toolbar has no image group. |
+| `false` | No zones. The toolbar holds the group: 90° buttons, PDF resolution, brightness, contrast, reset. In compare mode it targets the active pane (Shift: the other one) and shows that page's current values. |
 
-`getCompareAdjustToolbarMode()` validates the value at runtime: it is trimmed and lower-cased, and
-a missing or unknown value falls back to `'mirror'`. `odv.site.config.js` overrides the default
-through the same deep merge as the switches above. The key has no effect outside compare mode, and
-none in the overlay and curtain views, which only have the panel. For example:
-
-```js
-    compare: {
-      adjust: { toolbarMode: 'hide' }
-    },
-```
+`compare.adjust.toolbarMode` (`'mirror'` | `'hide'`) is retired. It chose whether the toolbar
+group stayed or gave way while the fine-tuning panels were shown in compare mode; with fine
+tuning enabled there is no toolbar group any more, and with it disabled `'hide'` never applied.
+A site file that still sets the key is accepted, and the key is ignored.
 
 See [Compare view: free per-page transform](compare-transform.md#the-main-toolbar) for the
 adjustment model and the resets.

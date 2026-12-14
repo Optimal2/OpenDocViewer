@@ -537,19 +537,11 @@
       curtain: {
         enabled: true,
         print: { enabled: true }
-      },
-      // Main-toolbar image controls (90° rotation, brightness, contrast, reset) in compare mode.
-      // Each compared page also has its own adjustment panel that holds the same controls and more.
-      //   toolbarMode: 'mirror' -> the toolbar controls stay, change the same page state as the
-      //                            panel and show that page's current values (default).
-      //   toolbarMode: 'hide'   -> the toolbar controls are hidden while fine tuning is shown
-      //                            (the toolbar's Fine tuning button), and come back when it is hidden.
-      // Missing or unknown values fall back to 'mirror' (runtime validation in
-      // getCompareAdjustToolbarMode()). A site file (odv.site.config.js) overrides it. Outside
-      // compare mode, and in the overlay and curtain views, this key has no effect.
-      adjust: {
-        toolbarMode: 'mirror'
       }
+      // Retired: compare.adjust.toolbarMode ('mirror' | 'hide') chose what the main toolbar's image
+      // controls did in compare mode. Those controls now live in the zone at the top-left corner
+      // of each page, and the toolbar holds them only with fineTune.enabled false, where there
+      // was nothing to hide. A site file that still sets the key is accepted and the key ignored.
     },
 
     // ---- PRINT UI ------------------------------------------------------------

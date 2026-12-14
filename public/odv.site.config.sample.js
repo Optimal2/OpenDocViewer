@@ -261,10 +261,7 @@
       curtain: {
         enabled: false,
         print: { enabled: false }
-      },
-      // 'mirror' (default) keeps the coarse image controls live in compare mode; 'hide' hides them
-      // while fine tuning is shown (the toolbar's Fine tuning button). No effect outside compare mode.
-      // adjust: { toolbarMode: 'mirror' }
+      }
     },
 
     // =========================================================================

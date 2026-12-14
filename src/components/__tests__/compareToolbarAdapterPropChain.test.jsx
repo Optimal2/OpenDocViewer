@@ -16,7 +16,11 @@
  * link (DocumentViewer.jsx -> DocumentViewerToolbar.jsx) for compareTransforms/resetImageProperties.
  *
  * The pane state (hooks/usePaneImageAdjustments.js + compareTransformReducer) is wired exactly the
- * way compareAdjustToolbarMode.test.jsx wires it; only the render target changes.
+ * way toolbarImageTools.test.jsx wires it; only the render target changes.
+ *
+ * The toolbar holds its image group, and with it the reset, only with fine tuning turned off
+ * (`fineTune.enabled: false`); with it on the controls are in each page's zone. So every test
+ * here runs with fine tuning off.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -186,6 +190,7 @@ function isResetMarked(container) {
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  window.__ODV_CONFIG__ = { fineTune: { enabled: false } };
 });
 afterEach(async () => {
   delete window.__ODV_CONFIG__;

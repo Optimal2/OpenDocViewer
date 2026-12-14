@@ -268,7 +268,8 @@ In compare mode the ring is the pane marker ring, which also selects the pane. W
 shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it; while the
 page has any adjustment the zone's whole frame is filled. The zone repeats what the fine-tuning panel holds in coarser
 steps; the panel keeps all of its groups. With `isFineTuneEnabled()` false the zone is only the
-pane marker ring in compare mode, and nothing with one page shown.
+pane marker ring in compare mode, and nothing with one page shown; the main toolbar then holds
+the image controls, see [The main toolbar](#the-main-toolbar).
 
 ### The image panel
 
@@ -297,34 +298,37 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
   compare pane goes away, a panel that adjusted it adjusts the page that is left.
 - It is not modal (`role="dialog"` without `aria-modal`) and carries
   `data-odv-shortcuts="off"`, so the viewer's shortcuts leave its sliders alone.
-- It changes the same page state as the toolbar's image controls and the overlay and curtain
-  panels (`compareImageHandlers`); it is not a second model. The fine-tuning panel's **Reset
+- It changes the same page state as the overlay and curtain panels (`compareImageHandlers`); it
+  is not a second model. The fine-tuning panel's **Reset
   all (layout and image)** still clears the image.
 
 ### The main toolbar
 
-The main toolbar's coarse image controls (90° buttons, brightness, contrast, reset) change the same
-page state as the panel; they are not a second model. Which page they target follows the active
-pane (and Shift), as before.
+The main toolbar holds no image controls while fine tuning is enabled (the default): the 90°
+buttons, the PDF resolution control, brightness, contrast and the reset are in the zone of each
+page, see [The pane's zone](#the-panes-zone) and [The image panel](#the-image-panel). The
+framed image group that used to stand in the toolbar is not rendered, and neither is the
+separator before it.
 
-- In compare mode the toolbar reset is `resetPane`, the panel's full reset, and its label says so
-  (`Reset all (layout and image)`). Both reach the same end state;
-  `tests/ui/compare-transform.spec.mjs` measures both from the same starting state and asserts the
-  two captures are equal.
+With `fineTune.enabled: false` there are no zones, and the toolbar renders the group instead
+(`showImageTools` in `DocumentToolbar.jsx`), so such an installation keeps rotation, the
+resolution control, brightness, contrast and the reset. The group changes the same page state
+as every other surface; it is not a second model. Which page it targets follows the active pane
+(and Shift), as before.
+
+- In compare mode the toolbar reset is `resetPane`, the pane's full reset, and its label says so
+  (`Reset all (layout and image)`). The group shows the target page's live values: a value chip
+  on brightness and contrast when they are off 100 %, and the reset marked `is-active` while
+  there is anything to reset, including grayscale and invert, which have no toolbar control of
+  their own.
 - Outside compare mode the toolbar reset keeps its earlier, narrower scope: rotation 0 and neutral
-  image, zoom and position kept.
+  image.
 
-`compare.adjust.toolbarMode` decides what the toolbar does with these controls in compare mode
-(read by `getCompareAdjustToolbarMode`, see
-[Runtime configuration](runtime-configuration.md#compare-views-and-printing)):
-
-- `'mirror'` (default; also used for any missing or unknown value): the controls stay and show the
-  target page's live values — a value chip on brightness and contrast when they are off 100 %, and
-  the reset marked `is-active` while there is anything to reset, including grayscale and invert,
-  which have no toolbar control of their own.
-- `'hide'`: the controls are hidden while fine tuning is shown (the toolbar toggle is pressed) and
-  come back when it is hidden. Outside compare mode the key has no effect, and the overlay and
-  curtain views only ever have the panel.
+`compare.adjust.toolbarMode` (`'mirror'` | `'hide'`) used to choose whether the group stayed or
+gave way while the fine-tuning panels were shown in compare mode. The key is retired: with fine
+tuning enabled there is no group to hide, and `'hide'` only ever applied while fine tuning was
+shown. A site file that still sets it is accepted and the key ignored
+(`src/utils/__tests__/siteConfigMerge.test.js`).
 
 ### Where the adjustment travels
 

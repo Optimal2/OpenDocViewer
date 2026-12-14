@@ -442,8 +442,12 @@ test('ocr on: the synthetic scan gets a selectable text layer from the self-host
   };
   // Exercise clamping and unclamped anchoring through all four transitions. Containment is checked
   // after real animations settle; anchoring and clamping use the product's actual measurement.
+  // The toolbar's content is about 836px wide (the image controls are in the pages' zones, not
+  // here), so 750 and 650 clamp the field and 850 leaves it at its anchor. The first step goes
+  // from the inline field straight to a clamped hanging one: the offset must be counted from
+  // the button where it rests once the inline field has left the row (OcrSearchBar.jsx).
   const geometries = [];
-  for (const width of [1000, 900, 1100, 1000]) {
+  for (const width of [750, 650, 850, 750]) {
     await clearPlacementRecords();
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.toolbar-ocr-search-panel')).toHaveAttribute('data-placement', 'hanging');

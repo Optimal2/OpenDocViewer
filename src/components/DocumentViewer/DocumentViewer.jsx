@@ -225,8 +225,7 @@ const DocumentViewer = () => {
   const signatureOverviewOpenerRef = useRef(null);
   const [printSelectionZoomPercent] = useState(120);
   const [printSelectionToolbarState, setPrintSelectionToolbarState] = useState(null);
-  // The toolbar's Fine tuning toggle shows the adjustment panel of every displayed page at once;
-  // the toolbar reads the same flag for compare.adjust.toolbarMode 'hide'.
+  // The toolbar's Fine tuning toggle shows the adjustment panel of every displayed page at once.
   const [fineTuneVisible, setFineTuneVisible] = useState(false);
   const fineTuneEnabled = isFineTuneEnabled();
   const toggleFineTune = useCallback(() => {

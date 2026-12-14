@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 233,
-    "sourceLineCount": 78801,
-    "docletCount": 2302,
+    "sourceLineCount": 78757,
+    "docletCount": 2297,
     "documentedFileCount": 227,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -555,9 +555,9 @@
     {
       "path": "src/utils/runtimeConfig.js",
       "score": 124,
-      "lines": 1311,
+      "lines": 1291,
       "incomingLocalImports": 38,
-      "doclets": 91,
+      "doclets": 88,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high"
     },
@@ -1317,8 +1317,8 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 22,
-      "lineCount": 8656,
-      "docletCount": 126,
+      "lineCount": 8633,
+      "docletCount": 124,
       "importantFiles": [
         {
           "path": "src/components/DocumentToolbar/printRangeDialogHelpers.js",
@@ -1350,16 +1350,16 @@
         {
           "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
           "score": 50,
-          "lines": 1624,
+          "lines": 1592,
           "incomingLocalImports": 1,
-          "doclets": 19,
+          "doclets": 17,
           "summary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
           "summaryConfidence": "high"
         },
         {
           "path": "src/components/DocumentToolbar/OcrSearchBar.jsx",
           "score": 43,
-          "lines": 732,
+          "lines": 741,
           "incomingLocalImports": 1,
           "doclets": 10,
           "summary": "Search in the recognised text, from the toolbar: a search button (the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and th",
@@ -1397,7 +1397,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 22,
-      "lineCount": 9286,
+      "lineCount": 9285,
       "docletCount": 179,
       "importantFiles": [
         {
@@ -2003,15 +2003,15 @@
     {
       "name": "src/utils",
       "fileCount": 76,
-      "lineCount": 25910,
-      "docletCount": 1092,
+      "lineCount": 25890,
+      "docletCount": 1089,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
           "score": 124,
-          "lines": 1311,
+          "lines": 1291,
           "incomingLocalImports": 38,
-          "doclets": 91,
+          "doclets": 88,
           "summary": "Runtime configuration helpers.",
           "summaryConfidence": "high"
         },
@@ -13650,9 +13650,9 @@
     },
     {
       "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "lines": 1624,
+      "lines": 1592,
       "extension": ".jsx",
-      "jsdocBlockCount": 27,
+      "jsdocBlockCount": 25,
       "sourceSummary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
       "imports": [
         {
@@ -13776,7 +13776,6 @@
         {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
-            "getCompareAdjustToolbarMode",
             "getPrintDefaultMode",
             "getRuntimeConfig",
             "isCompareCurtainEnabled",
@@ -13793,6 +13792,15 @@
           "source": "../../utils/imageAdjustments.js",
           "specifiers": [
             "hasImageAdjustment"
+          ],
+          "line": 41,
+          "kind": "static"
+        },
+        {
+          "source": "../../utils/pdfResolutionBoost.js",
+          "specifiers": [
+            "isPdfPage",
+            "readPdfResolutionBoostStatus"
           ],
           "line": 42,
           "kind": "static"
@@ -13879,7 +13887,7 @@
         {
           "name": "DocumentToolbar",
           "kind": "default",
-          "line": 1623
+          "line": 1591
         }
       ],
       "declarations": [
@@ -13894,34 +13902,24 @@
           "line": 178
         },
         {
-          "name": "makePdfResolutionPageKey",
-          "kind": "function",
-          "line": 192
-        },
-        {
-          "name": "isPdfPage",
-          "kind": "function",
-          "line": 202
-        },
-        {
           "name": "DocumentToolbar",
           "kind": "component",
-          "line": 215
+          "line": 197
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 335
+          "line": 313
         },
         {
           "name": "handleEscape",
           "kind": "function",
-          "line": 343
+          "line": 321
         },
         {
           "name": "detail",
           "kind": "object",
-          "line": 780
+          "line": 750
         }
       ],
       "parseError": null,
@@ -14047,63 +14045,13 @@
           "examples": 0
         },
         {
-          "id": "makePdfResolutionPageKey",
-          "name": "makePdfResolutionPageKey",
-          "longname": "makePdfResolutionPageKey",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 192,
-          "description": "",
-          "params": [
-            {
-              "name": "page",
-              "type": "*",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "string",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "isPdfPage",
-          "name": "isPdfPage",
-          "longname": "isPdfPage",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 202,
-          "description": "",
-          "params": [
-            {
-              "name": "page",
-              "type": "*",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "boolean",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
           "id": "DocumentToolbar",
           "name": "DocumentToolbar",
           "longname": "DocumentToolbar",
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 215,
+          "line": 197,
           "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
           "params": [
             {
@@ -14128,7 +14076,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 335,
+          "line": 313,
           "description": "",
           "params": [
             {
@@ -14148,7 +14096,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 343,
+          "line": 321,
           "description": "",
           "params": [
             {
@@ -14168,7 +14116,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 626,
+          "line": 596,
           "description": "Handle brightness slider changes with neutral snapping at 100.",
           "params": [
             {
@@ -14193,7 +14141,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 640,
+          "line": 610,
           "description": "Handle contrast slider changes with neutral snapping at 100.",
           "params": [
             {
@@ -14218,7 +14166,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 654,
+          "line": 624,
           "description": "",
           "params": [
             {
@@ -14249,7 +14197,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 662,
+          "line": 632,
           "description": "",
           "params": [
             {
@@ -14274,7 +14222,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 675,
+          "line": 645,
           "description": "",
           "params": [
             {
@@ -14299,7 +14247,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 684,
+          "line": 654,
           "description": "",
           "params": [
             {
@@ -14422,7 +14370,6 @@
         {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
-            "getCompareAdjustToolbarMode",
             "getPrintDefaultMode",
             "getRuntimeConfig",
             "isCompareCurtainEnabled",
@@ -14441,9 +14388,19 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 42,
+          "line": 41,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
+        },
+        {
+          "source": "../../utils/pdfResolutionBoost.js",
+          "specifiers": [
+            "isPdfPage",
+            "readPdfResolutionBoostStatus"
+          ],
+          "line": 42,
+          "kind": "static",
+          "resolved": "src/utils/pdfResolutionBoost.js"
         },
         {
           "source": "../../utils/compareTransform.js",
@@ -15611,7 +15568,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-      "lines": 732,
+      "lines": 741,
       "extension": ".jsx",
       "jsdocBlockCount": 21,
       "sourceSummary": "Search in the recognised text, from the toolbar: a search button (the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's) that doubles as the page's OCR status (an LED on the button and th",
@@ -15771,22 +15728,22 @@
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 465
+          "line": 474
         },
         {
           "name": "within",
           "kind": "function",
-          "line": 470
+          "line": 479
         },
         {
           "name": "handleInputKeyDown",
           "kind": "function",
-          "line": 525
+          "line": 534
         },
         {
           "name": "handlePanelKeyDown",
           "kind": "function",
-          "line": 533
+          "line": 542
         }
       ],
       "parseError": null,
@@ -15935,7 +15892,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-          "line": 488,
+          "line": 497,
           "description": "",
           "params": [
             {
@@ -15955,7 +15912,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-          "line": 509,
+          "line": 518,
           "description": "Enter / the arrows: a current match on another page is shown first (the position does not move), unless its page was already asked for (a hidden page lands on the nearest shown on...",
           "params": [
             {
@@ -15975,7 +15932,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-          "line": 525,
+          "line": 534,
           "description": "",
           "params": [
             {
@@ -15995,7 +15952,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-          "line": 533,
+          "line": 542,
           "description": "Escape closes the field from any of its controls.",
           "params": [],
           "returns": [],
@@ -22793,7 +22750,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "lines": 849,
+      "lines": 848,
       "extension": ".jsx",
       "jsdocBlockCount": 8,
       "sourceSummary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -23045,7 +23002,7 @@
         {
           "name": "DocumentViewer",
           "kind": "default",
-          "line": 848
+          "line": 847
         }
       ],
       "declarations": [
@@ -23057,22 +23014,22 @@
         {
           "name": "isEditableTarget",
           "kind": "function",
-          "line": 381
+          "line": 380
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 388
+          "line": 387
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 392
+          "line": 391
         },
         {
           "name": "allowNativeContextMenu",
           "kind": "function",
-          "line": 515
+          "line": 514
         }
       ],
       "parseError": null,
@@ -23088,7 +23045,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 306,
+          "line": 305,
           "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
           "params": [
             {
@@ -23119,7 +23076,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 359,
+          "line": 358,
           "description": "Overview row activation: show the document's first page and keep the overview open.",
           "params": [],
           "returns": [],
@@ -23132,7 +23089,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 381,
+          "line": 380,
           "description": "",
           "params": [
             {
@@ -23152,7 +23109,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 388,
+          "line": 387,
           "description": "",
           "params": [],
           "returns": [
@@ -23170,7 +23127,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 392,
+          "line": 391,
           "description": "",
           "params": [
             {
@@ -23190,7 +23147,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 515,
+          "line": 514,
           "description": "",
           "params": [
             {
@@ -71481,8 +71438,8 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 1,
-      "importanceScore": 35,
+      "incomingLocalImports": 2,
+      "importanceScore": 43,
       "summary": "What a control needs to know about the PDF resolution boost of one page: whether the page is a PDF page at all, and where its boost stands.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -86909,603 +86866,588 @@
     },
     {
       "path": "src/utils/runtimeConfig.js",
-      "lines": 1311,
+      "lines": 1291,
       "extension": ".js",
-      "jsdocBlockCount": 98,
+      "jsdocBlockCount": 94,
       "sourceSummary": "Runtime configuration helpers.",
       "imports": [],
       "exports": [
         {
-          "name": "COMPARE_ADJUST_TOOLBAR_MODES",
-          "kind": "variable",
-          "line": 34
-        },
-        {
           "name": "PDF_SIGNATURE_UNCHECKED_SEVERITIES",
           "kind": "variable",
-          "line": 36
+          "line": 33
         },
         {
           "name": "getRuntimeConfig",
           "kind": "function",
-          "line": 119
+          "line": 116
         },
         {
           "name": "getKeyboardPrintShortcutBehavior",
           "kind": "function",
-          "line": 142
+          "line": 139
         },
         {
           "name": "isDocumentMetadataUiEnabled",
           "kind": "function",
-          "line": 155
+          "line": 152
         },
         {
           "name": "isFineTuneEnabled",
           "kind": "function",
-          "line": 177
+          "line": 174
         },
         {
           "name": "isCompareOverlayEnabled",
           "kind": "function",
-          "line": 190
+          "line": 187
         },
         {
           "name": "isCompareOverlayPrintEnabled",
           "kind": "function",
-          "line": 202
+          "line": 199
         },
         {
           "name": "isCompareCurtainEnabled",
           "kind": "function",
-          "line": 214
+          "line": 211
         },
         {
           "name": "isCompareCurtainPrintEnabled",
           "kind": "function",
-          "line": 226
-        },
-        {
-          "name": "getCompareAdjustToolbarMode",
-          "kind": "function",
-          "line": 241
+          "line": 223
         },
         {
           "name": "isSignatureThumbnailPageBadgeEnabled",
           "kind": "function",
-          "line": 255
+          "line": 235
         },
         {
           "name": "isPdfSignatureInspectionEnabled",
           "kind": "function",
-          "line": 268
+          "line": 248
         },
         {
           "name": "getPdfSignatureInspectionStart",
           "kind": "function",
-          "line": 281
+          "line": 261
         },
         {
           "name": "getPdfSignatureUncheckedSeverity",
           "kind": "function",
-          "line": 298
+          "line": 278
         },
         {
           "name": "DEFAULT_OCR_LANGUAGES",
           "kind": "variable",
-          "line": 306
+          "line": 286
         },
         {
           "name": "OCR_LANGUAGE_PRESETS",
           "kind": "variable",
-          "line": 312
+          "line": 292
         },
         {
           "name": "isOcrEnabled",
           "kind": "function",
-          "line": 329
+          "line": 309
         },
         {
           "name": "isPdfTextLayerEnabled",
           "kind": "function",
-          "line": 345
+          "line": 325
         },
         {
           "name": "isPageTextEnabled",
           "kind": "function",
-          "line": 359
+          "line": 339
         },
         {
           "name": "isOcrLineRemovalEnabled",
           "kind": "function",
-          "line": 372
+          "line": 352
         },
         {
           "name": "isOcrWholeDocumentEnabled",
           "kind": "function",
-          "line": 386
+          "line": 366
         },
         {
           "name": "isOcrBenchmarkEnabled",
           "kind": "function",
-          "line": 399
+          "line": 379
         },
         {
           "name": "isOcrBoostBenchmarkEnabled",
           "kind": "function",
-          "line": 412
+          "line": 392
         },
         {
           "name": "OCR_BOOST_HARD_MAX_WORKER_COUNT",
           "kind": "variable",
-          "line": 417
+          "line": 397
         },
         {
           "name": "OCR_BOOST_DEFAULTS",
           "kind": "variable",
-          "line": 436
+          "line": 416
         },
         {
           "name": "isOcrBoostEnabled",
           "kind": "function",
-          "line": 453
+          "line": 433
         },
         {
           "name": "normalizeOcrBoostConfig",
           "kind": "function",
-          "line": 465
+          "line": 445
         },
         {
           "name": "DEFAULT_OCR_WORKER_COUNT",
           "kind": "variable",
-          "line": 483
+          "line": 463
         },
         {
           "name": "MAX_OCR_WORKER_COUNT",
           "kind": "variable",
-          "line": 485
+          "line": 465
         },
         {
           "name": "OCR_WORKER_POLICY_DEFAULTS",
           "kind": "variable",
-          "line": 539
+          "line": 519
         },
         {
           "name": "describeOcrWorkerCount",
           "kind": "function",
-          "line": 569
+          "line": 549
         },
         {
           "name": "normalizeOcrWorkerPolicy",
           "kind": "function",
-          "line": 605
+          "line": 585
         },
         {
           "name": "resolveOcrWorkerPlan",
           "kind": "function",
-          "line": 653
+          "line": 633
         },
         {
           "name": "resolveOcrWorkerCount",
           "kind": "function",
-          "line": 680
+          "line": 660
         },
         {
           "name": "isSpeechLanguageAutoDetectEnabled",
           "kind": "function",
-          "line": 693
+          "line": 673
         },
         {
           "name": "isOcrSearchEnabled",
           "kind": "function",
-          "line": 708
+          "line": 688
         },
         {
           "name": "isOcrSearchCtrlFOverrideEnabled",
           "kind": "function",
-          "line": 722
+          "line": 702
         },
         {
           "name": "isReadAloudEnabled",
           "kind": "function",
-          "line": 738
+          "line": 718
         },
         {
           "name": "describeOcrLanguages",
           "kind": "function",
-          "line": 765
+          "line": 745
         },
         {
           "name": "getOcrLanguages",
           "kind": "function",
-          "line": 814
+          "line": 794
         },
         {
           "name": "OCR_ASSET_BASE_URL_REJECTIONS",
           "kind": "variable",
-          "line": 819
+          "line": 799
         },
         {
           "name": "describeOcrAssetBaseUrl",
           "kind": "function",
-          "line": 845
+          "line": 825
         },
         {
           "name": "getOcrAssetBaseUrl",
           "kind": "function",
-          "line": 870
+          "line": 850
         },
         {
           "name": "getToolbarLargeButtonsDefault",
           "kind": "function",
-          "line": 882
+          "line": 862
         },
         {
           "name": "normalizePrintDefaultMode",
           "kind": "function",
-          "line": 1051
+          "line": 1031
         },
         {
           "name": "normalizeCustomFitWidthFactorPercent",
           "kind": "function",
-          "line": 1068
+          "line": 1048
         },
         {
           "name": "normalizeOptionalCustomFitFactorPercent",
           "kind": "function",
-          "line": 1079
+          "line": 1059
         },
         {
           "name": "normalizeCustomFitSizeLimitPreference",
           "kind": "function",
-          "line": 1097
+          "line": 1077
         },
         {
           "name": "getViewerDefaultZoomMode",
           "kind": "function",
-          "line": 1123
+          "line": 1103
         },
         {
           "name": "getViewerCustomFitWidthFactorPercent",
           "kind": "function",
-          "line": 1136
+          "line": 1116
         },
         {
           "name": "getViewerCustomFitSizeLimits",
           "kind": "function",
-          "line": 1150
+          "line": 1130
         },
         {
           "name": "getPrintDefaultMode",
           "kind": "function",
-          "line": 1174
+          "line": 1154
         },
         {
           "name": "getPrintSelectionWorkspaceConfig",
           "kind": "function",
-          "line": 1199
+          "line": 1179
         },
         {
           "name": "getViewerEdgeScrollPageTurnConfig",
           "kind": "function",
-          "line": 1223
+          "line": 1203
         },
         {
           "name": "getViewerProblemNoticeConfig",
           "kind": "function",
-          "line": 1241
+          "line": 1221
         },
         {
           "name": "getThemeDefaultMode",
           "kind": "function",
-          "line": 1282
+          "line": 1262
         },
         {
           "name": "getOmpThemeBridgeAllowedOrigins",
           "kind": "function",
-          "line": 1299
+          "line": 1279
         }
       ],
       "declarations": [
         {
           "name": "getRuntimeConfig",
           "kind": "function",
-          "line": 119
+          "line": 116
         },
         {
           "name": "getKeyboardPrintShortcutBehavior",
           "kind": "function",
-          "line": 142
+          "line": 139
         },
         {
           "name": "isDocumentMetadataUiEnabled",
           "kind": "function",
-          "line": 155
+          "line": 152
         },
         {
           "name": "readBooleanSwitch",
           "kind": "function",
-          "line": 167
+          "line": 164
         },
         {
           "name": "isFineTuneEnabled",
           "kind": "function",
-          "line": 177
+          "line": 174
         },
         {
           "name": "isCompareOverlayEnabled",
           "kind": "function",
-          "line": 190
+          "line": 187
         },
         {
           "name": "isCompareOverlayPrintEnabled",
           "kind": "function",
-          "line": 202
+          "line": 199
         },
         {
           "name": "isCompareCurtainEnabled",
           "kind": "function",
-          "line": 214
+          "line": 211
         },
         {
           "name": "isCompareCurtainPrintEnabled",
           "kind": "function",
-          "line": 226
-        },
-        {
-          "name": "getCompareAdjustToolbarMode",
-          "kind": "function",
-          "line": 241
+          "line": 223
         },
         {
           "name": "isSignatureThumbnailPageBadgeEnabled",
           "kind": "function",
-          "line": 255
+          "line": 235
         },
         {
           "name": "isPdfSignatureInspectionEnabled",
           "kind": "function",
-          "line": 268
+          "line": 248
         },
         {
           "name": "getPdfSignatureInspectionStart",
           "kind": "function",
-          "line": 281
+          "line": 261
         },
         {
           "name": "getPdfSignatureUncheckedSeverity",
           "kind": "function",
-          "line": 298
+          "line": 278
         },
         {
           "name": "isOcrEnabled",
           "kind": "function",
-          "line": 329
+          "line": 309
         },
         {
           "name": "isPdfTextLayerEnabled",
           "kind": "function",
-          "line": 345
+          "line": 325
         },
         {
           "name": "isPageTextEnabled",
           "kind": "function",
-          "line": 359
+          "line": 339
         },
         {
           "name": "isOcrLineRemovalEnabled",
           "kind": "function",
-          "line": 372
+          "line": 352
         },
         {
           "name": "isOcrWholeDocumentEnabled",
           "kind": "function",
-          "line": 386
+          "line": 366
         },
         {
           "name": "isOcrBenchmarkEnabled",
           "kind": "function",
-          "line": 399
+          "line": 379
         },
         {
           "name": "isOcrBoostBenchmarkEnabled",
           "kind": "function",
-          "line": 412
+          "line": 392
         },
         {
           "name": "isOcrBoostEnabled",
           "kind": "function",
-          "line": 453
+          "line": 433
         },
         {
           "name": "normalizeOcrBoostConfig",
           "kind": "function",
-          "line": 465
+          "line": 445
         },
         {
           "name": "describeOcrWorkerCount",
           "kind": "function",
-          "line": 569
+          "line": 549
         },
         {
           "name": "boundedNumber",
           "kind": "function",
-          "line": 590
+          "line": 570
         },
         {
           "name": "normalizeOcrWorkerPolicy",
           "kind": "function",
-          "line": 605
+          "line": 585
         },
         {
           "name": "resolveOcrWorkerPlan",
           "kind": "function",
-          "line": 653
+          "line": 633
         },
         {
           "name": "inputs",
           "kind": "object",
-          "line": 661
+          "line": 641
         },
         {
           "name": "resolveOcrWorkerCount",
           "kind": "function",
-          "line": 680
+          "line": 660
         },
         {
           "name": "isSpeechLanguageAutoDetectEnabled",
           "kind": "function",
-          "line": 693
+          "line": 673
         },
         {
           "name": "isOcrSearchEnabled",
           "kind": "function",
-          "line": 708
+          "line": 688
         },
         {
           "name": "isOcrSearchCtrlFOverrideEnabled",
           "kind": "function",
-          "line": 722
+          "line": 702
         },
         {
           "name": "isReadAloudEnabled",
           "kind": "function",
-          "line": 738
+          "line": 718
         },
         {
           "name": "describeOcrLanguages",
           "kind": "function",
-          "line": 765
+          "line": 745
         },
         {
           "name": "getOcrLanguages",
           "kind": "function",
-          "line": 814
+          "line": 794
         },
         {
           "name": "describeOcrAssetBaseUrl",
           "kind": "function",
-          "line": 845
+          "line": 825
         },
         {
           "name": "getOcrAssetBaseUrl",
           "kind": "function",
-          "line": 870
+          "line": 850
         },
         {
           "name": "getToolbarLargeButtonsDefault",
           "kind": "function",
-          "line": 882
+          "line": 862
         },
         {
           "name": "normalizeBoolean",
           "kind": "function",
-          "line": 900
+          "line": 880
         },
         {
           "name": "clampNumber",
           "kind": "function",
-          "line": 922
+          "line": 902
         },
         {
           "name": "normalizeInteger",
           "kind": "function",
-          "line": 947
+          "line": 927
         },
         {
           "name": "normalizeFloat",
           "kind": "function",
-          "line": 968
+          "line": 948
         },
         {
           "name": "normalizeResetSessionTarget",
           "kind": "function",
-          "line": 985
+          "line": 965
         },
         {
           "name": "normalizeResetSessionFallbackTarget",
           "kind": "function",
-          "line": 997
+          "line": 977
         },
         {
           "name": "normalizeZoomModeText",
           "kind": "function",
-          "line": 1011
+          "line": 991
         },
         {
           "name": "resolveDefaultZoomModeAlias",
           "kind": "function",
-          "line": 1022
+          "line": 1002
         },
         {
           "name": "normalizeDefaultZoomMode",
           "kind": "function",
-          "line": 1036
+          "line": 1016
         },
         {
           "name": "normalizePrintDefaultMode",
           "kind": "function",
-          "line": 1051
+          "line": 1031
         },
         {
           "name": "normalizeCustomFitWidthFactorPercent",
           "kind": "function",
-          "line": 1068
+          "line": 1048
         },
         {
           "name": "normalizeOptionalCustomFitFactorPercent",
           "kind": "function",
-          "line": 1079
+          "line": 1059
         },
         {
           "name": "normalizeCustomFitSizeLimitPreference",
           "kind": "function",
-          "line": 1097
+          "line": 1077
         },
         {
           "name": "getViewerDefaultZoomMode",
           "kind": "function",
-          "line": 1123
+          "line": 1103
         },
         {
           "name": "getViewerCustomFitWidthFactorPercent",
           "kind": "function",
-          "line": 1136
+          "line": 1116
         },
         {
           "name": "getViewerCustomFitSizeLimits",
           "kind": "function",
-          "line": 1150
+          "line": 1130
         },
         {
           "name": "getPrintDefaultMode",
           "kind": "function",
-          "line": 1174
+          "line": 1154
         },
         {
           "name": "getPrintSelectionWorkspaceConfig",
           "kind": "function",
-          "line": 1199
+          "line": 1179
         },
         {
           "name": "getViewerEdgeScrollPageTurnConfig",
           "kind": "function",
-          "line": 1223
+          "line": 1203
         },
         {
           "name": "getViewerProblemNoticeConfig",
           "kind": "function",
-          "line": 1241
+          "line": 1221
         },
         {
           "name": "getThemeDefaultMode",
           "kind": "function",
-          "line": 1282
+          "line": 1262
         },
         {
           "name": "getOmpThemeBridgeAllowedOrigins",
           "kind": "function",
-          "line": 1299
+          "line": 1279
         }
       ],
       "parseError": null,
@@ -87554,26 +87496,13 @@
           "examples": 0
         },
         {
-          "id": "CompareAdjustToolbarMode",
-          "name": "CompareAdjustToolbarMode",
-          "longname": "CompareAdjustToolbarMode",
-          "kind": "typedef",
-          "scope": "global",
-          "file": "src/utils/runtimeConfig.js",
-          "line": 12,
-          "description": "",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
           "id": "PdfSignatureUncheckedSeverity",
           "name": "PdfSignatureUncheckedSeverity",
           "longname": "PdfSignatureUncheckedSeverity",
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 13,
+          "line": 12,
           "description": "",
           "params": [],
           "returns": [],
@@ -87586,7 +87515,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 14,
+          "line": 13,
           "description": "Session-reset target for the support/problem notice.",
           "params": [],
           "returns": [],
@@ -87599,21 +87528,8 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 32,
+          "line": 31,
           "description": "Runtime validation values for KeyboardPrintShortcutBehavior; the typedef documents the public contract.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "COMPARE_ADJUST_TOOLBAR_MODES",
-          "name": "COMPARE_ADJUST_TOOLBAR_MODES",
-          "longname": "COMPARE_ADJUST_TOOLBAR_MODES",
-          "kind": "constant",
-          "scope": "global",
-          "file": "src/utils/runtimeConfig.js",
-          "line": 34,
-          "description": "Runtime validation values for CompareAdjustToolbarMode; the first one is the default.",
           "params": [],
           "returns": [],
           "examples": 0
@@ -87625,7 +87541,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 36,
+          "line": 33,
           "description": "Runtime validation values for PdfSignatureUncheckedSeverity; the first one is the default.",
           "params": [],
           "returns": [],
@@ -87638,7 +87554,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 38,
+          "line": 35,
           "description": "Runtime validation values for ResetSessionTarget; the typedef documents the public contract.",
           "params": [],
           "returns": [],
@@ -87651,7 +87567,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 40,
+          "line": 37,
           "description": "User-facing print default mode aliases mapped to persisted PrintDefaultMode values.",
           "params": [],
           "returns": [],
@@ -87664,7 +87580,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 50,
+          "line": 47,
           "description": "User-facing zoom-mode aliases mapped to ViewerDefaultZoomMode values.",
           "params": [],
           "returns": [],
@@ -87677,7 +87593,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 71,
+          "line": 68,
           "description": "",
           "params": [],
           "returns": [],
@@ -87690,7 +87606,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 78,
+          "line": 75,
           "description": "",
           "params": [],
           "returns": [],
@@ -87703,7 +87619,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 85,
+          "line": 82,
           "description": "",
           "params": [],
           "returns": [],
@@ -87716,7 +87632,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 93,
+          "line": 90,
           "description": "",
           "params": [],
           "returns": [],
@@ -87729,7 +87645,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 119,
+          "line": 116,
           "description": "Read the merged runtime configuration from the browser environment.",
           "params": [],
           "returns": [
@@ -87747,7 +87663,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 142,
+          "line": 139,
           "description": "Resolve the configured Ctrl/Cmd+P behavior.",
           "params": [
             {
@@ -87772,7 +87688,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 155,
+          "line": 152,
           "description": "Resolve whether document metadata UI affordances should be available.",
           "params": [
             {
@@ -87797,7 +87713,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 167,
+          "line": 164,
           "description": "Read a strict boolean switch: only a real boolean counts, anything else (missing, strings such as &quot;false&quot;, numbers, null, objects) falls back to defaultValue .",
           "params": [
             {
@@ -87828,7 +87744,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 177,
+          "line": 174,
           "description": "Master capability for page fine tuning and calibration-dependent compare views.",
           "params": [
             {
@@ -87853,7 +87769,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 190,
+          "line": 187,
           "description": "Resolve whether the compare overlay view is available ( compare.overlay.enabled ).",
           "params": [
             {
@@ -87878,7 +87794,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 202,
+          "line": 199,
           "description": "Resolve whether the compare overlay view offers its print action ( compare.overlay.print.enabled ).",
           "params": [
             {
@@ -87903,7 +87819,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 214,
+          "line": 211,
           "description": "Resolve whether the compare curtain view is available ( compare.curtain.enabled ).",
           "params": [
             {
@@ -87928,7 +87844,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 226,
+          "line": 223,
           "description": "Resolve whether the compare curtain view offers its print action ( compare.curtain.print.enabled ).",
           "params": [
             {
@@ -87947,38 +87863,13 @@
           "examples": 0
         },
         {
-          "id": "getCompareAdjustToolbarMode",
-          "name": "getCompareAdjustToolbarMode",
-          "longname": "getCompareAdjustToolbarMode",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/utils/runtimeConfig.js",
-          "line": 241,
-          "description": "Resolve how the main toolbar's image controls behave in compare mode ( compare.adjust.toolbarMode ).",
-          "params": [
-            {
-              "name": "cfg",
-              "type": "Object",
-              "optional": true,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "CompareAdjustToolbarMode",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
           "id": "isSignatureThumbnailPageBadgeEnabled",
           "name": "isSignatureThumbnailPageBadgeEnabled",
           "longname": "isSignatureThumbnailPageBadgeEnabled",
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 255,
+          "line": 235,
           "description": "Resolve whether every page thumbnail of a signed PDF file shows the small signature symbol.",
           "params": [
             {
@@ -88003,7 +87894,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 268,
+          "line": 248,
           "description": "Resolve whether PDF signature inspection runs at all ( pdfSignatures.enabled ).",
           "params": [
             {
@@ -88028,7 +87919,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 281,
+          "line": 261,
           "description": "Resolve when PDF signature inspection may start ( pdfSignatures.inspectAfter ): 'firstPage' (default) starts once the first page is shown, 'allPages' waits until every page of the...",
           "params": [
             {
@@ -88053,7 +87944,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 298,
+          "line": 278,
           "description": "Resolve the symbol severity for a signature the viewer could not check itself (integrity not-checked-in-viewer : format, algorithm, budget, encryption, worker failure), from pdfSi...",
           "params": [
             {
@@ -88078,7 +87969,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 306,
+          "line": 286,
           "description": "Default OCR languages (Tesseract language codes), tried together on every text line.",
           "params": [],
           "returns": [],
@@ -88091,7 +87982,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 312,
+          "line": 292,
           "description": "Named forms of ocr.languages : a string a site writes instead of an array of codes.",
           "params": [],
           "returns": [],
@@ -88104,7 +87995,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 318,
+          "line": 298,
           "description": "Tesseract language codes: three lower-case letters, optionally with _suffixes (chi_sim, aze_cyrl).",
           "params": [],
           "returns": [],
@@ -88117,7 +88008,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 329,
+          "line": 309,
           "description": "Resolve whether in-browser OCR of scanned pages is turned on ( ocr.enabled ).",
           "params": [
             {
@@ -88142,7 +88033,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 345,
+          "line": 325,
           "description": "Resolve whether a PDF page's own text is shown as a text layer while OCR is off ( pdfTextLayer.enabled ).",
           "params": [
             {
@@ -88167,7 +88058,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 359,
+          "line": 339,
           "description": "Resolve whether pages can have a text layer at all: OCR is on ( ocr.enabled ), or a PDF page's own text is read without it ( pdfTextLayer.enabled ).",
           "params": [
             {
@@ -88192,7 +88083,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 372,
+          "line": 352,
           "description": "Resolve whether the ruling lines of tables and forms are removed from a copy of the page image before recognition ( ocr.removeRulingLines ).",
           "params": [
             {
@@ -88217,7 +88108,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 386,
+          "line": 366,
           "description": "Resolve whether the OCR queue works through the whole document in the background ( ocr.recognizeWholeDocument ): after the window around the shown page, the remaining pages in rea...",
           "params": [
             {
@@ -88242,7 +88133,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 399,
+          "line": 379,
           "description": "Resolve whether the opt-in OCR benchmark is offered under About -&gt; Diagnostics ( ocr.benchmark.enabled ).",
           "params": [
             {
@@ -88267,7 +88158,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 412,
+          "line": 392,
           "description": "Resolve whether the opt-in OCR boost benchmark is offered under About -&gt; Diagnostics ( ocr.boostBenchmark.enabled ).",
           "params": [
             {
@@ -88292,7 +88183,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 417,
+          "line": 397,
           "description": "Most workers the boost may ever use, whatever a client reports ( ocr.boost.maxWorkerCount is clamped to it).",
           "params": [],
           "returns": [],
@@ -88305,7 +88196,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 419,
+          "line": 399,
           "description": "ocr.boost : more workers while the user is idle (src/ocr/boost.js).",
           "params": [],
           "returns": [],
@@ -88318,7 +88209,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 436,
+          "line": 416,
           "description": "Defaults of ocr.boost .",
           "params": [],
           "returns": [],
@@ -88331,7 +88222,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 453,
+          "line": 433,
           "description": "Resolve whether the OCR boost runs ( ocr.boost.enabled ): only the boolean literal true , and only while OCR itself is on.",
           "params": [
             {
@@ -88356,7 +88247,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 465,
+          "line": 445,
           "description": "Read ocr.boost : a number out of range is clamped to the nearest bound, whatever is missing or not a finite number gets the default, and a trigger is open unless it is the literal...",
           "params": [
             {
@@ -88381,7 +88272,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 483,
+          "line": 463,
           "description": "ocr.workerCount when the key is missing: 0, the automatic choice of resolveOcrWorkerPlan.",
           "params": [],
           "returns": [],
@@ -88394,7 +88285,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 485,
+          "line": 465,
           "description": "Most workers a site may ask for with an explicit ocr.workerCount ; larger values are clamped.",
           "params": [],
           "returns": [],
@@ -88407,7 +88298,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 487,
+          "line": 467,
           "description": "The thresholds the automatic worker count is made from ( ocr.workerPolicy ).",
           "params": [],
           "returns": [],
@@ -88420,7 +88311,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 539,
+          "line": 519,
           "description": "Defaults of ocr.workerPolicy , set from the OCR benchmark (About -&gt; Diagnostics) on a 4-core, 16 GB client (Chromium, 2026-11-10): 40 evenly spaced pages of a 300-page scanned...",
           "params": [],
           "returns": [],
@@ -88433,7 +88324,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 549,
+          "line": 529,
           "description": "",
           "params": [],
           "returns": [],
@@ -88446,7 +88337,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 569,
+          "line": 549,
           "description": "Describe ocr.workerCount (how many tesseract.js workers recognise pages at the same time) without resolving the automatic choice, so the caller can report a rejected or clamped va...",
           "params": [
             {
@@ -88471,7 +88362,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 590,
+          "line": 570,
           "description": "",
           "params": [
             {
@@ -88520,7 +88411,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 605,
+          "line": 585,
           "description": "Read ocr.workerPolicy : a number out of range is clamped to the nearest bound, and whatever is missing or not a finite number (a numeric string included) gets the default.",
           "params": [
             {
@@ -88545,7 +88436,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 619,
+          "line": 599,
           "description": "",
           "params": [],
           "returns": [],
@@ -88558,7 +88449,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 653,
+          "line": 633,
           "description": "Resolve how many OCR workers to run.",
           "params": [
             {
@@ -88613,7 +88504,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 680,
+          "line": 660,
           "description": "The workerCount of resolveOcrWorkerPlan.",
           "params": [
             {
@@ -88644,7 +88535,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 693,
+          "line": 673,
           "description": "Resolve whether the language of a page's text is guessed among the OCR languages, for the read-aloud language and the text layer's lang ( ocr.speech.autoDetectLanguage ).",
           "params": [
             {
@@ -88669,7 +88560,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 708,
+          "line": 688,
           "description": "Resolve whether the toolbar's search in the text layers is offered ( ocr.search.enabled ).",
           "params": [
             {
@@ -88694,7 +88585,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 722,
+          "line": 702,
           "description": "Resolve whether Ctrl+F (Cmd+F on a Mac) opens the toolbar's search in the text layers instead of the browser's own find ( ocr.search.overridesCtrlF ).",
           "params": [
             {
@@ -88719,7 +88610,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 738,
+          "line": 718,
           "description": "Resolve whether read-aloud is offered ( ocr.speech.enabled ): the entry in the page's context menu and the &quot;Reading language&quot; row in the settings dialog.",
           "params": [
             {
@@ -88744,7 +88635,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 765,
+          "line": 745,
           "description": "Describe how ocr.languages resolves: the usable codes, the entries that were ignored and whether the default list stood in.",
           "params": [
             {
@@ -88769,7 +88660,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 814,
+          "line": 794,
           "description": "Resolve the OCR languages ( ocr.languages ): the languages of describeOcrLanguages.",
           "params": [
             {
@@ -88794,7 +88685,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 819,
+          "line": 799,
           "description": "Why describeOcrAssetBaseUrl ignores a value; the OCR module logs the reason once.",
           "params": [],
           "returns": [],
@@ -88807,7 +88698,7 @@
           "kind": "member",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 821,
+          "line": 801,
           "description": "The value carries ?",
           "params": [],
           "returns": [],
@@ -88820,7 +88711,7 @@
           "kind": "member",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 823,
+          "line": 803,
           "description": "The value has a scheme other than http or https (javascript:, data:, blob:, file:, a drive letter).",
           "params": [],
           "returns": [],
@@ -88833,7 +88724,7 @@
           "kind": "member",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 825,
+          "line": 805,
           "description": "The value contains whitespace or a control character; the URL parser would strip them, which could hide a scheme.",
           "params": [],
           "returns": [],
@@ -88846,7 +88737,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 845,
+          "line": 825,
           "description": "Describe how ocr.assetBaseUrl resolves.",
           "params": [
             {
@@ -88871,7 +88762,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 870,
+          "line": 850,
           "description": "Resolve where the OCR engine, worker and language files are served from ( ocr.assetBaseUrl ): the url of describeOcrAssetBaseUrl, so null both for the default and for an ignored v...",
           "params": [
             {
@@ -88896,7 +88787,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 882,
+          "line": 862,
           "description": "Resolve the site default for the &quot;Larger toolbar buttons&quot; preference ( toolbar.largeButtons ).",
           "params": [
             {
@@ -88921,7 +88812,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 900,
+          "line": 880,
           "description": "Normalize a runtime flag to a boolean.",
           "params": [
             {
@@ -88952,7 +88843,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 922,
+          "line": 902,
           "description": "Clamp a numeric config value to a safe range.",
           "params": [
             {
@@ -88995,7 +88886,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 947,
+          "line": 927,
           "description": "Normalize an integer config value and clamp it to the supplied range.",
           "params": [
             {
@@ -89038,7 +88929,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 968,
+          "line": 948,
           "description": "Normalize a floating-point runtime config value and clamp it to the supplied range.",
           "params": [
             {
@@ -89081,7 +88972,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 985,
+          "line": 965,
           "description": "Normalize the runtime session-reset target.",
           "params": [
             {
@@ -89112,7 +89003,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 997,
+          "line": 977,
           "description": "Resolve the configured reset-session fallback target.",
           "params": [
             {
@@ -89137,7 +89028,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1011,
+          "line": 991,
           "description": "Normalize a user-facing zoom mode string before alias lookup.",
           "params": [
             {
@@ -89162,7 +89053,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1022,
+          "line": 1002,
           "description": "Resolve a normalized zoom-mode alias to the internal viewer mode.",
           "params": [
             {
@@ -89187,7 +89078,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1036,
+          "line": 1016,
           "description": "Normalize a runtime default zoom mode to the internal DocumentViewer mode.",
           "params": [
             {
@@ -89218,7 +89109,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1051,
+          "line": 1031,
           "description": "Normalize a user-facing print default mode.",
           "params": [
             {
@@ -89249,7 +89140,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1068,
+          "line": 1048,
           "description": "Normalize a custom fit-width factor.",
           "params": [
             {
@@ -89280,7 +89171,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1079,
+          "line": 1059,
           "description": "Normalize an optional custom-size limit percentage.",
           "params": [
             {
@@ -89311,7 +89202,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1097,
+          "line": 1077,
           "description": "Normalize the optional user custom-size limits.",
           "params": [
             {
@@ -89336,7 +89227,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1123,
+          "line": 1103,
           "description": "Resolve the initial page zoom mode.",
           "params": [
             {
@@ -89361,7 +89252,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1136,
+          "line": 1116,
           "description": "Resolve the custom-size width factor percentage.",
           "params": [
             {
@@ -89386,7 +89277,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1150,
+          "line": 1130,
           "description": "Resolve the configured custom-size limits.",
           "params": [
             {
@@ -89411,7 +89302,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1174,
+          "line": 1154,
           "description": "Resolve the default print page mode used when the user has not stored an override.",
           "params": [
             {
@@ -89436,7 +89327,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1199,
+          "line": 1179,
           "description": "Resolve the print-selection workspace configuration.",
           "params": [
             {
@@ -89461,7 +89352,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1223,
+          "line": 1203,
           "description": "Resolve the optional scroll-at-edge page turn gesture.",
           "params": [
             {
@@ -89486,7 +89377,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1241,
+          "line": 1221,
           "description": "Resolve the configurable viewer-level problem notice.",
           "params": [
             {
@@ -89511,7 +89402,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1282,
+          "line": 1262,
           "description": "Resolve the site's default theme mode — the mode used ONLY while the browser has no stored theme choice (no shared OMP_THEME_PREFERENCE and no legacy local ODV setting).",
           "params": [
             {
@@ -89536,7 +89427,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1299,
+          "line": 1279,
           "description": "Resolve the allowed origins for the opt-in cross-origin theme bridge.",
           "params": [
             {
@@ -102477,7 +102368,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 215,
+      "line": 197,
       "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
       "params": [
         {
@@ -102515,7 +102406,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 626,
+      "line": 596,
       "description": "Handle brightness slider changes with neutral snapping at 100.",
       "params": [
         {
@@ -102540,7 +102431,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 640,
+      "line": 610,
       "description": "Handle contrast slider changes with neutral snapping at 100.",
       "params": [
         {
@@ -102565,7 +102456,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 662,
+      "line": 632,
       "description": "",
       "params": [
         {
@@ -102590,7 +102481,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 343,
+      "line": 321,
       "description": "",
       "params": [
         {
@@ -102610,7 +102501,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 335,
+      "line": 313,
       "description": "",
       "params": [
         {
@@ -102630,7 +102521,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 675,
+      "line": 645,
       "description": "",
       "params": [
         {
@@ -102655,7 +102546,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 654,
+      "line": 624,
       "description": "",
       "params": [
         {
@@ -102690,56 +102581,6 @@
       "description": "Editable image state shown by the toolbar.",
       "params": [],
       "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "isPdfPage",
-      "name": "isPdfPage",
-      "longname": "isPdfPage",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 202,
-      "description": "",
-      "params": [
-        {
-          "name": "page",
-          "type": "*",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "boolean",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "makePdfResolutionPageKey",
-      "name": "makePdfResolutionPageKey",
-      "longname": "makePdfResolutionPageKey",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 192,
-      "description": "",
-      "params": [
-        {
-          "name": "page",
-          "type": "*",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "string",
-          "description": ""
-        }
-      ],
       "examples": 0
     },
     {
@@ -102813,7 +102654,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 684,
+      "line": 654,
       "description": "",
       "params": [
         {
@@ -103280,7 +103121,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-      "line": 488,
+      "line": 497,
       "description": "",
       "params": [
         {
@@ -103300,7 +103141,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-      "line": 525,
+      "line": 534,
       "description": "",
       "params": [
         {
@@ -103320,7 +103161,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-      "line": 533,
+      "line": 542,
       "description": "Escape closes the field from any of its controls.",
       "params": [],
       "returns": [],
@@ -103405,7 +103246,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-      "line": 509,
+      "line": 518,
       "description": "Enter / the arrows: a current match on another page is shown first (the position does not move), unless its page was already asked for (a hidden page lands on the nearest shown on...",
       "params": [
         {
@@ -106705,7 +106546,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 515,
+      "line": 514,
       "description": "",
       "params": [
         {
@@ -106730,7 +106571,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 388,
+      "line": 387,
       "description": "",
       "params": [],
       "returns": [
@@ -106748,7 +106589,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 381,
+      "line": 380,
       "description": "",
       "params": [
         {
@@ -106768,7 +106609,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 359,
+      "line": 358,
       "description": "Overview row activation: show the document's first page and keep the overview open.",
       "params": [],
       "returns": [],
@@ -106781,7 +106622,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 392,
+      "line": 391,
       "description": "",
       "params": [
         {
@@ -106801,7 +106642,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 306,
+      "line": 305,
       "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
       "params": [
         {
@@ -146793,7 +146634,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 590,
+      "line": 570,
       "description": "",
       "params": [
         {
@@ -146842,7 +146683,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 922,
+      "line": 902,
       "description": "Clamp a numeric config value to a safe range.",
       "params": [
         {
@@ -146879,39 +146720,13 @@
       "examples": 0
     },
     {
-      "id": "COMPARE_ADJUST_TOOLBAR_MODES",
-      "name": "COMPARE_ADJUST_TOOLBAR_MODES",
-      "longname": "COMPARE_ADJUST_TOOLBAR_MODES",
-      "kind": "constant",
-      "scope": "global",
-      "file": "src/utils/runtimeConfig.js",
-      "line": 34,
-      "description": "Runtime validation values for CompareAdjustToolbarMode; the first one is the default.",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "CompareAdjustToolbarMode",
-      "name": "CompareAdjustToolbarMode",
-      "longname": "CompareAdjustToolbarMode",
-      "kind": "typedef",
-      "scope": "global",
-      "file": "src/utils/runtimeConfig.js",
-      "line": 12,
-      "description": "",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
       "id": "DEFAULT_OCR_LANGUAGES",
       "name": "DEFAULT_OCR_LANGUAGES",
       "longname": "DEFAULT_OCR_LANGUAGES",
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 306,
+      "line": 286,
       "description": "Default OCR languages (Tesseract language codes), tried together on every text line.",
       "params": [],
       "returns": [],
@@ -146924,7 +146739,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 483,
+      "line": 463,
       "description": "ocr.workerCount when the key is missing: 0, the automatic choice of resolveOcrWorkerPlan.",
       "params": [],
       "returns": [],
@@ -146937,7 +146752,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 50,
+      "line": 47,
       "description": "User-facing zoom-mode aliases mapped to ViewerDefaultZoomMode values.",
       "params": [],
       "returns": [],
@@ -146950,7 +146765,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 845,
+      "line": 825,
       "description": "Describe how ocr.assetBaseUrl resolves.",
       "params": [
         {
@@ -146975,7 +146790,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 765,
+      "line": 745,
       "description": "Describe how ocr.languages resolves: the usable codes, the entries that were ignored and whether the default list stood in.",
       "params": [
         {
@@ -147000,7 +146815,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 569,
+      "line": 549,
       "description": "Describe ocr.workerCount (how many tesseract.js workers recognise pages at the same time) without resolving the automatic choice, so the caller can report a rejected or clamped va...",
       "params": [
         {
@@ -147019,38 +146834,13 @@
       "examples": 0
     },
     {
-      "id": "getCompareAdjustToolbarMode",
-      "name": "getCompareAdjustToolbarMode",
-      "longname": "getCompareAdjustToolbarMode",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/utils/runtimeConfig.js",
-      "line": 241,
-      "description": "Resolve how the main toolbar's image controls behave in compare mode ( compare.adjust.toolbarMode ).",
-      "params": [
-        {
-          "name": "cfg",
-          "type": "Object",
-          "optional": true,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "CompareAdjustToolbarMode",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
       "id": "getKeyboardPrintShortcutBehavior",
       "name": "getKeyboardPrintShortcutBehavior",
       "longname": "getKeyboardPrintShortcutBehavior",
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 142,
+      "line": 139,
       "description": "Resolve the configured Ctrl/Cmd+P behavior.",
       "params": [
         {
@@ -147075,7 +146865,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 870,
+      "line": 850,
       "description": "Resolve where the OCR engine, worker and language files are served from ( ocr.assetBaseUrl ): the url of describeOcrAssetBaseUrl, so null both for the default and for an ignored v...",
       "params": [
         {
@@ -147100,7 +146890,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 814,
+      "line": 794,
       "description": "Resolve the OCR languages ( ocr.languages ): the languages of describeOcrLanguages.",
       "params": [
         {
@@ -147125,7 +146915,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1299,
+      "line": 1279,
       "description": "Resolve the allowed origins for the opt-in cross-origin theme bridge.",
       "params": [
         {
@@ -147150,7 +146940,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 281,
+      "line": 261,
       "description": "Resolve when PDF signature inspection may start ( pdfSignatures.inspectAfter ): 'firstPage' (default) starts once the first page is shown, 'allPages' waits until every page of the...",
       "params": [
         {
@@ -147175,7 +146965,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 298,
+      "line": 278,
       "description": "Resolve the symbol severity for a signature the viewer could not check itself (integrity not-checked-in-viewer : format, algorithm, budget, encryption, worker failure), from pdfSi...",
       "params": [
         {
@@ -147200,7 +146990,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1174,
+      "line": 1154,
       "description": "Resolve the default print page mode used when the user has not stored an override.",
       "params": [
         {
@@ -147225,7 +147015,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1199,
+      "line": 1179,
       "description": "Resolve the print-selection workspace configuration.",
       "params": [
         {
@@ -147250,7 +147040,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 119,
+      "line": 116,
       "description": "Read the merged runtime configuration from the browser environment.",
       "params": [],
       "returns": [
@@ -147268,7 +147058,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1282,
+      "line": 1262,
       "description": "Resolve the site's default theme mode — the mode used ONLY while the browser has no stored theme choice (no shared OMP_THEME_PREFERENCE and no legacy local ODV setting).",
       "params": [
         {
@@ -147293,7 +147083,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 882,
+      "line": 862,
       "description": "Resolve the site default for the &quot;Larger toolbar buttons&quot; preference ( toolbar.largeButtons ).",
       "params": [
         {
@@ -147318,7 +147108,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1150,
+      "line": 1130,
       "description": "Resolve the configured custom-size limits.",
       "params": [
         {
@@ -147343,7 +147133,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1136,
+      "line": 1116,
       "description": "Resolve the custom-size width factor percentage.",
       "params": [
         {
@@ -147368,7 +147158,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1123,
+      "line": 1103,
       "description": "Resolve the initial page zoom mode.",
       "params": [
         {
@@ -147393,7 +147183,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1223,
+      "line": 1203,
       "description": "Resolve the optional scroll-at-edge page turn gesture.",
       "params": [
         {
@@ -147418,7 +147208,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1241,
+      "line": 1221,
       "description": "Resolve the configurable viewer-level problem notice.",
       "params": [
         {
@@ -147443,7 +147233,7 @@
       "kind": "member",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 825,
+      "line": 805,
       "description": "The value contains whitespace or a control character; the URL parser would strip them, which could hide a scheme.",
       "params": [],
       "returns": [],
@@ -147456,7 +147246,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 214,
+      "line": 211,
       "description": "Resolve whether the compare curtain view is available ( compare.curtain.enabled ).",
       "params": [
         {
@@ -147481,7 +147271,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 226,
+      "line": 223,
       "description": "Resolve whether the compare curtain view offers its print action ( compare.curtain.print.enabled ).",
       "params": [
         {
@@ -147506,7 +147296,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 190,
+      "line": 187,
       "description": "Resolve whether the compare overlay view is available ( compare.overlay.enabled ).",
       "params": [
         {
@@ -147531,7 +147321,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 202,
+      "line": 199,
       "description": "Resolve whether the compare overlay view offers its print action ( compare.overlay.print.enabled ).",
       "params": [
         {
@@ -147556,7 +147346,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 155,
+      "line": 152,
       "description": "Resolve whether document metadata UI affordances should be available.",
       "params": [
         {
@@ -147581,7 +147371,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 177,
+      "line": 174,
       "description": "Master capability for page fine tuning and calibration-dependent compare views.",
       "params": [
         {
@@ -147606,7 +147396,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 399,
+      "line": 379,
       "description": "Resolve whether the opt-in OCR benchmark is offered under About -&gt; Diagnostics ( ocr.benchmark.enabled ).",
       "params": [
         {
@@ -147631,7 +147421,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 412,
+      "line": 392,
       "description": "Resolve whether the opt-in OCR boost benchmark is offered under About -&gt; Diagnostics ( ocr.boostBenchmark.enabled ).",
       "params": [
         {
@@ -147656,7 +147446,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 453,
+      "line": 433,
       "description": "Resolve whether the OCR boost runs ( ocr.boost.enabled ): only the boolean literal true , and only while OCR itself is on.",
       "params": [
         {
@@ -147681,7 +147471,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 329,
+      "line": 309,
       "description": "Resolve whether in-browser OCR of scanned pages is turned on ( ocr.enabled ).",
       "params": [
         {
@@ -147706,7 +147496,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 372,
+      "line": 352,
       "description": "Resolve whether the ruling lines of tables and forms are removed from a copy of the page image before recognition ( ocr.removeRulingLines ).",
       "params": [
         {
@@ -147731,7 +147521,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 722,
+      "line": 702,
       "description": "Resolve whether Ctrl+F (Cmd+F on a Mac) opens the toolbar's search in the text layers instead of the browser's own find ( ocr.search.overridesCtrlF ).",
       "params": [
         {
@@ -147756,7 +147546,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 708,
+      "line": 688,
       "description": "Resolve whether the toolbar's search in the text layers is offered ( ocr.search.enabled ).",
       "params": [
         {
@@ -147781,7 +147571,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 386,
+      "line": 366,
       "description": "Resolve whether the OCR queue works through the whole document in the background ( ocr.recognizeWholeDocument ): after the window around the shown page, the remaining pages in rea...",
       "params": [
         {
@@ -147806,7 +147596,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 359,
+      "line": 339,
       "description": "Resolve whether pages can have a text layer at all: OCR is on ( ocr.enabled ), or a PDF page's own text is read without it ( pdfTextLayer.enabled ).",
       "params": [
         {
@@ -147831,7 +147621,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 268,
+      "line": 248,
       "description": "Resolve whether PDF signature inspection runs at all ( pdfSignatures.enabled ).",
       "params": [
         {
@@ -147856,7 +147646,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 345,
+      "line": 325,
       "description": "Resolve whether a PDF page's own text is shown as a text layer while OCR is off ( pdfTextLayer.enabled ).",
       "params": [
         {
@@ -147881,7 +147671,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 738,
+      "line": 718,
       "description": "Resolve whether read-aloud is offered ( ocr.speech.enabled ): the entry in the page's context menu and the &quot;Reading language&quot; row in the settings dialog.",
       "params": [
         {
@@ -147906,7 +147696,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 255,
+      "line": 235,
       "description": "Resolve whether every page thumbnail of a signed PDF file shows the small signature symbol.",
       "params": [
         {
@@ -147931,7 +147721,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 693,
+      "line": 673,
       "description": "Resolve whether the language of a page's text is guessed among the OCR languages, for the read-aloud language and the text layer's lang ( ocr.speech.autoDetectLanguage ).",
       "params": [
         {
@@ -147956,7 +147746,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 32,
+      "line": 31,
       "description": "Runtime validation values for KeyboardPrintShortcutBehavior; the typedef documents the public contract.",
       "params": [],
       "returns": [],
@@ -147982,7 +147772,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 485,
+      "line": 465,
       "description": "Most workers a site may ask for with an explicit ocr.workerCount ; larger values are clamped.",
       "params": [],
       "returns": [],
@@ -147995,7 +147785,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 900,
+      "line": 880,
       "description": "Normalize a runtime flag to a boolean.",
       "params": [
         {
@@ -148026,7 +147816,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1097,
+      "line": 1077,
       "description": "Normalize the optional user custom-size limits.",
       "params": [
         {
@@ -148051,7 +147841,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1068,
+      "line": 1048,
       "description": "Normalize a custom fit-width factor.",
       "params": [
         {
@@ -148082,7 +147872,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1036,
+      "line": 1016,
       "description": "Normalize a runtime default zoom mode to the internal DocumentViewer mode.",
       "params": [
         {
@@ -148113,7 +147903,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 968,
+      "line": 948,
       "description": "Normalize a floating-point runtime config value and clamp it to the supplied range.",
       "params": [
         {
@@ -148156,7 +147946,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 947,
+      "line": 927,
       "description": "Normalize an integer config value and clamp it to the supplied range.",
       "params": [
         {
@@ -148199,7 +147989,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 465,
+      "line": 445,
       "description": "Read ocr.boost : a number out of range is clamped to the nearest bound, whatever is missing or not a finite number gets the default, and a trigger is open unless it is the literal...",
       "params": [
         {
@@ -148224,7 +148014,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 605,
+      "line": 585,
       "description": "Read ocr.workerPolicy : a number out of range is clamped to the nearest bound, and whatever is missing or not a finite number (a numeric string included) gets the default.",
       "params": [
         {
@@ -148249,7 +148039,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1079,
+      "line": 1059,
       "description": "Normalize an optional custom-size limit percentage.",
       "params": [
         {
@@ -148280,7 +148070,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1051,
+      "line": 1031,
       "description": "Normalize a user-facing print default mode.",
       "params": [
         {
@@ -148311,7 +148101,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 997,
+      "line": 977,
       "description": "Resolve the configured reset-session fallback target.",
       "params": [
         {
@@ -148336,7 +148126,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 985,
+      "line": 965,
       "description": "Normalize the runtime session-reset target.",
       "params": [
         {
@@ -148367,7 +148157,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1011,
+      "line": 991,
       "description": "Normalize a user-facing zoom mode string before alias lookup.",
       "params": [
         {
@@ -148392,7 +148182,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 819,
+      "line": 799,
       "description": "Why describeOcrAssetBaseUrl ignores a value; the OCR module logs the reason once.",
       "params": [],
       "returns": [],
@@ -148405,7 +148195,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 436,
+      "line": 416,
       "description": "Defaults of ocr.boost .",
       "params": [],
       "returns": [],
@@ -148418,7 +148208,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 417,
+      "line": 397,
       "description": "Most workers the boost may ever use, whatever a client reports ( ocr.boost.maxWorkerCount is clamped to it).",
       "params": [],
       "returns": [],
@@ -148431,7 +148221,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 318,
+      "line": 298,
       "description": "Tesseract language codes: three lower-case letters, optionally with _suffixes (chi_sim, aze_cyrl).",
       "params": [],
       "returns": [],
@@ -148444,7 +148234,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 312,
+      "line": 292,
       "description": "Named forms of ocr.languages : a string a site writes instead of an array of codes.",
       "params": [],
       "returns": [],
@@ -148457,7 +148247,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 539,
+      "line": 519,
       "description": "Defaults of ocr.workerPolicy , set from the OCR benchmark (About -&gt; Diagnostics) on a 4-core, 16 GB client (Chromium, 2026-11-10): 40 evenly spaced pages of a 300-page scanned...",
       "params": [],
       "returns": [],
@@ -148470,7 +148260,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 419,
+      "line": 399,
       "description": "ocr.boost : more workers while the user is idle (src/ocr/boost.js).",
       "params": [],
       "returns": [],
@@ -148483,7 +148273,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 549,
+      "line": 529,
       "description": "",
       "params": [],
       "returns": [],
@@ -148496,7 +148286,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 619,
+      "line": 599,
       "description": "",
       "params": [],
       "returns": [],
@@ -148509,7 +148299,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 487,
+      "line": 467,
       "description": "The thresholds the automatic worker count is made from ( ocr.workerPolicy ).",
       "params": [],
       "returns": [],
@@ -148522,7 +148312,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 36,
+      "line": 33,
       "description": "Runtime validation values for PdfSignatureUncheckedSeverity; the first one is the default.",
       "params": [],
       "returns": [],
@@ -148535,7 +148325,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 13,
+      "line": 12,
       "description": "",
       "params": [],
       "returns": [],
@@ -148548,7 +148338,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 40,
+      "line": 37,
       "description": "User-facing print default mode aliases mapped to persisted PrintDefaultMode values.",
       "params": [],
       "returns": [],
@@ -148574,7 +148364,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 78,
+      "line": 75,
       "description": "",
       "params": [],
       "returns": [],
@@ -148587,7 +148377,7 @@
       "kind": "member",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 821,
+      "line": 801,
       "description": "The value carries ?",
       "params": [],
       "returns": [],
@@ -148600,7 +148390,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 167,
+      "line": 164,
       "description": "Read a strict boolean switch: only a real boolean counts, anything else (missing, strings such as &quot;false&quot;, numbers, null, objects) falls back to defaultValue .",
       "params": [
         {
@@ -148631,7 +148421,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 38,
+      "line": 35,
       "description": "Runtime validation values for ResetSessionTarget; the typedef documents the public contract.",
       "params": [],
       "returns": [],
@@ -148644,7 +148434,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 14,
+      "line": 13,
       "description": "Session-reset target for the support/problem notice.",
       "params": [],
       "returns": [],
@@ -148657,7 +148447,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1022,
+      "line": 1002,
       "description": "Resolve a normalized zoom-mode alias to the internal viewer mode.",
       "params": [
         {
@@ -148682,7 +148472,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 680,
+      "line": 660,
       "description": "The workerCount of resolveOcrWorkerPlan.",
       "params": [
         {
@@ -148713,7 +148503,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 653,
+      "line": 633,
       "description": "Resolve how many OCR workers to run.",
       "params": [
         {
@@ -148768,7 +148558,7 @@
       "kind": "member",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 823,
+      "line": 803,
       "description": "The value has a scheme other than http or https (javascript:, data:, blob:, file:, a drive letter).",
       "params": [],
       "returns": [],
@@ -148781,7 +148571,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 71,
+      "line": 68,
       "description": "",
       "params": [],
       "returns": [],
@@ -148807,7 +148597,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 85,
+      "line": 82,
       "description": "",
       "params": [],
       "returns": [],
@@ -148820,7 +148610,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 93,
+      "line": 90,
       "description": "",
       "params": [],
       "returns": [],

@@ -11,6 +11,18 @@
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
 
+/**
+ * A quarter turn of the shown page. The 90° buttons are in the page's zone, which unfolds when
+ * its ring is pointed at (src/components/DocumentViewer/CompareZoomOverlay.jsx).
+ * @param {import('@playwright/test').Page} page
+ */
+async function rotateRight(page) {
+  const zone = page.locator('.compare-zoom-zone.is-primary');
+  await zone.locator('.odv-pane-selector').hover();
+  await expect(zone).toHaveClass(/is-expanded/);
+  await zone.locator('[data-odv-zone-control="rotate-right"]').click();
+}
+
 /** Record what a print frame holds instead of opening the browser's print dialog. */
 async function capturePrintFrames(page) {
   await page.addInitScript(() => {
@@ -36,8 +48,7 @@ test('a turned page keeps its turn in its thumbnail and in a print of all pages 
   await expect(firstStage.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
   const uprightBox = await firstStage.locator('img.thumbnail').boundingBox();
 
-  // The installed browser may start the viewer in Swedish; both names are accepted.
-  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await rotateRight(page);
   await expect(page.locator('.document-pane-frame.is-single-pane canvas[data-page-number]')).toBeVisible();
 
   // The shown page's thumbnail follows at once.
@@ -100,7 +111,7 @@ test('the active page: adjusted it has the choice, and unticked its source page 
   const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
   await expect(image).toBeVisible();
   const natural = await image.evaluate((node) => ({ width: node.naturalWidth, height: node.naturalHeight }));
-  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await rotateRight(page);
   await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
 
   const dialog = page.locator('[role="dialog"][aria-modal="true"]');
@@ -143,7 +154,7 @@ test('with "Adjusted pages" unticked a print of all pages hands out the source p
   await capturePrintFrames(page);
   await loadSession(page);
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
-  await page.getByRole('button', { name: /^(Rotate right|Rotera höger) 90°$/ }).click();
+  await rotateRight(page);
   await expect(page.locator('#thumbnail-1 img.thumbnail')).toHaveClass(/is-sideways/);
   await page.locator('#thumbnail-2').click();
   await expect(page.locator('#thumbnail-2')).toHaveAttribute('aria-current', 'page');

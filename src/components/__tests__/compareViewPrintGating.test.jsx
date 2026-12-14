@@ -281,17 +281,27 @@ describe('toolbar 90 degree buttons in compare mode', () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   });
   afterEach(() => {
+    delete window.__ODV_CONFIG__;
     vi.unstubAllGlobals();
   });
 
-  it('say in their tooltip that the quarter turn keeps the fine tuning, like the panel buttons', async () => {
+  it('are not in the toolbar while fine tuning is enabled: each page has them in its zone', async () => {
     const { container, cleanup } = await renderViewer();
     const toolbar = container.querySelector('.harness-toolbar');
-    expect(toolbar.querySelector('[aria-label="toolbar.rotateRight90"]').getAttribute('title'))
-      .toBe('Rotates 90° and keeps the fine tuning (4.6° → 94.6°)');
-    expect(toolbar.querySelector('[aria-label="toolbar.rotateLeft90"]').getAttribute('title'))
-      .toBe('Rotates −90° and keeps the fine tuning (4.6° → −85.4°)');
-    // The toolbar reset is the panel's full reset in compare mode, and its label says so.
+    expect(toolbar.querySelector('[aria-label="toolbar.rotateRight90"]')).toBeNull();
+    expect(toolbar.querySelector('[aria-label="toolbar.rotateLeft90"]')).toBeNull();
+    expect(toolbar.querySelector('.toolbar-reset-adjustments')).toBeNull();
+    await cleanup();
+  });
+
+  it('with fine tuning turned off they are in the toolbar under their plain names, with the full reset', async () => {
+    window.__ODV_CONFIG__ = { fineTune: { enabled: false } };
+    const { container, cleanup } = await renderViewer();
+    const toolbar = container.querySelector('.harness-toolbar');
+    // There is no fine angle for a quarter turn to keep, so the tooltip does not speak of one.
+    expect(toolbar.querySelector('[aria-label="toolbar.rotateRight90"]').getAttribute('title')).toBe('toolbar.rotateRight90');
+    expect(toolbar.querySelector('[aria-label="toolbar.rotateLeft90"]').getAttribute('title')).toBe('toolbar.rotateLeft90');
+    // The toolbar reset is the pane's full reset in compare mode, and its label says so.
     expect(toolbar.querySelector('[aria-label="Reset all (layout and image)"]')).not.toBeNull();
     expect(toolbar.querySelector('[aria-label="Reset adjustments"]')).toBeNull();
     await cleanup();

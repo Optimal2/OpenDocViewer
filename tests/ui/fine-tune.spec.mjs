@@ -60,18 +60,20 @@ test('single and two-page toggle preserves geometry, page identity and session p
 });
 
 for (const toolbarMode of ['mirror', 'hide']) {
-  test(`global toggle respects compare.adjust.toolbarMode=${toolbarMode}`, async ({ page }) => {
+  test(`the retired compare.adjust.toolbarMode=${toolbarMode} changes nothing: the toolbar has no rotation, shown or hidden`, async ({ page }) => {
     await loadSession(page, { siteConfig: { compare: { adjust: { toolbarMode } } } });
     await compare(page);
+    // The 90° buttons are in each page's zone (tests/ui/pane-zone.spec.mjs), not in the toolbar.
     const rotation = page.getByRole('toolbar', { name: 'Document controls', exact: true })
-      .getByRole('button', { name: 'Rotate right 90°', exact: true });
-    await expect(rotation).toBeVisible();
+      .locator('button[aria-label="Rotate right 90°"]');
+    await expect(rotation).toHaveCount(0);
     await toggle(page).click();
-    if (toolbarMode === 'hide') await expect(rotation).toHaveCount(0);
-    else await expect(rotation).toBeVisible();
+    await expect(bars(page)).toHaveCount(2);
+    await expect(rotation).toHaveCount(0);
     await toggle(page).click();
-    await expect(rotation).toBeVisible();
+    await expect(rotation).toHaveCount(0);
     await expect(bars(page)).toHaveCount(0);
+    await expect(page.locator('.compare-zoom-zone [data-odv-zone-control="rotate-right"]')).toHaveCount(2);
   });
 }
 

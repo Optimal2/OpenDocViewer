@@ -134,16 +134,22 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
       'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°',
       expect.stringMatching(/^Image of the (left|right) page/),
+      // The fixture pages are PDF pages, so each has the resolution control; the reset is last.
+      'Increase PDF page resolution',
+      'Nothing to reset: the page has no adjustments',
     ]);
     // Stacked top to bottom below the ring, on one vertical axis, each fully opaque.
-    const [zoomIn, factor, zoomOut, rotateLeft, rotateRight, image] = m.controls;
+    const [zoomIn, factor, zoomOut, rotateLeft, rotateRight, image, resolution, reset] = m.controls;
     expect(zoomIn.y).toBeGreaterThanOrEqual(m.ring.bottom - 1);
     expect(factor.y).toBeGreaterThan(zoomIn.bottom - 1);
     expect(zoomOut.y).toBeGreaterThan(factor.bottom - 1);
-    // Rotation follows the zoom controls; the image button comes last.
+    // Rotation follows the zoom controls, then the image button, the resolution control and,
+    // last, the reset.
     expect(rotateLeft.y).toBeGreaterThan(zoomOut.bottom - 1);
     expect(rotateRight.y).toBeGreaterThan(rotateLeft.bottom - 1);
     expect(image.y).toBeGreaterThan(rotateRight.bottom - 1);
+    expect(resolution.y).toBeGreaterThan(image.bottom - 1);
+    expect(reset.y).toBeGreaterThan(resolution.bottom - 1);
     for (const control of m.controls) {
       expect(control.opacity, control.label).toBe(1);
       expect(Math.abs((control.x + control.width / 2) - (m.ring.x + m.ring.width / 2))).toBeLessThanOrEqual(1);

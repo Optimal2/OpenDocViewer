@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 22. Line count: 9286. JSDoc symbol count: 179.
+File count: 22. Line count: 9285. JSDoc symbol count: 179.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
