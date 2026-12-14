@@ -446,6 +446,15 @@ export default function OcrSearchBar({ pageNumber, setPageNumber, allPages, sear
     };
   }, [open, place]);
 
+  // A field re-placed from inline to hanging was measured with the inline field still in the
+  // row: in a toolbar that overflows, that field pushed the button right, so the offset counted
+  // from the button's edge is too large by the field's width and the hanging field ends up left
+  // of the window. Neither the toolbar nor its spacer changes size when the field leaves the
+  // row, so nothing above measures again; measure once more with the button at rest.
+  useLayoutEffect(() => {
+    if (open && placement.mode === 'hanging') place();
+  }, [open, placement.mode, place]);
+
   // The status changes with the term, the matches, the current one, the pages recognised, the
   // scope and (limited to a page without text) the page's status: measured again in the same
   // layout pass (the observer above sees it too, a frame later and only where there is one).
