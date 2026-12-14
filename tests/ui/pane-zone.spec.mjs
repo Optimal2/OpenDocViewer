@@ -292,6 +292,29 @@ test('the resolution control is there on a PDF page only, and works once per pag
   await expect(frame.locator('[data-page-number="1"]')).toBeVisible();
   await unfold(page);
   await expect(resolution).toHaveAttribute('data-odv-resolution-boost', state);
+
+  // Compare mode, the PDF page left and the PNG page right: each pane's zone follows the page
+  // that pane shows, so only the left one has the control.
+  await page.locator('#thumbnail-2').click({ button: 'right' });
+  await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane [data-page-number="2"]')).toBeVisible();
+  await expect(control(page, 'resolution', 'primary')).toHaveCount(1);
+  await expect(control(page, 'resolution', 'primary')).toHaveAttribute('data-odv-resolution-boost', state);
+  await expect(control(page, 'resolution', 'compare')).toHaveCount(0);
+  await expect(control(page, 'reset', 'compare')).toHaveCount(1);
+  // The other way round: the PNG page left, the PDF page right. Compare mode is left first,
+  // since a thumbnail click in compare mode goes to the active pane.
+  await page.locator('.compare-button').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toHaveCount(0);
+  await page.locator('#thumbnail-2').click();
+  await expect(frame.locator('img[data-page-number="2"]')).toBeVisible();
+  await page.locator('#thumbnail-1').click({ button: 'right' });
+  await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
+  await expect(page.locator('.document-pane-frame.is-primary-pane [data-page-number="2"]')).toBeVisible();
+  await expect(page.locator('.document-pane-frame.is-compare-pane [data-page-number="1"]')).toBeVisible();
+  await expect(control(page, 'resolution', 'primary')).toHaveCount(0);
+  await expect(control(page, 'resolution', 'compare')).toHaveCount(1);
+  await expect(control(page, 'resolution', 'compare')).toHaveAttribute('data-odv-resolution-boost', state);
 });
 
 test('with fine tuning turned off there is no zone with one page shown', async ({ page }) => {

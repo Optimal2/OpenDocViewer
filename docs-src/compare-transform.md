@@ -252,9 +252,9 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
   `utils/pdfResolutionBoost.js` (`readPdfResolutionBoostStatus`): available, pending, done or
   maxed; in the last three the control says so and does nothing, and it is filled while pending
   or done;
-- the reset, always the last control: `resetPane` for that pane's page, which takes back
-  everything the zone changes on it (the page's own zoom, its rotation and its image). A raised
-  resolution is not an adjustment and is not taken back. On an untouched page the reset says
+- the reset, always the last control: `resetPane` for that pane's page, which takes back the
+  page's adjustments (its own zoom, its rotation and its image). A raised resolution is not an
+  adjustment and is not taken back. On an untouched page the reset says
   there is nothing to reset and does nothing.
 
 A control of the zone that has nothing to do is marked `aria-disabled` and stays a focusable

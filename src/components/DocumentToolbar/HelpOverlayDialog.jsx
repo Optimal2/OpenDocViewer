@@ -182,7 +182,7 @@ export default function HelpOverlayDialog({ isOpen, onClose }) {
                 defaultValue: 'The keyboard shortcuts target the active pane; hold Shift in compare mode to temporarily target the opposite pane.',
               })}</li>
               <li>{t('help.sections.adjustments.reset', {
-                defaultValue: 'Adjustments reset when you move to another page.',
+                defaultValue: 'Adjustments belong to the page. They stay when you move to another page, and the thumbnail shows the page turned and adjusted with a marker. When you print several pages and one of them is adjusted, the print dialog asks whether the adjustments follow; Active page always prints the page as shown. In compare mode it is the left pane\'s adjustments that the thumbnail shows and that follow when several pages are printed. Nothing is saved to the archive.',
               })}</li>
               <li>{t('help.sections.adjustments.shortcut', {
                 defaultValue: 'Use Ctrl + Arrow Left and Ctrl + Arrow Right to rotate the targeted pane.',
