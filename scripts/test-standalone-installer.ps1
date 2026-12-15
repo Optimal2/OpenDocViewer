@@ -11,12 +11,16 @@
     Upgrade mode must be started from an elevated PowerShell 7 session. It never
     attempts to elevate itself. By default it downloads and builds MSIs for
     v2.12.0 and v2.13.0, then verifies first install over a manual deployment,
-    major upgrade, repair, and uninstall. All installation targets are fresh
-    directories below the test run directory. Existing administrator files are
-    checked byte-for-byte after every relevant operation.
+    major upgrade, a separately rebuilt MSI of the same newer version, repair,
+    and uninstall. All installation targets are fresh directories below the test
+    run directory. Existing administrator files are checked byte-for-byte after
+    every relevant operation. Before the first MSI transaction the script refuses
+    to run if any product related to the OpenDocViewer UpgradeCode is registered,
+    and it verifies that no related product remains after cleanup.
 
     Exit codes: 0 = passed, 1 = test or execution failure, 10 = upgrade test not
-    run because the session is not elevated.
+    run because the session is not elevated, 11 = related product already
+    registered, so the upgrade test refused to run.
 
 .PARAMETER Mode
     Extract compares an MSI with its input zip. Upgrade runs the elevated
@@ -58,6 +62,10 @@
     artifacts/standalone-installer-tests directory. The script never removes or
     reuses the parent or an existing run directory.
 
+.PARAMETER PrecheckOnly
+    Upgrade mode: run only the related-product safety check. Returns 11 without
+    any MSI transaction if a related product is registered, otherwise returns 0.
+
 .EXAMPLE
     pwsh -NoProfile -NonInteractive -File scripts/test-standalone-installer.ps1 -Mode Extract -MsiPath .\OpenDocViewer-2.13.0.msi -DistZip .\OpenDocViewer-dist-v2.13.0.zip
 
@@ -96,6 +104,9 @@ param(
     [ValidatePattern('^v\d+\.\d+\.\d+$')]
     [string]$NextTag = 'v2.13.0',
 
+    [Parameter(ParameterSetName = 'Upgrade')]
+    [switch]$PrecheckOnly,
+
     [string]$ScratchRoot = ''
 )
 
@@ -103,6 +114,82 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:GH_PROMPT_DISABLED = '1'
+$openDocViewerUpgradeCode = '{1AF80756-5C7F-43A9-8A49-2E77308EE9EA}'
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class OpenDocViewerInstallerNativeMethods
+{
+    [DllImport("msi.dll", CharSet = CharSet.Unicode)]
+    private static extern uint MsiEnumRelatedProducts(string upgradeCode, uint reserved, uint productIndex, StringBuilder productCode);
+
+    public static string[] GetRelatedProducts(string upgradeCode)
+    {
+        var products = new List<string>();
+        for (uint index = 0; ; index++)
+        {
+            var productCode = new StringBuilder(39);
+            uint result = MsiEnumRelatedProducts(upgradeCode, 0, index, productCode);
+            if (result == 259)
+            {
+                break;
+            }
+            if (result != 0)
+            {
+                throw new Win32Exception((int)result, "MsiEnumRelatedProducts failed with error " + result + ".");
+            }
+            products.Add(productCode.ToString());
+        }
+        return products.ToArray();
+    }
+}
+'@
+
+function Get-RelatedProductCodes {
+    param([string]$UpgradeCode)
+
+    return @([OpenDocViewerInstallerNativeMethods]::GetRelatedProducts($UpgradeCode) | Sort-Object -Unique)
+}
+
+function Get-MsiProductCode {
+    param([string]$Path)
+
+    $installer = $null
+    $database = $null
+    $view = $null
+    $record = $null
+    try {
+        $installer = New-Object -ComObject WindowsInstaller.Installer
+        $database = $installer.OpenDatabase($Path, 0)
+        $view = $database.OpenView("SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = 'ProductCode'")
+        [void]$view.Execute()
+        $record = $view.Fetch()
+        if ($null -eq $record) {
+            throw "MSI ProductCode was not found: $Path"
+        }
+        return [string]$record.StringData(1)
+    }
+    finally {
+        if ($null -ne $record) {
+            [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($record)
+        }
+        if ($null -ne $view) {
+            [void]$view.Close()
+            [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($view)
+        }
+        if ($null -ne $database) {
+            [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
+        }
+        if ($null -ne $installer) {
+            [void][System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)
+        }
+    }
+}
 
 function ConvertTo-RelativePayloadPath {
     param([string]$Path)
@@ -323,7 +410,10 @@ function Invoke-MsiExec {
         [int[]]$SuccessExitCodes = @(0, 3010)
     )
 
-    Invoke-NativeProcess -FilePath 'msiexec.exe' -Arguments $Arguments -Description $Description -SuccessExitCodes $SuccessExitCodes | Out-Null
+    # Apply restart suppression consistently to extraction, install, repair, and
+    # uninstall. Exit 3010 is still reported as a pending, uninitiated restart.
+    $safeArguments = @($Arguments) + '/norestart'
+    Invoke-NativeProcess -FilePath 'msiexec.exe' -Arguments $safeArguments -Description $Description -SuccessExitCodes $SuccessExitCodes | Out-Null
 }
 
 function Add-TestResult {
@@ -485,7 +575,8 @@ function Resolve-UpgradeMsi {
         [string]$ZipPath,
         [string]$Version,
         [string]$OutputDirectory,
-        [string]$BuildScript
+        [string]$BuildScript,
+        [string]$ProductCode = ''
     )
 
     if (-not [string]::IsNullOrWhiteSpace($ExplicitPath)) {
@@ -496,7 +587,15 @@ function Resolve-UpgradeMsi {
     }
 
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-    & $BuildScript -DistZip $ZipPath -Version $Version -OutputDirectory $OutputDirectory | Out-Host
+    $buildParameters = @{
+        DistZip = $ZipPath
+        Version = $Version
+        OutputDirectory = $OutputDirectory
+    }
+    if (-not [string]::IsNullOrWhiteSpace($ProductCode)) {
+        $buildParameters.ProductCode = $ProductCode
+    }
+    & $BuildScript @buildParameters | Out-Host
     $msiPath = Join-Path $OutputDirectory "OpenDocViewer-$Version.msi"
     if (-not (Test-Path -LiteralPath $msiPath -PathType Leaf)) {
         throw "Build did not produce the expected MSI: $msiPath"
@@ -519,6 +618,19 @@ if ($Mode -eq 'Upgrade') {
         Write-Host 'NOT RUN: not elevated - upgrade test NOT run.'
         Write-Host 'Start this script in an elevated PowerShell 7 session. No elevation was attempted.'
         exit 10
+    }
+
+    # This check must stay before every MSI transaction: the test is allowed to
+    # touch only products that it registers itself during this run.
+    $relatedBeforeRun = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
+    if ($relatedBeforeRun.Count -gt 0) {
+        Write-Host "REFUSING: $($relatedBeforeRun.Count) product(s) related to UpgradeCode $openDocViewerUpgradeCode are already registered: $($relatedBeforeRun -join ', ')."
+        Write-Host 'The upgrade test could upgrade or remove an existing installation. No MSI transaction was run. Exit code: 11.'
+        exit 11
+    }
+    Write-Host "Related-product precheck: no registered product for UpgradeCode $openDocViewerUpgradeCode."
+    if ($PrecheckOnly) {
+        exit 0
     }
 }
 
@@ -587,6 +699,10 @@ try {
     $buildScript = Join-Path $PSScriptRoot 'build-standalone-installer.ps1'
     $currentMsi = Resolve-UpgradeMsi -ExplicitPath $CurrentMsiPath -ZipPath $currentZip -Version $CurrentTag.Substring(1) -OutputDirectory (Join-Path $runRoot 'current-msi') -BuildScript $buildScript
     $nextMsi = Resolve-UpgradeMsi -ExplicitPath $NextMsiPath -ZipPath $nextZip -Version $NextTag.Substring(1) -OutputDirectory (Join-Path $runRoot 'next-msi') -BuildScript $buildScript
+    $nextRebuildMsi = Resolve-UpgradeMsi -ExplicitPath '' -ZipPath $nextZip -Version $NextTag.Substring(1) -OutputDirectory (Join-Path $runRoot 'next-rebuilt-msi') -BuildScript $buildScript -ProductCode ([Guid]::NewGuid().ToString('B').ToUpperInvariant())
+    $nextProductCode = Get-MsiProductCode -Path $nextMsi
+    $nextRebuildProductCode = Get-MsiProductCode -Path $nextRebuildMsi
+    Assert-Test -Results $results -Name 'Same-version rebuild has a distinct ProductCode' -Condition ($nextProductCode -ne $nextRebuildProductCode) -Details "first=$nextProductCode; rebuilt=$nextRebuildProductCode; version=$($NextTag.Substring(1)); input=$nextZip"
 
     $currentPayload = Expand-DistPayload -ZipPath $currentZip -Destination (Join-Path $runRoot 'current-zip')
     $nextPayload = Expand-DistPayload -ZipPath $nextZip -Destination (Join-Path $runRoot 'next-zip')
@@ -642,6 +758,21 @@ try {
     )
     $installedMsi = $nextMsi
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Upgrade preserves administrator files'
+    $relatedAfterNext = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
+    Assert-Test -Results $results -Name 'Version upgrade leaves exactly one registered product' -Condition ($relatedAfterNext.Count -eq 1 -and $relatedAfterNext[0] -eq $nextProductCode) -Details "count=$($relatedAfterNext.Count); products=$($relatedAfterNext -join ', ')"
+
+    # Build and install a second package with the same version and payload. Its
+    # new ProductCode must replace the first registration, not coexist with it.
+    Invoke-MsiExec -Description 'Same-version rebuilt MSI upgrade' -Arguments @(
+        '/i', $nextRebuildMsi,
+        "INSTALLFOLDER=$installRoot",
+        '/qn',
+        '/l*v', (Join-Path $runRoot 'same-version-rebuild-upgrade.log')
+    )
+    $installedMsi = $nextRebuildMsi
+    $relatedAfterRebuild = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
+    Assert-Test -Results $results -Name 'Same-version rebuild leaves exactly one registered product' -Condition ($relatedAfterRebuild.Count -eq 1 -and $relatedAfterRebuild[0] -eq $nextRebuildProductCode) -Details "count=$($relatedAfterRebuild.Count); products=$($relatedAfterRebuild -join ', '); previous=$nextProductCode; rebuilt=$nextRebuildProductCode"
+    Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Same-version rebuild preserves administrator files'
 
     $upgradedMap = Get-PayloadMap -PayloadRoot $installRoot
     $upgradeComparison = Compare-PayloadMaps -Expected $nextMap -Actual $upgradedMap -Rules $rules -ShippedPaths $shippedPaths -ExcludeAdminFiles
@@ -655,14 +786,14 @@ try {
     Assert-Test -Results $results -Name 'Upgrade removes files only in current zip' -Condition ($remainingOldOnly.Count -eq 0) -Details "old-only=$($oldOnlyPaths.Count); remaining=$($remainingOldOnly.Count)$(if ($remainingOldOnly.Count -gt 0) { ': ' + ($remainingOldOnly -join ', ') })"
 
     Invoke-MsiExec -Description 'Repair upgraded MSI' -Arguments @(
-        '/fa', $nextMsi,
+        '/fa', $nextRebuildMsi,
         '/qn',
         '/l*v', (Join-Path $runRoot 'next-repair.log')
     )
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Repair preserves administrator files'
 
     Invoke-MsiExec -Description 'Uninstall upgraded MSI' -Arguments @(
-        '/x', $nextMsi,
+        '/x', $nextRebuildMsi,
         '/qn',
         '/l*v', (Join-Path $runRoot 'next-uninstall.log')
     )
@@ -695,6 +826,25 @@ finally {
             $failureMessage = $_.Exception.Message
             Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $false -Details $failureMessage
         }
+    }
+
+    try {
+        $relatedAfterCleanup = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
+        $noRelatedProductRemains = $relatedAfterCleanup.Count -eq 0
+        Add-TestResult -Results $results -Name 'No related product remains after cleanup' -Passed $noRelatedProductRemains -Details "count=$($relatedAfterCleanup.Count); products=$($relatedAfterCleanup -join ', ')"
+        if (-not $noRelatedProductRemains) {
+            $testFailed = $true
+            if ([string]::IsNullOrEmpty($failureMessage)) {
+                $failureMessage = "Related product(s) remain registered after cleanup: $($relatedAfterCleanup -join ', ')."
+            }
+        }
+    }
+    catch {
+        $testFailed = $true
+        if ([string]::IsNullOrEmpty($failureMessage)) {
+            $failureMessage = $_.Exception.Message
+        }
+        Add-TestResult -Results $results -Name 'No related product remains after cleanup' -Passed $false -Details $_.Exception.Message
     }
 }
 

@@ -26,6 +26,11 @@
     Three-part MSI product version. Defaults to the version in package.json.
     An explicit value allows a tag build whose product version differs from the tag.
 
+.PARAMETER ProductCode
+    Optional explicit MSI ProductCode GUID, intended for testing replacement of
+    a same-version package with a different product identity. Omit it for normal
+    builds so WiX generates the product identity as before.
+
 .PARAMETER OutputDirectory
     Destination for OpenDocViewer-<version>.msi. Defaults to the git-ignored
     artifacts/standalone-installer directory in this repository.
@@ -59,6 +64,9 @@ param(
 
     [Parameter()]
     [string]$Version,
+
+    [Parameter()]
+    [string]$ProductCode = '',
 
     [Parameter()]
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\artifacts\standalone-installer'),
@@ -385,6 +393,14 @@ $packageJsonPath = Join-Path $repositoryRoot 'package.json'
 $packageJson = Get-Content -LiteralPath $packageJsonPath -Raw | ConvertFrom-Json
 $resolvedVersion = if ($versionWasSpecified) { $Version } else { [string]$packageJson.version }
 Assert-MsiVersion -Value $resolvedVersion
+$resolvedProductCode = ''
+if (-not [string]::IsNullOrWhiteSpace($ProductCode)) {
+    $parsedProductCode = [Guid]::Empty
+    if (-not [Guid]::TryParse($ProductCode, [ref]$parsedProductCode) -or $parsedProductCode -eq [Guid]::Empty) {
+        throw "ProductCode '$ProductCode' is invalid. Use a non-empty GUID."
+    }
+    $resolvedProductCode = $parsedProductCode.ToString('B').ToUpperInvariant()
+}
 
 if ($PSCmdlet.ParameterSetName -eq 'Tag' -and -not $versionWasSpecified) {
     $tagVersion = $Tag.Substring(1)
@@ -450,12 +466,16 @@ try {
         'build',
         $projectPath,
         '-c', 'Release',
+        '--no-incremental',
         "-p:ProductVersion=$resolvedVersion",
         "-p:PayloadFolder=$payloadRoot",
         "-p:GeneratedPayloadFragment=$generatedFragment",
         "-p:OutputName=$msiBaseName",
         "-p:OutputPath=$resolvedOutputDirectory"
     )
+    if (-not [string]::IsNullOrEmpty($resolvedProductCode)) {
+        $buildArguments += "-p:ProductCode=$resolvedProductCode"
+    }
     & dotnet @buildArguments
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet build failed with exit code $LASTEXITCODE."

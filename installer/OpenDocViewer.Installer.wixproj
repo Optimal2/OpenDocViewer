@@ -1,10 +1,13 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
   <PropertyGroup>
     <ProductVersion Condition="'$(ProductVersion)' == ''">0.1.0</ProductVersion>
+    <ProductCode Condition="'$(ProductCode)' == ''">*</ProductCode>
     <InstallerPlatform>x64</InstallerPlatform>
     <PayloadFolder Condition="'$(PayloadFolder)' == ''">$(MSBuildProjectDirectory)</PayloadFolder>
     <GeneratedPayloadFragment Condition="'$(GeneratedPayloadFragment)' == ''">$(MSBuildProjectDirectory)\obj\GeneratedPayload.wxs</GeneratedPayloadFragment>
-    <DefineConstants>ProductVersion=$(ProductVersion);PayloadFolder=$(PayloadFolder)</DefineConstants>
+    <DefineConstants>ProductVersion=$(ProductVersion);ProductCode=$(ProductCode);PayloadFolder=$(PayloadFolder)</DefineConstants>
+    <!-- Same-version rebuilds intentionally share the inclusive Upgrade row that ICE61 warns about. -->
+    <SuppressIces>ICE61</SuppressIces>
   </PropertyGroup>
   <ItemGroup Condition="Exists('$(GeneratedPayloadFragment)')">
     <Compile Include="$(GeneratedPayloadFragment)" />

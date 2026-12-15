@@ -2,10 +2,11 @@
   <Package
     Name="OpenDocViewer"
     Version="$(var.ProductVersion)"
+    ProductCode="$(var.ProductCode)"
     Manufacturer="OpenDocViewer contributors"
     UpgradeCode="1AF80756-5C7F-43A9-8A49-2E77308EE9EA"
     Scope="perMachine">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of OpenDocViewer is already installed. Uninstall it before installing this version." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of OpenDocViewer is already installed. Uninstall it before installing this version." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="OpenDocViewer" />

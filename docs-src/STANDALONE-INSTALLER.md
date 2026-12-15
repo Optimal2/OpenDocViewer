@@ -34,16 +34,15 @@ The [release notes](https://wixtoolset.org/docs/releasenotes/) confirm that v5.0
 
 ### Restore mechanism
 
-An SDK-style `.wixproj` is used instead of a global WiX installation or a dotnet local-tool manifest. `dotnet restore` obtains the exact `WixToolset.Sdk` NuGet package and `dotnet build` invokes it directly. This route also lets the real installer pass MSBuild properties and include a generated WiX file list. WiX v5's [`Files` harvesting and default installer behavior](https://wixtoolset.org/docs/fivefour/) are available if WP2 chooses to use them. No WiX extension is needed by the placeholder; any extension added later must be pinned to **5.0.2**, not a floating version.
+An SDK-style `.wixproj` is used instead of a global WiX installation or a dotnet local-tool manifest. `dotnet restore` obtains the exact `WixToolset.Sdk` NuGet package and `dotnet build` invokes it directly. The production build script supplies the payload and generated WiX file list to that project. No WiX extension is currently needed; any extension added later must be pinned to **5.0.2**, not a floating version.
 
-From the repository root:
+From a clean checkout, run the production build script from the repository root with a distribution zip:
 
 ```powershell
-dotnet restore .\installer\OpenDocViewer.Installer.wixproj
-dotnet build .\installer\OpenDocViewer.Installer.wixproj --configuration Release --no-restore
+pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -DistZip .\OpenDocViewer-dist-v2.13.0.zip -Version 2.13.0
 ```
 
-The build writes the MSI below `installer/bin/`; both `bin/` and `obj/` are ignored. The current `Package.wxs` and `placeholder.txt` exist only to prove clean-checkout restore and MSI generation. They are not the production installer and WP2 replaces them.
+The script restores the pinned SDK as part of `dotnet build`, extracts the zip into a unique temporary `.work-*` directory below the selected output directory, and generates `installer/obj/GeneratedPayload.wxs`. The MSI is written as `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default. WiX/MSBuild intermediate files go under `installer/bin/` and `installer/obj/`; the temporary extraction directory is removed when the build finishes. `installer/bin/`, `installer/obj/`, and `artifacts/` are generated, git-ignored output.
 
 ## Building the MSI
 
@@ -127,10 +126,10 @@ msiexec /i .\OpenDocViewer-X.Y.Z.msi
 For a silent installation with a verbose log:
 
 ```powershell
-msiexec /i .\OpenDocViewer-X.Y.Z.msi INSTALLFOLDER="C:\Program Files\OpenDocViewer" /qn /l*v install.log
+msiexec /i .\OpenDocViewer-X.Y.Z.msi INSTALLFOLDER="C:\Program Files\OpenDocViewer" /qn /norestart /l*v install.log
 ```
 
-To upgrade, install a newer MSI in the same way. The shared upgrade code and WiX `MajorUpgrade` remove the old product version and install the new payload; no separate uninstall is needed. Back up and review deployment-owned files first as described in [Administrator-edited files](#administrator-edited-files). In particular, the preserved `web.config` and watermark replacements must be compared with the new release and merged manually when product changes require it.
+To upgrade, install a newer MSI in the same way. The shared upgrade code and WiX `MajorUpgrade` remove the old product version and install the new payload; no separate uninstall is needed. `AllowSameVersionUpgrades="yes"` also makes a separately rebuilt MSI of the same version replace the registered product instead of leaving two side-by-side registrations. The resulting inclusive same-version Upgrade row is the intentional case covered by ICE61, so the project suppresses that single ICE warning; downgrade detection remains enabled. Back up and review deployment-owned files first as described in [Administrator-edited files](#administrator-edited-files). In particular, the preserved `web.config` and watermark replacements must be compared with the new release and merged manually when product changes require it.
 
 A downgrade is refused by Windows Installer with `A newer version of OpenDocViewer is already installed. Uninstall it before installing this version.` Do not treat a downgrade as an in-place upgrade. If a rollback is deliberately required, uninstall the newer version first, verify that the administrator-owned files listed above remain intact, and then install the older MSI.
 
@@ -140,7 +139,7 @@ Uninstall through **Settings > Apps > Installed apps**, or run the following wit
 msiexec /x .\OpenDocViewer-X.Y.Z.msi
 ```
 
-Add `/qn` for silent uninstall. Administrator-created and shipped-editable files intentionally survive both upgrade and uninstall; see [Administrator-edited files](#administrator-edited-files) for the exact preservation rules and backup guidance.
+Add `/qn /norestart` for silent uninstall. Administrator-created and shipped-editable files intentionally survive both upgrade and uninstall; see [Administrator-edited files](#administrator-edited-files) for the exact preservation rules and backup guidance.
 
 The MSI installs only the static OpenDocViewer application. It does **not** create or configure an IIS site, application, application pool, or proxy. IIS setup remains a separate step performed by `scripts/Setup-IIS-ODVProxy.ps1` as documented in `docs-src/deploy-ops.md` and `IIS-ODVProxyApp/README.md`.
 
