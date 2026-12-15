@@ -58,10 +58,9 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentToolbar/ZoomButtons.jsx</code> | 301 | 1 | 1 | high | Zoom control cluster: \[ - \] \[ % editable \] \[ + \] \| \[ 1:1 \] \[ Fit Page \] \[ Fit Width \] \[ Custom Fit \] The limits of the custom fit and the default zoom mode are settings of the viewer and are edited in the settings dialog |
 | <code>src/components/DocumentViewer/CompareCurtainButton.jsx</code> | 53 | 1 | 1 | high | Entry to the curtain view \(CompareCurtainView.jsx\), shown in the compare toolbar. |
 | <code>src/components/DocumentViewer/CompareCurtainView.jsx</code> | 553 | 1 | 5 | high | Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, page B clipped to one side of a draggable border. |
-| <code>src/components/DocumentViewer/CompareLayerPanel.jsx</code> | 442 | 1 | 3 | high | One layer of the overlay view&#39;s side panel \(CompareOverlayView.jsx\): everything one of the two pages can be adjusted with there, on two tabs. |
+| <code>src/components/DocumentViewer/CompareLayerPanel.jsx</code> | 443 | 1 | 3 | high | One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs. |
 | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx</code> | 140 | 2 | 2 | high | The side panel of a full-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, and the panel&#39;s edge. |
 | <code>src/components/DocumentViewer/CompareOverlayView.jsx</code> | 501 | 1 | 3 | high | Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through. |
-| <code>src/components/DocumentViewer/CompareTransformControls.jsx</code> | 576 | 2 | 5 | high | Fine-tuning panel for one page of the curtain view: everything the page can be adjusted with - its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\). |
 | <code>src/components/DocumentViewer/compareViewKeys.js</code> | 43 | 1 | 4 | high | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
 | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 412 | 1 | 4 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
 | <code>src/components/DocumentViewer/DocumentViewer.jsx</code> | 857 | 1 | 6 | high | OpenDocViewer — Document Viewer \(Container\) Tie together: • Toolbar \(actions, zoom, adjustments\) • Thumbnails \(navigation + selection reset\) • Main renderer \(canvas/img\) This component wires ViewerContext state into the |
@@ -79,6 +78,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js</code> | 160 | 1 | 4 | high | Zoom, resize, wheel, print-shortcut, and initial-fit effects for DocumentViewer. |
 | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx</code> | 334 | 1 | 5 | high | Floating image panel for the page of one pane \(utils/imageAdjustments.js\): one row per adjustment, each an icon, a name, a slider and the value. |
 | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx</code> | 157 | 2 | 2 | high | The edge between a side pane and the page. |
+| <code>src/components/DocumentViewer/TransformNumberField.jsx</code> | 168 | 2 | 2 | high | The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views \(CompareLayerPanel.jsx\) and the floating image panel \(ImageAdjustPanel.jsx\). |
 | <code>src/components/DocumentViewer/useDocumentViewer.js</code> | 1851 | 1 | 57 | high | Primary viewer-state hook. |
 | <code>src/components/ImageRenderer.jsx</code> | 121 | 1 | 2 | high | OpenDocViewer — Absolute-positioned Image Renderer Render a single page image at a specified zoom factor. |
 | <code>src/components/KeyTips.jsx</code> | 103 | 1 | 5 | high | Key tips: hold \`?\` and every toolbar button shows its name in a small label under it, so the icons can be learnt without hovering them one by one; release the key and the labels go. |
@@ -162,12 +162,12 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/canvasBitmapSize.js</code> | 31 | 1 | 1 | high | Resize the bitmap of a canvas only when the requested size differs from its current size. |
 | <code>src/utils/compareCurtain.js</code> | 187 | 2 | 13 | high | File: src/utils/compareCurtain.js Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above,... |
 | <code>src/utils/compareOverlay.js</code> | 208 | 9 | 13 | high | File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent. |
-| <code>src/utils/compareTransform.js</code> | 445 | 18 | 29 | high | File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary = lef... |
+| <code>src/utils/compareTransform.js</code> | 456 | 18 | 30 | high | File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary = lef... |
 | <code>src/utils/documentLoadingConfig.js</code> | 1100 | 14 | 34 | high | OpenDocViewer — runtime helpers for fetch/render/memory policies. |
 | <code>src/utils/documentMetadata.js</code> | 404 | 3 | 18 | high | Helpers for resolving document-level metadata from the normalized portable bundle. |
 | <code>src/utils/i18nVersion.js</code> | 69 | 1 | 4 | high | Cache-busting version token for the locale files \( locales/&amp;lt;lng&amp;gt;/common.json?v=&amp;lt;token&amp;gt; \). |
 | <code>src/utils/idUtils.js</code> | 64 | 1 | 4 | high | OpenDocViewer — small opaque identifier helpers. |
-| <code>src/utils/imageAdjustments.js</code> | 109 | 12 | 9 | high | File: src/utils/imageAdjustments.js Per-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws. |
+| <code>src/utils/imageAdjustments.js</code> | 109 | 11 | 9 | high | File: src/utils/imageAdjustments.js Per-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws. |
 | <code>src/utils/jxlDecode.js</code> | 72 | 2 | 2 | high | Decode frame 1 in our Rust/WASM codec. |
 | <code>src/utils/keyTipLayout.js</code> | 65 | 1 | 6 | high | Where the key tips go \(components/KeyTips.jsx\): one label under each toolbar button, centred on the button, packed into rows so that the labels of neighbouring buttons do not cover each other. |
 | <code>src/utils/localizedValue.js</code> | 113 | 8 | 6 | high | Localized string resolver for admin-supplied config values. |
@@ -225,7 +225,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/reloadCacheIdentity.js</code> | 158 | 2 | 7 | high | Stable identities for the opt-in reload/document cache. |
 | <code>src/utils/renderDecodeBenchmark.js</code> | 1212 | 1 | 28 | high | Opt-in render/decode benchmark tooling for the already loaded document session. |
 | <code>src/utils/renderSurfaceBounds.js</code> | 52 | 3 | 2 | high | OpenDocViewer — conservative raster surface bounds. |
-| <code>src/utils/runtimeConfig.js</code> | 1291 | 39 | 88 | high | Runtime configuration helpers. |
+| <code>src/utils/runtimeConfig.js</code> | 1291 | 38 | 88 | high | Runtime configuration helpers. |
 | <code>src/utils/sourceTempStore.js</code> | 913 | 1 | 40 | high | OpenDocViewer — Browser-side temporary source storage. |
 | <code>src/utils/speech.js</code> | 225 | 1 | 10 | high | Reading text aloud with the browser&#39;s speech synthesis \(Web Speech API, \`window.speechSynthesis\`\). |
 | <code>src/utils/standardManual.js</code> | 569 | 1 | 25 | high | Filter and sanitize the bundled standard manual for a supplied runtime config. |

@@ -363,19 +363,14 @@
 | <code>CurtainMode</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:71</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:72</code> |  |
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:100</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
-| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:47</code> |  |
-| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:65</code> |  |
-| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:103</code> |  |
+| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:48</code> |  |
+| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:66</code> |  |
+| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:104</code> |  |
 | <code>CompareLayerSidePanel</code> | function | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:49</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:27</code> |  |
 | <code>CompareOverlayView</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:119</code> |  |
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:83</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
 | <code>OverlayTarget</code> | typedef | <code>src/components/DocumentViewer/CompareOverlayView.jsx:72</code> |  |
-| <code>CompareTransformControls</code> | function | <code>src/components/DocumentViewer/CompareTransformControls.jsx:223</code> |  |
-| <code>ResetButton</code> | function | <code>src/components/DocumentViewer/CompareTransformControls.jsx:179</code> | Icon-only reset: of one group \(quiet, last in its frame\) or of everything \( all , marked\). |
-| <code>CompareTransformControls~setImage</code> | function | <code>src/components/DocumentViewer/CompareTransformControls.jsx:254</code> |  |
-| <code>toSignedRotation</code> | function | <code>src/components/DocumentViewer/CompareTransformControls.jsx:51</code> | Rotation shown signed in \(-180, 180\] so a small counter-clockwise tilt reads as −0,1 and not 359,9. |
-| <code>TransformNumberField</code> | function | <code>src/components/DocumentViewer/CompareTransformControls.jsx:74</code> | Numeric text field with locale-aware parsing; keeps a draft while focused. |
 | <code>module:compareViewKeys</code> | module | <code>src/components/DocumentViewer/compareViewKeys.js:2</code> | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
 | <code>module:compareViewKeys.hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:39</code> |  |
 | <code>module:compareViewKeys.isOwnKeyTarget</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:18</code> | Keys typed into fields \(and controls that handle their own arrows\) must not reach the view. |
@@ -483,6 +478,8 @@
 | <code>WINDOW_MARGIN</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:34</code> | Room kept between the panel and the window&#39;s edges \(CSS px\). |
 | <code>DRAG_SLOP</code> | constant | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:31</code> | A press must move this far \(CSS px\) before it is a drag. |
 | <code>ThumbnailPaneEdge</code> | function | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:48</code> |  |
+| <code>ResetButton</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:144</code> | Icon-only reset, named by its tooltip and accessible name. |
+| <code>TransformNumberField</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:40</code> | Numeric text field with locale-aware parsing; keeps a draft while focused. |
 | <code>useDocumentViewer~activateComparePane</code> | constant | <code>src/components/DocumentViewer/useDocumentViewer.js:1587</code> | Open compare mode when needed and make the right pane the default target. |
 | <code>useDocumentViewer~activatePrimaryPane</code> | constant | <code>src/components/DocumentViewer/useDocumentViewer.js:1579</code> |  |
 | <code>buildDocumentSelectionModel</code> | function | <code>src/components/DocumentViewer/useDocumentViewer.js:376</code> |  |
@@ -1236,7 +1233,7 @@
 | <code>module:compareOverlay.resolveOverlayNudgeKeyAction</code> | function | <code>src/utils/compareOverlay.js:175</code> | The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control. |
 | <code>module:compareOverlay.resolveOverlayOpacityKeyAction</code> | function | <code>src/utils/compareOverlay.js:149</code> | Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %. |
 | <code>module:compareOverlay.serializeCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:197</code> | The calibration as JSON for support cases. |
-| <code>module:compareTransform~ARROW_PAN</code> | constant | <code>src/utils/compareTransform.js:420</code> | Arrow key → pan axis and direction. |
+| <code>module:compareTransform~ARROW_PAN</code> | constant | <code>src/utils/compareTransform.js:431</code> | Arrow key → pan axis and direction. |
 | <code>module:compareTransform.buildCompareTransformCss</code> | function | <code>src/utils/compareTransform.js:255</code> | CSS transform the renderer applies to the page stage \(transform-origin: page centre\). |
 | <code>module:compareTransform.COMPARE_TRANSFORM_LIMITS</code> | constant | <code>src/utils/compareTransform.js:61</code> | Supported range. |
 | <code>module:compareTransform</code> | module | <code>src/utils/compareTransform.js:2</code> | File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary = lef... |
@@ -1246,7 +1243,7 @@
 | <code>module:compareTransform~CompareTransformTarget</code> | typedef | <code>src/utils/compareTransform.js:48</code> |  |
 | <code>module:compareTransform~CompareTransformView</code> | typedef | <code>src/utils/compareTransform.js:39</code> | Which part of a page&#39;s transform a view shows and changes: &#39;standard&#39; : the ordinary viewer. |
 | <code>module:compareTransform~finiteOr</code> | function | <code>src/utils/compareTransform.js:93</code> |  |
-| <code>module:compareTransform.formatTransformNumber</code> | function | <code>src/utils/compareTransform.js:405</code> | Format a number for a transform field in the UI language, without digit grouping. |
+| <code>module:compareTransform.formatTransformNumber</code> | function | <code>src/utils/compareTransform.js:416</code> | Format a number for a transform field in the UI language, without digit grouping. |
 | <code>module:compareTransform.isIdentityCompareTransform</code> | function | <code>src/utils/compareTransform.js:201</code> |  |
 | <code>module:compareTransform~mapBoth</code> | function | <code>src/utils/compareTransform.js:289</code> |  |
 | <code>module:compareTransform~mergeViewTransform</code> | function | <code>src/utils/compareTransform.js:188</code> | Write what a view changed back into the page&#39;s transform. |
@@ -1255,8 +1252,8 @@
 | <code>module:compareTransform~normalizeScale</code> | function | <code>src/utils/compareTransform.js:102</code> |  |
 | <code>module:compareTransform~normalizeTarget</code> | function | <code>src/utils/compareTransform.js:215</code> |  |
 | <code>module:compareTransform.normalizeTransformRotation</code> | function | <code>src/utils/compareTransform.js:122</code> | Normalize an angle to \[0, 360\) with 0.1 degree resolution. |
-| <code>module:compareTransform.parseLocaleNumber</code> | function | <code>src/utils/compareTransform.js:376</code> | Parse a number typed by the user in either Swedish \( 12,5 \) or English \( 12.5 \) notation. |
-| <code>module:compareTransform.resolveTransformKeyAction</code> | function | <code>src/utils/compareTransform.js:434</code> | Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px. |
+| <code>module:compareTransform.parseLocaleNumber</code> | function | <code>src/utils/compareTransform.js:387</code> | Parse a number typed by the user in either Swedish \( 12,5 \) or English \( 12.5 \) notation. |
+| <code>module:compareTransform.resolveTransformKeyAction</code> | function | <code>src/utils/compareTransform.js:445</code> | Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px. |
 | <code>module:compareTransform~roundTo</code> | function | <code>src/utils/compareTransform.js:83</code> |  |
 | <code>module:compareTransform~sameTransform</code> | function | <code>src/utils/compareTransform.js:267</code> |  |
 | <code>module:compareTransform.selectCompareTransform</code> | function | <code>src/utils/compareTransform.js:226</code> | Read one page&#39;s transform. |
@@ -1264,6 +1261,7 @@
 | <code>module:compareTransform.selectPaneScale</code> | function | <code>src/utils/compareTransform.js:150</code> |  |
 | <code>module:compareTransform.selectViewTransform</code> | function | <code>src/utils/compareTransform.js:170</code> | The transform one view shows, as the plain four fields. |
 | <code>module:compareTransform.splitTransformRotation</code> | function | <code>src/utils/compareTransform.js:238</code> | Split a free angle into the quarter turn drawn by the canvas and the residual applied as CSS. |
+| <code>module:compareTransform.toSignedRotation</code> | function | <code>src/utils/compareTransform.js:375</code> | Rotation shown signed in \(-180, 180\], so a small counter-clockwise tilt reads as −0,1 and not as 359,9. |
 | <code>module:compareTransform~withTarget</code> | function | <code>src/utils/compareTransform.js:279</code> |  |
 | <code>countPdfPages</code> | function | <code>src/utils/documentLoadingConfig.js:559</code> | Count PDF pages in a page descriptor list. |
 | <code>detectBrowserFamily</code> | function | <code>src/utils/documentLoadingConfig.js:169</code> |  |

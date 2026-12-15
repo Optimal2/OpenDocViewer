@@ -81,13 +81,13 @@ describe('help dialog entries for the compare views', () => {
     // The JSX fallback must match the English locale text.
     if (lng === 'en') expect(source).toContain(`defaultValue: ${JSON.stringify(fineTune)}`);
     expect(fineTune).toContain(lng === 'sv' ? '4,6° → 94,6°' : '4.6° → 94.6°');
-    // The resets of the groups are icons: the entry does not quote labels that are not drawn,
-    // and the separate reset of the whole layout is gone.
-    expect(panel.resetLayout).toBeUndefined();
+    // The entry does not quote labels that are not drawn. The old panel's resets per group went
+    // with the panel, and so did their strings; the image panel keeps its reset.
     expect(fineTune).not.toMatch(/three resets|tre återställningar|Reset layout|Återställ läge \(zoom/);
-    for (const key of ['resetZoom', 'resetPosition', 'resetRotation', 'resetImage']) {
-      expect(typeof panel[key]).toBe('string');
+    for (const key of ['resetLayout', 'resetZoom', 'resetPosition', 'resetRotation', 'toggle', 'summary', 'imageBadge']) {
+      expect(panel[key], key).toBeUndefined();
     }
+    expect(typeof panel.resetImage).toBe('string');
     // The old wording described a bar for zoom, position and rotation only.
     expect(fineTune).not.toMatch(/Fine-tune bar|en rad Finjustera/);
   });

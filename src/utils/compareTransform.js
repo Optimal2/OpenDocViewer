@@ -366,6 +366,17 @@ export function compareTransformReducer(state, action) {
 }
 
 /**
+ * Rotation shown signed in (-180, 180], so a small counter-clockwise tilt reads as −0,1 and not
+ * as 359,9.
+ *
+ * @param {number} rotation Degrees in [0, 360).
+ * @returns {number}
+ */
+export function toSignedRotation(rotation) {
+  return rotation > 180 ? Math.round((rotation - 360) * 10) / 10 : rotation;
+}
+
+/**
  * Parse a number typed by the user in either Swedish (`12,5`) or English (`12.5`) notation.
  * Accepts a leading sign (also U+2212), digit grouping with spaces, and a trailing `%`, `°`, `deg`
  * or `px` unit. When both `,` and `.` occur, the last one is the decimal separator.

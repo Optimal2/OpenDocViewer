@@ -54,8 +54,6 @@ async function openCompare(page, { query = '', siteConfig = null, showToRight = 
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: showToRight }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  // No fine-tuning panel in the ordinary viewer, with one page or two.
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
 }
 
 /** @param {import('@playwright/test').Page} page @param {'primary'|'compare'} pane */
@@ -392,7 +390,6 @@ for (const toolbarMode of [undefined, 'mirror', 'hide']) {
     await expectNoGroup();
     await expect(page.locator('.fine-tune-toggle')).toHaveCount(0);
     await expect(toolbar.getByRole('button', { name: 'Fine tuning', exact: true })).toHaveCount(0);
-    await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
     // Each page has the controls in its zone instead.
     for (const pane of ['primary', 'compare']) {
       const zone = page.locator(`.compare-zoom-zone.is-${pane}`);

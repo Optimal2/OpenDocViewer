@@ -94,14 +94,14 @@
   },
   "stats": {
     "fileCount": 235,
-    "sourceLineCount": 79017,
-    "docletCount": 2300,
+    "sourceLineCount": 78621,
+    "docletCount": 2298,
     "documentedFileCount": 229,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8331
+    "estimatedSourceTokens": 8334
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -153,7 +153,6 @@
         "src/components/DocumentViewer/CompareLayerPanel.jsx",
         "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
         "src/components/DocumentViewer/CompareOverlayView.jsx",
-        "src/components/DocumentViewer/CompareTransformControls.jsx",
         "src/components/DocumentViewer/CompareZoomOverlay.jsx",
         "src/components/DocumentViewer/DocumentViewer.jsx",
         "src/components/DocumentViewer/DocumentViewerRender.jsx",
@@ -161,6 +160,7 @@
         "src/components/DocumentViewer/DocumentViewerToolbar.jsx",
         "src/components/DocumentViewer/ImageAdjustPanel.jsx",
         "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+        "src/components/DocumentViewer/TransformNumberField.jsx",
         "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
         "src/components/DocumentViewer/hooks/useCompareOverlay.js",
         "src/components/DocumentViewer/hooks/useCompareTransforms.js",
@@ -242,13 +242,13 @@
         "src/components/DocumentViewer/CompareLayerPanel.jsx",
         "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
         "src/components/DocumentViewer/CompareOverlayView.jsx",
-        "src/components/DocumentViewer/CompareTransformControls.jsx",
         "src/components/DocumentViewer/CompareZoomOverlay.jsx",
         "src/components/DocumentViewer/DocumentViewerRender.jsx",
         "src/components/DocumentViewer/DocumentViewerThumbnails.jsx",
         "src/components/DocumentViewer/DocumentViewerToolbar.jsx",
         "src/components/DocumentViewer/ImageAdjustPanel.jsx",
         "src/components/DocumentViewer/ThumbnailPaneEdge.jsx",
+        "src/components/DocumentViewer/TransformNumberField.jsx",
         "src/components/ImageRenderer.jsx",
         "src/components/LoadingMessage.jsx",
         "src/components/LoadingSpinner.jsx",
@@ -269,7 +269,7 @@
     },
     {
       "packageName": "react-i18next",
-      "importCount": 54,
+      "importCount": 53,
       "dynamicImportCount": 0,
       "files": [
         "src/PerformanceMonitor.jsx",
@@ -305,7 +305,6 @@
         "src/components/DocumentViewer/CompareLayerPanel.jsx",
         "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
         "src/components/DocumentViewer/CompareOverlayView.jsx",
-        "src/components/DocumentViewer/CompareTransformControls.jsx",
         "src/components/DocumentViewer/CompareZoomOverlay.jsx",
         "src/components/DocumentViewer/DocumentViewer.jsx",
         "src/components/DocumentViewer/DocumentViewerRender.jsx",
@@ -562,7 +561,7 @@
       "path": "src/utils/runtimeConfig.js",
       "score": 124,
       "lines": 1291,
-      "incomingLocalImports": 39,
+      "incomingLocalImports": 38,
       "doclets": 88,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high"
@@ -588,9 +587,9 @@
     {
       "path": "src/utils/compareTransform.js",
       "score": 117,
-      "lines": 445,
+      "lines": 456,
       "incomingLocalImports": 18,
-      "doclets": 29,
+      "doclets": 30,
       "summary": "File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page ( primary = lef...",
       "summaryConfidence": "high"
     },
@@ -607,7 +606,7 @@
       "path": "src/utils/imageAdjustments.js",
       "score": 114,
       "lines": 109,
-      "incomingLocalImports": 12,
+      "incomingLocalImports": 11,
       "doclets": 9,
       "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
       "summaryConfidence": "high"
@@ -1403,8 +1402,8 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 24,
-      "lineCount": 9532,
-      "docletCount": 183,
+      "lineCount": 9125,
+      "docletCount": 180,
       "importantFiles": [
         {
           "path": "src/components/DocumentViewer/hooks/useViewerEffects.js",
@@ -1422,15 +1421,6 @@
           "incomingLocalImports": 1,
           "doclets": 57,
           "summary": "Primary viewer-state hook.",
-          "summaryConfidence": "high"
-        },
-        {
-          "path": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "score": 55,
-          "lines": 576,
-          "incomingLocalImports": 2,
-          "doclets": 5,
-          "summary": "Fine-tuning panel for one page of the curtain view: everything the page can be adjusted with - its free transform (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js).",
           "summaryConfidence": "high"
         },
         {
@@ -1476,6 +1466,15 @@
           "incomingLocalImports": 1,
           "doclets": 8,
           "summary": "File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer-side access to the free per-page compare transform kept in the viewer context (utils/compareTransform.js,...",
+          "summaryConfidence": "high"
+        },
+        {
+          "path": "src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js",
+          "score": 39,
+          "lines": 311,
+          "incomingLocalImports": 1,
+          "doclets": 10,
+          "summary": "Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer.",
           "summaryConfidence": "high"
         }
       ]
@@ -2009,14 +2008,14 @@
     {
       "name": "src/utils",
       "fileCount": 76,
-      "lineCount": 25890,
-      "docletCount": 1089,
+      "lineCount": 25901,
+      "docletCount": 1090,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
           "score": 124,
           "lines": 1291,
-          "incomingLocalImports": 39,
+          "incomingLocalImports": 38,
           "doclets": 88,
           "summary": "Runtime configuration helpers.",
           "summaryConfidence": "high"
@@ -2042,9 +2041,9 @@
         {
           "path": "src/utils/compareTransform.js",
           "score": 117,
-          "lines": 445,
+          "lines": 456,
           "incomingLocalImports": 18,
-          "doclets": 29,
+          "doclets": 30,
           "summary": "File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page ( primary = lef...",
           "summaryConfidence": "high"
         },
@@ -2061,7 +2060,7 @@
           "path": "src/utils/imageAdjustments.js",
           "score": 114,
           "lines": 109,
-          "incomingLocalImports": 12,
+          "incomingLocalImports": 11,
           "doclets": 9,
           "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
           "summaryConfidence": "high"
@@ -21215,10 +21214,10 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "lines": 442,
+      "lines": 443,
       "extension": ".jsx",
       "jsdocBlockCount": 10,
-      "sourceSummary": "One layer of the overlay view's side panel (CompareOverlayView.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
+      "sourceSummary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
       "imports": [
         {
           "source": "react",
@@ -21253,7 +21252,8 @@
             "COMPARE_TRANSFORM_LIMITS",
             "formatTransformNumber",
             "isIdentityCompareTransform",
-            "selectViewTransform"
+            "selectViewTransform",
+            "toSignedRotation"
           ],
           "line": 30,
           "kind": "static"
@@ -21263,7 +21263,7 @@
           "specifiers": [
             "COMPARE_LAYER_SLIDERS"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -21271,17 +21271,16 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
-          "source": "./CompareTransformControls.jsx",
+          "source": "./TransformNumberField.jsx",
           "specifiers": [
-            "ResetButton",
             "TransformNumberField",
-            "toSignedRotation"
+            "ResetButton"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         }
       ],
@@ -21289,54 +21288,54 @@
         {
           "name": "CompareLayerPanel",
           "kind": "default",
-          "line": 441
+          "line": 442
         }
       ],
       "declarations": [
         {
           "name": "clampToSlider",
           "kind": "function",
-          "line": 47
+          "line": 48
         },
         {
           "name": "CompareLayerPanel",
           "kind": "component",
-          "line": 65
+          "line": 66
         },
         {
           "name": "nudge",
           "kind": "function",
-          "line": 100
+          "line": 101
         },
         {
           "name": "set",
           "kind": "function",
-          "line": 101
+          "line": 102
         },
         {
           "name": "setImage",
           "kind": "function",
-          "line": 103
+          "line": 104
         },
         {
           "name": "resetLayer",
           "kind": "function",
-          "line": 104
+          "line": 105
         },
         {
           "name": "tabName",
           "kind": "function",
-          "line": 110
+          "line": 111
         },
         {
           "name": "tabAdjusted",
           "kind": "function",
-          "line": 113
+          "line": 114
         },
         {
           "name": "handleTabKeyDown",
           "kind": "function",
-          "line": 116
+          "line": 117
         }
       ],
       "parseError": null,
@@ -21352,7 +21351,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 47,
+          "line": 48,
           "description": "",
           "params": [
             {
@@ -21383,7 +21382,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 65,
+          "line": 66,
           "description": "",
           "params": [
             {
@@ -21468,7 +21467,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 103,
+          "line": 104,
           "description": "",
           "params": [
             {
@@ -21490,7 +21489,8 @@
             "COMPARE_TRANSFORM_LIMITS",
             "formatTransformNumber",
             "isIdentityCompareTransform",
-            "selectViewTransform"
+            "selectViewTransform",
+            "toSignedRotation"
           ],
           "line": 30,
           "kind": "static",
@@ -21501,7 +21501,7 @@
           "specifiers": [
             "COMPARE_LAYER_SLIDERS"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -21510,20 +21510,19 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
         {
-          "source": "./CompareTransformControls.jsx",
+          "source": "./TransformNumberField.jsx",
           "specifiers": [
-            "ResetButton",
             "TransformNumberField",
-            "toSignedRotation"
+            "ResetButton"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static",
-          "resolved": "src/components/DocumentViewer/CompareTransformControls.jsx"
+          "resolved": "src/components/DocumentViewer/TransformNumberField.jsx"
         }
       ],
       "packageImports": [
@@ -21557,7 +21556,7 @@
       ],
       "incomingLocalImports": 1,
       "importanceScore": 25,
-      "summary": "One layer of the overlay view's side panel (CompareOverlayView.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
+      "summary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -22290,501 +22289,6 @@
       "incomingLocalImports": 1,
       "importanceScore": 26,
       "summary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
-      "summaryConfidence": "high",
-      "summarySource": "leading-jsdoc"
-    },
-    {
-      "path": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "lines": 576,
-      "extension": ".jsx",
-      "jsdocBlockCount": 6,
-      "sourceSummary": "Fine-tuning panel for one page of the curtain view: everything the page can be adjusted with - its free transform (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js).",
-      "imports": [
-        {
-          "source": "react",
-          "specifiers": [
-            "React",
-            "useCallback",
-            "useEffect",
-            "useId",
-            "useState"
-          ],
-          "line": 32,
-          "kind": "static"
-        },
-        {
-          "source": "prop-types",
-          "specifiers": [
-            "PropTypes"
-          ],
-          "line": 33,
-          "kind": "static"
-        },
-        {
-          "source": "react-i18next",
-          "specifiers": [
-            "useTranslation"
-          ],
-          "line": 34,
-          "kind": "static"
-        },
-        {
-          "source": "../../utils/runtimeConfig.js",
-          "specifiers": [
-            "isFineTuneEnabled"
-          ],
-          "line": 35,
-          "kind": "static"
-        },
-        {
-          "source": "../../utils/compareTransform.js",
-          "specifiers": [
-            "COMPARE_TRANSFORM_LIMITS",
-            "formatTransformNumber",
-            "isIdentityCompareTransform",
-            "parseLocaleNumber",
-            "resolveTransformKeyAction",
-            "selectViewTransform"
-          ],
-          "line": 36,
-          "kind": "static"
-        },
-        {
-          "source": "../../utils/imageAdjustments.js",
-          "specifiers": [
-            "hasImageAdjustment"
-          ],
-          "line": 44,
-          "kind": "static"
-        }
-      ],
-      "exports": [
-        {
-          "name": "ResetButton",
-          "kind": "named",
-          "source": null,
-          "line": 573
-        },
-        {
-          "name": "TransformNumberField",
-          "kind": "named",
-          "source": null,
-          "line": 573
-        },
-        {
-          "name": "toSignedRotation",
-          "kind": "named",
-          "source": null,
-          "line": 573
-        },
-        {
-          "name": "CompareTransformControls",
-          "kind": "default",
-          "line": 575
-        }
-      ],
-      "declarations": [
-        {
-          "name": "toSignedRotation",
-          "kind": "function",
-          "line": 51
-        },
-        {
-          "name": "TransformNumberField",
-          "kind": "component",
-          "line": 74
-        },
-        {
-          "name": "handleKeyDown",
-          "kind": "function",
-          "line": 102
-        },
-        {
-          "name": "ResetButton",
-          "kind": "component",
-          "line": 179
-        },
-        {
-          "name": "CompareTransformControls",
-          "kind": "component",
-          "line": 223
-        },
-        {
-          "name": "setImage",
-          "kind": "function",
-          "line": 254
-        },
-        {
-          "name": "resetAll",
-          "kind": "function",
-          "line": 261
-        },
-        {
-          "name": "nudge",
-          "kind": "function",
-          "line": 269
-        },
-        {
-          "name": "set",
-          "kind": "function",
-          "line": 270
-        },
-        {
-          "name": "fine",
-          "kind": "function",
-          "line": 271
-        },
-        {
-          "name": "handlePadKeyDown",
-          "kind": "function",
-          "line": 273
-        }
-      ],
-      "parseError": null,
-      "signals": {
-        "roles": [],
-        "riskPatterns": []
-      },
-      "doclets": [
-        {
-          "id": "toSignedRotation",
-          "name": "toSignedRotation",
-          "longname": "toSignedRotation",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "line": 51,
-          "description": "Rotation shown signed in (-180, 180] so a small counter-clockwise tilt reads as −0,1 and not 359,9.",
-          "params": [
-            {
-              "name": "rotation",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "number",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "TransformNumberField",
-          "name": "TransformNumberField",
-          "longname": "TransformNumberField",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "line": 74,
-          "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
-          "params": [
-            {
-              "name": "props",
-              "type": "Object",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.value",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.decimals",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.language",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.label",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.unit",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.step",
-              "type": "number",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.min",
-              "type": "number",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "props.max",
-              "type": "number",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "props.invalidMessage",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.className",
-              "type": "string",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.icon",
-              "type": "string",
-              "optional": true,
-              "description": "Material icon shown before the field (decorative)."
-            },
-            {
-              "name": "props.onCommit",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.onStep",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "React.ReactElement",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "ResetButton",
-          "name": "ResetButton",
-          "longname": "ResetButton",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "line": 179,
-          "description": "Icon-only reset: of one group (quiet, last in its frame) or of everything ( all , marked).",
-          "params": [
-            {
-              "name": "props",
-              "type": "Object",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.label",
-              "type": "string",
-              "optional": false,
-              "description": "Tooltip and accessible name; says what is reset."
-            },
-            {
-              "name": "props.disabled",
-              "type": "boolean",
-              "optional": false,
-              "description": "Nothing to clear."
-            },
-            {
-              "name": "props.all",
-              "type": "boolean",
-              "optional": true,
-              "description": ""
-            },
-            {
-              "name": "props.onClick",
-              "type": "function",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "React.ReactElement",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "CompareTransformControls",
-          "name": "CompareTransformControls",
-          "longname": "CompareTransformControls",
-          "kind": "function",
-          "scope": "global",
-          "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "line": 223,
-          "description": "",
-          "params": [
-            {
-              "name": "props",
-              "type": "Object",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.pane",
-              "type": "'primary'|'compare'",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "props.transform",
-              "type": "Object",
-              "optional": false,
-              "description": "The page's compare transform (utils/compareTransform.js)."
-            },
-            {
-              "name": "props.imageProperties",
-              "type": "Object",
-              "optional": true,
-              "description": "The page's image adjustments."
-            },
-            {
-              "name": "props.imageHandlers",
-              "type": "Object",
-              "optional": true,
-              "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp."
-            },
-            {
-              "name": "props.collapsible",
-              "type": "boolean",
-              "optional": true,
-              "description": "The panel has its own disclosure button (the curtain view). Without it the controls are always shown and expanded is not read."
-            },
-            {
-              "name": "props.expanded",
-              "type": "boolean",
-              "optional": true,
-              "description": "With collapsible : whether the controls are shown."
-            },
-            {
-              "name": "props.onExpandedChange",
-              "type": "function",
-              "optional": false,
-              "description": "With collapsible : the disclosure was pressed."
-            },
-            {
-              "name": "props.onAction",
-              "type": "function",
-              "optional": false,
-              "description": "compareTransformReducer action dispatcher."
-            }
-          ],
-          "returns": [
-            {
-              "type": "React.ReactElement",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
-          "id": "CompareTransformControls~setImage",
-          "name": "setImage",
-          "longname": "CompareTransformControls~setImage",
-          "kind": "function",
-          "scope": "inner",
-          "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-          "line": 254,
-          "description": "",
-          "params": [
-            {
-              "name": "handler",
-              "type": "'onBrightnessChange'|'onContrastChange'|'onGrayscaleChange'",
-              "optional": false,
-              "description": "@param {number} value"
-            }
-          ],
-          "returns": [],
-          "examples": 0
-        }
-      ],
-      "moduleKey": "src/components/DocumentViewer",
-      "localImports": [
-        {
-          "source": "../../utils/runtimeConfig.js",
-          "specifiers": [
-            "isFineTuneEnabled"
-          ],
-          "line": 35,
-          "kind": "static",
-          "resolved": "src/utils/runtimeConfig.js"
-        },
-        {
-          "source": "../../utils/compareTransform.js",
-          "specifiers": [
-            "COMPARE_TRANSFORM_LIMITS",
-            "formatTransformNumber",
-            "isIdentityCompareTransform",
-            "parseLocaleNumber",
-            "resolveTransformKeyAction",
-            "selectViewTransform"
-          ],
-          "line": 36,
-          "kind": "static",
-          "resolved": "src/utils/compareTransform.js"
-        },
-        {
-          "source": "../../utils/imageAdjustments.js",
-          "specifiers": [
-            "hasImageAdjustment"
-          ],
-          "line": 44,
-          "kind": "static",
-          "resolved": "src/utils/imageAdjustments.js"
-        }
-      ],
-      "packageImports": [
-        {
-          "source": "react",
-          "specifiers": [
-            "React",
-            "useCallback",
-            "useEffect",
-            "useId",
-            "useState"
-          ],
-          "line": 32,
-          "kind": "static"
-        },
-        {
-          "source": "prop-types",
-          "specifiers": [
-            "PropTypes"
-          ],
-          "line": 33,
-          "kind": "static"
-        },
-        {
-          "source": "react-i18next",
-          "specifiers": [
-            "useTranslation"
-          ],
-          "line": 34,
-          "kind": "static"
-        }
-      ],
-      "incomingLocalImports": 2,
-      "importanceScore": 55,
-      "summary": "Fine-tuning panel for one page of the curtain view: everything the page can be adjusted with - its free transform (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js).",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -27899,7 +27403,7 @@
           "kind": "static"
         },
         {
-          "source": "./CompareTransformControls.jsx",
+          "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField"
           ],
@@ -28118,13 +27622,13 @@
           "resolved": "src/utils/imageAdjustments.js"
         },
         {
-          "source": "./CompareTransformControls.jsx",
+          "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField"
           ],
           "line": 31,
           "kind": "static",
-          "resolved": "src/components/DocumentViewer/CompareTransformControls.jsx"
+          "resolved": "src/components/DocumentViewer/TransformNumberField.jsx"
         }
       ],
       "packageImports": [
@@ -28365,6 +27869,265 @@
       "incomingLocalImports": 2,
       "importanceScore": 28,
       "summary": "The edge between a side pane and the page.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
+      "path": "src/components/DocumentViewer/TransformNumberField.jsx",
+      "lines": 168,
+      "extension": ".jsx",
+      "jsdocBlockCount": 3,
+      "sourceSummary": "The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useEffect",
+            "useState"
+          ],
+          "line": 17,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 18,
+          "kind": "static"
+        },
+        {
+          "source": "../../utils/compareTransform.js",
+          "specifiers": [
+            "formatTransformNumber",
+            "parseLocaleNumber"
+          ],
+          "line": 19,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "ResetButton",
+          "kind": "named",
+          "source": null,
+          "line": 165
+        },
+        {
+          "name": "TransformNumberField",
+          "kind": "default",
+          "line": 167
+        }
+      ],
+      "declarations": [
+        {
+          "name": "TransformNumberField",
+          "kind": "component",
+          "line": 40
+        },
+        {
+          "name": "handleKeyDown",
+          "kind": "function",
+          "line": 68
+        },
+        {
+          "name": "ResetButton",
+          "kind": "component",
+          "line": 144
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "TransformNumberField",
+          "name": "TransformNumberField",
+          "longname": "TransformNumberField",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/TransformNumberField.jsx",
+          "line": 40,
+          "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
+          "params": [
+            {
+              "name": "props",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.value",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.decimals",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.language",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.label",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.unit",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.step",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.min",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.max",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.invalidMessage",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.className",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.icon",
+              "type": "string",
+              "optional": true,
+              "description": "Material icon shown before the field (decorative)."
+            },
+            {
+              "name": "props.onCommit",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onStep",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "React.ReactElement",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "ResetButton",
+          "name": "ResetButton",
+          "longname": "ResetButton",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/TransformNumberField.jsx",
+          "line": 144,
+          "description": "Icon-only reset, named by its tooltip and accessible name.",
+          "params": [
+            {
+              "name": "props",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.label",
+              "type": "string",
+              "optional": false,
+              "description": "Tooltip and accessible name; says what is reset."
+            },
+            {
+              "name": "props.disabled",
+              "type": "boolean",
+              "optional": false,
+              "description": "Nothing to clear."
+            },
+            {
+              "name": "props.onClick",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "React.ReactElement",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/components/DocumentViewer",
+      "localImports": [
+        {
+          "source": "../../utils/compareTransform.js",
+          "specifiers": [
+            "formatTransformNumber",
+            "parseLocaleNumber"
+          ],
+          "line": 19,
+          "kind": "static",
+          "resolved": "src/utils/compareTransform.js"
+        }
+      ],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useEffect",
+            "useState"
+          ],
+          "line": 17,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 18,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 2,
+      "importanceScore": 33,
+      "summary": "The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -57779,9 +57542,9 @@
     },
     {
       "path": "src/utils/compareTransform.js",
-      "lines": 445,
+      "lines": 456,
       "extension": ".js",
-      "jsdocBlockCount": 31,
+      "jsdocBlockCount": 32,
       "sourceSummary": "Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page (`primary` = left pane, `compare` = right pane).",
       "imports": [],
       "exports": [
@@ -57851,19 +57614,24 @@
           "line": 314
         },
         {
+          "name": "toSignedRotation",
+          "kind": "function",
+          "line": 375
+        },
+        {
           "name": "parseLocaleNumber",
           "kind": "function",
-          "line": 376
+          "line": 387
         },
         {
           "name": "formatTransformNumber",
           "kind": "function",
-          "line": 405
+          "line": 416
         },
         {
           "name": "resolveTransformKeyAction",
           "kind": "function",
-          "line": 434
+          "line": 445
         }
       ],
       "declarations": [
@@ -57973,19 +57741,24 @@
           "line": 322
         },
         {
+          "name": "toSignedRotation",
+          "kind": "function",
+          "line": 375
+        },
+        {
           "name": "parseLocaleNumber",
           "kind": "function",
-          "line": 376
+          "line": 387
         },
         {
           "name": "formatTransformNumber",
           "kind": "function",
-          "line": 405
+          "line": 416
         },
         {
           "name": "resolveTransformKeyAction",
           "kind": "function",
-          "line": 434
+          "line": 445
         }
       ],
       "parseError": null,
@@ -58614,13 +58387,38 @@
           "examples": 0
         },
         {
+          "id": "module:compareTransform.toSignedRotation",
+          "name": "toSignedRotation",
+          "longname": "module:compareTransform.toSignedRotation",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/utils/compareTransform.js",
+          "line": 375,
+          "description": "Rotation shown signed in (-180, 180], so a small counter-clockwise tilt reads as −0,1 and not as 359,9.",
+          "params": [
+            {
+              "name": "rotation",
+              "type": "number",
+              "optional": false,
+              "description": "Degrees in [0, 360)."
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "module:compareTransform.parseLocaleNumber",
           "name": "parseLocaleNumber",
           "longname": "module:compareTransform.parseLocaleNumber",
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 376,
+          "line": 387,
           "description": "Parse a number typed by the user in either Swedish ( 12,5 ) or English ( 12.5 ) notation.",
           "params": [
             {
@@ -58645,7 +58443,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 405,
+          "line": 416,
           "description": "Format a number for a transform field in the UI language, without digit grouping.",
           "params": [
             {
@@ -58682,7 +58480,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/utils/compareTransform.js",
-          "line": 420,
+          "line": 431,
           "description": "Arrow key → pan axis and direction.",
           "params": [],
           "returns": [],
@@ -58695,7 +58493,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareTransform.js",
-          "line": 434,
+          "line": 445,
           "description": "Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px.",
           "params": [
             {
@@ -61033,7 +60831,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 12,
+      "incomingLocalImports": 11,
       "importanceScore": 114,
       "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
       "summaryConfidence": "high",
@@ -90004,7 +89802,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 39,
+      "incomingLocalImports": 38,
       "importanceScore": 124,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high",
@@ -106418,7 +106216,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 47,
+      "line": 48,
       "description": "",
       "params": [
         {
@@ -106449,7 +106247,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 65,
+      "line": 66,
       "description": "",
       "params": [
         {
@@ -106534,7 +106332,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 103,
+      "line": 104,
       "description": "",
       "params": [
         {
@@ -106844,276 +106642,6 @@
       "description": "",
       "params": [],
       "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "CompareTransformControls",
-      "name": "CompareTransformControls",
-      "longname": "CompareTransformControls",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "line": 223,
-      "description": "",
-      "params": [
-        {
-          "name": "props",
-          "type": "Object",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.pane",
-          "type": "'primary'|'compare'",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.transform",
-          "type": "Object",
-          "optional": false,
-          "description": "The page's compare transform (utils/compareTransform.js)."
-        },
-        {
-          "name": "props.imageProperties",
-          "type": "Object",
-          "optional": true,
-          "description": "The page's image adjustments."
-        },
-        {
-          "name": "props.imageHandlers",
-          "type": "Object",
-          "optional": true,
-          "description": "The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp."
-        },
-        {
-          "name": "props.collapsible",
-          "type": "boolean",
-          "optional": true,
-          "description": "The panel has its own disclosure button (the curtain view). Without it the controls are always shown and expanded is not read."
-        },
-        {
-          "name": "props.expanded",
-          "type": "boolean",
-          "optional": true,
-          "description": "With collapsible : whether the controls are shown."
-        },
-        {
-          "name": "props.onExpandedChange",
-          "type": "function",
-          "optional": false,
-          "description": "With collapsible : the disclosure was pressed."
-        },
-        {
-          "name": "props.onAction",
-          "type": "function",
-          "optional": false,
-          "description": "compareTransformReducer action dispatcher."
-        }
-      ],
-      "returns": [
-        {
-          "type": "React.ReactElement",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "ResetButton",
-      "name": "ResetButton",
-      "longname": "ResetButton",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "line": 179,
-      "description": "Icon-only reset: of one group (quiet, last in its frame) or of everything ( all , marked).",
-      "params": [
-        {
-          "name": "props",
-          "type": "Object",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.label",
-          "type": "string",
-          "optional": false,
-          "description": "Tooltip and accessible name; says what is reset."
-        },
-        {
-          "name": "props.disabled",
-          "type": "boolean",
-          "optional": false,
-          "description": "Nothing to clear."
-        },
-        {
-          "name": "props.all",
-          "type": "boolean",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "props.onClick",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "React.ReactElement",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "CompareTransformControls~setImage",
-      "name": "setImage",
-      "longname": "CompareTransformControls~setImage",
-      "kind": "function",
-      "scope": "inner",
-      "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "line": 254,
-      "description": "",
-      "params": [
-        {
-          "name": "handler",
-          "type": "'onBrightnessChange'|'onContrastChange'|'onGrayscaleChange'",
-          "optional": false,
-          "description": "@param {number} value"
-        }
-      ],
-      "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "toSignedRotation",
-      "name": "toSignedRotation",
-      "longname": "toSignedRotation",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "line": 51,
-      "description": "Rotation shown signed in (-180, 180] so a small counter-clockwise tilt reads as −0,1 and not 359,9.",
-      "params": [
-        {
-          "name": "rotation",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "number",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "TransformNumberField",
-      "name": "TransformNumberField",
-      "longname": "TransformNumberField",
-      "kind": "function",
-      "scope": "global",
-      "file": "src/components/DocumentViewer/CompareTransformControls.jsx",
-      "line": 74,
-      "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
-      "params": [
-        {
-          "name": "props",
-          "type": "Object",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.value",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.decimals",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.language",
-          "type": "string",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.label",
-          "type": "string",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.unit",
-          "type": "string",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.step",
-          "type": "number",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.min",
-          "type": "number",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "props.max",
-          "type": "number",
-          "optional": true,
-          "description": ""
-        },
-        {
-          "name": "props.invalidMessage",
-          "type": "string",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.className",
-          "type": "string",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.icon",
-          "type": "string",
-          "optional": true,
-          "description": "Material icon shown before the field (decorative)."
-        },
-        {
-          "name": "props.onCommit",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "props.onStep",
-          "type": "function",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "React.ReactElement",
-          "description": ""
-        }
-      ],
       "examples": 0
     },
     {
@@ -109869,6 +109397,152 @@
           "type": "Object",
           "optional": true,
           "description": "The texts of another pane than the thumbnail pane: the separator's name, its tooltip while the pane is shown and while it is hidden, and th..."
+        }
+      ],
+      "returns": [
+        {
+          "type": "React.ReactElement",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "ResetButton",
+      "name": "ResetButton",
+      "longname": "ResetButton",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/TransformNumberField.jsx",
+      "line": 144,
+      "description": "Icon-only reset, named by its tooltip and accessible name.",
+      "params": [
+        {
+          "name": "props",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.label",
+          "type": "string",
+          "optional": false,
+          "description": "Tooltip and accessible name; says what is reset."
+        },
+        {
+          "name": "props.disabled",
+          "type": "boolean",
+          "optional": false,
+          "description": "Nothing to clear."
+        },
+        {
+          "name": "props.onClick",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "React.ReactElement",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "TransformNumberField",
+      "name": "TransformNumberField",
+      "longname": "TransformNumberField",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/TransformNumberField.jsx",
+      "line": 40,
+      "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
+      "params": [
+        {
+          "name": "props",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.value",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.decimals",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.language",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.label",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.unit",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.step",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.min",
+          "type": "number",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.max",
+          "type": "number",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.invalidMessage",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.className",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.icon",
+          "type": "string",
+          "optional": true,
+          "description": "Material icon shown before the field (decorative)."
+        },
+        {
+          "name": "props.onCommit",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onStep",
+          "type": "function",
+          "optional": false,
+          "description": ""
         }
       ],
       "returns": [
@@ -127194,7 +126868,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/utils/compareTransform.js",
-      "line": 420,
+      "line": 431,
       "description": "Arrow key → pan axis and direction.",
       "params": [],
       "returns": [],
@@ -127372,7 +127046,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 405,
+      "line": 416,
       "description": "Format a number for a transform field in the UI language, without digit grouping.",
       "params": [
         {
@@ -127627,7 +127301,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 376,
+      "line": 387,
       "description": "Parse a number typed by the user in either Swedish ( 12,5 ) or English ( 12.5 ) notation.",
       "params": [
         {
@@ -127652,7 +127326,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareTransform.js",
-      "line": 434,
+      "line": 445,
       "description": "Map a key press on a pan control to a reducer action: arrows pan 1 px, Shift+arrows 10 px.",
       "params": [
         {
@@ -127870,6 +127544,31 @@
       "returns": [
         {
           "type": "Object",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "module:compareTransform.toSignedRotation",
+      "name": "toSignedRotation",
+      "longname": "module:compareTransform.toSignedRotation",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/utils/compareTransform.js",
+      "line": 375,
+      "description": "Rotation shown signed in (-180, 180], so a small counter-clockwise tilt reads as −0,1 and not as 359,9.",
+      "params": [
+        {
+          "name": "rotation",
+          "type": "number",
+          "optional": false,
+          "description": "Degrees in [0, 360)."
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
           "description": ""
         }
       ],

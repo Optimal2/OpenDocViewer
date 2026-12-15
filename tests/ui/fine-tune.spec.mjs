@@ -16,7 +16,6 @@ import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
 import { expectPaneZoom, stepPaneZoom } from './paneState.mjs';
 
-const bars = (page) => page.locator('.compare-transform-bar');
 const field = (scope, name) => scope.getByRole('spinbutton', { name, exact: true });
 async function compare(page, showToRight = /show to right/i) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
@@ -46,7 +45,6 @@ for (const [language, query, toggleName, showToRight] of [
     const expectNone = async () => {
       await expect(page.getByRole('button', { name: toggleName, exact: true })).toHaveCount(0);
       await expect(page.locator('.fine-tune-toggle')).toHaveCount(0);
-      await expect(bars(page)).toHaveCount(0);
     };
     await expectNone();
     // The page is adjusted from its zone instead.
@@ -71,7 +69,6 @@ for (const toolbarMode of ['mirror', 'hide']) {
     const rotation = page.getByRole('toolbar', { name: 'Document controls', exact: true })
       .locator('button[aria-label="Rotate right 90°"]');
     await expect(rotation).toHaveCount(0);
-    await expect(bars(page)).toHaveCount(0);
     await expect(page.locator('.compare-zoom-zone [data-odv-zone-control="rotate-right"]')).toHaveCount(2);
   });
 }
@@ -123,12 +120,12 @@ test('the overlay and curtain views hold the fine steps and the alignment; the o
   await expect(field(overlay.locator('.compare-layer-card.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
   await setOffset(overlay.locator('.compare-layer-card.is-primary'), '12');
   await overlay.locator('.compare-overlay-close').click();
-  await expect(bars(page)).toHaveCount(0);
   await page.locator('.toolbar .compare-curtain-button').click();
   const curtain = page.locator('.compare-curtain-view');
-  // The curtain view has the same card per layer, and no panel above its stage.
+  // The curtain view has the same card per layer, and nothing between its toolbar and the row
+  // of panel and stage.
   await expect(curtain.locator('.compare-layer-card')).toHaveCount(2);
-  await expect(curtain.locator('.compare-transform-controls')).toHaveCount(0);
+  await expect(curtain.locator(':scope > *')).toHaveCount(2);
   const curtainA = curtain.locator('.compare-layer-card.is-primary');
   const curtainB = curtain.locator('.compare-layer-card.is-compare');
   await expect(field(curtainA, 'Horizontal offset in pixels')).toHaveValue('12.0');
@@ -153,9 +150,8 @@ test('the overlay and curtain views hold the fine steps and the alignment; the o
   await slider.press('ArrowDown');
   await expect(slider).toHaveAttribute('aria-valuenow', String(before + 1));
   await curtain.locator('.compare-curtain-close').click();
-  // The alignment is saved but not shown in the ordinary viewer: there is no panel, the page is
-  // not moved, and the page's own zoom is as it was left.
-  await expect(bars(page)).toHaveCount(0);
+  // The alignment is saved but not shown in the ordinary viewer: the page is not moved, and the
+  // page's own zoom is as it was left.
   await expectPaneZoom(page, 130, 'compare');
   await expect(page.locator('.document-pane-frame.is-compare-pane .document-render-container')).toHaveCSS('transform', 'none');
   // Shown again where it belongs.
@@ -170,6 +166,7 @@ test('site capability disables fine tuning and advanced views while simple compa
   await expect(page.locator('#thumbnail-1')).toBeVisible();
   await expect(page.locator('.fine-tune-toggle')).toHaveCount(0);
   await compare(page);
-  await expect(bars(page)).toHaveCount(0);
-  await expect(page.locator('.compare-curtain-button, .compare-overlay-open')).toHaveCount(0);
+  // Simple compare has its two panes; the entries of the overlay and curtain views are not there.
+  await expect(page.locator('.document-pane-frame')).toHaveCount(2);
+  await expect(page.locator('.compare-curtain-button, .compare-overlay-button')).toHaveCount(0);
 });

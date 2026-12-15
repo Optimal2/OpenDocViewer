@@ -37,8 +37,7 @@ async function openCompare(page, session = undefined) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  // The ordinary viewer has no fine-tuning panel: the pages are adjusted from their zones.
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
+  // The pages are adjusted from their zones.
   await expect(page.locator('.compare-zoom-zone')).toHaveCount(2);
 }
 
@@ -111,9 +110,11 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(page.locator('.odv-settings-backdrop')).toHaveCount(0);
   await expect(curtain).toBeVisible();
 
-  // The side panel is the overlay view's: a card per layer with what was set there. There is no
-  // panel above the stage. Layer 2 (page B, above) is the selected one.
-  await expect(curtain.locator('.compare-transform-bar')).toHaveCount(0);
+  // The side panel is the overlay view's: a card per layer with what was set there. Nothing
+  // stands between the toolbar and the row of panel and stage. Layer 2 (page B, above) is the
+  // selected one.
+  await expect(curtain.locator(':scope > *')).toHaveCount(2);
+  await expect(curtain.locator(':scope > .compare-overlay-body > *')).toHaveCount(3);
   await expect(curtain.locator('.compare-side-panel .compare-layer-card')).toHaveCount(2);
   const cardA = curtain.locator('.compare-layer-card.is-primary');
   const cardB = curtain.locator('.compare-layer-card.is-compare');

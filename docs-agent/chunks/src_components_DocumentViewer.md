@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 24. Line count: 9532. JSDoc symbol count: 183.
+File count: 24. Line count: 9125. JSDoc symbol count: 180.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -30,11 +30,11 @@ Symbols:
 
 ## src/components/DocumentViewer/CompareLayerPanel.jsx
 
-One layer of the overlay view's side panel \(CompareOverlayView.jsx\): everything one of the two pages can be adjusted with there, on two tabs.
+One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs.
 
 Exports: `CompareLayerPanel`
 
-Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/CompareTransformControls.jsx`
+Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/TransformNumberField.jsx`
 
 Symbols:
 
@@ -68,22 +68,6 @@ Symbols:
 - `OverlayTarget` (typedef) - No description.
 - `measureStage` (function) - The stage's visible size in CSS px, so the printed page shows the same window as the screen.
 - `CompareOverlayView` (function) - No description.
-
-## src/components/DocumentViewer/CompareTransformControls.jsx
-
-Fine\-tuning panel for one page of the curtain view: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
-
-Exports: `ResetButton`, `TransformNumberField`, `toSignedRotation`, `CompareTransformControls`
-
-Local imports: `src/utils/runtimeConfig.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`
-
-Symbols:
-
-- `toSignedRotation` (function) - Rotation shown signed in \(\-180, 180\] so a small counter\-clockwise tilt reads as −0,1 and not 359,9.
-- `TransformNumberField` (function) - Numeric text field with locale\-aware parsing; keeps a draft while focused.
-- `ResetButton` (function) - Icon\-only reset: of one group \(quiet, last in its frame\) or of everything \( all , marked\).
-- `CompareTransformControls` (function) - No description.
-- `CompareTransformControls~setImage` (function) - No description.
 
 ## src/components/DocumentViewer/compareViewKeys.js
 
@@ -340,7 +324,7 @@ Floating image panel for the page of one pane \(utils/imageAdjustments.js\): one
 
 Exports: `ImageAdjustPanel`
 
-Local imports: `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/CompareTransformControls.jsx`
+Local imports: `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/TransformNumberField.jsx`
 
 Symbols:
 
@@ -360,6 +344,19 @@ Symbols:
 
 - `DRAG_SLOP` (constant) - A press must move this far \(CSS px\) before it is a drag.
 - `ThumbnailPaneEdge` (function) - No description.
+
+## src/components/DocumentViewer/TransformNumberField.jsx
+
+The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views \(CompareLayerPanel.jsx\) and the floating image panel \(ImageAdjustPanel.jsx\).
+
+Exports: `ResetButton`, `TransformNumberField`
+
+Local imports: `src/utils/compareTransform.js`
+
+Symbols:
+
+- `TransformNumberField` (function) - Numeric text field with locale\-aware parsing; keeps a draft while focused.
+- `ResetButton` (function) - Icon\-only reset, named by its tooltip and accessible name.
 
 ## src/components/DocumentViewer/useDocumentViewer.js
 

@@ -34,8 +34,7 @@ async function openCompare(page, session = undefined) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  // The ordinary viewer has no fine-tuning panel: the pages are adjusted from their zones.
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
+  // The pages are adjusted from their zones.
   await expect(page.locator('.compare-zoom-zone')).toHaveCount(2);
 }
 
@@ -92,8 +91,7 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(modes).toHaveText(['Transparency', 'Curtain']);
   await expect(modes.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await expect(modes.nth(1)).toHaveAttribute('aria-pressed', 'false');
-  // The fine-tuning bars of the compare view are not here; the side panel has a card per layer.
-  await expect(view.locator('.compare-transform-bar')).toHaveCount(0);
+  // The side panel has a card per layer.
   await expect(view.locator('.compare-side-panel .compare-layer-card')).toHaveCount(2);
   const cardA = layerCard(view, 1);
   const cardB = layerCard(view, 2);
@@ -171,7 +169,6 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await expectPaneZoom(page, 130, 'compare');
   await expectPaneRotation(page, 90, 'compare');
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   expect(await page.locator('.document-pane-frame.is-compare-pane .document-render-container')
     .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('');
 
@@ -500,7 +497,6 @@ test('overlay view of one page over itself: the layers are adjusted apart, and t
   // overlay view's: the panes show none.
   await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   for (const pane of /** @type {const} */ (['primary', 'compare'])) {
     await expectPaneRotation(page, 0, pane);
     expect(await readImageAdjustment(paneZone(page, pane)), pane).toEqual(neutral);

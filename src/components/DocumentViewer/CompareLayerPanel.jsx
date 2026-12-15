@@ -2,8 +2,8 @@
 /**
  * File: src/components/DocumentViewer/CompareLayerPanel.jsx
  *
- * One layer of the overlay view's side panel (CompareOverlayView.jsx): everything one of the two
- * pages can be adjusted with there, on two tabs.
+ * One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx):
+ * everything one of the two pages can be adjusted with there, on two tabs.
  *
  *   [1] Layer 1 · page 3   (top)   (o)   [reset]
  *   [ Basic ] [ Color ]
@@ -32,10 +32,11 @@ import {
   formatTransformNumber,
   isIdentityCompareTransform,
   selectViewTransform,
+  toSignedRotation,
 } from '../../utils/compareTransform.js';
 import { COMPARE_LAYER_SLIDERS } from '../../utils/compareOverlay.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
-import { ResetButton, TransformNumberField, toSignedRotation } from './CompareTransformControls.jsx';
+import TransformNumberField, { ResetButton } from './TransformNumberField.jsx';
 
 const TABS = /** @type {Array<'basic'|'color'>} */ (['basic', 'color']);
 

@@ -11,9 +11,8 @@ changes the shared zoom, and a page is turned by quarter turns only.
 `fineTune.enabled` is the independent master capability (strict boolean, default `true`). When
 false, the zones, overlay, curtain and their print surfaces are unavailable. Ordinary
 viewing, simple comparison and printing remain available. The fine steps live on in the overlay
-and curtain views, which exist to align two pages: the overlay view has them on its layer cards,
-and the curtain view opens with a fine-tuning panel per page, each with a disclosure button of
-its own.
+and curtain views, which exist to align two pages: both have them on the layer cards of their
+side panel.
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
 semi-transparent overlay or with a draggable "curtain" border — the two pages must first be aligned.
@@ -177,48 +176,36 @@ all-neutral values the page keeps the plain `<img>` fast path, and the neutral f
 one used before grayscale and invert existed, so neutral pages draw the same pixels as before
 (`tests/ui/image-filter-neutrality.spec.mjs`).
 
-### The panel
+### The layer cards
 
-`CompareTransformControls.jsx` renders the curtain view's panel, one per page. The view passes
-`collapsible`: each panel has a disclosure button that collapses it to a summary
-(`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted. The
-overlay view has the same settings on its layer cards (`CompareLayerPanel.jsx`, which reuses
-the panel's numeric field and reset button). The ordinary viewer has no such panel: its pages
-are adjusted from their zones, see [The pane's zone](#the-panes-zone).
+The overlay view and the curtain view have a card per page in their side panel
+(`CompareLayerPanel.jsx`, see [Overlay view](#overlay-view)). The ordinary viewer has no such
+panel: its pages are adjusted from their zones, see [The pane's zone](#the-panes-zone). The
+curtain view once had a panel per page above its stage (`CompareTransformControls.jsx`, with a
+frame and a reset per kind of adjustment); it went when the curtain view took the overlay view's
+shell.
 
-The panel holds what the page can be adjusted with, in four groups. Each group has a
-hairline frame of its own (the frame adds nothing to the height of a row of controls) and ends
-with its own reset:
+A card holds what the page can be adjusted with there:
 
-- Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %). It is the alignment's
-  zoom.
-- Position: drag the page, arrow keys on the move control (1 px, Shift 10 px), numeric X/Y
-  fields.
-- Rotation: numeric field in degrees (0.1°, shown signed), −/+ buttons (0.1°, Shift 1°), and a 90°
-  quick button on each side of the field. A quarter turn is added to the whole rotation and keeps
+- Zoom: a slider and a numeric field in percent (0.1 %). It is the alignment's zoom.
+- Rotation: a slider and a numeric field in degrees (0.1°, shown signed, `toSignedRotation`),
+  and a 90° quick button on each side. A quarter turn is added to the whole rotation and keeps
   the fine part, so 4,6° followed by the clockwise quick button reads 94,6° (and the
   counter-clockwise one −85,4°): the canvas draws the new quarter turn and the CSS keeps the 4,6°
   residual.
-- Image: brightness and contrast in percent (0–200, 100 = unchanged), grayscale in percent
-  (0–100, 0 = in colour), and an Invert checkbox. Steps 1 %, Shift 10 %.
-- Resets, all of them icon buttons (`restart_alt`) named by their tooltip and accessible name:
-  - Last in each group, the reset of that group and nothing else: **Reset zoom (100 %)**,
-    **Reset position (X and Y to 0)**, **Reset rotation (0°)** (the whole rotation, quarter turns
-    included) and **Reset image (brightness, contrast, color)**. The layout resets are
-    `set` actions on the transform; the image reset is `onResetImage`.
-  - After the groups and outside their frames, **Reset all (layout and image)** / *Återställ
-    allt (läge och bild)* — `resetPane`: what the view shows of the transform back to neutral
-    (zoom 100 %, rotation 0 including the quarter turn, and in the overlay and curtain views
-    no offset) and neutral image. The part of the transform the view does not show is kept: a
-    reset in the ordinary viewer leaves the saved alignment with its rotation, and a reset in
-    the overlay or curtain view leaves the page's own zoom and rotation. It shares a
-    non-breaking wrapper with the last
-    group, so it never wraps onto a row of its own.
+- Position: numeric X/Y fields in pixels; the page is also dragged on the stage and moved with
+  the arrow keys (1 px, Shift 10 px).
+- Color: brightness and contrast in percent (0–200, 100 = unchanged), grayscale in percent
+  (0–100, 0 = in colour), and an Invert checkbox.
+- One reset, an icon button (`restart_alt`) named by its tooltip and accessible name:
+  `resetPane`, what the view shows of the transform back to neutral (zoom 100 %, rotation 0
+  including the quarter turn, no offset) and neutral image. The part of the transform the view
+  does not show is kept: a reset in the ordinary viewer leaves the saved alignment with its
+  rotation, and a reset in the overlay or curtain view leaves the page's own zoom and rotation.
+  The reset is disabled while there is nothing for it to clear.
 
-  Each reset is disabled while there is nothing for it to clear.
-
-The controls ease in when a panel's disclosure expands them: they fade and slide in over
-140 ms, and collapse at once. With `prefers-reduced-motion: reduce` nothing is animated.
+The numeric field and the reset button are `TransformNumberField.jsx`, which the image panel
+uses too.
 
 ### The pane's zone
 
@@ -282,7 +269,7 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
 - The panel has one row per adjustment, in the order icon, name, slider, value: brightness and
   contrast (0–200 %), grayscale (0–100 %), and an Invert checkbox on a row of its own. The
   value is a field that reads as text until it is pointed at or focused: click it and type;
-  Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the curtain panel's
+  Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the layer cards'
   `TransformNumberField`). The header holds the reset of the image and a close button.
 - The panel is `position: fixed` and is moved by dragging its header (pointer capture) or with
   the arrow keys on its handle (16 px, Shift 64 px). It is kept inside the window, also when
@@ -295,7 +282,7 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
   compare pane goes away, a panel that adjusted it adjusts the page that is left.
 - It is not modal (`role="dialog"` without `aria-modal`) and carries
   `data-odv-shortcuts="off"`, so the viewer's shortcuts leave its sliders alone.
-- It changes the same page state as the overlay and curtain panels (`compareImageHandlers`); it
+- It changes the same page state as the layer cards (`compareImageHandlers`); it
   is not a second model. The zone's reset clears the image too.
 
 ### The main toolbar
@@ -383,13 +370,13 @@ empty map while nothing is edited and keeps its identity while its content is un
 ### Input behaviour
 
 Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on Enter or blur,
-revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control of the curtain
-view's panels carries `data-odv-shortcuts="off"` so the viewer's arrow-key navigation does
-not also fire; in the overlay view the tabs of a card and the side panel's edge carry it, so
-that their arrow keys do not also move the selected layer. In the ordinary viewer a drag
-always scrolls the pane, and Ctrl+wheel changes the shared zoom. In the overlay view a drag moves the selected layer, and in the curtain view the top page: the
-stage style is updated directly and the offset is committed to the context on release, so a
-drag does not re-render the viewer for every pointer move.
+revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). In the overlay and curtain views
+the tabs of a card and the side panel's edge carry `data-odv-shortcuts="off"`, so that their
+arrow keys do not also move the selected layer. In the ordinary viewer a drag always scrolls
+the pane, and Ctrl+wheel changes the shared zoom. In the overlay and curtain views a drag of
+the stage moves the selected layer (`hooks/useCompareLayerGestures.js`): the stage style is
+updated directly and the offset is committed to the context on release, so a drag does not
+re-render the viewer for every pointer move.
 
 ## Overlay view
 

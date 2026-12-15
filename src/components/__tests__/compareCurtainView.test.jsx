@@ -207,11 +207,14 @@ describe('CompareCurtainView', () => {
     await cleanup();
   });
 
-  it('the side panel has one card per layer, each writing its own page; the old panels are gone', async () => {
+  it('the side panel has one card per layer, each writing its own page; nothing stands above the stage', async () => {
     const { container, onTransformAction, cleanup } = await renderCurtain({
       transforms: { primary: IDENTITY, compare: { scale: 1, dx: 4, dy: 0, rotation: 0 } },
     });
-    expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(0);
+    expect([...container.querySelector('.compare-curtain-view').children].map((node) => node.className)).toEqual([
+      'toolbar compare-curtain-toolbar',
+      'compare-overlay-body',
+    ]);
     expect(container.querySelectorAll('.compare-side-panel .compare-layer-card')).toHaveLength(2);
     expect(card(container, 1).textContent).toContain('page 3');
     expect(card(container, 2).textContent).toContain('page 7');

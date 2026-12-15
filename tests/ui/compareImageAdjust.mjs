@@ -1,9 +1,9 @@
 /**
  * Shared helper for the compare overlay and curtain specs: sets and reads a page's image
  * adjustment (brightness, contrast, grayscale, invert) through the controls that hold it (the
- * layer's card in the overlay view, the page's panel in the curtain view, the floating image
- * panel in the ordinary viewer), and reads the pixel statistics of a drawn page canvas so the
- * same page can be compared between the side-by-side, overlay and curtain views.
+ * layer's card in the overlay and curtain views, the floating image panel in the ordinary
+ * viewer), and reads the pixel statistics of a drawn page canvas so the same page can be
+ * compared between the side-by-side, overlay and curtain views.
  */
 import { expect } from '@playwright/test';
 
@@ -47,15 +47,14 @@ export async function showLayerTab(card, name) {
 }
 
 /**
- * The controls that hold a page's image adjustment. The curtain view keeps them in the page's
- * panel, `bar` itself; the overlay view on the Color tab of the layer's card, which is shown
- * here. The ordinary viewer has them in the floating image panel (ImageAdjustPanel.jsx), which
- * is opened for, or pointed at, the pane `bar` belongs to: there `bar` is the pane's zone.
+ * The controls that hold a page's image adjustment. The overlay and curtain views keep them on
+ * the Color tab of the layer's card, which is shown here. The ordinary viewer has them in the
+ * floating image panel (ImageAdjustPanel.jsx), which is opened for, or pointed at, the pane
+ * `bar` belongs to: there `bar` is the pane's zone.
  *
- * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page (curtain
- *   view), the layer's `.compare-layer-card` (overlay view), or the pane's `.compare-zoom-zone`
- *   (ordinary viewer). The last two say which page they stand for with `is-primary` or
- *   `is-compare`.
+ * @param {import('@playwright/test').Locator} bar The layer's `.compare-layer-card` (overlay and
+ *   curtain views) or the pane's `.compare-zoom-zone` (ordinary viewer). Both say which page
+ *   they stand for with `is-primary` or `is-compare`.
  * @returns {Promise<import('@playwright/test').Locator>}
  */
 export async function imageControls(bar) {
@@ -63,7 +62,6 @@ export async function imageControls(bar) {
     await showLayerTab(bar, 'Color');
     return bar;
   }
-  if (await bar.locator('.compare-transform-field.is-image').count() > 0) return bar;
   const page = bar.page();
   const pane = /\bis-compare\b/.test(String(await bar.getAttribute('class'))) ? 'compare' : 'primary';
   const panel = page.locator('.image-adjust-panel');

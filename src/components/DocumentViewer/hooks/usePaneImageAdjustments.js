@@ -184,7 +184,7 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
     clearImageAdjustments(normalizedTarget);
   }, [clearImageAdjustments, dispatchCompareTransform, isComparing, resetPane]);
 
-  // What the compare panel (CompareTransformControls) calls; one object keeps its props short.
+  // What the layer cards and the image panel call; one object keeps their props short.
   const compareImageHandlers = useMemo(() => ({
     onBrightnessChange: handleBrightnessChange,
     onContrastChange: handleContrastChange,

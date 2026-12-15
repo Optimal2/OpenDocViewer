@@ -28,7 +28,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
-import { TransformNumberField } from './CompareTransformControls.jsx';
+import TransformNumberField from './TransformNumberField.jsx';
 
 /** Room kept between the panel and the window's edges (CSS px). */
 const WINDOW_MARGIN = 8;

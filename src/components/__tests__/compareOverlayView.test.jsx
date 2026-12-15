@@ -328,10 +328,7 @@ describe('CompareOverlayView', () => {
   it('the side panel has one card per layer, each writing its own page', async () => {
     const { container, onTransformAction, cleanup } = await renderView();
     expect(container.querySelectorAll('.compare-side-panel .compare-layer-card')).toHaveLength(2);
-    // The fine-tuning bars of the compare view are not here: the cards replace them, and the
-    // toolbar is the one row above the panel and the stage.
-    expect(container.querySelector('.compare-transform-bar')).toBeNull();
-    expect(container.querySelector('.compare-overlay-calibration')).toBeNull();
+    // The toolbar is the one row above the panel and the stage.
     expect([...container.querySelector('.compare-overlay-view').children].map((node) => node.className)).toEqual([
       'toolbar compare-overlay-toolbar',
       'compare-overlay-body',

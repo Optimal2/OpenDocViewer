@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 235
-- Source lines: 79017
-- JSDoc symbols: 2300
+- Source lines: 78621
+- JSDoc symbols: 2298
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -12,11 +12,11 @@
 ## Import Hubs
 
 - `src/logging/systemLogger.js`: 46 incoming local imports
-- `src/utils/runtimeConfig.js`: 39 incoming local imports
+- `src/utils/runtimeConfig.js`: 38 incoming local imports
 - `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
-- `src/utils/imageAdjustments.js`: 12 incoming local imports
+- `src/utils/imageAdjustments.js`: 11 incoming local imports
 - `src/utils/compareOverlay.js`: 9 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports

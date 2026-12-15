@@ -98,9 +98,8 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   expect(controls[1].width).toBeLessThanOrEqual(controls[0].width + 4);
   // No move control: the ordinary viewer shows no page offset.
   await expect(control(page, 'move')).toHaveCount(0);
-  // And no other adjustment surface: no Fine tuning toggle in the toolbar, no panel above the page.
+  // And no other adjustment surface: no Fine tuning toggle in the toolbar.
   await expect(page.locator('.fine-tune-toggle')).toHaveCount(0);
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   for (let index = 0; index < controls.length; index += 1) {
     const item = controls[index];
     if (index > 0) expect(item.y, String(item.label)).toBeGreaterThan(controls[index - 1].y + controls[index - 1].height - 1);
