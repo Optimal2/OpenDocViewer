@@ -363,6 +363,8 @@ IIS-specific helper files and scripts are included in:
 
 For IIS hosting, proxy setup, cache guidance, and ops checklists, see `docs-src/deploy-ops.md`.
 
+For the optional standalone per-machine Windows installer, including MSI build, signing, publication, installation and upgrade instructions, see [Standalone MSI installer](docs-src/STANDALONE-INSTALLER.md).
+
 ## Security
 
 - The security policy, supported versions, and reporting instructions are in [SECURITY.md](SECURITY.md).

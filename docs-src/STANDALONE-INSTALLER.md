@@ -47,7 +47,35 @@ The build writes the MSI below `installer/bin/`; both `bin/` and `obj/` are igno
 
 ## Building the MSI
 
-WP2 will document the distribution-zip input, generated file list, package properties, and output path.
+`scripts/build-standalone-installer.ps1` builds the production per-machine installer on Windows. It requires the .NET SDK and PowerShell; the `-Tag` input and the publication script also require GitHub CLI (`gh`). The SDK-style project restores the exactly pinned WiX SDK through NuGet, so a clean checkout needs no global WiX installation or separate tool manifest.
+
+Choose exactly one distribution input:
+
+- `-DistZip <path>` uses an existing `OpenDocViewer-dist-<tag>.zip` file.
+- `-Tag vX.Y.Z` downloads that asset from the existing GitHub release with `gh release download`.
+
+The payload is the **contents** of the archive's top-level `dist/` directory. An archive with payload files at its root is accepted too; neither layout creates an extra `dist/` directory in the installation. The build extracts every payload file and generates `installer/obj/GeneratedPayload.wxs` with deterministic component identities while preserving subdirectories and empty leaf directories.
+
+The MSI product version defaults to `package.json`. An explicit `-Version X.Y.Z` overrides it and is required when `-Tag` names a different version than the checkout's `package.json`. Windows Installer limits apply: major and minor must be at most 255, and build at most 65535.
+
+From the repository root:
+
+```powershell
+pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -Tag v2.13.0
+pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -DistZip .\OpenDocViewer-dist-v2.13.0.zip -Version 2.13.0
+```
+
+The output is `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default; `-OutputDirectory` selects another destination. The script prints the input zip and output MSI SHA-256 hashes. A clean checkout restores the pinned SDK as part of `dotnet build`; the restore commands in the preceding section can also be run explicitly. `installer/bin/`, `installer/obj/` and `artifacts/` are generated, git-ignored output.
+
+### Optional signing during the build
+
+`-Sign` calls the external signing helper after the MSI is built. By default this is the sibling OpenModulePlatform clone's `scripts/deployment/sign-artifacts.ps1`; `-SignScript` selects another local path. The helper is invoked as `-Path <msi> -IncludePattern 'OpenDocViewer-*.msi' -SkipIfUnconfigured`. Signing logic and its configuration stay outside this public repository.
+
+When signing is not configured, `-Sign` alone is deliberately a no-op: it leaves the MSI unsigned, prints a clear warning, and lets the build succeed. Add `-RequireSignature` to fail instead unless `Get-AuthenticodeSignature` reports `Valid`; it requires `-Sign`.
+
+```powershell
+pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -Tag v2.13.0 -Sign -RequireSignature
+```
 
 ## Administrator-edited files
 
@@ -88,8 +116,71 @@ The preservation rule deliberately means that even an unedited `web.config` or b
 
 ## Install, upgrade, uninstall
 
-WP2 and WP4 will document and verify the per-machine installation and upgrade commands.
+The MSI installs per machine for 64-bit Windows and normally requires an elevated Administrator command prompt. Its default destination is `OpenDocViewer` under the 64-bit Program Files directory; `INSTALLFOLDER` overrides it.
+
+For an interactive installation, double-click the MSI or run:
+
+```powershell
+msiexec /i .\OpenDocViewer-X.Y.Z.msi
+```
+
+For a silent installation with a verbose log:
+
+```powershell
+msiexec /i .\OpenDocViewer-X.Y.Z.msi INSTALLFOLDER="C:\Program Files\OpenDocViewer" /qn /l*v install.log
+```
+
+To upgrade, install a newer MSI in the same way. The shared upgrade code and WiX `MajorUpgrade` remove the old product version and install the new payload; no separate uninstall is needed. Back up and review deployment-owned files first as described in [Administrator-edited files](#administrator-edited-files). In particular, the preserved `web.config` and watermark replacements must be compared with the new release and merged manually when product changes require it.
+
+A downgrade is refused by Windows Installer with `A newer version of OpenDocViewer is already installed. Uninstall it before installing this version.` Do not treat a downgrade as an in-place upgrade. If a rollback is deliberately required, uninstall the newer version first, verify that the administrator-owned files listed above remain intact, and then install the older MSI.
+
+Uninstall through **Settings > Apps > Installed apps**, or run the following with the MSI for the installed version:
+
+```powershell
+msiexec /x .\OpenDocViewer-X.Y.Z.msi
+```
+
+Add `/qn` for silent uninstall. Administrator-created and shipped-editable files intentionally survive both upgrade and uninstall; see [Administrator-edited files](#administrator-edited-files) for the exact preservation rules and backup guidance.
+
+The MSI installs only the static OpenDocViewer application. It does **not** create or configure an IIS site, application, application pool, or proxy. IIS setup remains a separate step performed by `scripts/Setup-IIS-ODVProxy.ps1` as documented in `docs-src/deploy-ops.md` and `IIS-ODVProxyApp/README.md`.
 
 ## Signature
 
-WP4 will document local signing and signature/tamper verification. No signing configuration or credentials are stored in this repository.
+Signing and publication happen only on the operator's machine, never in GitHub Actions. Configure and authenticate the external signing helper as described by that helper; no signing configuration, credentials, account names, or endpoint names are stored in this repository.
+
+`scripts/publish-standalone-installer.ps1` performs the complete publication flow for an **existing** release tag:
+
+1. Read the release and refuse a missing tag or a duplicate MSI asset name. `-Clobber` explicitly permits replacement of an existing MSI asset.
+2. Download `OpenDocViewer-dist-<tag>.zip` with `gh release download` and print its SHA-256. The operator must check that hash against the expected release-asset digest before trusting the input.
+3. Build the MSI with `-Sign -RequireSignature` and verify that `Get-AuthenticodeSignature` reports `Valid`. An unsigned or otherwise invalid MSI refuses the run with a non-zero exit and no upload.
+4. Only after verification, attach the MSI with `gh release upload`, guarded by `ShouldProcess`. Print the final MSI SHA-256.
+
+The script never creates a tag or release and never creates or edits release notes. Rehearse the complete download, build, signing and verification with `-WhatIf`; only the upload is skipped:
+
+```powershell
+pwsh -NoProfile -NonInteractive -File .\scripts\publish-standalone-installer.ps1 -Tag vX.Y.Z -WhatIf
+pwsh -NoProfile -NonInteractive -File .\scripts\publish-standalone-installer.ps1 -Tag vX.Y.Z
+```
+
+`-SkipSign` is a test-only switch for proving the unsigned-MSI refusal path; it is not a publication option. The dedicated signature test builds and signs through the same required-signature path, verifies the signer and trusted-timestamp certificates, then flips one bit in a copy and requires the copy to become invalid:
+
+```powershell
+pwsh -NoProfile -NonInteractive -File .\scripts\test-standalone-installer-signature.ps1 -Tag vX.Y.Z
+```
+
+It exits `0` only when the original is `Valid` and the tampered copy is not `Valid`. Exit `2` is a failed signature assertion. Exit `3` means **signing not configured - signature test NOT run**, so it must not be mistaken for a pass. `-MsiPath` can test an existing MSI already signed by the build script.
+
+To inspect an MSI manually, use either its **Properties > Digital Signatures** details or PowerShell:
+
+```powershell
+Get-AuthenticodeSignature -LiteralPath .\OpenDocViewer-X.Y.Z.msi | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+Get-FileHash -LiteralPath .\OpenDocViewer-X.Y.Z.msi -Algorithm SHA256
+```
+
+### What the signature does and does not prove
+
+A `Valid` Authenticode status with a trusted timestamp proves that the **MSI package bytes** have not changed since they were signed by the holder of the signing certificate, and that the signature was timestamped by the displayed timestamp authority. It gives installers and operators a package-integrity and signer-identity check.
+
+It does **not** sign each file unpacked from the MSI. The installed static files carry no Authenticode signature of their own, so after installation the MSI signature does not protect them against later modification. Deployment ownership, filesystem permissions, and the administrator-file preservation and review rules remain necessary.
+
+It also does **not** vouch for the distribution zip's source, build process, or release workflow. The operator's check of the downloaded zip SHA-256 against the expected release-asset digest is a separate input-integrity check; signing the resulting MSI cannot add provenance beyond that check.
