@@ -11,6 +11,11 @@ node_modules/
 # Vite production output
 dist/
 
+# WiX/MSBuild installer output
+installer/bin/
+installer/obj/
+installer/*.msi
+
 # Lazy-loaded standard manuals generated from public/help/default at build/test time
 src/generated/standard-manual/
 
