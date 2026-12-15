@@ -32,13 +32,12 @@ import { formatTransformNumber, parseLocaleNumber } from '../../utils/compareTra
  * @param {number=} props.max
  * @param {string} props.invalidMessage
  * @param {string} props.className
- * @param {string=} props.icon Material icon shown before the field (decorative).
  * @param {function(number): void} props.onCommit
  * @param {function(number): void} props.onStep
  * @returns {React.ReactElement}
  */
 function TransformNumberField({
-  value, decimals, language, label, unit, step, min, max, invalidMessage, className, icon, onCommit, onStep,
+  value, decimals, language, label, unit, step, min, max, invalidMessage, className, onCommit, onStep,
 }) {
   const formatted = formatTransformNumber(value, decimals, language);
   const [draft, setDraft] = useState(formatted);
@@ -90,7 +89,6 @@ function TransformNumberField({
 
   return (
     <span className={`compare-transform-field ${className}`}>
-      {icon ? <span className="material-icons compare-transform-field-icon" aria-hidden="true">{icon}</span> : null}
       <input
         type="text"
         inputMode="decimal"
@@ -127,7 +125,6 @@ TransformNumberField.propTypes = {
   max: PropTypes.number,
   invalidMessage: PropTypes.string.isRequired,
   className: PropTypes.string,
-  icon: PropTypes.string,
   onCommit: PropTypes.func.isRequired,
   onStep: PropTypes.func.isRequired,
 };
@@ -145,7 +142,7 @@ function ResetButton({ label, disabled, onClick }) {
   return (
     <button
       type="button"
-      className="odv-btn icon compare-transform-reset"
+      className="odv-btn icon"
       aria-label={label}
       title={label}
       disabled={disabled}

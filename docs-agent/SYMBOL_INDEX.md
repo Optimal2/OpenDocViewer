@@ -372,9 +372,9 @@
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:83</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
 | <code>OverlayTarget</code> | typedef | <code>src/components/DocumentViewer/CompareOverlayView.jsx:72</code> |  |
 | <code>module:compareViewKeys</code> | module | <code>src/components/DocumentViewer/compareViewKeys.js:2</code> | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
-| <code>module:compareViewKeys.hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:39</code> |  |
-| <code>module:compareViewKeys.isOwnKeyTarget</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:18</code> | Keys typed into fields \(and controls that handle their own arrows\) must not reach the view. |
-| <code>module:compareViewKeys.shouldEscapeCloseView</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:32</code> | Escape closes the view unless a text field has focus \(Escape undoes its typed value there\). |
+| <code>module:compareViewKeys.hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:44</code> |  |
+| <code>module:compareViewKeys.isOwnKeyTarget</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:20</code> | Keys typed into fields \(and controls that handle their own arrows\) must not reach the view. |
+| <code>module:compareViewKeys.shouldEscapeCloseView</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:37</code> | Escape closes the view unless a text field has focus \(Escape undoes its typed value there\). |
 | <code>COLLAPSE_DELAY_MS</code> | constant | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:71</code> | Delay before the zone collapses after the pointer/focus has left, so it does not flicker. |
 | <code>CompareZoomOverlay</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:104</code> | CompareZoomOverlay Parent owns the page&#39;s transform and clamping; this component only owns the expanded/collapsed state. |
 | <code>formatPercent</code> | function | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx:91</code> | A whole percent written the way the language writes it \( 120% , 120 % \). |
@@ -478,8 +478,8 @@
 | <code>WINDOW_MARGIN</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:34</code> | Room kept between the panel and the window&#39;s edges \(CSS px\). |
 | <code>DRAG_SLOP</code> | constant | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:31</code> | A press must move this far \(CSS px\) before it is a drag. |
 | <code>ThumbnailPaneEdge</code> | function | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:48</code> |  |
-| <code>ResetButton</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:144</code> | Icon-only reset, named by its tooltip and accessible name. |
-| <code>TransformNumberField</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:40</code> | Numeric text field with locale-aware parsing; keeps a draft while focused. |
+| <code>ResetButton</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:141</code> | Icon-only reset, named by its tooltip and accessible name. |
+| <code>TransformNumberField</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:39</code> | Numeric text field with locale-aware parsing; keeps a draft while focused. |
 | <code>useDocumentViewer~activateComparePane</code> | constant | <code>src/components/DocumentViewer/useDocumentViewer.js:1587</code> | Open compare mode when needed and make the right pane the default target. |
 | <code>useDocumentViewer~activatePrimaryPane</code> | constant | <code>src/components/DocumentViewer/useDocumentViewer.js:1579</code> |  |
 | <code>buildDocumentSelectionModel</code> | function | <code>src/components/DocumentViewer/useDocumentViewer.js:376</code> |  |

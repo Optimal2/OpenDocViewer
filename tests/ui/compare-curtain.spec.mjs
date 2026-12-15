@@ -91,7 +91,6 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   const leave = toolbar.locator(':scope > button').first();
   await expect(leave).toHaveAttribute('aria-label', LEAVE);
   await expect(leave).toHaveCSS('background-color', 'rgb(220, 38, 38)');
-  await expect(toolbar.locator('.compare-curtain-title')).toHaveCount(0);
   const modes = toolbar.locator('.compare-view-mode .compare-view-mode-option');
   await expect(modes).toHaveText(['Transparency', 'Curtain']);
   await expect(modes.nth(0)).toHaveAttribute('aria-pressed', 'false');

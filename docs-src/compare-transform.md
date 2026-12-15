@@ -372,7 +372,8 @@ empty map while nothing is edited and keeps its identity while its content is un
 Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on Enter or blur,
 revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). In the overlay and curtain views
 the tabs of a card and the side panel's edge carry `data-odv-shortcuts="off"`, so that their
-arrow keys do not also move the selected layer. In the ordinary viewer a drag always scrolls
+arrow keys do not also move the selected layer. The arrow keys leave the layer alone while a
+menu of the toolbar is open, too (`compareViewKeys.js`: `isOwnKeyTarget`). In the ordinary viewer a drag always scrolls
 the pane, and Ctrl+wheel changes the shared zoom. In the overlay and curtain views a drag of
 the stage moves the selected layer (`hooks/useCompareLayerGestures.js`): the stage style is
 updated directly and the offset is committed to the context on release, so a drag does not

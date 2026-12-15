@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 235,
-    "sourceLineCount": 78621,
+    "sourceLineCount": 78623,
     "docletCount": 2298,
     "documentedFileCount": 229,
     "lowConfidenceSummaryCount": 2,
@@ -1402,7 +1402,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 24,
-      "lineCount": 9125,
+      "lineCount": 9127,
       "docletCount": 180,
       "importantFiles": [
         {
@@ -22294,7 +22294,7 @@
     },
     {
       "path": "src/components/DocumentViewer/compareViewKeys.js",
-      "lines": 43,
+      "lines": 48,
       "extension": ".js",
       "jsdocBlockCount": 4,
       "sourceSummary": "Keyboard targets shared by the full-surface compare views (CompareOverlayView.jsx, CompareCurtainView.jsx): which focused elements keep keys for themselves, and when Escape closes the view.",
@@ -22303,34 +22303,34 @@
         {
           "name": "isOwnKeyTarget",
           "kind": "function",
-          "line": 18
+          "line": 20
         },
         {
           "name": "shouldEscapeCloseView",
           "kind": "function",
-          "line": 32
+          "line": 37
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 39
+          "line": 44
         }
       ],
       "declarations": [
         {
           "name": "isOwnKeyTarget",
           "kind": "function",
-          "line": 18
+          "line": 20
         },
         {
           "name": "shouldEscapeCloseView",
           "kind": "function",
-          "line": 32
+          "line": 37
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 39
+          "line": 44
         }
       ],
       "parseError": null,
@@ -22359,7 +22359,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/compareViewKeys.js",
-          "line": 18,
+          "line": 20,
           "description": "Keys typed into fields (and controls that handle their own arrows) must not reach the view.",
           "params": [
             {
@@ -22384,7 +22384,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/compareViewKeys.js",
-          "line": 32,
+          "line": 37,
           "description": "Escape closes the view unless a text field has focus (Escape undoes its typed value there).",
           "params": [
             {
@@ -22409,7 +22409,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/compareViewKeys.js",
-          "line": 39,
+          "line": 44,
           "description": "",
           "params": [],
           "returns": [
@@ -27874,7 +27874,7 @@
     },
     {
       "path": "src/components/DocumentViewer/TransformNumberField.jsx",
-      "lines": 168,
+      "lines": 165,
       "extension": ".jsx",
       "jsdocBlockCount": 3,
       "sourceSummary": "The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
@@ -27913,29 +27913,29 @@
           "name": "ResetButton",
           "kind": "named",
           "source": null,
-          "line": 165
+          "line": 162
         },
         {
           "name": "TransformNumberField",
           "kind": "default",
-          "line": 167
+          "line": 164
         }
       ],
       "declarations": [
         {
           "name": "TransformNumberField",
           "kind": "component",
-          "line": 40
+          "line": 39
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 68
+          "line": 67
         },
         {
           "name": "ResetButton",
           "kind": "component",
-          "line": 144
+          "line": 141
         }
       ],
       "parseError": null,
@@ -27951,7 +27951,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-          "line": 40,
+          "line": 39,
           "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
           "params": [
             {
@@ -28021,12 +28021,6 @@
               "description": ""
             },
             {
-              "name": "props.icon",
-              "type": "string",
-              "optional": true,
-              "description": "Material icon shown before the field (decorative)."
-            },
-            {
               "name": "props.onCommit",
               "type": "function",
               "optional": false,
@@ -28054,7 +28048,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-          "line": 144,
+          "line": 141,
           "description": "Icon-only reset, named by its tooltip and accessible name.",
           "params": [
             {
@@ -106664,7 +106658,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/compareViewKeys.js",
-      "line": 39,
+      "line": 44,
       "description": "",
       "params": [],
       "returns": [
@@ -106682,7 +106676,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/compareViewKeys.js",
-      "line": 18,
+      "line": 20,
       "description": "Keys typed into fields (and controls that handle their own arrows) must not reach the view.",
       "params": [
         {
@@ -106707,7 +106701,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/compareViewKeys.js",
-      "line": 32,
+      "line": 37,
       "description": "Escape closes the view unless a text field has focus (Escape undoes its typed value there).",
       "params": [
         {
@@ -109414,7 +109408,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-      "line": 144,
+      "line": 141,
       "description": "Icon-only reset, named by its tooltip and accessible name.",
       "params": [
         {
@@ -109457,7 +109451,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-      "line": 40,
+      "line": 39,
       "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
       "params": [
         {
@@ -109525,12 +109519,6 @@
           "type": "string",
           "optional": false,
           "description": ""
-        },
-        {
-          "name": "props.icon",
-          "type": "string",
-          "optional": true,
-          "description": "Material icon shown before the field (decorative)."
         },
         {
           "name": "props.onCommit",

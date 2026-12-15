@@ -1350,8 +1350,7 @@
 .compare-transform-field.is-image input { width: 4em; }
 
 .compare-transform-unit,
-.compare-transform-axis,
-.compare-transform-field-icon {
+.compare-transform-axis {
   opacity: 0.8;
 }
 
@@ -1686,7 +1685,7 @@
   width: 4.8em;
 }
 
-/* The row of fine-tuning bars above the curtain view's stage (CompareCurtainView.jsx). */
+/* The stage of the overlay view (CompareOverlayView.jsx). */
 .compare-overlay-stage {
   position: relative;
   flex: 1 1 auto;

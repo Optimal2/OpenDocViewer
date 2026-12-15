@@ -10332,7 +10332,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/compareViewKeys.js",
-    "line": 39,
+    "line": 44,
     "description": "",
     "params": [],
     "returns": [
@@ -10350,7 +10350,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/compareViewKeys.js",
-    "line": 18,
+    "line": 20,
     "description": "Keys typed into fields (and controls that handle their own arrows) must not reach the view.",
     "params": [
       {
@@ -10375,7 +10375,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/compareViewKeys.js",
-    "line": 32,
+    "line": 37,
     "description": "Escape closes the view unless a text field has focus (Escape undoes its typed value there).",
     "params": [
       {
@@ -13082,7 +13082,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-    "line": 144,
+    "line": 141,
     "description": "Icon-only reset, named by its tooltip and accessible name.",
     "params": [
       {
@@ -13125,7 +13125,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-    "line": 40,
+    "line": 39,
     "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
     "params": [
       {
@@ -13193,12 +13193,6 @@
         "type": "string",
         "optional": false,
         "description": ""
-      },
-      {
-        "name": "props.icon",
-        "type": "string",
-        "optional": true,
-        "description": "Material icon shown before the field (decorative)."
       },
       {
         "name": "props.onCommit",

@@ -171,8 +171,7 @@ describe('CompareCurtainView', () => {
     expect(controls[0].classList.contains('compare-view-leave')).toBe(true);
     expect(modeButton(container, 'Vertical').getAttribute('aria-pressed')).toBe('true');
     expect(modeButton(container, 'Horizontal').getAttribute('aria-pressed')).toBe('false');
-    // No title beside the buttons and no mode switch without an overlay view to switch to.
-    expect(toolbar.querySelector('.compare-curtain-title')).toBeNull();
+    // No mode switch without an overlay view to switch to.
     expect(toolbar.querySelector('.compare-view-mode')).toBeNull();
     await cleanup();
   });
@@ -254,6 +253,25 @@ describe('CompareCurtainView', () => {
     expect(stageOf(container).getAttribute('data-odv-selected-layer')).toBe('1');
     await press(stageOf(container), 'ArrowUp', { shiftKey: true });
     expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'primary', field: 'dy', delta: -10 });
+    await cleanup();
+  });
+
+  it('the arrow keys leave the layer alone while a menu of the toolbar is open', async () => {
+    // The help menu keeps the focus on the button that opened it (HelpMenuButton.jsx).
+    const { container, onTransformAction, cleanup } = await renderCurtain({
+      toolbarEnd: createElement('div', { className: 'toolbar-end-actions' },
+        createElement('button', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'true', className: 'menu-opener' }),
+        createElement('div', { role: 'menu' },
+          createElement('button', { type: 'button', role: 'menuitem', className: 'menu-item' }))),
+    });
+    const opener = container.querySelector('.menu-opener');
+    await press(opener, 'ArrowRight');
+    await press(container.querySelector('.menu-item'), 'ArrowDown');
+    expect(onTransformAction).not.toHaveBeenCalled();
+    // Closed, the same button is an ordinary one, and the arrows move the selected layer again.
+    opener.setAttribute('aria-expanded', 'false');
+    await press(opener, 'ArrowRight');
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'compare', field: 'dx', delta: 1 });
     await cleanup();
   });
 

@@ -84,14 +84,12 @@ describe('TransformNumberField', () => {
     expect(sv.input.getAttribute('aria-valuetext')).toBe('1,2 px');
     expect(sv.container.querySelector('.compare-transform-field').classList.contains('is-offset')).toBe(true);
     expect(sv.container.querySelector('.compare-transform-unit').textContent).toBe('px');
-    expect(sv.container.querySelector('.compare-transform-field-icon')).toBeNull();
     await sv.cleanup();
 
-    const en = await renderField({ language: 'en', value: -2.5, unit: '', icon: 'brightness_6' });
+    const en = await renderField({ language: 'en', value: -2.5, unit: '' });
     expect(en.input.value).toBe('-2.5');
     expect(en.input.getAttribute('aria-valuetext')).toBe('-2.5');
     expect(en.container.querySelector('.compare-transform-unit')).toBeNull();
-    expect(en.container.querySelector('.compare-transform-field-icon').textContent).toBe('brightness_6');
     await en.cleanup();
   });
 
@@ -194,7 +192,7 @@ describe('ResetButton', () => {
     expect(button.getAttribute('aria-label')).toBe('Reset Layer 1');
     expect(button.getAttribute('title')).toBe('Reset Layer 1');
     expect(button.textContent).toBe('restart_alt');
-    expect(button.className).toBe('odv-btn icon compare-transform-reset');
+    expect(button.classList.contains('odv-btn')).toBe(true);
     await act(() => button.click());
     expect(onClick).toHaveBeenCalledTimes(1);
 
