@@ -146,21 +146,6 @@
     return value;
   }
 
-  function writeConfigPath(root, path, value) {
-    var keys = path.split('.');
-    var target = root;
-    for (var i = 0; i < keys.length; i += 1) {
-      var key = keys[i];
-      if (isReservedConfigKey(key)) return;
-      if (i === keys.length - 1) {
-        target[key] = value;
-        return;
-      }
-      if (!Object.prototype.hasOwnProperty.call(target, key) || !isObj(target[key])) target[key] = {};
-      target = target[key];
-    }
-  }
-
   // Runtime readers see the merged configuration, whose canonical defaults would otherwise
   // mask older key names supplied only by the site file. Each row [canonicalPath, olderPath] is
   // therefore resolved against the site file alone, with the readers' own rule (canonical ??
@@ -205,8 +190,7 @@
     }
   }
 
-  // Like writeConfigPath, but every object on the way is replaced by a copy first, so nothing
-  // the site file owns is ever written to.
+  // Copy each object along the path before writing so the site file's objects are preserved.
   function writeOwnedPath(root, path, value) {
     var keys = path.split('.');
     var target = root;

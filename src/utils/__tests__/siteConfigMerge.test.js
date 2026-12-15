@@ -133,17 +133,16 @@ it('merges valid nested overrides, replacement arrays and a legacy alias over th
   expect(config.ocr.languages).toBe(languages);
 });
 
-it('preserves valid configuration identity and reads or creates ordinary paths', () => {
+it('preserves valid configuration identity and reads ordinary paths', () => {
   const dom = new JSDOM('<!doctype html>', { runScripts: 'outside-only' });
   try {
     // Return the private helpers from the test copy of the script.
     const source = readFileSync('public/odv.config.js', 'utf8').replace(
       '})(window, document);',
-      '  return { readConfigPath, writeConfigPath, stripReservedConfigKeys };\n})(window, document);',
+      '  return { readConfigPath, stripReservedConfigKeys };\n})(window, document);',
     );
-    const { readConfigPath, writeConfigPath, stripReservedConfigKeys } = dom.window.eval(source);
-    const overlay = { enabled: false, print: { enabled: true } };
-    const site = { compare: { overlay }, ocr: { languages: ['swe', 'eng'] } };
+    const { readConfigPath, stripReservedConfigKeys } = dom.window.eval(source);
+    const site = { compare: { overlay: { enabled: false } }, ocr: { languages: ['swe', 'eng'] } };
 
     expect(stripReservedConfigKeys(site)).toBe(site);
     const cyclic = {};
@@ -152,14 +151,6 @@ it('preserves valid configuration identity and reads or creates ordinary paths',
     expect(readConfigPath(site, 'compare.overlay.enabled')).toBe(false);
     expect(readConfigPath(site, 'compare.curtain.enabled')).toBeUndefined();
     expect(readConfigPath(site, 'compare.overlay.enabled.nested')).toBeUndefined();
-
-    writeConfigPath(site, 'compare.overlay.enabled', true);
-    writeConfigPath(site, 'compare.curtain.print.enabled', false);
-
-    expect(site.compare.overlay).toBe(overlay);
-    expect(site.compare.overlay).toEqual({ enabled: true, print: { enabled: true } });
-    expect(site.compare.curtain).toEqual({ print: { enabled: false } });
-    expect(readConfigPath(site, 'compare.curtain.print.enabled')).toBe(false);
   } finally {
     dom.window.close();
   }

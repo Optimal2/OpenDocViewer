@@ -380,7 +380,6 @@ test('ocr on: the synthetic scan gets a selectable text layer from the self-host
   await page.evaluate(() => {
     const root = document.querySelector('.toolbar-ocr-search');
     const panel = root.querySelector('.toolbar-ocr-search-panel');
-    const anchor = root.querySelector('[data-odv-ocr="status"]');
     const toolbar = root.closest('.toolbar');
     const records = [];
     window.__odvOcrPlacementRecords = records;

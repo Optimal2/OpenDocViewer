@@ -411,7 +411,7 @@ function throwIfAborted(signal) {
  * @template T
  * @param {Array<T>} items
  * @param {number} concurrency
- * @param {function(T, number): Promise<void>} worker
+ * @param {function(T): Promise<void>} worker
  * @returns {Promise<void>}
  */
 async function runConcurrently(items, concurrency, worker) {
@@ -420,7 +420,7 @@ async function runConcurrently(items, concurrency, worker) {
     while (next < items.length) {
       const index = next;
       next += 1;
-      await worker(items[index], index);
+      await worker(items[index]);
     }
   });
   await Promise.all(lanes);
