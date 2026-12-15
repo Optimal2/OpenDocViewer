@@ -1,19 +1,17 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package
-    Name="OpenDocViewer Toolchain Placeholder"
-    Version="0.1.0"
+    Name="OpenDocViewer"
+    Version="$(var.ProductVersion)"
     Manufacturer="OpenDocViewer contributors"
-    UpgradeCode="D8E2D2D2-60E6-4C5E-9C6E-2F8C5431E8B4"
+    UpgradeCode="1AF80756-5C7F-43A9-8A49-2E77308EE9EA"
     Scope="perMachine">
-    <StandardDirectory Id="ProgramFilesFolder">
-      <Directory Id="INSTALLFOLDER" Name="OpenDocViewer placeholder">
-        <Component Id="PlaceholderComponent">
-          <File Source="placeholder.txt" />
-        </Component>
-      </Directory>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of OpenDocViewer is already installed. Uninstall it before installing this version." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OpenDocViewer" />
     </StandardDirectory>
-    <Feature Id="PlaceholderFeature" Title="OpenDocViewer toolchain placeholder">
-      <ComponentRef Id="PlaceholderComponent" />
+    <Feature Id="OpenDocViewerFeature" Title="OpenDocViewer" Level="1">
+      <ComponentGroupRef Id="OpenDocViewerPayload" />
     </Feature>
   </Package>
 </Wix>

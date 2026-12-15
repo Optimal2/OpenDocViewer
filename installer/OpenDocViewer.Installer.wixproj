@@ -1,2 +1,12 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">0.1.0</ProductVersion>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PayloadFolder Condition="'$(PayloadFolder)' == ''">$(MSBuildProjectDirectory)</PayloadFolder>
+    <GeneratedPayloadFragment Condition="'$(GeneratedPayloadFragment)' == ''">$(MSBuildProjectDirectory)\obj\GeneratedPayload.wxs</GeneratedPayloadFragment>
+    <DefineConstants>ProductVersion=$(ProductVersion);PayloadFolder=$(PayloadFolder)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(GeneratedPayloadFragment)')">
+    <Compile Include="$(GeneratedPayloadFragment)" />
+  </ItemGroup>
 </Project>

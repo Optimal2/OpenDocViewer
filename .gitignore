@@ -15,6 +15,7 @@ dist/
 installer/bin/
 installer/obj/
 installer/*.msi
+artifacts/standalone-installer/
 
 # Lazy-loaded standard manuals generated from public/help/default at build/test time
 src/generated/standard-manual/

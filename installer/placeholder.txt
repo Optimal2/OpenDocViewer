@@ -1,2 +1,0 @@
-This file belongs to the WP1 WiX toolchain placeholder package.
-WP2 replaces this payload with the OpenDocViewer distribution files.
