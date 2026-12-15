@@ -62,14 +62,15 @@ describe('help dialog entries for the compare views', () => {
     expect(sv).not.toBe(en);
   });
 
-  it.each(['en', 'sv'])('%s: the fine-tune entry names the page\'s ring, the full reset and the curtain view\'s disclosure as labelled in the UI', (lng) => {
+  it.each(['en', 'sv'])('%s: the fine-tune entry names the page\'s ring and the cards of the overlay and curtain views as labelled in the UI', (lng) => {
     const fineTune = locales[lng].help.sections.compare.fineTune;
     const panel = locales[lng].compareTransform;
-    // The reset of everything and the disclosure button, which only the curtain view's panels
-    // have (the overlay view has a card per layer instead).
-    for (const label of [panel.resetAll, panel.toggle]) {
+    // The overlay view and the curtain view have the same card per layer: its two tabs are
+    // named, and the panel the curtain view once had above its stage is not.
+    for (const label of [locales[lng].compareOverlay.tabBasic, locales[lng].compareOverlay.tabColor]) {
       expect(fineTune).toContain(label);
     }
+    expect(fineTune).not.toMatch(/Fine-tune button|knapp Finjustera|framed groups|inramade grupper|Reset all|Återställ allt/);
     // The ordinary viewer's adjustments are in the ring at the page's corner, in whole steps:
     // the toolbar's Fine tuning toggle and its panels are gone, and so are their strings.
     expect(fineTune).toContain(lng === 'sv' ? 'ringen i sidans övre vänstra hörn' : 'the ring in the page’s top-left corner');
@@ -109,6 +110,15 @@ describe('help dialog entries for the compare views', () => {
   it('the Swedish curtain entry names the toggle as shown in the UI', () => {
     expect(locales.sv.help.sections.compare.curtain).toContain('Horisontell');
     expect(locales.sv.help.sections.compare.curtain).toContain('Vertikal');
+  });
+
+  it.each(['en', 'sv'])('%s: the curtain entry names the mode switch and Leave as shown in the UI, and where Leave goes', (lng) => {
+    const curtain = locales[lng].help.sections.compare.curtain;
+    expect(curtain).toContain(locales[lng].compareOverlay.modeOverlay);
+    expect(curtain).toContain(lng === 'sv' ? 'Lämna eller Esc tar dig tillbaka till jämförelsevyn' : 'Leave or Esc returns to the compare view');
+    expect(curtain).not.toMatch(/where you opened it|dit du öppnade den/);
+    // The JSX fallback must match the English locale text.
+    if (lng === 'en') expect(source).toContain(`defaultValue: '${curtain}'`);
   });
 });
 

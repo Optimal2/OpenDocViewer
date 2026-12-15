@@ -265,11 +265,9 @@ test('rotation: a turn in the ordinary viewer is not a turn in the overlay and c
   await expect(curtain).toBeVisible();
   await expect.poll(() => drawnLying(page, '.compare-curtain-layer.is-primary')).toBe(true);
   await expect.poll(() => drawnLying(page, '.compare-curtain-layer.is-compare')).toBe(false);
-  // The curtain view was opened from the overlay view and closes back to it.
+  // Leaving the curtain view goes to the compare view, also when it was opened from the overlay view.
   await page.keyboard.press('Escape');
   await expect(curtain).toHaveCount(0);
-  await expect(view).toBeVisible();
-  await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
 
   // Back in the compare view: page A is upright and reads 0, page B is still turned a quarter.
@@ -411,9 +409,19 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   await page.keyboard.press('ArrowRight');
   await expect.poll(panelWidth).toBe(336);
   await view.locator('.compare-overlay-curtain').click();
-  await expect(page.locator('.compare-curtain-view')).toBeVisible();
-  await page.locator('.compare-curtain-view').getByRole('button', { name: 'Close the curtain view and go back' }).click();
+  const curtain = page.locator('.compare-curtain-view');
+  await expect(curtain).toBeVisible();
+  // The curtain view shows the same panel at the same width, and a change there comes back.
+  const curtainPanelWidth = async () => Math.round((await curtain.locator('.compare-side-panel').boundingBox()).width);
+  await expect.poll(curtainPanelWidth).toBe(336);
+  await curtain.locator('.thumbnail-pane-edge-handle').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(curtainPanelWidth).toBe(352);
+  await curtain.locator('.compare-curtain-overlay').click();
   await expect(view).toBeVisible();
+  await expect.poll(panelWidth).toBe(352);
+  await handle.focus();
+  await page.keyboard.press('ArrowLeft');
   await expect.poll(panelWidth).toBe(336);
   await view.getByRole('button', { name: LEAVE }).click();
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();

@@ -2,9 +2,9 @@
 
 ## Coverage
 
-- Files: 233
-- Source lines: 78715
-- JSDoc symbols: 2295
+- Files: 235
+- Source lines: 79017
+- JSDoc symbols: 2300
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -13,14 +13,14 @@
 
 - `src/logging/systemLogger.js`: 46 incoming local imports
 - `src/utils/runtimeConfig.js`: 39 incoming local imports
-- `src/utils/compareTransform.js`: 17 incoming local imports
+- `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
 - `src/utils/imageAdjustments.js`: 12 incoming local imports
+- `src/utils/compareOverlay.js`: 9 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
 - `src/utils/pageEdits.js`: 7 incoming local imports
-- `src/utils/compareOverlay.js`: 6 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
 - `src/utils/pdfResolution.js`: 6 incoming local imports
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports
@@ -33,7 +33,7 @@
 - `src/components/PrintSelectionWorkspace.jsx`: 2560 lines
 - `src/utils/printPdf.js`: 2535 lines
 - `src/components/DocumentLoader/DocumentLoader.js`: 2198 lines
-- `src/components/DocumentViewer/useDocumentViewer.js`: 1849 lines
+- `src/components/DocumentViewer/useDocumentViewer.js`: 1851 lines
 - `src/components/DocumentThumbnailList.jsx`: 1636 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
 - `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1492 lines

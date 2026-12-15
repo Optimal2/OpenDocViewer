@@ -17,6 +17,7 @@ import en from '../../../public/locales/en/common.json';
 import sv from '../../../public/locales/sv/common.json';
 import overlaySource from '../DocumentViewer/CompareOverlayView.jsx?raw';
 import layerSource from '../DocumentViewer/CompareLayerPanel.jsx?raw';
+import sidePanelSource from '../DocumentViewer/CompareLayerSidePanel.jsx?raw';
 import toolbarSource from '../DocumentToolbar/DocumentToolbar.jsx?raw';
 
 vi.mock('react-i18next', () => ({
@@ -477,7 +478,7 @@ describe('CompareOverlayView availability gating', () => {
 });
 
 describe('overlay view strings', () => {
-  const source = overlaySource + layerSource + toolbarSource;
+  const source = overlaySource + layerSource + sidePanelSource + toolbarSource;
   const keys = [...new Set([...source.matchAll(/t\('((?:compareOverlay|toolbar\.compareOverlay)\.[\w.]+)'/g)].map((m) => m[1]))];
 
   /** @param {Object} resources @param {string} key */

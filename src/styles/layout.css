@@ -1853,14 +1853,6 @@
 }
 
 /* The row of fine-tuning bars above the curtain view's stage (CompareCurtainView.jsx). */
-.compare-overlay-calibration {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  padding: 0 15px;
-}
-
 .compare-overlay-stage {
   position: relative;
   flex: 1 1 auto;
@@ -1903,7 +1895,8 @@
   cursor: not-allowed;
 }
 
-/* Curtain view of the compare mode (CompareCurtainView.jsx): full surface, own toolbar. */
+/* Curtain view of the compare mode (CompareCurtainView.jsx): full surface, own toolbar, in the
+   overlay view's shell (the body row and the side panel are the overlay view's). */
 .compare-curtain-view {
   display: flex;
   flex: 1 1 auto;
@@ -1924,29 +1917,30 @@
   flex-wrap: wrap;
 }
 
-.compare-curtain-title,
 .compare-curtain-mode {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.compare-curtain-title {
-  font-weight: 600;
-}
-
-.compare-curtain-close {
-  margin-left: auto;
-}
-
+/* Dragging the stage moves the selected layer, as in the overlay view; the border has a cursor
+   of its own. */
 .compare-curtain-stage {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
-  margin: 0 15px;
+  margin: 0 15px 0 8px;
   overflow: hidden;
+  cursor: move;
+  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.compare-curtain-stage:focus-visible {
+  outline: 2px solid var(--thumbnail-compare-color);
+  outline-offset: 2px;
 }
 
 /* Both layers share one coordinate space; page B (above) is clipped with clip-path: inset(). */

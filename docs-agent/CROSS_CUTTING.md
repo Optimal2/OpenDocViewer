@@ -18,8 +18,10 @@ This index groups files by source-derived roles and risky source patterns. Treat
 - `src/components/DocumentToolbar/usePrintPipeline.js` (859 lines) - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
 - `src/hooks/useOcrTextLayers.js` (553 lines) - Runs OCR for the pages near the viewer's focus and exposes the outcomes per page.
 - `src/components/DocumentToolbar/usePrintRangeDialog.js` (734 lines) - Hook \+ helpers for PrintRangeDialog.
-- `src/components/DocumentViewer/useDocumentViewer.js` (1849 lines) - Primary viewer\-state hook.
+- `src/components/DocumentViewer/useDocumentViewer.js` (1851 lines) - Primary viewer\-state hook.
+- `src/components/DocumentViewer/hooks/usePaneWidth.js` (132 lines) - State of a side pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
 - `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js` (219 lines) - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-page image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
+- `src/components/DocumentViewer/hooks/useCompareLayerGestures.js` (172 lines) - File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full\-surface compare view does with the selected layer, shared by the overlay view and the...
 - `src/hooks/useNavigationModifierState.js` (109 lines) - Shared modifier\-key state for navigation and compare\-aware viewer actions.
 - `src/components/DocumentToolbar/usePdfPrebuildAllPages.js` (376 lines) - Background prebuild/cache for configured "all pages" generated\-PDF variants.
 - `src/hooks/usePageTimer.js` (149 lines) - OpenDocViewer — Continuous Page Navigation Timer \(React hook\) Provide a tiny utility for press\-and\-hold page navigation: \- Invokes a caller\-supplied callback immediately \(leading edge\) and then repeatedly after an initia
@@ -27,8 +29,6 @@ This index groups files by source-derived roles and risky source patterns. Treat
 - `src/components/DocumentViewer/hooks/useCompareTransforms.js` (241 lines) - File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer\-side access to the free per\-page compare transform kept in the viewer context \(utils/compareTransform.js,...
 - `src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js` (311 lines) - Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer.
 - `src/hooks/useDocumentLoadSettled.js` (135 lines) - OpenDocViewer — has the document finished loading, as far as OCR is concerned?
-- `src/components/DocumentViewer/hooks/useCompareOverlay.js` (195 lines) - File: src/components/DocumentViewer/hooks/useCompareOverlay.js Open/close state of the compare overlay view \(CompareOverlayView.jsx\).
-- `src/components/DocumentViewer/hooks/usePaneWidth.js` (132 lines) - State of a side pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
 
 ### Workers
 

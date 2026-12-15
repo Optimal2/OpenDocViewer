@@ -197,7 +197,7 @@ describe('useCompareOverlay', () => {
     await view.unmount();
   });
 
-  it('curtain opened from the compare view: Close returns to the compare view', async () => {
+  it('curtain opened from the compare view: Leave returns to the compare view', async () => {
     const view = await mount(true);
     await run(() => probe.hook.openCompareOverlay());
     await run(() => probe.hook.closeCompareOverlay());
@@ -205,13 +205,45 @@ describe('useCompareOverlay', () => {
     await run(() => expect(probe.hook.openCompareCurtain()).toBe(true));
     expect(probe.hook.compareCurtainOpen).toBe(true);
     expect(probe.hook.compareOverlayOpen).toBe(false);
-    await run(() => probe.hook.closeCompareCurtain());
+    await run(() => probe.hook.leaveCompareViews());
     expect(probe.hook.compareCurtainOpen).toBe(false);
     expect(probe.hook.compareOverlayOpen).toBe(false);
     await view.unmount();
   });
 
-  it('curtain opened from the overlay view: Close returns to the overlay view with its reset point', async () => {
+  it('curtain opened from the overlay view: Leave returns to the compare view too, and nothing reopens', async () => {
+    const view = await mount(true);
+    await run(() => probe.hook.openCompareOverlay());
+    await run(() => expect(probe.hook.openCompareCurtain()).toBe(true));
+    await run(() => probe.hook.leaveCompareViews());
+    expect(probe.hook.compareCurtainOpen).toBe(false);
+    expect(probe.hook.compareOverlayOpen).toBe(false);
+    // The calibration is kept, so the curtain opens again from the compare view; the overlay
+    // view is not waiting behind it.
+    expect(probe.hook.compareCalibrated).toBe(true);
+    await run(() => expect(probe.hook.openCompareCurtain()).toBe(true));
+    expect(probe.hook.compareCurtainOpen).toBe(true);
+    expect(probe.hook.compareOverlayOpen).toBe(false);
+    await view.unmount();
+  });
+
+  it('curtain opened from the compare view: the mode switch opens the overlay view in its place, with a reset point of now', async () => {
+    const view = await mount(true);
+    await run(() => probe.hook.openCompareOverlay());
+    await run(() => probe.hook.closeCompareOverlay());
+    await run(() => probe.hook.openCompareCurtain());
+    await run(() => probe.context.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 5 } }));
+    const atSwitch = probe.context.compareTransforms;
+
+    await run(() => expect(probe.hook.switchCompareCurtainToOverlay()).toBe(true));
+    expect(probe.hook.compareCurtainOpen).toBe(false);
+    expect(probe.hook.compareOverlayOpen).toBe(true);
+    expect(probe.hook.compareOverlaySnapshot.transforms).toEqual(atSwitch);
+    expect(probe.context.compareTransforms).toEqual(atSwitch);
+    await view.unmount();
+  });
+
+  it('curtain opened from the overlay view: the mode switch returns to the overlay view with its reset point', async () => {
     const view = await mount(true);
     await run(() => probe.context.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 7 } }));
     const atOverlayOpen = probe.context.compareTransforms;
@@ -224,7 +256,7 @@ describe('useCompareOverlay', () => {
     expect(probe.hook.compareOverlayOpen).toBe(false);
     expect(probe.context.compareTransforms).toEqual(calibrated);
 
-    await run(() => probe.hook.closeCompareCurtain());
+    await run(() => expect(probe.hook.switchCompareCurtainToOverlay()).toBe(true));
     expect(probe.hook.compareCurtainOpen).toBe(false);
     expect(probe.hook.compareOverlayOpen).toBe(true);
     expect(probe.hook.compareOverlaySnapshot.transforms).toEqual(atOverlayOpen);
@@ -256,7 +288,10 @@ describe('useCompareOverlay', () => {
       await run(() => expect(probe.hook.openCompareCurtain()).toBe(true));
       expect(probe.hook.compareCurtainOpen).toBe(true);
       expect(probe.context.compareTransforms).toEqual(transforms);
-      await run(() => probe.hook.closeCompareCurtain());
+      // No overlay view to switch to: the switch refuses and the curtain stays.
+      await run(() => expect(probe.hook.switchCompareCurtainToOverlay()).toBe(false));
+      expect(probe.hook.compareCurtainOpen).toBe(true);
+      await run(() => probe.hook.leaveCompareViews());
       expect(probe.hook.compareCurtainOpen).toBe(false);
       expect(probe.hook.compareOverlayOpen).toBe(false);
       await view.unmount();

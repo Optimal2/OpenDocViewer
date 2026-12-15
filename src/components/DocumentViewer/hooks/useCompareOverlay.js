@@ -15,8 +15,9 @@
  * The curtain view (CompareCurtainView.jsx) shows the same calibration with a draggable border.
  * It opens only once a calibration exists (`compareOverlay.calibrated`, set when the overlay view
  * opens and cleared when compare mode ends). Opened from the overlay view, the overlay view stays
- * open underneath (hidden), so Close returns to it as it was left;
- * opened from the compare view, Close returns to the compare view.
+ * open underneath (hidden). The two views are modes of one surface: each has a mode switch that
+ * shows the other (`openCompareCurtain`, `switchCompareCurtainToOverlay`) and a Leave that
+ * returns to the compare view from either (`closeCompareOverlay`, `leaveCompareViews`).
  *
  * Availability (`compare.overlay.enabled` / `compare.curtain.enabled` in the runtime config): a
  * disabled view's open action refuses and a stale open flag is never reported as open. The render
@@ -72,7 +73,8 @@ export function resolveShownCompareViews({ overlayOpen, curtainOpen }, cfg = get
  *   compareCalibrated: boolean,
  *   compareCurtainOpen: boolean,
  *   openCompareCurtain: function(): boolean,
- *   closeCompareCurtain: function(): void
+ *   switchCompareCurtainToOverlay: function(): boolean,
+ *   leaveCompareViews: function(): void
  * }}
  */
 export function useCompareOverlay(available, { imageAdjustments, getImageAdjustments, onRestoreImageAdjustments } = {}) {
@@ -146,8 +148,21 @@ export function useCompareOverlay(available, { imageAdjustments, getImageAdjustm
     return true;
   }, []);
 
-  const closeCompareCurtain = useCallback(() => {
+  // The curtain view's mode switch: the overlay view takes the curtain's place. It is opened
+  // first when the curtain was opened from the compare view and there is none behind it.
+  const openRef = useRef(open);
+  openRef.current = open;
+  const switchCompareCurtainToOverlay = useCallback(() => {
+    if (!availableRef.current || !isCompareOverlayEnabled()) return false;
+    if (!openRef.current && !openCompareOverlay()) return false;
     setCurtainOpen(false);
+    return true;
+  }, [openCompareOverlay]);
+
+  // Leave of either view: back to the compare view, whichever view the other was opened from.
+  const leaveCompareViews = useCallback(() => {
+    setCurtainOpen(false);
+    setOpen(false);
   }, []);
 
   // Boot config is stable for a session. If a host replaces it and re-renders, discard stale open
@@ -177,10 +192,12 @@ export function useCompareOverlay(available, { imageAdjustments, getImageAdjustm
     compareCalibrated: calibrated && isAvailable,
     compareCurtainOpen: curtainShown,
     openCompareCurtain,
-    closeCompareCurtain,
+    switchCompareCurtainToOverlay,
+    leaveCompareViews,
   }), [
     calibrated,
-    closeCompareCurtain,
+    leaveCompareViews,
+    switchCompareCurtainToOverlay,
     closeCompareOverlay,
     curtainShown,
     isAvailable,

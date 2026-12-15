@@ -6,11 +6,9 @@
  *   from the zone at its top-left corner (tests/ui/pane-zone.spec.mjs).
  * - Ctrl+wheel over a page changes the shared zoom and never one page's own, and a drag never
  *   moves a page.
- * - The fine steps live on in the overlay view (a card per layer) and in the curtain view (a
- *   panel per page, each with a disclosure of its own). What is set there is the alignment: the
- *   ordinary viewer shows none of it and keeps the page's own zoom.
- * - The curtain view's panel: four framed groups that each end in an icon reset, the reset of
- *   everything outside the frames, and controls that ease in when the disclosure shows them.
+ * - The fine steps live on in the overlay view and in the curtain view: a card per layer in the
+ *   side panel of each. What is set there is the alignment: the ordinary viewer shows none of
+ *   it and keeps the page's own zoom.
  * - `fineTune.enabled: false` removes the zones and the overlay and curtain views; simple
  *   compare remains.
  */
@@ -128,15 +126,27 @@ test('the overlay and curtain views hold the fine steps and the alignment; the o
   await expect(bars(page)).toHaveCount(0);
   await page.locator('.toolbar .compare-curtain-button').click();
   const curtain = page.locator('.compare-curtain-view');
-  await expect(curtain.locator('.compare-transform-controls')).toHaveCount(2);
-  await expect(field(curtain.locator('.compare-transform-bar.is-primary'), 'Horizontal offset in pixels')).toHaveValue('12.0');
-  await setOffset(curtain.locator('.compare-transform-bar.is-compare'), '24');
-  // The fine steps: 0.1 % of zoom in the curtain view's panel.
-  const curtainZoom = field(curtain.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent');
-  await curtain.locator('.compare-transform-bar.is-compare').getByRole('button', { name: 'Zoom in 0.1 % (Shift: 1 %)', exact: true }).click();
+  // The curtain view has the same card per layer, and no panel above its stage.
+  await expect(curtain.locator('.compare-layer-card')).toHaveCount(2);
+  await expect(curtain.locator('.compare-transform-controls')).toHaveCount(0);
+  const curtainA = curtain.locator('.compare-layer-card.is-primary');
+  const curtainB = curtain.locator('.compare-layer-card.is-compare');
+  await expect(field(curtainA, 'Horizontal offset in pixels')).toHaveValue('12.0');
+  await setOffset(curtainB, '24');
+  // The fine steps: 0.1 % of zoom from the field's arrow keys, 0.1 degrees of rotation typed.
+  const curtainZoom = field(curtainB, 'Page zoom in percent');
+  await curtainZoom.press('ArrowUp');
   await expect(curtainZoom).toHaveValue('100.1');
-  await curtain.locator('.compare-transform-bar.is-compare').getByRole('button', { name: 'Zoom out 0.1 % (Shift: 1 %)', exact: true }).click();
+  await expect.poll(() => curtain.locator('.compare-curtain-layer.is-compare .document-render-container')
+    .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('scale(1.001) translate(24px, 0px) rotate(0deg)');
+  await curtainZoom.press('ArrowDown');
   await expect(curtainZoom).toHaveValue('100.0');
+  await field(curtainB, 'Rotation in degrees').fill('0.1');
+  await field(curtainB, 'Rotation in degrees').press('Enter');
+  await expect.poll(() => curtain.locator('.compare-curtain-layer.is-compare .document-render-container')
+    .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('scale(1) translate(24px, 0px) rotate(0.1deg)');
+  await field(curtainB, 'Rotation in degrees').fill('0');
+  await field(curtainB, 'Rotation in degrees').press('Enter');
   const slider = curtain.getByRole('slider', { name: /Border between/ });
   await slider.focus();
   const before = Number(await slider.getAttribute('aria-valuenow'));
@@ -150,9 +160,9 @@ test('the overlay and curtain views hold the fine steps and the alignment; the o
   await expect(page.locator('.document-pane-frame.is-compare-pane .document-render-container')).toHaveCSS('transform', 'none');
   // Shown again where it belongs.
   await page.locator('.toolbar .compare-curtain-button').click();
-  await expect(field(curtain.locator('.compare-transform-bar.is-compare'), 'Horizontal offset in pixels')).toHaveValue('24.0');
-  await expect(field(curtain.locator('.compare-transform-bar.is-primary'), 'Horizontal offset in pixels')).toHaveValue('12.0');
-  await expect(field(curtain.locator('.compare-transform-bar.is-compare'), 'Page zoom in percent')).toHaveValue('100.0');
+  await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('24.0');
+  await expect(field(curtainA, 'Horizontal offset in pixels')).toHaveValue('12.0');
+  await expect(field(curtainB, 'Page zoom in percent')).toHaveValue('100.0');
 });
 
 test('site capability disables fine tuning and advanced views while simple compare remains', async ({ page }) => {
@@ -162,73 +172,4 @@ test('site capability disables fine tuning and advanced views while simple compa
   await compare(page);
   await expect(bars(page)).toHaveCount(0);
   await expect(page.locator('.compare-curtain-button, .compare-overlay-open')).toHaveCount(0);
-});
-
-/** The curtain panel's groups by accessible name, each with the reset it ends in. */
-const GROUP_RESETS = [
-  ['Zoom', 'Reset zoom (100 %)'],
-  ['Position', 'Reset position (X and Y to 0)'],
-  ['Rotation', 'Reset rotation (0°)'],
-  ['Image', 'Reset image (brightness, contrast, color)'],
-];
-const RESET_ALL = 'Reset all (layout and image)';
-
-test('the curtain view\'s panel: framed groups that each end with an icon reset, the reset of everything outside them, and controls that ease in', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await loadSession(page);
-  await compare(page);
-  // The overlay view calibrates the pages; the curtain view is opened from the toolbar after it.
-  await page.getByRole('button', { name: 'Overlay the two pages (transparency)', exact: true }).click();
-  await page.locator('.compare-overlay-view .compare-overlay-close').click();
-  await page.locator('.toolbar .compare-curtain-button').click();
-  const curtain = page.locator('.compare-curtain-view');
-  const bar = curtain.locator('.compare-transform-bar.is-primary');
-  const controls = bar.locator('.compare-transform-controls');
-  await expect(controls).toBeVisible();
-  // Each panel has a disclosure of its own: there is no toolbar toggle for them.
-  const disclosure = bar.locator('.compare-transform-toggle');
-  await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
-
-  const layout = await bar.evaluate((node) => {
-    const groups = [...node.querySelectorAll('.compare-transform-controls .compare-transform-group')].map((group) => {
-      const style = getComputedStyle(group);
-      const reset = group.lastElementChild;
-      return {
-        name: group.getAttribute('aria-label'),
-        border: `${style.borderTopWidth} ${style.borderTopStyle}`,
-        tallestControl: Math.max(...[...group.querySelectorAll('button, input[type="text"]')].map((element) => element.getBoundingClientRect().height)),
-        resetIsLast: reset.matches('button.compare-transform-reset:not(.is-all)'),
-        resetLabel: reset.getAttribute('aria-label'),
-        resetText: reset.textContent,
-      };
-    });
-    const all = node.querySelector('.compare-transform-controls .compare-transform-reset.is-all');
-    return {
-      groups,
-      all: { label: all.getAttribute('aria-label'), text: all.textContent, framed: !!all.closest('.compare-transform-group'), height: all.getBoundingClientRect().height },
-    };
-  });
-  expect(layout.groups.map((group) => [group.name, group.resetLabel])).toEqual(GROUP_RESETS);
-  for (const group of layout.groups) {
-    expect(group.border, group.name).toBe('1px solid');
-    expect(group.resetIsLast, group.name).toBe(true);
-    // An icon named by its tooltip: no label text is drawn.
-    expect(group.resetText, group.name).toBe('restart_alt');
-    expect(group.tallestControl, group.name).toBe(28);
-  }
-  // The reset of everything stands outside the frames.
-  expect(layout.all).toEqual({ label: RESET_ALL, text: 'restart_alt', framed: false, height: 28 });
-
-  // Collapsed and shown again: the controls ease in, quickly.
-  await disclosure.click();
-  await expect(controls).toHaveCount(0);
-  await disclosure.click();
-  await expect(controls).toHaveCSS('animation-name', 'odv-fine-tune-in');
-  await expect(controls).toHaveCSS('animation-duration', '0.14s');
-  await expect(controls).toHaveCSS('opacity', '1');
-  // Reduced motion: no animation.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await disclosure.click();
-  await disclosure.click();
-  await expect(controls).toHaveCSS('animation-name', 'none');
 });

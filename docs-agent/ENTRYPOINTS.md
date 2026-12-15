@@ -43,14 +43,14 @@
 
 - `src/logging/systemLogger.js`: 46 incoming local imports
 - `src/utils/runtimeConfig.js`: 39 incoming local imports
-- `src/utils/compareTransform.js`: 17 incoming local imports
+- `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
 - `src/utils/imageAdjustments.js`: 12 incoming local imports
+- `src/utils/compareOverlay.js`: 9 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
 - `src/utils/pageEdits.js`: 7 incoming local imports
-- `src/utils/compareOverlay.js`: 6 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
 - `src/utils/pdfResolution.js`: 6 incoming local imports
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports
@@ -59,5 +59,5 @@
 - `src/utils/pdfSignatureDocuments.js`: 5 incoming local imports
 - `src/utils/printSanitize.js`: 5 incoming local imports
 - `src/utils/supportDiagnostics.js`: 5 incoming local imports
+- `src/components/DocumentViewer/hooks/usePaneWidth.js`: 4 incoming local imports
 - `src/components/DocumentViewer/hooks/useViewerEffects.js`: 4 incoming local imports
-- `src/contexts/readAloudContext.js`: 4 incoming local imports

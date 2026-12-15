@@ -3,8 +3,11 @@
 /**
  * Curtain view of the compare mode (CompareCurtainView): both calibrated pages in one coordinate
  * space, page B clipped to one side of a draggable border; one Horizontal/Vertical toggle, the
- * border (drag, arrow keys 1 %/Shift 10 %), side labels and Close/Escape. Also: Escape from the
- * overlay view's opacity slider, the compare-toolbar entry button, and every string in both locales.
+ * border (drag, arrow keys 1 %/Shift 10 %), side labels and Leave/Escape; and the overlay view's
+ * shell: the toolbar with Leave first and the mode switch, the side panel with one card per
+ * layer, the selected layer that the arrow keys, Ctrl+wheel and a drag of the stage move, and the
+ * reset of both layers. Also: Escape from the overlay view's opacity slider, the compare-toolbar
+ * entry button, and every string in both locales.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -40,12 +43,13 @@ vi.mock('../DocumentRender.jsx', async () => {
   return {
     default: React.forwardRef(function MockRender(props, ref) {
       renders.count += 1;
+      // The page's stage is what a drag of the view's stage writes its transform to.
       return React.createElement('div', {
         ref,
         className: 'mock-render',
         'data-page': String(props.pageNumber),
         'data-transform': props.surfaceTransform || '',
-      });
+      }, React.createElement('div', { className: 'document-render-container' }));
     }),
   };
 });
@@ -59,6 +63,7 @@ async function renderCurtain(props = {}) {
   document.body.appendChild(container);
   const root = createRoot(container);
   const onClose = vi.fn();
+  const onTransformAction = vi.fn();
   const base = {
     pageNumberA: 3,
     pageNumberB: 7,
@@ -68,6 +73,7 @@ async function renderCurtain(props = {}) {
     imagePropertiesA: IMAGE,
     imagePropertiesB: IMAGE,
     transforms: { primary: IDENTITY, compare: IDENTITY },
+    onTransformAction,
     onClose,
     ...props,
   };
@@ -75,6 +81,7 @@ async function renderCurtain(props = {}) {
   return {
     container,
     onClose,
+    onTransformAction,
     cleanup: async () => {
       await act(() => root.unmount());
       container.remove();
@@ -99,6 +106,10 @@ async function pointer(element, type, init = {}) {
 
 const layerB = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-curtain-layer.is-compare'));
 const handle = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-curtain-handle'));
+const stageOf = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-curtain-stage'));
+const card = (container, number) => /** @type {HTMLElement} */ (
+  container.querySelector(`.compare-side-panel .compare-layer-card[data-odv-layer="${number}"]`)
+);
 const modeButton = (container, label) => /** @type {HTMLButtonElement} */ (
   [...container.querySelectorAll('.compare-curtain-mode button')].find((button) => button.getAttribute('aria-label') === label)
 );
@@ -109,6 +120,7 @@ describe('CompareCurtainView', () => {
     renders.count = 0;
   });
   afterEach(() => {
+    delete window.__ODV_CONFIG__;
     vi.unstubAllGlobals();
   });
 
@@ -142,18 +154,176 @@ describe('CompareCurtainView', () => {
     await cleanup();
   });
 
-  it('keeps the border toolbar and exposes both fine-tuning panels', async () => {
+  it('has the overlay view\'s toolbar: Leave first, reset, then the direction of the border', async () => {
     const { container, cleanup } = await renderCurtain();
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
     // Icons alone, each with its name as tooltip and accessible name.
-    expect(controls.map((control) => control.textContent)).toEqual(['border_horizontal', 'border_vertical', 'close']);
-    expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual(['Horizontal', 'Vertical', 'Close the curtain view and go back']);
+    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt', 'border_horizontal', 'border_vertical']);
+    expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
+      'Leave the curtain view and return to the compare view',
+      'Reset both layers: zoom, rotation, position and color',
+      'Horizontal',
+      'Vertical',
+    ]);
     for (const control of controls) expect(control.getAttribute('title')).toBe(control.getAttribute('aria-label'));
-    expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(2);
+    // Leave is the red one, as in the overlay view.
+    expect(controls[0].classList.contains('compare-view-leave')).toBe(true);
     expect(modeButton(container, 'Vertical').getAttribute('aria-pressed')).toBe('true');
     expect(modeButton(container, 'Horizontal').getAttribute('aria-pressed')).toBe('false');
+    // No title beside the buttons and no mode switch without an overlay view to switch to.
+    expect(toolbar.querySelector('.compare-curtain-title')).toBeNull();
+    expect(toolbar.querySelector('.compare-view-mode')).toBeNull();
     await cleanup();
+  });
+
+  it('the mode switch shows this view pressed and the overlay view one click away', async () => {
+    const onOpenOverlay = vi.fn();
+    const { container, cleanup } = await renderCurtain({ onOpenOverlay });
+    const options = [...container.querySelectorAll('.compare-view-mode .compare-view-mode-option')];
+    expect(options.map((option) => option.textContent)).toEqual(['Transparency', 'Curtain']);
+    expect(options.map((option) => option.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(options[0].getAttribute('aria-label')).toBe('Overlay the two pages (transparency)');
+    await act(() => options[0].click());
+    expect(onOpenOverlay).toHaveBeenCalledTimes(1);
+    await cleanup();
+  });
+
+  it('has no mode switch when compare.overlay.enabled is false', async () => {
+    window.__ODV_CONFIG__ = { compare: { overlay: { enabled: false } } };
+    const { container, cleanup } = await renderCurtain({ onOpenOverlay: () => {} });
+    expect(container.querySelector('.compare-curtain-view')).not.toBeNull();
+    expect(container.querySelector('.compare-view-mode')).toBeNull();
+    await cleanup();
+  });
+
+  it('the toolbar ends with the caller\'s end group, after a spacer', async () => {
+    const { container, cleanup } = await renderCurtain({
+      onOpenOverlay: () => {},
+      toolbarEnd: createElement('div', { className: 'toolbar-end-actions' }),
+    });
+    const children = [...container.querySelector('.compare-curtain-toolbar').children].map((node) => node.className);
+    expect(children.slice(-2)).toEqual(['toolbar-spacer', 'toolbar-end-actions']);
+    await cleanup();
+  });
+
+  it('the side panel has one card per layer, each writing its own page; the old panels are gone', async () => {
+    const { container, onTransformAction, cleanup } = await renderCurtain({
+      transforms: { primary: IDENTITY, compare: { scale: 1, dx: 4, dy: 0, rotation: 0 } },
+    });
+    expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(0);
+    expect(container.querySelectorAll('.compare-side-panel .compare-layer-card')).toHaveLength(2);
+    expect(card(container, 1).textContent).toContain('page 3');
+    expect(card(container, 2).textContent).toContain('page 7');
+    // Page B always lies above page A here, so no card is marked as the one on top.
+    expect(container.querySelector('.compare-layer-top')).toBeNull();
+    // The body row is the overlay view's: panel, edge, stage.
+    const body = container.querySelector('.compare-overlay-body');
+    expect([...body.children].map((node) => node.className.split(' ')[0])).toEqual(['compare-side-panel', 'thumbnail-pane-edge', 'compare-curtain-stage']);
+
+    await act(() => card(container, 1).querySelector('[data-odv-layer-row="quarter"] button').click());
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'rotate', target: 'primary', delta: -90 });
+    await cleanup();
+  });
+
+  it('the side panel takes the caller\'s width state when it is given one', async () => {
+    const edge = { onDragStart: () => {}, onDrag: () => {}, onDragEnd: () => {}, onKey: () => {}, onResetWidth: () => {}, onShow: () => {} };
+    const { container, cleanup } = await renderCurtain({ sidePanel: { width: 400, collapseHint: false, edge } });
+    expect(container.querySelector('.compare-side-panel').style.width).toBe('400px');
+    await cleanup();
+  });
+
+  it('the arrow keys move the selected layer from the stage, and the border from the border', async () => {
+    const { container, onTransformAction, cleanup } = await renderCurtain();
+    // Layer 2 (page B, above) is selected when the view opens, and the border has focus.
+    expect(stageOf(container).getAttribute('data-odv-selected-layer')).toBe('2');
+    expect(document.activeElement).toBe(handle(container));
+
+    await press(handle(container), 'ArrowRight');
+    expect(handle(container).getAttribute('aria-valuenow')).toBe('51');
+    expect(onTransformAction).not.toHaveBeenCalled();
+
+    await press(stageOf(container), 'ArrowRight');
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'compare', field: 'dx', delta: 1 });
+    expect(handle(container).getAttribute('aria-valuenow')).toBe('51');
+
+    await act(() => card(container, 1).querySelector('.compare-layer-select').click());
+    expect(stageOf(container).getAttribute('data-odv-selected-layer')).toBe('1');
+    await press(stageOf(container), 'ArrowUp', { shiftKey: true });
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'primary', field: 'dy', delta: -10 });
+    await cleanup();
+  });
+
+  it('Ctrl+wheel over the stage zooms the selected layer 1 % per notch', async () => {
+    const { container, onTransformAction, cleanup } = await renderCurtain();
+    const wheel = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true });
+    await act(() => { stageOf(container).dispatchEvent(wheel); });
+    expect(wheel.defaultPrevented).toBe(true);
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'nudge', target: 'compare', field: 'scale', delta: 0.01 });
+    // Without Ctrl the wheel is not the view's.
+    onTransformAction.mockClear();
+    await act(() => { stageOf(container).dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })); });
+    expect(onTransformAction).not.toHaveBeenCalled();
+    await cleanup();
+  });
+
+  it('dragging the stage moves the selected layer and commits on release; a press on the border does not', async () => {
+    const { container, onTransformAction, cleanup } = await renderCurtain({
+      transforms: { primary: IDENTITY, compare: { scale: 2, dx: 10, dy: 0, rotation: 0 } },
+    });
+    const stage = stageOf(container);
+    const before = renders.count;
+    await pointer(stage, 'pointerdown', { clientX: 100, clientY: 100 });
+    // Under the threshold nothing moves.
+    await pointer(stage, 'pointermove', { clientX: 101, clientY: 101 });
+    expect(stage.classList.contains('is-dragging')).toBe(false);
+    await pointer(stage, 'pointermove', { clientX: 140, clientY: 80 });
+    expect(stage.classList.contains('is-dragging')).toBe(true);
+    // 40 px on screen is 20 px of the page at scale 2; written straight to the page's stage.
+    expect(layerB(container).querySelector('.document-render-container').style.transform).toBe('scale(2) translate(30px, -10px) rotate(0deg)');
+    expect(onTransformAction).not.toHaveBeenCalled();
+    await pointer(stage, 'pointerup', { clientX: 140, clientY: 80 });
+    expect(onTransformAction).toHaveBeenCalledTimes(1);
+    expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'set', target: 'compare', transform: { dx: 30, dy: -10 } });
+    expect(stage.classList.contains('is-dragging')).toBe(false);
+    expect(renders.count).toBe(before);
+
+    // The border is pressed and dragged as before: the layer stays, and the border takes the focus.
+    onTransformAction.mockClear();
+    stage.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0 });
+    stage.focus();
+    await pointer(handle(container), 'pointerdown', { clientX: 200, clientY: 10 });
+    expect(document.activeElement).toBe(handle(container));
+    await pointer(handle(container), 'pointermove', { clientX: 100, clientY: 10 });
+    await pointer(handle(container), 'pointerup', { clientX: 100, clientY: 10 });
+    expect(handle(container).getAttribute('aria-valuenow')).toBe('25');
+    expect(onTransformAction).not.toHaveBeenCalled();
+    await cleanup();
+  });
+
+  it('reset clears both layers and is disabled while neither is adjusted', async () => {
+    const neutral = await renderCurtain();
+    expect(neutral.container.querySelector('.compare-curtain-reset').disabled).toBe(true);
+    await neutral.cleanup();
+
+    const moved = await renderCurtain({ transforms: { primary: IDENTITY, compare: { scale: 1, dx: 4, dy: 0, rotation: 0 } } });
+    const reset = moved.container.querySelector('.compare-curtain-reset');
+    expect(reset.disabled).toBe(false);
+    await act(() => reset.click());
+    expect(moved.onTransformAction.mock.calls).toEqual([[{ type: 'reset', target: 'primary' }], [{ type: 'reset', target: 'compare' }]]);
+    await moved.cleanup();
+
+    // With the viewer's image handlers the reset of a layer is theirs: layout and color in one.
+    const onResetPane = vi.fn();
+    const imageHandlers = {
+      onBrightnessChange: () => {}, onContrastChange: () => {}, onGrayscaleChange: () => {}, onInvertChange: () => {},
+      onResetImage: () => {}, onResetPane,
+    };
+    const toned = await renderCurtain({ imagePropertiesB: { ...IMAGE, brightness: 120 }, imageHandlers });
+    await act(() => toned.container.querySelector('.compare-curtain-reset').click());
+    expect(onResetPane.mock.calls).toEqual([['primary'], ['compare']]);
+    expect(toned.onTransformAction).not.toHaveBeenCalled();
+    await toned.cleanup();
   });
 
   it('horizontal mode: horizontal line, B below it; each mode remembers its own position', async () => {
@@ -219,12 +389,17 @@ describe('CompareCurtainView', () => {
     await cleanup();
   });
 
-  it('Close and Escape call onClose', async () => {
+  it('Leave and Escape call onClose; Escape also from the border and the stage, not from a text field', async () => {
     const { container, onClose, cleanup } = await renderCurtain();
     await act(() => container.querySelector('.compare-curtain-close').click());
     expect(onClose).toHaveBeenCalledTimes(1);
     await press(handle(container), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(2);
+    await press(stageOf(container), 'Escape');
+    expect(onClose).toHaveBeenCalledTimes(3);
+    // A text field keeps Escape: it undoes what was typed.
+    await press(card(container, 1).querySelector('input:not([type="range"])'), 'Escape');
+    expect(onClose).toHaveBeenCalledTimes(3);
     await cleanup();
   });
 });
@@ -343,6 +518,7 @@ describe('curtain view strings', () => {
       'compareCurtain.needsCalibration',
       'compareCurtain.border',
       'compareCurtain.close',
+      'compareCurtain.stage',
     ]));
     for (const key of keys) {
       expect(typeof lookup(en, key), `en: ${key}`).toBe('string');
@@ -352,6 +528,12 @@ describe('curtain view strings', () => {
     expect(lookup(sv, 'compareCurtain.horizontal')).toBe('Horisontell');
     expect(lookup(sv, 'compareCurtain.vertical')).toBe('Vertikal');
     expect(lookup(sv, 'compareCurtain.title')).toBe('Gardin');
+  });
+
+  it('no compareCurtain string is left without a use', () => {
+    const used = new Set(keys.filter((key) => key.startsWith('compareCurtain.')).map((key) => key.slice('compareCurtain.'.length)));
+    expect(Object.keys(en.compareCurtain).filter((key) => !used.has(key))).toEqual([]);
+    expect(Object.keys(sv.compareCurtain).sort()).toEqual(Object.keys(en.compareCurtain).sort());
   });
 });
 
@@ -365,11 +547,11 @@ describe('CompareCurtainView print button', () => {
     vi.unstubAllGlobals();
   });
 
-  it('with a print handler the toolbar has the direction toggle, Print and Close', async () => {
+  it('with a print handler Print stands after the reset, before the direction toggle', async () => {
     const { container, cleanup } = await renderCurtain({ onPrint: () => {} });
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
-    expect(controls.map((control) => control.textContent)).toEqual(['border_horizontal', 'border_vertical', 'print', 'close']);
+    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt', 'print', 'border_horizontal', 'border_vertical']);
     await cleanup();
   });
 

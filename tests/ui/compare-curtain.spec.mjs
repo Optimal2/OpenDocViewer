@@ -3,8 +3,11 @@
  * Curtain view of the compare mode (CompareCurtainView.jsx, utils/compareCurtain.js): the entry in
  * the compare toolbar stays disabled until the overlay view has calibrated the pages; opened from
  * the overlay view or the compare view it shows both calibrated pages with page B clipped to one
- * side of a draggable border, and Close returns to the view it was opened from. Both pages keep
- * their image adjustments: the curtain draws the same colour as side by side.
+ * side of a draggable border. It has the overlay view's shell: a red Leave first in the toolbar,
+ * the mode switch, settings and help last, and a side panel with a card per layer; the selected
+ * layer is moved by dragging the stage and with the arrow keys. Leave and Escape return to the
+ * compare view, and the mode switch shows the overlay view. Both pages keep their image
+ * adjustments: the curtain draws the same colour as side by side.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
@@ -12,6 +15,19 @@ import { COLOUR_SESSION, drawnPixelStats, expectSamePixels, setImageAdjustment }
 
 const CURTAIN_READY = 'Curtain: show the calibrated pages with a draggable border';
 const CURTAIN_NEEDS_CALIBRATION = 'Curtain: open the overlay view first – it calibrates the two pages';
+const LEAVE = 'Leave the curtain view and return to the compare view';
+const LEAVE_OVERLAY = 'Leave the overlay view and return to the compare view';
+
+/** @param {import('@playwright/test').Locator} scope @param {string} name */
+function field(scope, name) {
+  return scope.getByRole('spinbutton', { name });
+}
+
+/** @param {import('@playwright/test').Page} page @param {'primary'|'compare'} target */
+function layerTransform(page, target) {
+  return page.locator(`.compare-curtain-layer.is-${target} .document-render-container`)
+    .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform);
+}
 
 /** @param {import('@playwright/test').Page} page @param {Object=} session Defaults to the signed-PDF fixtures. */
 async function openCompare(page, session = undefined) {
@@ -60,23 +76,67 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(curtain.locator('.compare-curtain-label.is-primary')).toHaveText('A · page 1');
   await expect(curtain.locator('.compare-curtain-label.is-compare')).toHaveText('B · page 2');
 
-  // Only the direction toggle, Print and Close in the toolbar.
-  await expect(curtain.locator('.compare-curtain-toolbar button')).toHaveCount(4);
-  // Every button of the toolbar is an icon alone, with its name as tooltip and accessible name.
-  const toolbarButtons = await curtain.locator('.compare-curtain-toolbar button').evaluateAll((buttons) => buttons.map((button) => ({
+  // The toolbar is the overlay view's: Leave first and red, then reset and Print, the direction
+  // of the border, the mode switch, and settings and help at the end.
+  const toolbar = curtain.locator('.compare-curtain-toolbar');
+  const ownButtons = toolbar.locator(':scope > button, .compare-curtain-mode button');
+  await expect(ownButtons).toHaveCount(5);
+  // Each of them is an icon alone, with its name as tooltip and accessible name.
+  const toolbarButtons = await ownButtons.evaluateAll((buttons) => buttons.map((button) => ({
     icons: button.querySelectorAll('.material-icons').length,
     text: Array.from(button.childNodes).filter((child) => !(child instanceof Element && child.classList.contains('material-icons')))
       .map((child) => child.textContent.trim()).join(''),
     named: !!button.getAttribute('aria-label') && button.getAttribute('title') === button.getAttribute('aria-label'),
   })));
-  expect(toolbarButtons.length).toBeGreaterThanOrEqual(4);
   for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
+  const leave = toolbar.locator(':scope > button').first();
+  await expect(leave).toHaveAttribute('aria-label', LEAVE);
+  await expect(leave).toHaveCSS('background-color', 'rgb(220, 38, 38)');
+  await expect(toolbar.locator('.compare-curtain-title')).toHaveCount(0);
+  const modes = toolbar.locator('.compare-view-mode .compare-view-mode-option');
+  await expect(modes).toHaveText(['Transparency', 'Curtain']);
+  await expect(modes.nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(modes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // Settings and help: the last two buttons, at the right end of the row.
+  const viewport = page.viewportSize();
+  const helpBox = await toolbar.locator('.help-button').boundingBox();
+  const gearBox = await toolbar.locator('.settings-button').boundingBox();
+  if (!viewport || !helpBox || !gearBox) throw new Error('toolbar end not laid out');
+  expect(viewport.width - (helpBox.x + helpBox.width)).toBeLessThan(24);
+  expect(gearBox.x + gearBox.width).toBeLessThanOrEqual(helpBox.x);
+  // The settings open over the view; Escape closes the dialog and not the view.
+  await toolbar.locator('.settings-button').click();
+  await expect(page.locator('.odv-settings-backdrop')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.odv-settings-backdrop')).toHaveCount(0);
+  await expect(curtain).toBeVisible();
+
+  // The side panel is the overlay view's: a card per layer with what was set there. There is no
+  // panel above the stage. Layer 2 (page B, above) is the selected one.
+  await expect(curtain.locator('.compare-transform-bar')).toHaveCount(0);
+  await expect(curtain.locator('.compare-side-panel .compare-layer-card')).toHaveCount(2);
+  const cardA = curtain.locator('.compare-layer-card.is-primary');
+  const cardB = curtain.locator('.compare-layer-card.is-compare');
+  await expect(cardA.locator('.compare-layer-page')).toHaveText('page 1');
+  await expect(cardB.locator('.compare-layer-page')).toHaveText('page 2');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.5');
+  await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cardA.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'false');
+  await expect(curtain.locator('.compare-layer-top')).toHaveCount(0);
+  // The panel takes its width from the stage, which still fills the rest of the row.
+  const panelBox = await curtain.locator('.compare-side-panel').boundingBox();
+  const laidOut = await curtain.locator('.compare-curtain-stage').boundingBox();
+  if (!panelBox || !laidOut) throw new Error('curtain view not laid out');
+  expect(panelBox.width).toBe(320);
+  expect(laidOut.x).toBeGreaterThan(panelBox.x + panelBox.width);
+  expect(laidOut.width).toBeGreaterThan(400);
   await expect(curtain.getByRole('button', { name: 'Print the curtain view as one page' })).toBeEnabled();
   expect(await clipOfB(page)).toBe('inset(0% 0% 0% 50%)');
 
-  // Keyboard on the border (focused on open): Right +1 %, Shift+Left −10 %.
-  const border = curtain.getByRole('slider');
-  await expect(border).toBeFocused();
+  // Keyboard on the border: Right +1 %, Shift+Left −10 %. It has focus when the view opens
+  // (here the settings dialog gave the focus back to its button).
+  const border = curtain.getByRole('slider', { name: /Border between/ });
+  await border.focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowLeft');
   await expect(border).toHaveAttribute('aria-valuenow', '41');
@@ -102,20 +162,89 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await curtain.getByRole('button', { name: 'Vertical' }).click();
   await expect(border).toHaveAttribute('aria-valuenow', String(dragged));
 
-  // Escape returns to the overlay view.
-  await border.focus();
-  await page.keyboard.press('Escape');
+  // Dragging the stage away from the border moves the selected layer, and the border stays.
+  const beforeDrag = await layerTransform(page, 'compare');
+  expect(beforeDrag).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
+  const grabX = stageBox.x + stageBox.width * 0.7;
+  const grabY = stageBox.y + stageBox.height * 0.6;
+  await page.mouse.move(grabX, grabY);
+  await page.mouse.down();
+  await page.mouse.move(grabX + 30, grabY + 12, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(30px, 12px) rotate(0.5deg)');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('30.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('12.0');
+  expect(await layerTransform(page, 'primary')).toBe('');
+  await expect(border).toHaveAttribute('aria-valuenow', String(dragged));
+  // The press gave the stage the focus: the arrow keys move the layer now, 1 px and Shift 10 px.
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1) translate(29px, 2px) rotate(0.5deg)');
+  await expect(border).toHaveAttribute('aria-valuenow', String(dragged));
+  // Ctrl+wheel over the stage zooms the selected layer 1 %.
+  await page.mouse.move(grabX, grabY);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('101.0');
+  // The other layer is picked in the panel and moved the same way.
+  await cardA.locator('.compare-layer-select').click();
+  await curtain.locator('.compare-curtain-stage').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => layerTransform(page, 'primary')).toBe('scale(1) translate(0px, 1px) rotate(0deg)');
+  // A press on the border takes the keys back: the arrows move the border again.
+  const borderNow = await border.boundingBox();
+  if (!borderNow) throw new Error('border not laid out');
+  await page.mouse.click(borderNow.x + borderNow.width / 2, stageBox.y + stageBox.height * 0.3);
+  await expect(border).toBeFocused();
+  const pressed = Number(await border.getAttribute('aria-valuenow'));
+  await page.keyboard.press('ArrowRight');
+  await expect(border).toHaveAttribute('aria-valuenow', String(pressed + 1));
+  await expect.poll(() => layerTransform(page, 'primary')).toBe('scale(1) translate(0px, 1px) rotate(0deg)');
+
+  // The reset in the toolbar clears both layers.
+  await toolbar.getByRole('button', { name: 'Reset both layers: zoom, rotation, position and color' }).click();
+  await expect.poll(() => layerTransform(page, 'compare')).toBe('');
+  await expect.poll(() => layerTransform(page, 'primary')).toBe('');
+  await expect(toolbar.getByRole('button', { name: 'Reset both layers: zoom, rotation, position and color' })).toBeDisabled();
+  await field(cardB, 'Rotation in degrees').fill('0.5');
+  await field(cardB, 'Rotation in degrees').press('Enter');
+
+  // The mode switch shows the overlay view, with what was set here; and back again.
+  await modes.nth(0).click();
   await expect(curtain).toHaveCount(0);
   await expect(overlay).toBeVisible();
+  await expect(field(overlay.locator('.compare-layer-card.is-compare'), 'Rotation in degrees')).toHaveValue('0.5');
+  await overlay.getByRole('button', { name: CURTAIN_READY }).click();
+  await expect(curtain).toBeVisible();
+  // The border starts over with the view: its position is the view's own.
+  await expect(border).toHaveAttribute('aria-valuenow', '50');
+  await expect(border).toBeFocused();
 
-  // Leave the overlay; now the compare toolbar entry is enabled and Close returns to compare.
-  await overlay.getByRole('button', { name: 'Leave the overlay view and return to the compare view' }).click();
+  // Escape leaves for the compare view, also when the curtain was opened from the overlay view.
+  await page.keyboard.press('Escape');
+  await expect(curtain).toHaveCount(0);
+  await expect(overlay).toHaveCount(0);
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+
+  // Now the compare toolbar entry is enabled. Leave returns to the compare view.
   await expect(entry).toHaveAttribute('aria-disabled', 'false');
   await entry.click();
   await expect(curtain).toBeVisible();
-  await curtain.getByRole('button', { name: 'Close the curtain view and go back' }).click();
+  await curtain.getByRole('button', { name: LEAVE }).click();
   await expect(curtain).toHaveCount(0);
   await expect(page.locator('.compare-overlay-view')).toHaveCount(0);
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+
+  // Opened from the compare view, the mode switch opens the overlay view in its place; its
+  // Leave returns to the compare view.
+  await entry.click();
+  await expect(curtain).toBeVisible();
+  await curtain.locator('.compare-curtain-overlay').click();
+  await expect(curtain).toHaveCount(0);
+  await expect(overlay).toBeVisible();
+  await overlay.getByRole('button', { name: LEAVE_OVERLAY }).click();
+  await expect(overlay).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
 });
 

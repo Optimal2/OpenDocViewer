@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 22. Line count: 9230. JSDoc symbol count: 178.
+File count: 24. Line count: 9532. JSDoc symbol count: 183.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -18,15 +18,15 @@ Curtain view of the compare mode: the two calibrated pages in one coordinate spa
 
 Exports: `CompareCurtainView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareCurtain.js`, `src/components/DocumentViewer/compareViewKeys.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
 - `CurtainMode` (typedef) - No description.
+- `LayerTarget` (typedef) - No description.
 - `applyCurtainStyles` (function) - Write the clip and the grab bar position straight to the DOM \(drag path, no React render\).
 - `measureStage` (function) - The stage's visible size in CSS px, so the printed page shows the same window as the screen.
 - `CompareCurtainView` (function) - No description.
-- `<anonymous>~onKeyDown` (function) - No description.
 
 ## src/components/DocumentViewer/CompareLayerPanel.jsx
 
@@ -42,21 +42,32 @@ Symbols:
 - `CompareLayerPanel` (function) - No description.
 - `CompareLayerPanel~setImage` (function) - No description.
 
+## src/components/DocumentViewer/CompareLayerSidePanel.jsx
+
+The side panel of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, and the panel's edge.
+
+Exports: `CompareLayerSidePanel`
+
+Local imports: `src/components/DocumentViewer/CompareLayerPanel.jsx`, `src/components/DocumentViewer/ThumbnailPaneEdge.jsx`, `src/utils/compareOverlay.js`
+
+Symbols:
+
+- `LayerTarget` (typedef) - No description.
+- `CompareLayerSidePanel` (function) - No description.
+
 ## src/components/DocumentViewer/CompareOverlayView.jsx
 
 Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through.
 
 Exports: `CompareOverlayView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerPanel.jsx`, `src/components/DocumentViewer/ThumbnailPaneEdge.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/components/DocumentViewer/compareViewKeys.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
 - `OverlayTarget` (typedef) - No description.
 - `measureStage` (function) - The stage's visible size in CSS px, so the printed page shows the same window as the screen.
 - `CompareOverlayView` (function) - No description.
-- `<anonymous>~onKeyDown` (function) - No description.
-- `<anonymous>~onWheel` (function) - No description.
 
 ## src/components/DocumentViewer/CompareTransformControls.jsx
 
@@ -169,6 +180,22 @@ Symbols:
 - `PageNumberSetter` (typedef) - React\-like numeric/original page setter used by the toolbar adapter.
 - `DocumentViewerToolbarProps` (typedef) - Props consumed by DocumentViewerToolbar.
 - `DocumentViewerToolbar` (function) - Renders the toolbar for the document viewer by delegating to .
+
+## src/components/DocumentViewer/hooks/useCompareLayerGestures.js
+
+File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full\-surface compare view does with the selected layer, shared by the overlay view and the...
+
+Exports: `useCompareLayerGestures`, `useCompareLayerGestures`
+
+Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/components/DocumentViewer/compareViewKeys.js`
+
+Symbols:
+
+- `module:useCompareLayerGestures` (module) - File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full\-surface compare view does with the selected layer, shared by the overlay view and the...
+- `module:useCompareLayerGestures~LayerTarget` (typedef) - No description.
+- `module:useCompareLayerGestures.useCompareLayerGestures` (function) - No description.
+- `<anonymous>~onKeyDown` (function) - No description.
+- `<anonymous>~onWheel` (function) - No description.
 
 ## src/components/DocumentViewer/hooks/useCompareOverlay.js
 

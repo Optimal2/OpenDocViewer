@@ -877,7 +877,8 @@ export function useDocumentViewer() {
     compareCalibrated,
     compareCurtainOpen,
     openCompareCurtain,
-    closeCompareCurtain,
+    switchCompareCurtainToOverlay,
+    leaveCompareViews,
   } = useCompareOverlay(isComparing && compareOriginalPageNumber != null, {
     getImageAdjustments: readPaneImageAdjustments,
     onRestoreImageAdjustments: restorePaneImageAdjustments,
@@ -1724,7 +1725,8 @@ export function useDocumentViewer() {
     compareCalibrated,
     compareCurtainOpen,
     openCompareCurtain,
-    closeCompareCurtain,
+    switchCompareCurtainToOverlay,
+    leaveCompareViews,
 
     thumbnailSelectionPageNumber,
     compareThumbnailPageNumber,

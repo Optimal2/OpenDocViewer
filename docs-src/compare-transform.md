@@ -400,6 +400,11 @@ replaces the main toolbar and the viewer surface while open, like the print sele
 Leave or Escape returns to the compare view (Escape also while a slider or a tab has focus; text
 fields keep Escape to undo their typed value); leaving compare mode closes it.
 
+The overlay view and the curtain view are two modes of one surface. They have the same shell: a
+toolbar row with Leave first, the mode switch, and the settings and help last; the side panel
+(`CompareLayerSidePanel.jsx`); and the same way of moving the selected layer
+(`hooks/useCompareLayerGestures.js`). What follows about the shell holds for both.
+
 The view is a toolbar row over a side panel and the stage:
 
 ```
@@ -414,7 +419,8 @@ The view is a toolbar row over a side panel and the stage:
   first and has a red fill (`.compare-view-leave`), so that the way out is found at once. The
   mode switch is written out: it shows which of the two full-surface views this is,
   and its Curtain option opens the curtain view. The switch is left out with
-  `compare.curtain.enabled: false`.
+  `compare.curtain.enabled: false`. In the curtain view the same switch has Curtain pressed and
+  Transparency shows the overlay view; there it is left out with `compare.overlay.enabled: false`.
 - The toolbar ends as the ordinary one does, with the settings button and the help menu
   (`DocumentToolbar/ToolbarEndActions.jsx`, the same component in both toolbars and in the same
   place), so the settings and the manual are reached without leaving the view. Their dialogs are
@@ -434,7 +440,7 @@ The view is a toolbar row over a side panel and the stage:
   limits (`COMPARE_SIDE_PANEL_WIDTH`: 288 to 480 px, 320 by default, hidden when dragged under
   144). Dragged narrower than the narrowest it dims, then snaps away; the edge stays with a
   button that shows the panel at the width it had. The width is kept by `DocumentViewer.jsx`, so
-  it outlives the view and the curtain view opened from it. `useThumbnailPaneWidth` is the same
+  it outlives the view and is the same in the curtain view. `useThumbnailPaneWidth` is the same
   hook with the thumbnail pane's limits.
 - A card's header selects its layer. The **selected layer** is the one that dragging the stage
   moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
@@ -460,9 +466,9 @@ The view is a toolbar row over a side panel and the stage:
   changed through `dispatchCompareOverlay` (`setOpacity`, `stepOpacity`, `swap`, `markCalibrated`,
   `clearCalibrated`, `reset`). The
   slider sets the opacity of the page on top; swap changes which page that is.
-- Calibration writes the same state as the compare view's `CompareTransformControls`, through the
-  cards' fields and sliders and through the stage (see the selected layer above). Opacity slider
-  keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
+- Calibration writes the per-page transforms and image adjustments of the viewer context, through
+  the cards' fields and sliders and through the stage (see the selected layer above). Opacity
+  slider keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
 - **Reset** in the toolbar clears both layers, and the reset in a card's header clears its layer:
   the alignment with its rotation and the image, back to the neutral values. The page's own
   zoom and rotation in the ordinary viewer are left alone (the reducer's `reset` in the default
@@ -485,20 +491,36 @@ The view is a toolbar row over a side panel and the stage:
   so arrow keys never change pages behind it.
 
 Tests: `src/utils/__tests__/compareOverlay.test.js`, `src/components/__tests__/compareOverlayView.test.jsx`,
-`src/components/__tests__/compareLayerPanel.test.jsx`,
+`src/components/__tests__/compareLayerPanel.test.jsx`, `src/components/DocumentToolbar/__tests__/ToolbarEndActions.test.jsx`,
 `src/components/__tests__/useCompareOverlay.test.jsx`, `tests/ui/compare-overlay.spec.mjs`.
 
 ## Curtain view
 
-`CompareCurtainView.jsx` shows the calibration with a draggable border and per-image controls: the two pages
-in the overlay's coordinate space (same `DocumentRender` layers and transforms), page A below and
-page B above, page B clipped to one side of the border.
+`CompareCurtainView.jsx` shows the calibration with a draggable border: the two pages in the
+overlay's coordinate space (same `DocumentRender` layers and transforms), page A below and page B
+above, page B clipped to one side of the border. It has the overlay view's shell:
 
+```
+[leave] [reset] [print] | [horizontal|vertical] | [Transparency|Curtain]             [gear] [help]
++ side panel -----+ : + stage --------------------+-----------------------------+
+| Layer 1, page A | : | A · page 3                |                  B · page 7 |
+| Layer 2, page B | : | page A                    | page B, clipped             |
++-----------------+ : +---------------------------+-----------------------------+
+```
+
+- The toolbar, the side panel and the selected layer are the overlay view's (see there): Leave is
+  first and red, Reset clears both layers, the settings and the help menu are last, and each
+  layer has its card with zoom, rotation, position and color. There is no panel above the stage.
+  Layer 2 (page B, the one above) is selected when the view opens, and no card is marked as the
+  one on top: the order is fixed here.
+- The stage moves the selected layer as in the overlay view: a drag, Ctrl+wheel, and the arrow
+  keys. The border is the exception. A press on it drags the border and not the layer
+  (`data-odv-layer-drag="off"`), and while it has focus the arrow keys are its own. It has focus
+  when the view opens and takes it when it is pressed; a press on the stage gives the keys to
+  the layer.
 - Calibration presence: `compareOverlay.calibrated` is set (`markCalibrated`) when the overlay
   view opens and cleared (`clearCalibrated`) when compare mode ends or the second page goes away;
-  `hasCompareCalibration()` reads it. Both reusable panels edit transforms and image adjustments
-  through the same handlers as the other views, independently of normal panel visibility. Border
-  pointer capture and slider keyboard handling remain separate from the calibration controls.
+  `hasCompareCalibration()` reads it.
 - Entry: the Curtain option of the overlay view's mode switch, and `CompareCurtainButton.jsx` in
   the compare toolbar next
   to the overlay button. Without a calibration the compare toolbar button is `aria-disabled` (still
@@ -511,22 +533,24 @@ page B above, page B clipped to one side of the border.
   current border orientation/position and both pages' transforms. It uses the same options,
   direct/PDF choice and user print log (`pageCount: 1`) as the toolbar. Setting
   `compare.curtain.print.enabled: false` hides only this Print button.
-- Return: `hooks/useCompareOverlay.js` holds `curtainOpen` next to the overlay's open flag. Opened
-  from the overlay view, the overlay stays open but hidden (`compareOverlayOpen` is false while the
-  curtain shows), so Close returns to it as it was left; opened from
-  the compare view, Close returns there. Escape closes like Close (also from a slider).
+- Leaving and switching: `hooks/useCompareOverlay.js` holds `curtainOpen` next to the overlay's
+  open flag. Leave and Escape return to the compare view from either view, whichever the curtain
+  was opened from (`leaveCompareViews`). Transparency in the mode switch shows the overlay view in
+  the curtain's place (`switchCompareCurtainToOverlay`): the one it was opened from, as it was
+  left, or a newly opened one when the curtain came from the compare view.
 - Geometry (`src/utils/compareCurtain.js`): `buildCurtainClipPath(mode, p)` is
   `inset(p% 0% 0% 0%)` in horizontal mode (horizontal line, page B below) and
   `inset(0% 0% 0% p%)` in vertical mode (vertical line, page B right); 0 % shows page B on the
   whole stage, 100 % hides it. The layers fill the non-scrolling stage, so percent of the layer is
   percent of the stage.
-- Controls: one Horizontal/Vertical toggle and the border, a `role="slider"` grab bar focused on
-  open. Arrow keys 1 %, Shift 10 % (`resolveCurtainKeyAction`); the reducer keeps one position per
+- The border: one Horizontal/Vertical toggle and the border itself, a `role="slider"` grab bar.
+  Arrow keys 1 %, Shift 10 % (`resolveCurtainKeyAction`); the reducer keeps one position per
   mode (`{ mode, positions: { horizontal, vertical } }`) in local state for as long as the view is
-  open. A drag writes `clip-path` and the bar position straight to the DOM and commits on release;
-  the page elements are memoized, so neither drag nor keys re-render the pages.
-- Labels in the stage corners name the sides: `A · page n` (top left), `B · page m` (top right in
-  vertical mode, bottom left in horizontal mode).
+  shown, so it starts over when the view is shown again. A drag writes `clip-path` and the bar
+  position straight to the DOM and commits on release; the page elements are memoized, so
+  neither a drag of the border, a drag of a layer nor keys re-render the pages.
+- Labels in the stage corners name the sides, in the layers' colours: `A · page n` (top left),
+  `B · page m` (top right in vertical mode, bottom left in horizontal mode).
 
 Tests: `src/utils/__tests__/compareCurtain.test.js`, `src/components/__tests__/compareCurtainView.test.jsx`,
 `src/components/__tests__/useCompareOverlay.test.jsx`, `src/__tests__/compareHelp.test.js`,

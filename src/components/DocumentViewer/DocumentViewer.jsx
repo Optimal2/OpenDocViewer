@@ -173,7 +173,8 @@ const DocumentViewer = () => {
     compareCalibrated,
     compareCurtainOpen,
     openCompareCurtain,
-    closeCompareCurtain,
+    switchCompareCurtainToOverlay,
+    leaveCompareViews,
     viewerPages,
     totalPages,
     totalPagesDisplay,
@@ -587,7 +588,9 @@ const DocumentViewer = () => {
           imagePropertiesA={alignedImagePropertiesA}
           imagePropertiesB={alignedImagePropertiesB}
           transforms={compareTransforms}
-          onClose={closeCompareCurtain}
+          sidePanel={compareSidePanel}
+          onClose={leaveCompareViews}
+          onOpenOverlay={switchCompareCurtainToOverlay}
           onTransformAction={dispatchCompareTransform}
           imageHandlers={compareImageHandlers}
           onPrint={printEnabled ? openComposedPrintDialog : undefined}
