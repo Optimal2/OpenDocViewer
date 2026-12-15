@@ -403,7 +403,7 @@ fields keep Escape to undo their typed value); leaving compare mode closes it.
 The view is a toolbar row over a side panel and the stage:
 
 ```
-[leave] [swap] [reset] [copy] [print] | Opacity [--o--] 50 % | [Transparency|Curtain]
+[leave] [swap] [reset] [copy] [print] | Opacity [--o--] 50 % | [Transparency|Curtain]   [gear] [help]
 + side panel -----+ : + stage ------------------------------------------------+
 | Layer 1, page A | : | page A below, page B above at the slider's opacity    |
 | Layer 2, page B | : |                                                       |
@@ -411,16 +411,24 @@ The view is a toolbar row over a side panel and the stage:
 ```
 
 - The toolbar's buttons are icons alone, with the name as tooltip and accessible name. Leave is
-  first. The mode switch is written out: it shows which of the two full-surface views this is,
+  first and has a red fill (`.compare-view-leave`), so that the way out is found at once. The
+  mode switch is written out: it shows which of the two full-surface views this is,
   and its Curtain option opens the curtain view. The switch is left out with
   `compare.curtain.enabled: false`.
+- The toolbar ends as the ordinary one does, with the settings button and the help menu
+  (`DocumentToolbar/ToolbarEndActions.jsx`, the same component in both toolbars and in the same
+  place), so the settings and the manual are reached without leaving the view. Their dialogs are
+  modal: Escape closes the dialog and not the view. The About dialog offers no benchmarks here,
+  since those run through the ordinary toolbar's print pipeline.
 - The side panel holds one card per layer (`CompareLayerPanel.jsx`): layer 1 is page A, layer 2
   page B. Both cards are shown at once, and each has its settings on two tabs. **Basic** has the
   zoom, the rotation with its quarter-turn buttons, and the position (the offset, in pixels).
   **Color** has brightness, contrast, grayscale and invert. A row has a slider and a field: the
   slider sets the value roughly, over the useful part of the range (`COMPARE_LAYER_SLIDERS`, zoom
   50-200 %), and the field takes the whole range and sets it exactly. A tab that holds an
-  adjustment is marked, so that the one not shown is not forgotten.
+  adjustment is marked, so that the one not shown is not forgotten. The shown tab is framed in
+  its layer's colour: the frame is the tab's border on the three sides that do not meet the rows,
+  so it keeps one width round the corners.
 - The panel's width follows the thumbnail pane: the same edge (`ThumbnailPaneEdge.jsx`) and the
   same rules (`utils/thumbnailPaneWidth.js`), through `hooks/usePaneWidth.js` with the panel's own
   limits (`COMPARE_SIDE_PANEL_WIDTH`: 288 to 480 px, 320 by default, hidden when dragged under

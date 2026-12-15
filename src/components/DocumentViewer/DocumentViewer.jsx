@@ -22,6 +22,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DocumentViewerToolbar from './DocumentViewerToolbar.jsx';
+import ToolbarEndActions from '../DocumentToolbar/ToolbarEndActions.jsx';
 import DocumentViewerThumbnails from './DocumentViewerThumbnails.jsx';
 import DocumentViewerRender from './DocumentViewerRender.jsx';
 import ReadAloudProvider from '../ReadAloudProvider.jsx';
@@ -483,6 +484,20 @@ const DocumentViewer = () => {
   const { openComposedPrintDialog } = printPipeline;
   // The compare views host the print dialog while they replace the toolbar (only one is shown).
   const comparePrintDialogs = <PrintPipelineDialogs pipeline={printPipeline} />;
+  // The compare views' toolbars end as the ordinary one does, with settings and help. Without
+  // the ordinary toolbar's print pipeline the About dialog offers no benchmarks there.
+  const compareToolbarEnd = (
+    <ToolbarEndActions
+      statusLedState={viewerRuntimeStatus.ledState}
+      statusLedTitle={viewerRuntimeStatus.title}
+      userDefaultZoomMode={userDefaultZoomMode}
+      configuredDefaultZoomMode={configuredDefaultZoomMode}
+      onDefaultZoomModeChange={setDefaultZoomModePreference}
+      userCustomFitSizeLimits={userCustomFitSizeLimits}
+      onCustomFitWidthFactorChange={setCustomFitWidthFactorPercent}
+      onCustomFitSizeLimitsChange={setCustomFitSizeLimits}
+    />
+  );
   const comparePrintDisabled = !printPipeline.toolbarPrintEnabled || printPipeline.isPdfOutputLocked;
 
   const prevPageDisabled = pageNumber <= 1;
@@ -556,6 +571,7 @@ const DocumentViewer = () => {
           onPrint={printEnabled ? openComposedPrintDialog : undefined}
           printDisabled={comparePrintDisabled}
           printDialogs={comparePrintDialogs}
+          toolbarEnd={compareToolbarEnd}
         />
       ) : null}
 
@@ -577,6 +593,7 @@ const DocumentViewer = () => {
           onPrint={printEnabled ? openComposedPrintDialog : undefined}
           printDisabled={comparePrintDisabled}
           printDialogs={comparePrintDialogs}
+          toolbarEnd={compareToolbarEnd}
         />
       ) : null}
 

@@ -2,9 +2,9 @@
 
 ## Coverage
 
-- Files: 232
-- Source lines: 78605
-- JSDoc symbols: 2294
+- Files: 233
+- Source lines: 78715
+- JSDoc symbols: 2295
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -12,7 +12,7 @@
 ## Import Hubs
 
 - `src/logging/systemLogger.js`: 46 incoming local imports
-- `src/utils/runtimeConfig.js`: 38 incoming local imports
+- `src/utils/runtimeConfig.js`: 39 incoming local imports
 - `src/utils/compareTransform.js`: 17 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
@@ -35,8 +35,8 @@
 - `src/components/DocumentLoader/DocumentLoader.js`: 2198 lines
 - `src/components/DocumentViewer/useDocumentViewer.js`: 1849 lines
 - `src/components/DocumentThumbnailList.jsx`: 1636 lines
-- `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1572 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
+- `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1492 lines
 - `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1432 lines
 - `src/PerformanceMonitor.jsx`: 1421 lines
 - `src/utils/runtimeConfig.js`: 1291 lines

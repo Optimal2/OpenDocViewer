@@ -6376,7 +6376,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 57,
+    "line": 48,
     "description": "Mutable ref-like object used by the toolbar.",
     "params": [],
     "returns": [],
@@ -6389,7 +6389,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 197,
+    "line": 188,
     "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
     "params": [
       {
@@ -6414,7 +6414,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 85,
+    "line": 76,
     "description": "Props for {@link DocumentToolbar}.",
     "params": [],
     "returns": [],
@@ -6427,7 +6427,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 594,
+    "line": 577,
     "description": "Handle brightness slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6452,7 +6452,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 608,
+    "line": 591,
     "description": "Handle contrast slider changes with neutral snapping at 100.",
     "params": [
       {
@@ -6477,7 +6477,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 630,
+    "line": 613,
     "description": "",
     "params": [
       {
@@ -6502,7 +6502,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 319,
+    "line": 302,
     "description": "",
     "params": [
       {
@@ -6522,7 +6522,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 311,
+    "line": 294,
     "description": "",
     "params": [
       {
@@ -6542,7 +6542,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 643,
+    "line": 626,
     "description": "",
     "params": [
       {
@@ -6567,7 +6567,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 622,
+    "line": 605,
     "description": "",
     "params": [
       {
@@ -6598,7 +6598,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 63,
+    "line": 54,
     "description": "Editable image state shown by the toolbar.",
     "params": [],
     "returns": [],
@@ -6611,7 +6611,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 163,
+    "line": 154,
     "description": "Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.",
     "params": [],
     "returns": [],
@@ -6624,7 +6624,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 165,
+    "line": 156,
     "description": "Epsilon for considering zoom ≈ 100% (0.5%).",
     "params": [],
     "returns": [],
@@ -6637,7 +6637,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 71,
+    "line": 62,
     "description": "React-like numeric page setter used by the toolbar.",
     "params": [
       {
@@ -6662,7 +6662,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 161,
+    "line": 152,
     "description": "Range (±) around 100% where sliders snap back to the neutral value.",
     "params": [],
     "returns": [],
@@ -6675,7 +6675,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 652,
+    "line": 635,
     "description": "",
     "params": [
       {
@@ -6700,7 +6700,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-    "line": 78,
+    "line": 69,
     "description": "Zoom display state used by the newer toolbar UX paths.",
     "params": [],
     "returns": [],
@@ -8350,6 +8350,91 @@
     "examples": 0
   },
   {
+    "id": "ToolbarEndActions",
+    "name": "ToolbarEndActions",
+    "longname": "ToolbarEndActions",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/components/DocumentToolbar/ToolbarEndActions.jsx",
+    "line": 53,
+    "description": "",
+    "params": [
+      {
+        "name": "props",
+        "type": "Object",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "description": "Controls that come first in the group."
+      },
+      {
+        "name": "props.statusLedState",
+        "type": "'off'|'pending'|'ready'|'active'|'warning'|'error'",
+        "optional": true,
+        "description": "Runtime status shown on the help button."
+      },
+      {
+        "name": "props.statusLedTitle",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.userDefaultZoomMode",
+        "type": "'FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|null",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.configuredDefaultZoomMode",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onDefaultZoomModeChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.userCustomFitSizeLimits",
+        "type": "Object",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitWidthFactorChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.onCustomFitSizeLimitsChange",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "props.about",
+        "type": "Object",
+        "optional": true,
+        "description": "Props of the About dialog's benchmarks (AboutOverlayDialog.jsx): benchmarkEnabled , onRunPdfBenchmark and the like."
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement",
+        "description": ""
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "createSessionPageNumbers",
     "name": "createSessionPageNumbers",
     "longname": "createSessionPageNumbers",
@@ -9924,7 +10009,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 116,
+    "line": 121,
     "description": "",
     "params": [
       {
@@ -10052,6 +10137,12 @@
         "type": "React.ReactNode",
         "optional": true,
         "description": "The shared print dialog host, rendered in this toolbar."
+      },
+      {
+        "name": "props.toolbarEnd",
+        "type": "React.ReactNode",
+        "optional": true,
+        "description": "The toolbar's end group (settings and help), last in the toolbar."
       }
     ],
     "returns": [
@@ -10069,7 +10160,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 82,
+    "line": 85,
     "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
     "params": [
       {
@@ -10094,7 +10185,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 176,
+    "line": 182,
     "description": "",
     "params": [
       {
@@ -10114,7 +10205,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 203,
+    "line": 209,
     "description": "",
     "params": [
       {
@@ -10134,7 +10225,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 70,
+    "line": 73,
     "description": "",
     "params": [],
     "returns": [],
@@ -10580,7 +10671,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 506,
+    "line": 521,
     "description": "",
     "params": [
       {
@@ -10605,7 +10696,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 379,
+    "line": 380,
     "description": "",
     "params": [],
     "returns": [
@@ -10623,7 +10714,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 372,
+    "line": 373,
     "description": "",
     "params": [
       {
@@ -10643,7 +10734,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 350,
+    "line": 351,
     "description": "Overview row activation: show the document's first page and keep the overview open.",
     "params": [],
     "returns": [],
@@ -10656,7 +10747,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 383,
+    "line": 384,
     "description": "",
     "params": [
       {
@@ -10676,7 +10767,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 297,
+    "line": 298,
     "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
     "params": [
       {

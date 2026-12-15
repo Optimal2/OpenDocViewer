@@ -93,15 +93,15 @@
     "sourceDirty": null
   },
   "stats": {
-    "fileCount": 232,
-    "sourceLineCount": 78605,
-    "docletCount": 2294,
-    "documentedFileCount": 226,
+    "fileCount": 233,
+    "sourceLineCount": 78715,
+    "docletCount": 2295,
+    "documentedFileCount": 227,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8160
+    "estimatedSourceTokens": 8204
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -111,7 +111,7 @@
   "packageUsage": [
     {
       "packageName": "react",
-      "importCount": 87,
+      "importCount": 88,
       "dynamicImportCount": 0,
       "files": [
         "src/ErrorBoundary.jsx",
@@ -143,6 +143,7 @@
         "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
         "src/components/DocumentToolbar/ThemeMenuButton.jsx",
         "src/components/DocumentToolbar/ThemeToggleButton.jsx",
+        "src/components/DocumentToolbar/ToolbarEndActions.jsx",
         "src/components/DocumentToolbar/ZoomButtons.jsx",
         "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
         "src/components/DocumentToolbar/usePrintPipeline.js",
@@ -205,7 +206,7 @@
     },
     {
       "packageName": "prop-types",
-      "importCount": 52,
+      "importCount": 53,
       "dynamicImportCount": 0,
       "files": [
         "src/PerformanceMonitor.jsx",
@@ -232,6 +233,7 @@
         "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
         "src/components/DocumentToolbar/ThemeMenuButton.jsx",
         "src/components/DocumentToolbar/ThemeToggleButton.jsx",
+        "src/components/DocumentToolbar/ToolbarEndActions.jsx",
         "src/components/DocumentToolbar/ZoomButtons.jsx",
         "src/components/DocumentViewer/CompareCurtainButton.jsx",
         "src/components/DocumentViewer/CompareCurtainView.jsx",
@@ -264,7 +266,7 @@
     },
     {
       "packageName": "react-i18next",
-      "importCount": 52,
+      "importCount": 53,
       "dynamicImportCount": 0,
       "files": [
         "src/PerformanceMonitor.jsx",
@@ -292,6 +294,7 @@
         "src/components/DocumentToolbar/SettingsOverlayDialog.jsx",
         "src/components/DocumentToolbar/ThemeMenuButton.jsx",
         "src/components/DocumentToolbar/ThemeToggleButton.jsx",
+        "src/components/DocumentToolbar/ToolbarEndActions.jsx",
         "src/components/DocumentToolbar/ZoomButtons.jsx",
         "src/components/DocumentToolbar/usePrintPipeline.js",
         "src/components/DocumentViewer/CompareCurtainButton.jsx",
@@ -555,7 +558,7 @@
       "path": "src/utils/runtimeConfig.js",
       "score": 124,
       "lines": 1291,
-      "incomingLocalImports": 38,
+      "incomingLocalImports": 39,
       "doclets": 88,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high"
@@ -1309,9 +1312,9 @@
     },
     {
       "name": "src/components/DocumentToolbar",
-      "fileCount": 22,
-      "lineCount": 8613,
-      "docletCount": 124,
+      "fileCount": 23,
+      "lineCount": 8695,
+      "docletCount": 125,
       "importantFiles": [
         {
           "path": "src/components/DocumentToolbar/printRangeDialogHelpers.js",
@@ -1342,8 +1345,8 @@
         },
         {
           "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "score": 50,
-          "lines": 1572,
+          "score": 49,
+          "lines": 1492,
           "incomingLocalImports": 1,
           "doclets": 17,
           "summary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
@@ -1390,7 +1393,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 22,
-      "lineCount": 9202,
+      "lineCount": 9230,
       "docletCount": 178,
       "importantFiles": [
         {
@@ -2003,7 +2006,7 @@
           "path": "src/utils/runtimeConfig.js",
           "score": 124,
           "lines": 1291,
-          "incomingLocalImports": 38,
+          "incomingLocalImports": 39,
           "doclets": 88,
           "summary": "Runtime configuration helpers.",
           "summaryConfidence": "high"
@@ -13643,9 +13646,9 @@
     },
     {
       "path": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "lines": 1572,
+      "lines": 1492,
       "extension": ".jsx",
-      "jsdocBlockCount": 25,
+      "jsdocBlockCount": 23,
       "sourceSummary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
       "imports": [
         {
@@ -13711,19 +13714,11 @@
           "kind": "static"
         },
         {
-          "source": "./SettingsOverlayDialog.jsx",
-          "specifiers": [
-            "SettingsOverlayDialog"
-          ],
-          "line": 24,
-          "kind": "static"
-        },
-        {
           "source": "./PrintPipelineDialogs.jsx",
           "specifiers": [
             "PrintPipelineDialogs"
           ],
-          "line": 25,
+          "line": 24,
           "kind": "static"
         },
         {
@@ -13731,15 +13726,15 @@
           "specifiers": [
             "normalizeToolbarPageNumber"
           ],
-          "line": 26,
+          "line": 25,
           "kind": "static"
         },
         {
-          "source": "./HelpMenuButton.jsx",
+          "source": "./ToolbarEndActions.jsx",
           "specifiers": [
-            "HelpMenuButton"
+            "ToolbarEndActions"
           ],
-          "line": 27,
+          "line": 26,
           "kind": "static"
         },
         {
@@ -13747,29 +13742,12 @@
           "specifiers": [
             "OcrToolbarActions"
           ],
-          "line": 28,
-          "kind": "static"
-        },
-        {
-          "source": "./ManualOverlayDialog.jsx",
-          "specifiers": [
-            "ManualOverlayDialog"
-          ],
-          "line": 29,
-          "kind": "static"
-        },
-        {
-          "source": "./AboutOverlayDialog.jsx",
-          "specifiers": [
-            "AboutOverlayDialog"
-          ],
-          "line": 30,
+          "line": 27,
           "kind": "static"
         },
         {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
-            "getPrintDefaultMode",
             "getRuntimeConfig",
             "isCompareCurtainEnabled",
             "isCompareOverlayEnabled",
@@ -13778,7 +13756,7 @@
             "isOcrBoostBenchmarkEnabled",
             "isPageTextEnabled"
           ],
-          "line": 31,
+          "line": 28,
           "kind": "static"
         },
         {
@@ -13786,7 +13764,7 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 41,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -13795,7 +13773,7 @@
             "isPdfPage",
             "readPdfResolutionBoostStatus"
           ],
-          "line": 42,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -13804,17 +13782,7 @@
             "isIdentityCompareTransform",
             "selectCompareTransform"
           ],
-          "line": 43,
-          "kind": "static"
-        },
-        {
-          "source": "../../utils/viewerPreferences.js",
-          "specifiers": [
-            "clearPrintDefaultModePreference",
-            "getPrintDefaultModePreference",
-            "setPrintDefaultModePreference"
-          ],
-          "line": 44,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -13822,7 +13790,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 49,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -13830,7 +13798,7 @@
           "specifiers": [
             "StatusLed"
           ],
-          "line": 50,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -13838,7 +13806,7 @@
           "specifiers": [
             "SignatureOverviewButton"
           ],
-          "line": 51,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -13846,7 +13814,7 @@
           "specifiers": [
             "CompareCurtainButton"
           ],
-          "line": 52,
+          "line": 43,
           "kind": "static"
         },
         {
@@ -13855,7 +13823,7 @@
             "isPdfBenchmarkEnabled",
             "runPdfGenerationBenchmark"
           ],
-          "line": 53,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -13864,7 +13832,7 @@
             "isRenderDecodeBenchmarkEnabled",
             "runRenderDecodeBenchmark"
           ],
-          "line": 54,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -13872,7 +13840,7 @@
           "specifiers": [
             "loadOcrModule"
           ],
-          "line": 55,
+          "line": 46,
           "kind": "static"
         }
       ],
@@ -13880,39 +13848,39 @@
         {
           "name": "DocumentToolbar",
           "kind": "default",
-          "line": 1571
+          "line": 1491
         }
       ],
       "declarations": [
         {
           "name": "thumbnailPercentToSliderValue",
           "kind": "function",
-          "line": 170
+          "line": 161
         },
         {
           "name": "thumbnailSliderValueToPercent",
           "kind": "function",
-          "line": 178
+          "line": 169
         },
         {
           "name": "DocumentToolbar",
           "kind": "component",
-          "line": 197
+          "line": 188
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 311
+          "line": 294
         },
         {
           "name": "handleEscape",
           "kind": "function",
-          "line": 319
+          "line": 302
         },
         {
           "name": "detail",
           "kind": "object",
-          "line": 748
+          "line": 731
         }
       ],
       "parseError": null,
@@ -13928,7 +13896,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 57,
+          "line": 48,
           "description": "Mutable ref-like object used by the toolbar.",
           "params": [],
           "returns": [],
@@ -13941,7 +13909,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 63,
+          "line": 54,
           "description": "Editable image state shown by the toolbar.",
           "params": [],
           "returns": [],
@@ -13954,7 +13922,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 71,
+          "line": 62,
           "description": "React-like numeric page setter used by the toolbar.",
           "params": [
             {
@@ -13979,7 +13947,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 78,
+          "line": 69,
           "description": "Zoom display state used by the newer toolbar UX paths.",
           "params": [],
           "returns": [],
@@ -13992,7 +13960,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 85,
+          "line": 76,
           "description": "Props for {@link DocumentToolbar}.",
           "params": [],
           "returns": [],
@@ -14005,7 +13973,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 161,
+          "line": 152,
           "description": "Range (±) around 100% where sliders snap back to the neutral value.",
           "params": [],
           "returns": [],
@@ -14018,7 +13986,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 163,
+          "line": 154,
           "description": "Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.",
           "params": [],
           "returns": [],
@@ -14031,7 +13999,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 165,
+          "line": 156,
           "description": "Epsilon for considering zoom ≈ 100% (0.5%).",
           "params": [],
           "returns": [],
@@ -14044,7 +14012,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 197,
+          "line": 188,
           "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
           "params": [
             {
@@ -14069,7 +14037,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 311,
+          "line": 294,
           "description": "",
           "params": [
             {
@@ -14089,7 +14057,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 319,
+          "line": 302,
           "description": "",
           "params": [
             {
@@ -14109,7 +14077,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 594,
+          "line": 577,
           "description": "Handle brightness slider changes with neutral snapping at 100.",
           "params": [
             {
@@ -14134,7 +14102,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 608,
+          "line": 591,
           "description": "Handle contrast slider changes with neutral snapping at 100.",
           "params": [
             {
@@ -14159,7 +14127,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 622,
+          "line": 605,
           "description": "",
           "params": [
             {
@@ -14190,7 +14158,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 630,
+          "line": 613,
           "description": "",
           "params": [
             {
@@ -14215,7 +14183,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 643,
+          "line": 626,
           "description": "",
           "params": [
             {
@@ -14240,7 +14208,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-          "line": 652,
+          "line": 635,
           "description": "",
           "params": [
             {
@@ -14298,20 +14266,11 @@
           "resolved": "src/components/DocumentToolbar/ZoomButtons.jsx"
         },
         {
-          "source": "./SettingsOverlayDialog.jsx",
-          "specifiers": [
-            "SettingsOverlayDialog"
-          ],
-          "line": 24,
-          "kind": "static",
-          "resolved": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx"
-        },
-        {
           "source": "./PrintPipelineDialogs.jsx",
           "specifiers": [
             "PrintPipelineDialogs"
           ],
-          "line": 25,
+          "line": 24,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/PrintPipelineDialogs.jsx"
         },
@@ -14320,50 +14279,31 @@
           "specifiers": [
             "normalizeToolbarPageNumber"
           ],
-          "line": 26,
+          "line": 25,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/usePrintPipeline.js"
         },
         {
-          "source": "./HelpMenuButton.jsx",
+          "source": "./ToolbarEndActions.jsx",
           "specifiers": [
-            "HelpMenuButton"
+            "ToolbarEndActions"
           ],
-          "line": 27,
+          "line": 26,
           "kind": "static",
-          "resolved": "src/components/DocumentToolbar/HelpMenuButton.jsx"
+          "resolved": "src/components/DocumentToolbar/ToolbarEndActions.jsx"
         },
         {
           "source": "./OcrToolbarActions.jsx",
           "specifiers": [
             "OcrToolbarActions"
           ],
-          "line": 28,
+          "line": 27,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/OcrToolbarActions.jsx"
         },
         {
-          "source": "./ManualOverlayDialog.jsx",
-          "specifiers": [
-            "ManualOverlayDialog"
-          ],
-          "line": 29,
-          "kind": "static",
-          "resolved": "src/components/DocumentToolbar/ManualOverlayDialog.jsx"
-        },
-        {
-          "source": "./AboutOverlayDialog.jsx",
-          "specifiers": [
-            "AboutOverlayDialog"
-          ],
-          "line": 30,
-          "kind": "static",
-          "resolved": "src/components/DocumentToolbar/AboutOverlayDialog.jsx"
-        },
-        {
           "source": "../../utils/runtimeConfig.js",
           "specifiers": [
-            "getPrintDefaultMode",
             "getRuntimeConfig",
             "isCompareCurtainEnabled",
             "isCompareOverlayEnabled",
@@ -14372,7 +14312,7 @@
             "isOcrBoostBenchmarkEnabled",
             "isPageTextEnabled"
           ],
-          "line": 31,
+          "line": 28,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         },
@@ -14381,7 +14321,7 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 41,
+          "line": 37,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -14391,7 +14331,7 @@
             "isPdfPage",
             "readPdfResolutionBoostStatus"
           ],
-          "line": 42,
+          "line": 38,
           "kind": "static",
           "resolved": "src/utils/pdfResolutionBoost.js"
         },
@@ -14401,27 +14341,16 @@
             "isIdentityCompareTransform",
             "selectCompareTransform"
           ],
-          "line": 43,
+          "line": 39,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
-        },
-        {
-          "source": "../../utils/viewerPreferences.js",
-          "specifiers": [
-            "clearPrintDefaultModePreference",
-            "getPrintDefaultModePreference",
-            "setPrintDefaultModePreference"
-          ],
-          "line": 44,
-          "kind": "static",
-          "resolved": "src/utils/viewerPreferences.js"
         },
         {
           "source": "../../contexts/viewerContext.js",
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 49,
+          "line": 40,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -14430,7 +14359,7 @@
           "specifiers": [
             "StatusLed"
           ],
-          "line": 50,
+          "line": 41,
           "kind": "static",
           "resolved": "src/components/common/StatusLed.jsx"
         },
@@ -14439,7 +14368,7 @@
           "specifiers": [
             "SignatureOverviewButton"
           ],
-          "line": 51,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/SignatureOverviewButton.jsx"
         },
@@ -14448,7 +14377,7 @@
           "specifiers": [
             "CompareCurtainButton"
           ],
-          "line": 52,
+          "line": 43,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareCurtainButton.jsx"
         },
@@ -14458,7 +14387,7 @@
             "isPdfBenchmarkEnabled",
             "runPdfGenerationBenchmark"
           ],
-          "line": 53,
+          "line": 44,
           "kind": "static",
           "resolved": "src/utils/pdfBenchmark.js"
         },
@@ -14468,7 +14397,7 @@
             "isRenderDecodeBenchmarkEnabled",
             "runRenderDecodeBenchmark"
           ],
-          "line": 54,
+          "line": 45,
           "kind": "static",
           "resolved": "src/utils/renderDecodeBenchmark.js"
         },
@@ -14477,7 +14406,7 @@
           "specifiers": [
             "loadOcrModule"
           ],
-          "line": 55,
+          "line": 46,
           "kind": "static",
           "resolved": "src/utils/ocrLoader.js"
         }
@@ -14515,7 +14444,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 50,
+      "importanceScore": 49,
       "summary": "Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -18297,6 +18226,293 @@
       "summarySource": "leading-jsdoc"
     },
     {
+      "path": "src/components/DocumentToolbar/ToolbarEndActions.jsx",
+      "lines": 162,
+      "extension": ".jsx",
+      "jsdocBlockCount": 4,
+      "sourceSummary": "The end group of a toolbar: the settings button (gear) and the help menu (manual, About), with the three dialogs they open.",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useMemo",
+            "useRef",
+            "useState"
+          ],
+          "line": 23,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 24,
+          "kind": "static"
+        },
+        {
+          "source": "react-i18next",
+          "specifiers": [
+            "useTranslation"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
+          "source": "./SettingsOverlayDialog.jsx",
+          "specifiers": [
+            "SettingsOverlayDialog"
+          ],
+          "line": 26,
+          "kind": "static"
+        },
+        {
+          "source": "./ManualOverlayDialog.jsx",
+          "specifiers": [
+            "ManualOverlayDialog"
+          ],
+          "line": 27,
+          "kind": "static"
+        },
+        {
+          "source": "./AboutOverlayDialog.jsx",
+          "specifiers": [
+            "AboutOverlayDialog"
+          ],
+          "line": 28,
+          "kind": "static"
+        },
+        {
+          "source": "./HelpMenuButton.jsx",
+          "specifiers": [
+            "HelpMenuButton"
+          ],
+          "line": 29,
+          "kind": "static"
+        },
+        {
+          "source": "../../utils/runtimeConfig.js",
+          "specifiers": [
+            "getPrintDefaultMode"
+          ],
+          "line": 30,
+          "kind": "static"
+        },
+        {
+          "source": "../../utils/viewerPreferences.js",
+          "specifiers": [
+            "clearPrintDefaultModePreference",
+            "getPrintDefaultModePreference",
+            "setPrintDefaultModePreference"
+          ],
+          "line": 31,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "ToolbarEndActions",
+          "kind": "default",
+          "line": 161
+        }
+      ],
+      "declarations": [
+        {
+          "name": "ToolbarEndActions",
+          "kind": "component",
+          "line": 53
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "ToolbarEndActions",
+          "name": "ToolbarEndActions",
+          "longname": "ToolbarEndActions",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/components/DocumentToolbar/ToolbarEndActions.jsx",
+          "line": 53,
+          "description": "",
+          "params": [
+            {
+              "name": "props",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.children",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": "Controls that come first in the group."
+            },
+            {
+              "name": "props.statusLedState",
+              "type": "'off'|'pending'|'ready'|'active'|'warning'|'error'",
+              "optional": true,
+              "description": "Runtime status shown on the help button."
+            },
+            {
+              "name": "props.statusLedTitle",
+              "type": "string",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.userDefaultZoomMode",
+              "type": "'FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|null",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.configuredDefaultZoomMode",
+              "type": "string",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.onDefaultZoomModeChange",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.userCustomFitSizeLimits",
+              "type": "Object",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.onCustomFitWidthFactorChange",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.onCustomFitSizeLimitsChange",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.about",
+              "type": "Object",
+              "optional": true,
+              "description": "Props of the About dialog's benchmarks (AboutOverlayDialog.jsx): benchmarkEnabled , onRunPdfBenchmark and the like."
+            }
+          ],
+          "returns": [
+            {
+              "type": "React.ReactElement",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/components/DocumentToolbar",
+      "localImports": [
+        {
+          "source": "./SettingsOverlayDialog.jsx",
+          "specifiers": [
+            "SettingsOverlayDialog"
+          ],
+          "line": 26,
+          "kind": "static",
+          "resolved": "src/components/DocumentToolbar/SettingsOverlayDialog.jsx"
+        },
+        {
+          "source": "./ManualOverlayDialog.jsx",
+          "specifiers": [
+            "ManualOverlayDialog"
+          ],
+          "line": 27,
+          "kind": "static",
+          "resolved": "src/components/DocumentToolbar/ManualOverlayDialog.jsx"
+        },
+        {
+          "source": "./AboutOverlayDialog.jsx",
+          "specifiers": [
+            "AboutOverlayDialog"
+          ],
+          "line": 28,
+          "kind": "static",
+          "resolved": "src/components/DocumentToolbar/AboutOverlayDialog.jsx"
+        },
+        {
+          "source": "./HelpMenuButton.jsx",
+          "specifiers": [
+            "HelpMenuButton"
+          ],
+          "line": 29,
+          "kind": "static",
+          "resolved": "src/components/DocumentToolbar/HelpMenuButton.jsx"
+        },
+        {
+          "source": "../../utils/runtimeConfig.js",
+          "specifiers": [
+            "getPrintDefaultMode"
+          ],
+          "line": 30,
+          "kind": "static",
+          "resolved": "src/utils/runtimeConfig.js"
+        },
+        {
+          "source": "../../utils/viewerPreferences.js",
+          "specifiers": [
+            "clearPrintDefaultModePreference",
+            "getPrintDefaultModePreference",
+            "setPrintDefaultModePreference"
+          ],
+          "line": 31,
+          "kind": "static",
+          "resolved": "src/utils/viewerPreferences.js"
+        }
+      ],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useMemo",
+            "useRef",
+            "useState"
+          ],
+          "line": 23,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 24,
+          "kind": "static"
+        },
+        {
+          "source": "react-i18next",
+          "specifiers": [
+            "useTranslation"
+          ],
+          "line": 25,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 2,
+      "importanceScore": 25,
+      "summary": "The end group of a toolbar: the settings button (gear) and the help menu (manual, About), with the three dialogs they open.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
       "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
       "lines": 376,
       "extension": ".js",
@@ -21286,7 +21502,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "lines": 628,
+      "lines": 639,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
@@ -21300,7 +21516,7 @@
             "useRef",
             "useState"
           ],
-          "line": 44,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -21308,7 +21524,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 45,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -21316,7 +21532,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 46,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -21324,7 +21540,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 47,
+          "line": 50,
           "kind": "static"
         },
         {
@@ -21332,7 +21548,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 48,
+          "line": 51,
           "kind": "static"
         },
         {
@@ -21340,7 +21556,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 49,
+          "line": 52,
           "kind": "static"
         },
         {
@@ -21348,7 +21564,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 50,
+          "line": 53,
           "kind": "static"
         },
         {
@@ -21360,7 +21576,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 51,
+          "line": 54,
           "kind": "static"
         },
         {
@@ -21369,7 +21585,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 58,
+          "line": 61,
           "kind": "static"
         },
         {
@@ -21382,7 +21598,7 @@
             "resolveOverlayOpacityKeyAction",
             "serializeCompareCalibration"
           ],
-          "line": 59,
+          "line": 62,
           "kind": "static"
         },
         {
@@ -21392,7 +21608,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 67,
+          "line": 70,
           "kind": "static"
         },
         {
@@ -21402,7 +21618,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 68,
+          "line": 71,
           "kind": "static"
         }
       ],
@@ -21410,79 +21626,79 @@
         {
           "name": "CompareOverlayView",
           "kind": "default",
-          "line": 627
+          "line": 638
         }
       ],
       "declarations": [
         {
           "name": "measureStage",
           "kind": "function",
-          "line": 82
+          "line": 85
         },
         {
           "name": "CompareOverlayView",
           "kind": "component",
-          "line": 116
+          "line": 121
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 176
+          "line": 182
         },
         {
           "name": "onWheel",
           "kind": "function",
-          "line": 203
+          "line": 209
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 222
+          "line": 228
         },
         {
           "name": "handlePointerMove",
           "kind": "function",
-          "line": 242
+          "line": 248
         },
         {
           "name": "finishDrag",
           "kind": "function",
-          "line": 261
+          "line": 267
         },
         {
           "name": "handleOpacityKeyDown",
           "kind": "function",
-          "line": 274
+          "line": 280
         },
         {
           "name": "handleCopy",
           "kind": "function",
-          "line": 291
+          "line": 297
         },
         {
           "name": "handlePrint",
           "kind": "function",
-          "line": 304
+          "line": 310
         },
         {
           "name": "layerLabel",
           "kind": "function",
-          "line": 329
+          "line": 335
         },
         {
           "name": "handleResetLayers",
           "kind": "function",
-          "line": 352
+          "line": 358
         },
         {
           "name": "panelLabels",
           "kind": "object",
-          "line": 359
+          "line": 365
         },
         {
           "name": "renderLayer",
           "kind": "component",
-          "line": 368
+          "line": 374
         }
       ],
       "parseError": null,
@@ -21498,7 +21714,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 70,
+          "line": 73,
           "description": "",
           "params": [],
           "returns": [],
@@ -21511,7 +21727,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 82,
+          "line": 85,
           "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
           "params": [
             {
@@ -21536,7 +21752,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 116,
+          "line": 121,
           "description": "",
           "params": [
             {
@@ -21664,6 +21880,12 @@
               "type": "React.ReactNode",
               "optional": true,
               "description": "The shared print dialog host, rendered in this toolbar."
+            },
+            {
+              "name": "props.toolbarEnd",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": "The toolbar's end group (settings and help), last in the toolbar."
             }
           ],
           "returns": [
@@ -21681,7 +21903,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 176,
+          "line": 182,
           "description": "",
           "params": [
             {
@@ -21701,7 +21923,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 203,
+          "line": 209,
           "description": "",
           "params": [
             {
@@ -21722,7 +21944,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 47,
+          "line": 50,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
         },
@@ -21731,7 +21953,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 48,
+          "line": 51,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareLayerPanel.jsx"
         },
@@ -21740,7 +21962,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 49,
+          "line": 52,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx"
         },
@@ -21749,7 +21971,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 50,
+          "line": 53,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/usePaneWidth.js"
         },
@@ -21762,7 +21984,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 51,
+          "line": 54,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -21772,7 +21994,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 58,
+          "line": 61,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -21786,7 +22008,7 @@
             "resolveOverlayOpacityKeyAction",
             "serializeCompareCalibration"
           ],
-          "line": 59,
+          "line": 62,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -21797,7 +22019,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 67,
+          "line": 70,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/compareViewKeys.js"
         },
@@ -21808,7 +22030,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 68,
+          "line": 71,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -21823,7 +22045,7 @@
             "useRef",
             "useState"
           ],
-          "line": 44,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -21831,7 +22053,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 45,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -21839,7 +22061,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 46,
+          "line": 49,
           "kind": "static"
         }
       ],
@@ -22761,7 +22983,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "lines": 837,
+      "lines": 854,
       "extension": ".jsx",
       "jsdocBlockCount": 8,
       "sourceSummary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
@@ -22797,11 +23019,19 @@
           "kind": "static"
         },
         {
+          "source": "../DocumentToolbar/ToolbarEndActions.jsx",
+          "specifiers": [
+            "ToolbarEndActions"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
           "source": "./DocumentViewerThumbnails.jsx",
           "specifiers": [
             "DocumentViewerThumbnails"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static"
         },
         {
@@ -22809,7 +23039,7 @@
           "specifiers": [
             "DocumentViewerRender"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static"
         },
         {
@@ -22817,7 +23047,7 @@
           "specifiers": [
             "ReadAloudProvider"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static"
         },
         {
@@ -22825,7 +23055,7 @@
           "specifiers": [
             "CompareOverlayView"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static"
         },
         {
@@ -22833,7 +23063,7 @@
           "specifiers": [
             "CompareCurtainView"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static"
         },
         {
@@ -22841,7 +23071,7 @@
           "specifiers": [
             "PrintSelectionWorkspace"
           ],
-          "line": 30,
+          "line": 31,
           "kind": "static"
         },
         {
@@ -22849,7 +23079,7 @@
           "specifiers": [
             "PrintPipelineDialogs"
           ],
-          "line": 31,
+          "line": 32,
           "kind": "static"
         },
         {
@@ -22857,7 +23087,7 @@
           "specifiers": [
             "usePrintPipeline"
           ],
-          "line": 32,
+          "line": 33,
           "kind": "static"
         },
         {
@@ -22865,7 +23095,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 33,
+          "line": 34,
           "kind": "static"
         },
         {
@@ -22873,7 +23103,7 @@
           "specifiers": [
             "logger"
           ],
-          "line": 34,
+          "line": 35,
           "kind": "static"
         },
         {
@@ -22881,7 +23111,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 35,
+          "line": 36,
           "kind": "static"
         },
         {
@@ -22889,7 +23119,7 @@
           "specifiers": [
             "useDocumentViewer"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static"
         },
         {
@@ -22897,7 +23127,7 @@
           "specifiers": [
             "resolveShownCompareViews"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -22905,7 +23135,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -22913,7 +23143,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -22922,7 +23152,7 @@
             "selectCompareTransform",
             "splitTransformRotation"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -22930,7 +23160,7 @@
           "specifiers": [
             "useNavigationModifierState"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -22938,7 +23168,7 @@
           "specifiers": [
             "DocumentMetadataOverlayDialog"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static"
         },
         {
@@ -22946,7 +23176,7 @@
           "specifiers": [
             "DocumentMetadataMatrixOverlayDialog"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -22954,7 +23184,7 @@
           "specifiers": [
             "SignatureDetailsDialog"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -22962,7 +23192,7 @@
           "specifiers": [
             "SignatureOverviewDialog"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static"
         },
         {
@@ -22970,7 +23200,7 @@
           "specifiers": [
             "ViewerProblemNotice"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -22979,7 +23209,7 @@
             "buildDocumentMetadataMatrixView",
             "buildDocumentMetadataView"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -22990,7 +23220,7 @@
             "getPageSignatureDocumentKey",
             "summarizeSignatureDocuments"
           ],
-          "line": 48,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -23004,7 +23234,7 @@
             "isPageTextEnabled",
             "isReadAloudEnabled"
           ],
-          "line": 54,
+          "line": 55,
           "kind": "static"
         }
       ],
@@ -23012,34 +23242,34 @@
         {
           "name": "DocumentViewer",
           "kind": "default",
-          "line": 836
+          "line": 853
         }
       ],
       "declarations": [
         {
           "name": "DocumentViewer",
           "kind": "component",
-          "line": 64
+          "line": 65
         },
         {
           "name": "isEditableTarget",
           "kind": "function",
-          "line": 372
+          "line": 373
         },
         {
           "name": "hasActiveModalDialog",
           "kind": "function",
-          "line": 379
+          "line": 380
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 383
+          "line": 384
         },
         {
           "name": "allowNativeContextMenu",
           "kind": "function",
-          "line": 506
+          "line": 521
         }
       ],
       "parseError": null,
@@ -23055,7 +23285,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 297,
+          "line": 298,
           "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
           "params": [
             {
@@ -23086,7 +23316,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 350,
+          "line": 351,
           "description": "Overview row activation: show the document's first page and keep the overview open.",
           "params": [],
           "returns": [],
@@ -23099,7 +23329,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 372,
+          "line": 373,
           "description": "",
           "params": [
             {
@@ -23119,7 +23349,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 379,
+          "line": 380,
           "description": "",
           "params": [],
           "returns": [
@@ -23137,7 +23367,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 383,
+          "line": 384,
           "description": "",
           "params": [
             {
@@ -23157,7 +23387,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-          "line": 506,
+          "line": 521,
           "description": "",
           "params": [
             {
@@ -23188,11 +23418,20 @@
           "resolved": "src/components/DocumentViewer/DocumentViewerToolbar.jsx"
         },
         {
+          "source": "../DocumentToolbar/ToolbarEndActions.jsx",
+          "specifiers": [
+            "ToolbarEndActions"
+          ],
+          "line": 25,
+          "kind": "static",
+          "resolved": "src/components/DocumentToolbar/ToolbarEndActions.jsx"
+        },
+        {
           "source": "./DocumentViewerThumbnails.jsx",
           "specifiers": [
             "DocumentViewerThumbnails"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/DocumentViewerThumbnails.jsx"
         },
@@ -23201,7 +23440,7 @@
           "specifiers": [
             "DocumentViewerRender"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/DocumentViewerRender.jsx"
         },
@@ -23210,7 +23449,7 @@
           "specifiers": [
             "ReadAloudProvider"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static",
           "resolved": "src/components/ReadAloudProvider.jsx"
         },
@@ -23219,7 +23458,7 @@
           "specifiers": [
             "CompareOverlayView"
           ],
-          "line": 28,
+          "line": 29,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareOverlayView.jsx"
         },
@@ -23228,7 +23467,7 @@
           "specifiers": [
             "CompareCurtainView"
           ],
-          "line": 29,
+          "line": 30,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareCurtainView.jsx"
         },
@@ -23237,7 +23476,7 @@
           "specifiers": [
             "PrintSelectionWorkspace"
           ],
-          "line": 30,
+          "line": 31,
           "kind": "static",
           "resolved": "src/components/PrintSelectionWorkspace.jsx"
         },
@@ -23246,7 +23485,7 @@
           "specifiers": [
             "PrintPipelineDialogs"
           ],
-          "line": 31,
+          "line": 32,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/PrintPipelineDialogs.jsx"
         },
@@ -23255,7 +23494,7 @@
           "specifiers": [
             "usePrintPipeline"
           ],
-          "line": 32,
+          "line": 33,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/usePrintPipeline.js"
         },
@@ -23264,7 +23503,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 33,
+          "line": 34,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx"
         },
@@ -23273,7 +23512,7 @@
           "specifiers": [
             "logger"
           ],
-          "line": 34,
+          "line": 35,
           "kind": "static",
           "resolved": "src/logging/systemLogger.js"
         },
@@ -23282,7 +23521,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 35,
+          "line": 36,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -23291,7 +23530,7 @@
           "specifiers": [
             "useDocumentViewer"
           ],
-          "line": 36,
+          "line": 37,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/useDocumentViewer.js"
         },
@@ -23300,7 +23539,7 @@
           "specifiers": [
             "resolveShownCompareViews"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useCompareOverlay.js"
         },
@@ -23309,7 +23548,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/usePaneWidth.js"
         },
@@ -23318,7 +23557,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -23328,7 +23567,7 @@
             "selectCompareTransform",
             "splitTransformRotation"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -23337,7 +23576,7 @@
           "specifiers": [
             "useNavigationModifierState"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/hooks/useNavigationModifierState.js"
         },
@@ -23346,7 +23585,7 @@
           "specifiers": [
             "DocumentMetadataOverlayDialog"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static",
           "resolved": "src/components/DocumentMetadataOverlayDialog.jsx"
         },
@@ -23355,7 +23594,7 @@
           "specifiers": [
             "DocumentMetadataMatrixOverlayDialog"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static",
           "resolved": "src/components/DocumentMetadataMatrixOverlayDialog.jsx"
         },
@@ -23364,7 +23603,7 @@
           "specifiers": [
             "SignatureDetailsDialog"
           ],
-          "line": 44,
+          "line": 45,
           "kind": "static",
           "resolved": "src/components/SignatureDetailsDialog.jsx"
         },
@@ -23373,7 +23612,7 @@
           "specifiers": [
             "SignatureOverviewDialog"
           ],
-          "line": 45,
+          "line": 46,
           "kind": "static",
           "resolved": "src/components/SignatureOverviewDialog.jsx"
         },
@@ -23382,7 +23621,7 @@
           "specifiers": [
             "ViewerProblemNotice"
           ],
-          "line": 46,
+          "line": 47,
           "kind": "static",
           "resolved": "src/components/ViewerProblemNotice.jsx"
         },
@@ -23392,7 +23631,7 @@
             "buildDocumentMetadataMatrixView",
             "buildDocumentMetadataView"
           ],
-          "line": 47,
+          "line": 48,
           "kind": "static",
           "resolved": "src/utils/documentMetadata.js"
         },
@@ -23404,7 +23643,7 @@
             "getPageSignatureDocumentKey",
             "summarizeSignatureDocuments"
           ],
-          "line": 48,
+          "line": 49,
           "kind": "static",
           "resolved": "src/utils/pdfSignatureDocuments.js"
         },
@@ -23419,7 +23658,7 @@
             "isPageTextEnabled",
             "isReadAloudEnabled"
           ],
-          "line": 54,
+          "line": 55,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -23449,7 +23688,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 37,
+      "importanceScore": 38,
       "summary": "OpenDocViewer — Document Viewer (Container) Tie together: • Toolbar (actions, zoom, adjustments) • Thumbnails (navigation + selection reset) • Main renderer (canvas/img) This component wires ViewerContext state into the",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -89261,7 +89500,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 38,
+      "incomingLocalImports": 39,
       "importanceScore": 124,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high",
@@ -102167,7 +102406,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 57,
+      "line": 48,
       "description": "Mutable ref-like object used by the toolbar.",
       "params": [],
       "returns": [],
@@ -102180,7 +102419,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 197,
+      "line": 188,
       "description": "Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.",
       "params": [
         {
@@ -102205,7 +102444,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 85,
+      "line": 76,
       "description": "Props for {@link DocumentToolbar}.",
       "params": [],
       "returns": [],
@@ -102218,7 +102457,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 594,
+      "line": 577,
       "description": "Handle brightness slider changes with neutral snapping at 100.",
       "params": [
         {
@@ -102243,7 +102482,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 608,
+      "line": 591,
       "description": "Handle contrast slider changes with neutral snapping at 100.",
       "params": [
         {
@@ -102268,7 +102507,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 630,
+      "line": 613,
       "description": "",
       "params": [
         {
@@ -102293,7 +102532,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 319,
+      "line": 302,
       "description": "",
       "params": [
         {
@@ -102313,7 +102552,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 311,
+      "line": 294,
       "description": "",
       "params": [
         {
@@ -102333,7 +102572,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 643,
+      "line": 626,
       "description": "",
       "params": [
         {
@@ -102358,7 +102597,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 622,
+      "line": 605,
       "description": "",
       "params": [
         {
@@ -102389,7 +102628,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 63,
+      "line": 54,
       "description": "Editable image state shown by the toolbar.",
       "params": [],
       "returns": [],
@@ -102402,7 +102641,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 163,
+      "line": 154,
       "description": "Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.",
       "params": [],
       "returns": [],
@@ -102415,7 +102654,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 165,
+      "line": 156,
       "description": "Epsilon for considering zoom ≈ 100% (0.5%).",
       "params": [],
       "returns": [],
@@ -102428,7 +102667,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 71,
+      "line": 62,
       "description": "React-like numeric page setter used by the toolbar.",
       "params": [
         {
@@ -102453,7 +102692,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 161,
+      "line": 152,
       "description": "Range (±) around 100% where sliders snap back to the neutral value.",
       "params": [],
       "returns": [],
@@ -102466,7 +102705,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 652,
+      "line": 635,
       "description": "",
       "params": [
         {
@@ -102491,7 +102730,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentToolbar/DocumentToolbar.jsx",
-      "line": 78,
+      "line": 69,
       "description": "Zoom display state used by the newer toolbar UX paths.",
       "params": [],
       "returns": [],
@@ -104141,6 +104380,91 @@
       "examples": 0
     },
     {
+      "id": "ToolbarEndActions",
+      "name": "ToolbarEndActions",
+      "longname": "ToolbarEndActions",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/components/DocumentToolbar/ToolbarEndActions.jsx",
+      "line": 53,
+      "description": "",
+      "params": [
+        {
+          "name": "props",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.children",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "Controls that come first in the group."
+        },
+        {
+          "name": "props.statusLedState",
+          "type": "'off'|'pending'|'ready'|'active'|'warning'|'error'",
+          "optional": true,
+          "description": "Runtime status shown on the help button."
+        },
+        {
+          "name": "props.statusLedTitle",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.userDefaultZoomMode",
+          "type": "'FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|null",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.configuredDefaultZoomMode",
+          "type": "string",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.onDefaultZoomModeChange",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.userCustomFitSizeLimits",
+          "type": "Object",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.onCustomFitWidthFactorChange",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.onCustomFitSizeLimitsChange",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.about",
+          "type": "Object",
+          "optional": true,
+          "description": "Props of the About dialog's benchmarks (AboutOverlayDialog.jsx): benchmarkEnabled , onRunPdfBenchmark and the like."
+        }
+      ],
+      "returns": [
+        {
+          "type": "React.ReactElement",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "createSessionPageNumbers",
       "name": "createSessionPageNumbers",
       "longname": "createSessionPageNumbers",
@@ -105715,7 +106039,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 116,
+      "line": 121,
       "description": "",
       "params": [
         {
@@ -105843,6 +106167,12 @@
           "type": "React.ReactNode",
           "optional": true,
           "description": "The shared print dialog host, rendered in this toolbar."
+        },
+        {
+          "name": "props.toolbarEnd",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "The toolbar's end group (settings and help), last in the toolbar."
         }
       ],
       "returns": [
@@ -105860,7 +106190,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 82,
+      "line": 85,
       "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
       "params": [
         {
@@ -105885,7 +106215,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 176,
+      "line": 182,
       "description": "",
       "params": [
         {
@@ -105905,7 +106235,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 203,
+      "line": 209,
       "description": "",
       "params": [
         {
@@ -105925,7 +106255,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 70,
+      "line": 73,
       "description": "",
       "params": [],
       "returns": [],
@@ -106371,7 +106701,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 506,
+      "line": 521,
       "description": "",
       "params": [
         {
@@ -106396,7 +106726,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 379,
+      "line": 380,
       "description": "",
       "params": [],
       "returns": [
@@ -106414,7 +106744,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 372,
+      "line": 373,
       "description": "",
       "params": [
         {
@@ -106434,7 +106764,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 350,
+      "line": 351,
       "description": "Overview row activation: show the document's first page and keep the overview open.",
       "params": [],
       "returns": [],
@@ -106447,7 +106777,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 383,
+      "line": 384,
       "description": "",
       "params": [
         {
@@ -106467,7 +106797,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-      "line": 297,
+      "line": 298,
       "description": "Open the signature details dialog for the document that contains a file (sourceKey), with that file's tab preselected.",
       "params": [
         {

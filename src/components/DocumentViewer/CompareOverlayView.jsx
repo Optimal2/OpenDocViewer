@@ -5,7 +5,7 @@
  * Overlay view of the compare mode: the two compared pages stacked in one coordinate space,
  * page A (left/primary) below and page B (right/compare) above, so differences show through.
  *
- *   [leave] [swap] [reset] [copy] [print] | Opacity [——●——] 50 % | [Transparency|Curtain]
+ *   [leave] [swap] [reset] [copy] [print] | Opacity [——●——] 50 % | [Transparency|Curtain]   [gear] [help]
  *   ┌ side panel ─────┐ ║ ┌ stage ───────────────────────────────────────────────────────┐
  *   │ Layer 1 (page A)│ ║ │ page A with its transform, below; page B with its transform,  │
  *   │ Layer 2 (page B)│ ║ │ above at 50 % opacity                                         │
@@ -31,7 +31,10 @@
  * - The mode switch shows which of the two views this is; "Curtain" opens the curtain view
  *   (CompareCurtainView.jsx) with this calibration, and its Close returns here.
  * - The buttons of the toolbar are icons alone, with the name as tooltip and accessible name; the
- *   mode switch is the exception and is written out.
+ *   mode switch is the exception and is written out. Leave has a red fill.
+ * - The toolbar ends where the ordinary one does: with the settings button and the help menu
+ *   (`toolbarEnd`, DocumentToolbar/ToolbarEndActions.jsx), so the manual and the settings are
+ *   reached from here too.
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
  *   and prints both pages composed onto ONE page with the current opacity, top page, transforms,
  *   zoom and stage size. Hidden when compare.overlay.print.enabled is false.
@@ -111,6 +114,8 @@ function measureStage(stage) {
  * @param {function(Object): *=} props.onPrint Opens the shared print dialog for this view (usePrintPipeline).
  * @param {boolean=} props.printDisabled True while printing is unavailable (loading, PDF in progress).
  * @param {React.ReactNode=} props.printDialogs The shared print dialog host, rendered in this toolbar.
+ * @param {React.ReactNode=} props.toolbarEnd The toolbar's end group (settings and help), last in
+ *   the toolbar.
  * @returns {React.ReactElement}
  */
 const CompareOverlayView = ({
@@ -134,6 +139,7 @@ const CompareOverlayView = ({
   onPrint,
   printDisabled = false,
   printDialogs = null,
+  toolbarEnd = null,
 }) => {
   const { t } = useTranslation('common');
   const top = overlay?.top === 'primary' ? 'primary' : 'compare';
@@ -409,7 +415,7 @@ const CompareOverlayView = ({
         {/* Leave comes first, where the button that opened the view is in the ordinary toolbar. */}
         <button
           type="button"
-          className="odv-btn compare-overlay-close"
+          className="odv-btn compare-view-leave compare-overlay-close"
           title={closeLabel}
           aria-label={closeLabel}
           onClick={onClose}
@@ -514,6 +520,10 @@ const CompareOverlayView = ({
           {copyStatus === 'copied' ? t('compareOverlay.copied', { defaultValue: 'Calibration copied' }) : null}
           {copyStatus === 'failed' ? t('compareOverlay.copyFailed', { defaultValue: 'Could not copy the calibration' }) : null}
         </span>
+
+        {/* Settings and help stand last, pushed to the end as in the ordinary toolbar. */}
+        {toolbarEnd ? <div className="toolbar-spacer" /> : null}
+        {toolbarEnd}
 
         {printDialogs}
       </div>
@@ -622,6 +632,7 @@ CompareOverlayView.propTypes = {
   onPrint: PropTypes.func,
   printDisabled: PropTypes.bool,
   printDialogs: PropTypes.node,
+  toolbarEnd: PropTypes.node,
 };
 
 export default React.memo(CompareOverlayView);

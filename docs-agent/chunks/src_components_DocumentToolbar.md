@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 22. Line count: 8613. JSDoc symbol count: 124.
+File count: 23. Line count: 8695. JSDoc symbol count: 125.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -33,7 +33,7 @@ Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, 
 
 Exports: `DocumentToolbar`
 
-Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/SettingsOverlayDialog.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/HelpMenuButton.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/components/DocumentToolbar/ManualOverlayDialog.jsx`, `src/components/DocumentToolbar/AboutOverlayDialog.jsx`, `src/utils/runtimeConfig.js`
+Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/ToolbarEndActions.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/utils/runtimeConfig.js`, `src/utils/imageAdjustments.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/compareTransform.js`
 
 Symbols:
 
@@ -264,6 +264,18 @@ Local imports: `src/contexts/themeContext.js`
 Symbols:
 
 - `module.exports` (member) - Exported ThemeToggleButton component.
+
+## src/components/DocumentToolbar/ToolbarEndActions.jsx
+
+The end group of a toolbar: the settings button \(gear\) and the help menu \(manual, About\), with the three dialogs they open.
+
+Exports: `ToolbarEndActions`
+
+Local imports: `src/components/DocumentToolbar/SettingsOverlayDialog.jsx`, `src/components/DocumentToolbar/ManualOverlayDialog.jsx`, `src/components/DocumentToolbar/AboutOverlayDialog.jsx`, `src/components/DocumentToolbar/HelpMenuButton.jsx`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`
+
+Symbols:
+
+- `ToolbarEndActions` (function) - No description.
 
 ## src/components/DocumentToolbar/usePdfPrebuildAllPages.js
 

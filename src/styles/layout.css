@@ -1542,6 +1542,22 @@
   flex-wrap: wrap;
 }
 
+/* Leave is the way out of a full-surface compare view: a red fill, so that it is found at once.
+   White on these reds is 4.8:1 and more. */
+.toolbar .compare-view-leave {
+  background-color: #dc2626;
+  color: #fff;
+}
+
+.toolbar .compare-view-leave:hover,
+.toolbar .compare-view-leave:focus {
+  background-color: #b91c1c;
+}
+
+.toolbar .compare-view-leave:active {
+  background-color: #991b1b;
+}
+
 .compare-overlay-opacity-group {
   display: inline-flex;
   align-items: center;
@@ -1794,10 +1810,12 @@
   background: color-mix(in srgb, var(--background-color) 88%, var(--odv-transform-accent) 12%);
 }
 
+/* The shown tab is framed in its layer's colour on the three sides that do not meet the rows
+   below. The frame is the border itself, so it follows the rounded corners at one width. (A
+   straight band laid inside a grey border was cut by the corners into two hooks.) */
 .compare-layer-tab[aria-selected="true"] {
-  border-color: var(--odv-border-strong, var(--thumbnail-border-color));
+  border-color: var(--odv-transform-accent);
   background: var(--canvas-background-color);
-  box-shadow: inset 0 2px 0 var(--odv-transform-accent);
   font-weight: 600;
 }
 

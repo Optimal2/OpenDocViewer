@@ -598,6 +598,93 @@ test('overlay view: the image adjustment comes along, and reset clears layout an
   }
 });
 
+test('overlay view: the toolbar ends with settings and help where the ordinary one has them, Leave is red, and the shown tab is framed in its layer\'s colour', async ({ page }) => {
+  await openCompare(page);
+  /** Where a button is: its distance from the window's right edge, its top and its size. */
+  const place = async (selector) => {
+    const box = await page.locator(selector).boundingBox();
+    return {
+      fromRight: Math.round(page.viewportSize().width - (box.x + box.width)),
+      top: Math.round(box.y),
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+    };
+  };
+  const ordinary = { settings: await place('.toolbar .settings-button'), help: await place('.toolbar .help-button') };
+
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  await expect(view).toBeVisible();
+  const toolbar = view.locator('.compare-overlay-toolbar');
+  // The same two buttons, in the same place.
+  expect(await place('.compare-overlay-toolbar .settings-button')).toEqual(ordinary.settings);
+  expect(await place('.compare-overlay-toolbar .help-button')).toEqual(ordinary.help);
+
+  // Settings open over the view. Escape closes the dialog and not the view, and focus is back
+  // on the gear.
+  await toolbar.locator('.settings-button').click();
+  const settings = page.locator('.odv-settings-backdrop');
+  await expect(settings).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(settings).toHaveCount(0);
+  await expect(view).toBeVisible();
+  await expect(toolbar.locator('.settings-button')).toBeFocused();
+
+  // The help menu has the manual and About. The manual opens over the view and closes back to it.
+  await toolbar.locator('.help-button').click();
+  await expect(page.getByRole('menuitem', { name: 'About OpenDocViewer' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
+  const manual = page.locator('.odv-help-backdrop--manual');
+  await expect(manual).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(manual).toHaveCount(0);
+  await expect(view).toBeVisible();
+  await expect(toolbar.locator('.help-button')).toBeFocused();
+  // An open help menu takes Escape for itself too.
+  await toolbar.locator('.help-button').click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(view).toBeVisible();
+
+  // Leave has a red fill; the buttons beside it have the toolbar's own.
+  const leave = toolbar.getByRole('button', { name: LEAVE });
+  await expect(leave).toHaveCSS('background-color', 'rgb(220, 38, 38)');
+  await expect(leave).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(toolbar.locator('.compare-overlay-swap')).not.toHaveCSS('background-color', 'rgb(220, 38, 38)');
+
+  // The shown tab of each card is framed in the layer's colour: one border of one width on the
+  // three sides that do not meet the rows, and no band laid inside it.
+  for (const number of /** @type {const} */ ([1, 2])) {
+    const card = layerCard(view, number);
+    const frame = await card.evaluate((node) => {
+      const read = (tab) => {
+        const style = getComputedStyle(tab);
+        return {
+          colors: [style.borderTopColor, style.borderLeftColor, style.borderRightColor],
+          widths: [style.borderTopWidth, style.borderLeftWidth, style.borderRightWidth],
+          bottom: style.borderBottomStyle,
+          shadow: style.boxShadow,
+        };
+      };
+      return {
+        accent: getComputedStyle(node.querySelector('.compare-layer-tag')).backgroundColor,
+        shown: read(node.querySelector('.compare-layer-tab[aria-selected="true"]')),
+        other: read(node.querySelector('.compare-layer-tab[aria-selected="false"]')),
+      };
+    });
+    expect(frame.shown.colors, `layer ${number}`).toEqual([frame.accent, frame.accent, frame.accent]);
+    expect(new Set(frame.shown.widths).size, `layer ${number}`).toBe(1);
+    expect(frame.shown.bottom, `layer ${number}`).toBe('none');
+    expect(frame.shown.shadow, `layer ${number}`).toBe('none');
+    // The tab that is not shown has no frame to see.
+    expect(frame.other.colors, `layer ${number}`).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
+  }
+  // The two layers have different colours, so the frames tell them apart.
+  expect(await layerCard(view, 1).locator('.compare-layer-tag').evaluate((node) => getComputedStyle(node).backgroundColor))
+    .not.toBe(await layerCard(view, 2).locator('.compare-layer-tag').evaluate((node) => getComputedStyle(node).backgroundColor));
+});
+
 test('overlay button leaves with compare mode', async ({ page }) => {
   await openCompare(page);
   await expect(page.locator('.compare-overlay-button')).toHaveCount(1);

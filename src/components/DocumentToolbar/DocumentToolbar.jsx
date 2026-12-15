@@ -21,15 +21,11 @@ import userLog from '../../logging/userLogger.js';
 import logger from '../../logging/systemLogger.js';
 import PageNavigationButtons from './PageNavigationButtons.jsx';
 import ZoomButtons from './ZoomButtons.jsx';
-import SettingsOverlayDialog from './SettingsOverlayDialog.jsx';
 import PrintPipelineDialogs from './PrintPipelineDialogs.jsx';
 import { normalizeToolbarPageNumber } from './usePrintPipeline.js';
-import HelpMenuButton from './HelpMenuButton.jsx';
+import ToolbarEndActions from './ToolbarEndActions.jsx';
 import OcrToolbarActions from './OcrToolbarActions.jsx';
-import ManualOverlayDialog from './ManualOverlayDialog.jsx';
-import AboutOverlayDialog from './AboutOverlayDialog.jsx';
 import {
-  getPrintDefaultMode,
   getRuntimeConfig,
   isCompareCurtainEnabled,
   isCompareOverlayEnabled,
@@ -41,11 +37,6 @@ import {
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
 import { isPdfPage, readPdfResolutionBoostStatus } from '../../utils/pdfResolutionBoost.js';
 import { isIdentityCompareTransform, selectCompareTransform } from '../../utils/compareTransform.js';
-import {
-  clearPrintDefaultModePreference,
-  getPrintDefaultModePreference,
-  setPrintDefaultModePreference,
-} from '../../utils/viewerPreferences.js';
 import ViewerContext from '../../contexts/viewerContext.js';
 import StatusLed from '../common/StatusLed.jsx';
 import SignatureOverviewButton from '../SignatureOverviewButton.jsx';
@@ -278,19 +269,11 @@ const DocumentToolbar = ({
     && typeof openCompareOverlay === 'function';
   const showCompareCurtainEntry = canOpenCompareOverlay && isCompareCurtainEnabled()
     && typeof openCompareCurtain === 'function';
-  const [isManualDialogOpen, setIsManualDialogOpen] = useState(false);
-  const [isAboutDialogOpen, setIsAboutDialogOpen] = useState(false);
-  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
-  // Gear button; focus returns to it when the settings dialog closes.
-  const settingsButtonRef = useRef(/** @type {(HTMLButtonElement|null)} */ (null));
   const [openAdjustmentMenu, setOpenAdjustmentMenu] = useState(/** @type {(null|'brightness'|'contrast')} */ (null));
-  const [printPreferenceRevision, setPrintPreferenceRevision] = useState(0);
   const brightnessButtonRef = useRef(/** @type {(HTMLButtonElement|null)} */ (null));
   const contrastButtonRef = useRef(/** @type {(HTMLButtonElement|null)} */ (null));
   const brightnessMenuRef = useRef(/** @type {(HTMLDivElement|null)} */ (null));
   const contrastMenuRef = useRef(/** @type {(HTMLDivElement|null)} */ (null));
-  // Help button that opened the manual; focus returns to it when the manual closes.
-  const manualOpenerRef = useRef(/** @type {(HTMLElement|null)} */ (null));
   const isShiftPressed = navigationModifierState.shift;
   const isCtrlPressed = navigationModifierState.ctrl;
   const compareTargetAvailable = typeof setComparePageNumber === 'function' && totalPages > 0;
@@ -850,19 +833,20 @@ const DocumentToolbar = ({
         defaultValue: 'Selection management is available when all pages are fully loaded.',
       });
 
-  const printDefaultSettings = useMemo(() => {
-    void printPreferenceRevision;
-    const userDefaultMode = getPrintDefaultModePreference();
-    return {
-      userDefaultMode,
-    };
-  }, [printPreferenceRevision]);
-
-  const updatePrintDefaultModePreference = useCallback((mode) => {
-    if (mode === 'active' || mode === 'all') setPrintDefaultModePreference(mode);
-    else clearPrintDefaultModePreference();
-    setPrintPreferenceRevision((current) => current + 1);
-  }, []);
+  // The About dialog's benchmarks, which run through this toolbar's print pipeline.
+  const aboutBenchmarks = useMemo(() => ({
+    benchmarkEnabled: pdfBenchmarkEnabled,
+    onRunPdfBenchmark: handleRunPdfBenchmark,
+    renderBenchmarkEnabled,
+    onRunRenderBenchmark: handleRunRenderBenchmark,
+    ocrBenchmarkEnabled,
+    onRunOcrBenchmark: handleRunOcrBenchmark,
+    ocrBoostBenchmarkEnabled,
+    onRunOcrBoostBenchmark: handleRunOcrBoostBenchmark,
+  }), [
+    handleRunOcrBenchmark, handleRunOcrBoostBenchmark, handleRunPdfBenchmark, handleRunRenderBenchmark,
+    ocrBenchmarkEnabled, ocrBoostBenchmarkEnabled, pdfBenchmarkEnabled, renderBenchmarkEnabled,
+  ]);
 
   // Derived display values (safe defaults if optional props are absent)
   const zoomPercent = Number.isFinite(zoom) ? Math.round(Number(zoom) * 100) : undefined;
@@ -1028,25 +1012,6 @@ const DocumentToolbar = ({
         ) : null}
 
         <div className="toolbar-spacer" />
-
-        <ManualOverlayDialog
-          isOpen={isManualDialogOpen}
-          onClose={() => setIsManualDialogOpen(false)}
-          returnFocusRef={manualOpenerRef}
-        />
-
-        <AboutOverlayDialog
-          isOpen={isAboutDialogOpen}
-          onClose={() => setIsAboutDialogOpen(false)}
-          benchmarkEnabled={pdfBenchmarkEnabled}
-          onRunPdfBenchmark={handleRunPdfBenchmark}
-          renderBenchmarkEnabled={renderBenchmarkEnabled}
-          onRunRenderBenchmark={handleRunRenderBenchmark}
-          ocrBenchmarkEnabled={ocrBenchmarkEnabled}
-          onRunOcrBenchmark={handleRunOcrBenchmark}
-          ocrBoostBenchmarkEnabled={ocrBoostBenchmarkEnabled}
-          onRunOcrBoostBenchmark={handleRunOcrBoostBenchmark}
-        />
       </div>
     );
   }
@@ -1351,7 +1316,19 @@ const DocumentToolbar = ({
         <SignatureOverviewButton summary={signatureSummary} onOpen={onOpenSignatureOverview} />
       ) : null}
 
-      <div className="toolbar-end-actions">
+      {/* Settings and help, with their dialogs: the end group every toolbar of the viewer has
+          (ToolbarEndActions.jsx). */}
+      <ToolbarEndActions
+        statusLedState={runtimeStatusLedState}
+        statusLedTitle={runtimeStatusLedTitle}
+        userDefaultZoomMode={userDefaultZoomMode}
+        configuredDefaultZoomMode={configuredDefaultZoomMode}
+        onDefaultZoomModeChange={setDefaultZoomModePreference}
+        userCustomFitSizeLimits={userCustomFitSizeLimits}
+        onCustomFitWidthFactorChange={setCustomFitWidthFactorPercent}
+        onCustomFitSizeLimitsChange={setCustomFitSizeLimits}
+        about={aboutBenchmarks}
+      >
         {/* The pages' text (only while `ocr.enabled` or `pdfTextLayer.enabled` is the literal
             true): the search in the pages' text whose button doubles as the page's text status;
             each behind its own switch (OcrToolbarActions.jsx). First in the end group, so its
@@ -1361,67 +1338,10 @@ const DocumentToolbar = ({
         {isPageTextEnabled() ? (
           <OcrToolbarActions placement="end" pageNumber={pageNumberDisplay} setPageNumber={setPageNumber} allPages={allPages} />
         ) : null}
-        {/* Language, theme and the viewer's defaults live in the settings dialog. */}
-        <div className="toolbar-menu-shell">
-          <button
-            ref={settingsButtonRef}
-            type="button"
-            className="odv-btn settings-button"
-            aria-label={t('settings.open', { defaultValue: 'Settings' })}
-            title={t('settings.open', { defaultValue: 'Settings' })}
-            aria-haspopup="dialog"
-            onClick={() => setIsSettingsDialogOpen(true)}
-          >
-            <span className="material-icons" aria-hidden="true">settings</span>
-          </button>
-        </div>
-        <HelpMenuButton
-          onOpenManual={(opener) => {
-            manualOpenerRef.current = opener || null;
-            setIsManualDialogOpen(true);
-          }}
-          onOpenAbout={() => setIsAboutDialogOpen(true)}
-          statusLedState={runtimeStatusLedState}
-          statusLedTitle={runtimeStatusLedTitle}
-        />
-      </div>
+      </ToolbarEndActions>
 
       {/* Print dialog and PDF progress of the shared print pipeline (also hosted by the compare views) */}
       <PrintPipelineDialogs pipeline={printPipeline} />
-
-      <SettingsOverlayDialog
-        isOpen={isSettingsDialogOpen}
-        onClose={() => setIsSettingsDialogOpen(false)}
-        returnFocusRef={settingsButtonRef}
-        userPrintDefaultMode={printDefaultSettings.userDefaultMode || null}
-        configuredPrintDefaultMode={getPrintDefaultMode()}
-        onPrintDefaultModeChange={updatePrintDefaultModePreference}
-        userDefaultZoomMode={userDefaultZoomMode}
-        configuredDefaultZoomMode={configuredDefaultZoomMode}
-        onDefaultZoomModeChange={setDefaultZoomModePreference}
-        userCustomFitSizeLimits={userCustomFitSizeLimits}
-        onCustomFitWidthFactorChange={setCustomFitWidthFactorPercent}
-        onCustomFitSizeLimitsChange={setCustomFitSizeLimits}
-      />
-
-      <ManualOverlayDialog
-        isOpen={isManualDialogOpen}
-        onClose={() => setIsManualDialogOpen(false)}
-        returnFocusRef={manualOpenerRef}
-      />
-
-      <AboutOverlayDialog
-        isOpen={isAboutDialogOpen}
-        onClose={() => setIsAboutDialogOpen(false)}
-        benchmarkEnabled={pdfBenchmarkEnabled}
-        onRunPdfBenchmark={handleRunPdfBenchmark}
-        renderBenchmarkEnabled={renderBenchmarkEnabled}
-        onRunRenderBenchmark={handleRunRenderBenchmark}
-        ocrBenchmarkEnabled={ocrBenchmarkEnabled}
-        onRunOcrBenchmark={handleRunOcrBenchmark}
-        ocrBoostBenchmarkEnabled={ocrBoostBenchmarkEnabled}
-        onRunOcrBoostBenchmark={handleRunOcrBoostBenchmark}
-      />
 
     </div>
   );
