@@ -70,7 +70,7 @@ The output is `OpenDocViewer-<version>.msi` under `artifacts/standalone-installe
 
 `-Sign` calls the external signing helper after the MSI is built. By default this is the sibling OpenModulePlatform clone's `scripts/deployment/sign-artifacts.ps1`; `-SignScript` selects another local path. The helper is invoked as `-Path <msi> -IncludePattern 'OpenDocViewer-*.msi' -SkipIfUnconfigured`. Signing logic and its configuration stay outside this public repository.
 
-When signing is not configured, `-Sign` alone is deliberately a no-op: it leaves the MSI unsigned, prints a clear warning, and lets the build succeed. Add `-RequireSignature` to fail instead unless `Get-AuthenticodeSignature` reports `Valid`; it requires `-Sign`.
+If the signing helper is missing or exits successfully after using `Write-Host` to report `Trusted Signing is not configured`, `-Sign` emits a `Signing not configured:` warning and succeeds with an unsigned MSI. With `-Sign -RequireSignature`, the same condition fails the build. When the helper runs but the MSI signature status is other than `Valid`, the build reports `Signing failed:` as a warning with `-Sign` alone and as an error with `-Sign -RequireSignature`. An error from the helper itself fails either build.
 
 ```powershell
 pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -Tag v2.13.0 -Sign -RequireSignature
@@ -167,7 +167,7 @@ pwsh -NoProfile -NonInteractive -File .\scripts\publish-standalone-installer.ps1
 pwsh -NoProfile -NonInteractive -File .\scripts\test-standalone-installer-signature.ps1 -Tag vX.Y.Z
 ```
 
-It exits `0` only when the original is `Valid` and the tampered copy is not `Valid`. Exit `2` is a failed signature assertion. Exit `3` means **signing not configured - signature test NOT run**, so it must not be mistaken for a pass. `-MsiPath` can test an existing MSI already signed by the build script.
+The test exits `0` when the original is `Valid` and the tampered copy has a different status. Exit `1` means an unexpected build or test error. Exit `2` means signing failed or a signature assertion failed. Exit `3` means **signing not configured - signature test NOT run** because the helper is missing or reports unresolved configuration. `-MsiPath` can test an existing MSI already signed by the build script.
 
 To inspect an MSI manually, use either its **Properties > Digital Signatures** details or PowerShell:
 

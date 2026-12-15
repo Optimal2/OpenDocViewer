@@ -362,7 +362,13 @@ function Invoke-ExternalSignScript {
         $powerShell.Runspace = $runspace
         $runspace.SessionStateProxy.SetVariable('SignScript', $ScriptPath)
         $runspace.SessionStateProxy.SetVariable('msiPath', $MsiPath)
-        $powerShell.AddScript("& `$SignScript -Path `$msiPath -IncludePattern 'OpenDocViewer-*.msi' -SkipIfUnconfigured") | Out-Null
+        $powerShell.AddScript({
+            $LASTEXITCODE = 0
+            & $SignScript -Path $msiPath -IncludePattern 'OpenDocViewer-*.msi' -SkipIfUnconfigured
+            if ($LASTEXITCODE -ne 0) {
+                throw "External signing helper exited with code $LASTEXITCODE."
+            }
+        }.ToString()) | Out-Null
         $output = $powerShell.Invoke()
         foreach ($item in $output) {
             Write-Host ([string]$item)
@@ -370,13 +376,20 @@ function Invoke-ExternalSignScript {
         foreach ($warning in $powerShell.Streams.Warning) {
             Write-Warning $warning.Message
         }
+        $skipReason = ''
         foreach ($information in $powerShell.Streams.Information) {
-            Write-Host $information.ToString()
+            $message = $information.ToString()
+            Write-Host $message
+            # The helper signals unresolved configuration via Write-Host and exit 0.
+            if ($message -match '^Trusted Signing is not configured\b') {
+                $skipReason = $message
+            }
         }
         if ($powerShell.HadErrors) {
             $details = @($powerShell.Streams.Error | ForEach-Object { $_.ToString() }) -join '; '
             throw "Signing script failed: $details"
         }
+        return $skipReason
     }
     finally {
         $powerShell.Dispose()
@@ -489,21 +502,39 @@ try {
     }
 
     if ($Sign) {
+        $skipReason = ''
         if (-not (Test-Path -LiteralPath $SignScript -PathType Leaf)) {
-            $message = "Signing not configured: signing script was not found: $SignScript"
-            if ($RequireSignature) {
-                throw $message
-            }
-            Write-Warning "$message. Leaving the MSI unsigned."
+            $skipReason = "Signing script was not found at '$SignScript'."
         }
         else {
-            Invoke-ExternalSignScript -ScriptPath $SignScript -MsiPath $msiPath
-            $signature = Get-AuthenticodeSignature -LiteralPath $msiPath
-            if ($RequireSignature -and $signature.Status -ne 'Valid') {
-                throw "Signing failed: the MSI signature status is '$($signature.Status)'."
+            try {
+                $skipReason = Invoke-ExternalSignScript -ScriptPath $SignScript -MsiPath $msiPath
             }
+            catch {
+                throw [System.Management.Automation.ErrorRecord]::new(
+                    $_.Exception, 'StandaloneInstallerSigningFailed',
+                    [System.Management.Automation.ErrorCategory]::InvalidResult, $msiPath)
+            }
+        }
+        if ($skipReason) {
+            $message = "Signing not configured: $skipReason"
+            if ($RequireSignature) {
+                throw [System.Management.Automation.ErrorRecord]::new(
+                    [InvalidOperationException]::new($message), 'StandaloneInstallerSigningNotConfigured',
+                    [System.Management.Automation.ErrorCategory]::ResourceUnavailable, $SignScript)
+            }
+            Write-Warning "$message MSI left unsigned."
+        }
+        else {
+            $signature = Get-AuthenticodeSignature -LiteralPath $msiPath
             if ($signature.Status -ne 'Valid') {
-                Write-Warning "Signing did not produce a valid signature (status '$($signature.Status)'). Leaving the MSI unsigned."
+                $message = "Signing failed: the MSI signature status is '$($signature.Status)'."
+                if ($RequireSignature) {
+                    throw [System.Management.Automation.ErrorRecord]::new(
+                        [InvalidOperationException]::new($message), 'StandaloneInstallerSigningFailed',
+                        [System.Management.Automation.ErrorCategory]::InvalidResult, $msiPath)
+                }
+                Write-Warning $message
             }
         }
     }

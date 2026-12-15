@@ -368,21 +368,29 @@ function Write-PayloadDifferences {
     }
 }
 
-function Invoke-NativeProcess {
+function Invoke-MsiExec {
     param(
-        [string]$FilePath,
         [string[]]$Arguments,
         [string]$Description,
+        [hashtable]$Properties = @{},
         [int[]]$SuccessExitCodes = @(0, 3010)
     )
 
+    # msiexec expects PROPERTY="value", which ArgumentList would quote as
+    # "PROPERTY=value" when the path contains spaces.
+    $commandLine = foreach ($argument in $Arguments) {
+        if ($argument -match '\s') { '"{0}"' -f $argument }
+        else { $argument }
+    }
+    $propertyArguments = foreach ($property in $Properties.GetEnumerator()) {
+        '{0}="{1}"' -f $property.Key, $property.Value
+    }
+
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
-    $startInfo.FileName = $FilePath
+    $startInfo.FileName = 'msiexec.exe'
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
-    foreach ($argument in $Arguments) {
-        $startInfo.ArgumentList.Add($argument)
-    }
+    $startInfo.Arguments = (@($commandLine) + @($propertyArguments) + '/norestart') -join ' '
 
     $process = [System.Diagnostics.Process]::Start($startInfo)
     try {
@@ -400,20 +408,6 @@ function Invoke-NativeProcess {
     if ($exitCode -eq 3010) {
         Write-Host 'The installer requested a restart; no restart was initiated.'
     }
-    return $exitCode
-}
-
-function Invoke-MsiExec {
-    param(
-        [string[]]$Arguments,
-        [string]$Description,
-        [int[]]$SuccessExitCodes = @(0, 3010)
-    )
-
-    # Apply restart suppression consistently to extraction, install, repair, and
-    # uninstall. Exit 3010 is still reported as a pending, uninitiated restart.
-    $safeArguments = @($Arguments) + '/norestart'
-    Invoke-NativeProcess -FilePath 'msiexec.exe' -Arguments $safeArguments -Description $Description -SuccessExitCodes $SuccessExitCodes | Out-Null
 }
 
 function Add-TestResult {
@@ -658,9 +652,8 @@ if ($Mode -eq 'Extract') {
     Invoke-MsiExec -Description 'Administrative installation' -Arguments @(
         '/a', $resolvedMsi,
         '/qn',
-        "TARGETDIR=$extractRoot",
         '/l*v', $logPath
-    )
+    ) -Properties @{ TARGETDIR = $extractRoot }
 
     # msiexec /a also copies the source MSI beside the administrative image.
     # The payload itself follows the package's ProgramFiles64Folder directory.
@@ -720,13 +713,12 @@ try {
     $manualWebConfig = Join-Path $manualPayload 'web.config'
     $manualMarker = [System.Text.Encoding]::ASCII.GetBytes("`r`n<!-- ODV_FIRST_INSTALL_$token -->`r`n")
     $manualHash = Add-MarkerBytes -Path $manualWebConfig -Marker $manualMarker
-    $installedMsi = $currentMsi
     Invoke-MsiExec -Description 'First install over manual deployment' -Arguments @(
         '/i', $currentMsi,
-        "INSTALLFOLDER=$manualPayload",
         '/qn',
         '/l*v', (Join-Path $runRoot 'first-install.log')
-    )
+    ) -Properties @{ INSTALLFOLDER = $manualPayload }
+    $installedMsi = $currentMsi
     $actualManualHash = (Get-FileHash -LiteralPath $manualWebConfig -Algorithm SHA256).Hash
     Assert-Test -Results $results -Name 'First install preserves existing web.config' -Condition ($actualManualHash -eq $manualHash) -Details 'SHA-256 matches the edited manual-deployment file'
     Invoke-MsiExec -Description 'Uninstall after first-install check' -Arguments @(
@@ -740,22 +732,20 @@ try {
 
     # Install N and put every configured administrator file into an edited state.
     $installRoot = Join-Path $runRoot 'upgrade-install'
-    $installedMsi = $currentMsi
     Invoke-MsiExec -Description 'Install current MSI' -Arguments @(
         '/i', $currentMsi,
-        "INSTALLFOLDER=$installRoot",
         '/qn',
         '/l*v', (Join-Path $runRoot 'current-install.log')
-    )
+    ) -Properties @{ INSTALLFOLDER = $installRoot }
+    $installedMsi = $currentMsi
     New-AdministratorFiles -InstallRoot $installRoot -Rules $rules -Token $token -States $adminStates
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Administrator test files created'
 
     Invoke-MsiExec -Description 'Upgrade to next MSI' -Arguments @(
         '/i', $nextMsi,
-        "INSTALLFOLDER=$installRoot",
         '/qn',
         '/l*v', (Join-Path $runRoot 'next-upgrade.log')
-    )
+    ) -Properties @{ INSTALLFOLDER = $installRoot }
     $installedMsi = $nextMsi
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Upgrade preserves administrator files'
     $relatedAfterNext = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
@@ -765,10 +755,9 @@ try {
     # new ProductCode must replace the first registration, not coexist with it.
     Invoke-MsiExec -Description 'Same-version rebuilt MSI upgrade' -Arguments @(
         '/i', $nextRebuildMsi,
-        "INSTALLFOLDER=$installRoot",
         '/qn',
         '/l*v', (Join-Path $runRoot 'same-version-rebuild-upgrade.log')
-    )
+    ) -Properties @{ INSTALLFOLDER = $installRoot }
     $installedMsi = $nextRebuildMsi
     $relatedAfterRebuild = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
     Assert-Test -Results $results -Name 'Same-version rebuild leaves exactly one registered product' -Condition ($relatedAfterRebuild.Count -eq 1 -and $relatedAfterRebuild[0] -eq $nextRebuildProductCode) -Details "count=$($relatedAfterRebuild.Count); products=$($relatedAfterRebuild -join ', '); previous=$nextProductCode; rebuilt=$nextRebuildProductCode"
