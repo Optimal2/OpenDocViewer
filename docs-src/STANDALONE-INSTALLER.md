@@ -51,7 +51,40 @@ WP2 will document the distribution-zip input, generated file list, package prope
 
 ## Administrator-edited files
 
-WP3 will define the files that upgrade, repair, and uninstall must preserve.
+The inventory below was checked against the actual `OpenDocViewer-dist-v2.13.0.zip` release asset. Paths are relative to `INSTALLFOLDER`, which receives the **contents** of the archive's top-level `dist/` directory. The same list is machine-readable in `scripts/standalone-installer-admin-files.json`. In that file an exact entry takes precedence over a glob, and an `admin-created` glob describes only files absent from the dist zip.
+
+| Path | In dist zip? | Category | Evidence that an administrator edits or creates it |
+| --- | --- | --- | --- |
+| `web.config` | Yes | `shipped-editable` | The shipped file contains a narrower CSP template to replace with deployment URLs (`public/web.config:29-34`) and tells the operator to change framing policy or enable HSTS as appropriate (`public/web.config:137-143`). Deployment-specific CSP and `frame-ancestors` changes are also documented in `docs-src/deploy-ops.md:119-167`; upgrade guidance for an installation's own file appears in `release-notes/v2.12.0.md:37-39`. |
+| `assets/watermarks/copy.png` | Yes | `shipped-editable` | This is the configured English transparent PNG (`public/odv.site.config.sample.js:439-452`). The print documentation allows deployment-local replacement artwork (`docs-src/printing.md:161-192`), so an existing in-place replacement must be preserved. |
+| `assets/watermarks/kopia.png` | Yes | `shipped-editable` | The Swedish counterpart of the preceding entry, with the same evidence and preservation requirement. |
+| `odv.site.config.js` | No | `admin-created` | The boot loader optionally probes this exact file beside `odv.config.js` (`src/app/bootConfig.js:169-180`). The administrator derives it from `odv.site.config.sample.js` (`docs-src/runtime-configuration.md:5-17` and `:1329-1330`); the deployment owns it and it survives upgrades (`docs-src/architecture.md:274-277`). |
+| `help/site/manual.en.html` | No | `admin-created` | A site manual is tried before the bundled default (`docs-src/runtime-configuration.md:1771-1787`); `public/help/README.md:8-10` and `public/odv.site.config.sample.js:572-578` tell the deployment to create this file. Only `manual.en.sample.html` ships, and that template is never shown. |
+| `help/site/manual.sv.html` | No | `admin-created` | The Swedish counterpart of the preceding entry, with the same evidence. |
+| Other non-shipped files under `help/site/` | No | `admin-created` | Images, PDFs and further guides can live alongside the manual through relative links (`docs-src/runtime-configuration.md:1792-1811`). The whole help tree is revalidated because site-managed content and its assets are replaced in place (`public/web.config:82-85`). |
+| Other non-shipped files under `assets/watermarks/` | No | `admin-created` | `print.format.watermark.assets` can point to deployment-local transparent PNGs instead of the bundled files (`docs-src/printing.md:185-193`). Prefer a new, distinctly named file and a site-config reference over replacing either shipped PNG. |
+
+The separate IIS proxy application is not part of the dist zip or this MSI. Its generated `web.config` and `IIS-ODVProxyApp/web.config.template` therefore do not belong in this inventory (`IIS-ODVProxyApp/README.md:34-40`). Likewise, no current administrator documentation supports editing the shipped logos, favicon, locale JSON, `index.html`, `odv.config.js`, sample files, bundled help, or other application assets in place. In particular, `odv.config.js` is replaced by every release (`docs-src/architecture.md:274-277`), bundled help must not be hand-edited (`docs-src/help-manuals.md:115-120`), and `index.html` must not be edited per installation (`docs-src/runtime-configuration.md:1026-1042`). Site settings belong in `odv.site.config.js`, not in the default configuration.
+
+### Required Windows Installer behaviour
+
+| Category | First install | Upgrade and repair | Uninstall |
+| --- | --- | --- | --- |
+| `admin-created` | The MSI never installs these files because they are absent from the zip. If one already exists, leave it untouched. | Never overwrite, repair over, or delete it. Windows Installer does not remove files it did not install. | Leave the files and every non-empty directory containing them. Do not use `RemoveFile` or `RemoveFolderEx` wildcards on `INSTALLFOLDER`, `help/site/`, or `assets/watermarks/`. Ordinary directory cleanup may remove only directories that are empty. |
+| `shipped-editable` | Install the zip copy when no file exists. If a manual zip deployment already left a file at this path, keep that existing file rather than replacing it. | Keep the existing file, whether edited or not. Repair may restore a file the administrator has deleted, but must not overwrite an existing one. An early major-upgrade removal must not delete it before the new product is laid down. | Keep the file. Do not remove it as an application-owned file, and do not remove a non-empty parent directory. |
+
+For each `shipped-editable` exact-path entry, author a **separate WiX v5 `Component`** with a stable component identity across releases, its `File` as the explicit key path, and `Permanent="yes" NeverOverwrite="yes"` on the component. Do not group one of these files with ordinary application files. WiX defines `NeverOverwrite` to skip installing or reinstalling a component when its key-path file already exists while still registering the product as a client; this also covers a first MSI install over a manual zip deployment. `Permanent` prevents component removal during uninstall. Both attributes are necessary: `NeverOverwrite` alone does not protect the file when the old product is removed, and `Permanent` alone does not stop a new installation from overwriting it.
+
+This is particularly important with WiX `MajorUpgrade`'s default `Schedule="afterInstallValidate"`: `RemoveExistingProducts` then removes the old product before installing the new one. The permanent old component must survive that removal so that the new component encounters and preserves the existing file. Keep the default early schedule; do not attempt to solve this by moving removal later, which imposes stricter component-reference rules. See the WiX [`Component`](https://wixtoolset.org/docs/schema/wxs/component/) and [`MajorUpgrade`](https://wixtoolset.org/docs/schema/wxs/majorupgrade/) references.
+
+The preservation rule deliberately means that even an unedited `web.config` or bundled watermark is not automatically refreshed by an MSI upgrade. After each upgrade, the administrator must compare these files with the new release and merge required product changes manually, especially IIS security, cache and rewrite changes. Keep deployment-specific CSP at the IIS/reverse-proxy layer instead where practical. After changing `odv.site.config.js`, re-check it against the new sample with `tools/site-config-generator/`; if the installed bootstrap carries a site-config SRI hash, regenerate the file and synchronized markup through the packaging procedure rather than editing only one side (`docs-src/deploy-ops.md:10-24`).
+
+### Administrator rules and the extraction comparison
+
+- Edit in place only the three exact `shipped-editable` paths above. Never edit another shipped application file.
+- Put runtime overrides in `odv.site.config.js`; put site manuals and their linked assets under `help/site/`. Prefer separately named custom watermark files referenced by `odv.site.config.js` over replacing the shipped PNGs.
+- Back up `web.config`, the watermark replacements, `odv.site.config.js`, and all administrator-created files under `help/site/` before an upgrade. Uninstall is intentionally not a way to remove this deployment-owned data.
+- **No zip file is excluded from the MSI.** The later `msiexec /a` administrative-extraction versus zip byte-comparison must still find every zip file, including `web.config`, both watermark PNGs, and all sample templates. `NeverOverwrite` affects installation over an existing key-path file; it does not remove source files from the administrative image. Therefore the comparison needs no exclusions or special cases.
 
 ## Install, upgrade, uninstall
 

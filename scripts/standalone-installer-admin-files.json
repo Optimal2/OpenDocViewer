@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "pathBase": "INSTALLFOLDER, corresponding to the contents of the dist/ directory in the release zip",
+  "rules": {
+    "exactEntryPrecedesGlob": true,
+    "adminCreatedGlobsMatchOnlyFilesAbsentFromDistZip": true
+  },
+  "files": [
+    {
+      "path": "web.config",
+      "category": "shipped-editable",
+      "reason": "IIS deployment policy can be narrowed or changed in place, including CSP, framing and HSTS.",
+      "evidence": [
+        "public/web.config:29-34",
+        "public/web.config:137-143",
+        "docs-src/deploy-ops.md:119-167",
+        "release-notes/v2.12.0.md:37-39"
+      ]
+    },
+    {
+      "path": "assets/watermarks/copy.png",
+      "category": "shipped-editable",
+      "reason": "The configured English watermark may be replaced by deployment-local artwork; preserve an in-place replacement.",
+      "evidence": [
+        "docs-src/printing.md:161-192",
+        "public/odv.site.config.sample.js:439-452"
+      ]
+    },
+    {
+      "path": "assets/watermarks/kopia.png",
+      "category": "shipped-editable",
+      "reason": "The configured Swedish watermark may be replaced by deployment-local artwork; preserve an in-place replacement.",
+      "evidence": [
+        "docs-src/printing.md:161-192",
+        "public/odv.site.config.sample.js:439-452"
+      ]
+    },
+    {
+      "path": "odv.site.config.js",
+      "category": "admin-created",
+      "reason": "Optional deployment-owned runtime overrides are created from the shipped sample and must survive upgrades.",
+      "evidence": [
+        "src/app/bootConfig.js:169-180",
+        "docs-src/runtime-configuration.md:5-17",
+        "docs-src/runtime-configuration.md:1329-1330",
+        "docs-src/architecture.md:274-277"
+      ]
+    },
+    {
+      "path": "help/site/manual.en.html",
+      "category": "admin-created",
+      "reason": "An administrator-created English site manual takes precedence over the bundled manual.",
+      "evidence": [
+        "docs-src/runtime-configuration.md:1771-1794",
+        "public/help/README.md:8-10",
+        "public/odv.site.config.sample.js:572-578"
+      ]
+    },
+    {
+      "path": "help/site/manual.sv.html",
+      "category": "admin-created",
+      "reason": "An administrator-created Swedish site manual takes precedence over the bundled manual.",
+      "evidence": [
+        "docs-src/runtime-configuration.md:1771-1794",
+        "public/help/README.md:8-10",
+        "public/odv.site.config.sample.js:572-578"
+      ]
+    },
+    {
+      "path": "help/site/**",
+      "category": "admin-created",
+      "reason": "Non-shipped images, PDFs and further guides referenced by a site manual live beside it and are deployment-owned.",
+      "evidence": [
+        "docs-src/runtime-configuration.md:1792-1811",
+        "public/web.config:82-85"
+      ]
+    },
+    {
+      "path": "assets/watermarks/**",
+      "category": "admin-created",
+      "reason": "Non-shipped transparent PNGs referenced by print.format.watermark.assets are deployment-owned; exact shipped entries above take precedence.",
+      "evidence": [
+        "docs-src/printing.md:185-193",
+        "public/odv.site.config.sample.js:446-452"
+      ]
+    }
+  ]
+}
