@@ -42,7 +42,7 @@ From a clean checkout, run the production build script from the repository root 
 pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -DistZip .\OpenDocViewer-dist-v2.13.0.zip -Version 2.13.0
 ```
 
-The script restores the pinned SDK as part of `dotnet build`, extracts the zip into a unique temporary `.work-*` directory below the selected output directory, and generates `installer/obj/GeneratedPayload.wxs`. The MSI is written as `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default. WiX/MSBuild intermediate files go under `installer/bin/` and `installer/obj/`; the temporary extraction directory is removed when the build finishes. `installer/bin/`, `installer/obj/`, and `artifacts/` are generated, git-ignored output.
+The script restores the pinned SDK as part of `dotnet build` and extracts the zip into a unique temporary `.work-*` directory below the selected output directory. The generated `GeneratedPayload.wxs` and all WiX/MSBuild intermediate output also stay in that per-build directory, so concurrent builds from one checkout cannot mix payload lists or intermediate files. The work directory is removed when the build finishes. The MSI is written as `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default. `installer/bin/`, `installer/obj/`, and `artifacts/standalone-installer*/` are generated, git-ignored output.
 
 ## Building the MSI
 
@@ -53,7 +53,7 @@ Choose exactly one distribution input:
 - `-DistZip <path>` uses an existing `OpenDocViewer-dist-<tag>.zip` file.
 - `-Tag vX.Y.Z` downloads that asset from the existing GitHub release with `gh release download`.
 
-The payload is the **contents** of the archive's top-level `dist/` directory. An archive with payload files at its root is accepted too; neither layout creates an extra `dist/` directory in the installation. The build extracts every payload file and generates `installer/obj/GeneratedPayload.wxs` with deterministic component identities while preserving subdirectories and empty leaf directories.
+The payload is the **contents** of the archive's top-level `dist/` directory. An archive with payload files at its root is accepted too; neither layout creates an extra `dist/` directory in the installation. The build extracts every payload file and generates a per-build `GeneratedPayload.wxs` with deterministic component identities while preserving subdirectories and empty leaf directories.
 
 The MSI product version defaults to `package.json`. An explicit `-Version X.Y.Z` overrides it and is required when `-Tag` names a different version than the checkout's `package.json`. Windows Installer limits apply: major and minor must be at most 255, and build at most 65535.
 
@@ -64,7 +64,7 @@ pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -
 pwsh -NoProfile -NonInteractive -File .\scripts\build-standalone-installer.ps1 -DistZip .\OpenDocViewer-dist-v2.13.0.zip -Version 2.13.0
 ```
 
-The output is `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default; `-OutputDirectory` selects another destination. The script prints the input zip and output MSI SHA-256 hashes. A clean checkout restores the pinned SDK as part of `dotnet build`; the restore commands in the preceding section can also be run explicitly. `installer/bin/`, `installer/obj/` and `artifacts/` are generated, git-ignored output.
+The output is `OpenDocViewer-<version>.msi` under `artifacts/standalone-installer/` by default; `-OutputDirectory` selects another destination. The script prints the input zip and output MSI SHA-256 hashes. A clean checkout restores the pinned SDK as part of `dotnet build`. The `artifacts/standalone-installer*/` output directories are generated and git-ignored.
 
 ### Optional signing during the build
 

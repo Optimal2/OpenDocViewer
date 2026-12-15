@@ -145,10 +145,14 @@ try {
             & $buildScript @buildParameters
         }
         catch {
-            if ($_.Exception.Message -match '(?i)signing not configured|Trusted Signing is not configured') {
+            if ($_.Exception.Message -match '(?i)signing not configured:|Trusted Signing is not configured') {
                 Write-Host 'Signing not configured - signature test NOT run.'
                 Write-Host 'Configure the external signing helper on the operator machine, then rerun this test.'
                 exit 3
+            }
+            if ($_.Exception.Message -match '(?i)signing (?:script )?failed') {
+                Write-Host "FAIL: signing was configured but failed: $($_.Exception.Message)"
+                exit 2
             }
             throw
         }

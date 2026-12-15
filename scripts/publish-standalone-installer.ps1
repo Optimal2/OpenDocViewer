@@ -41,7 +41,7 @@
 .EXAMPLE
     pwsh -NoProfile -NonInteractive -File scripts/publish-standalone-installer.ps1 -Tag v2.13.0
 #>
-[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^v\d+\.\d+\.\d+$')]

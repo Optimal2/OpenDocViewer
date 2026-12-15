@@ -10,10 +10,11 @@
     whose payload files are at the archive root are supported too; no extra dist
     directory is installed in either layout.
 
-    The script generates installer/obj/GeneratedPayload.wxs from the extracted
-    files. Every file receives one deterministic component, subdirectories are
-    preserved, and empty leaf directories receive an explicit CreateFolder
-    component. The generated component IDs are stable across builds.
+    The script generates GeneratedPayload.wxs and all WiX/MSBuild intermediate
+    output in a unique per-build work directory. Every file receives one
+    deterministic component, subdirectories are preserved, and empty leaf
+    directories receive an explicit CreateFolder component. The generated
+    component IDs are stable across builds.
 
 .PARAMETER DistZip
     Path to an existing OpenDocViewer distribution zip. Mutually exclusive with Tag.
@@ -422,7 +423,8 @@ $workRoot = Join-Path $resolvedOutputDirectory ('.work-' + [Guid]::NewGuid().ToS
 $extractionRoot = Join-Path $workRoot 'extracted'
 $projectPath = Join-Path $repositoryRoot 'installer\OpenDocViewer.Installer.wixproj'
 $adminFileConfigPath = Join-Path $PSScriptRoot 'standalone-installer-admin-files.json'
-$objectDirectory = Join-Path $repositoryRoot 'installer\obj'
+$objectDirectory = Join-Path $workRoot 'obj'
+$binDirectory = Join-Path $workRoot 'bin'
 $generatedFragment = Join-Path $objectDirectory 'GeneratedPayload.wxs'
 
 New-Item -ItemType Directory -Path $extractionRoot -Force | Out-Null
@@ -470,6 +472,8 @@ try {
         "-p:ProductVersion=$resolvedVersion",
         "-p:PayloadFolder=$payloadRoot",
         "-p:GeneratedPayloadFragment=$generatedFragment",
+        ('-p:BaseIntermediateOutputPath=' + $objectDirectory + '\'),
+        ('-p:BaseOutputPath=' + $binDirectory + '\'),
         "-p:OutputName=$msiBaseName",
         "-p:OutputPath=$resolvedOutputDirectory"
     )
@@ -496,10 +500,10 @@ try {
             Invoke-ExternalSignScript -ScriptPath $SignScript -MsiPath $msiPath
             $signature = Get-AuthenticodeSignature -LiteralPath $msiPath
             if ($RequireSignature -and $signature.Status -ne 'Valid') {
-                throw "Signing not configured or signing failed: the MSI signature status is '$($signature.Status)'."
+                throw "Signing failed: the MSI signature status is '$($signature.Status)'."
             }
             if ($signature.Status -ne 'Valid') {
-                Write-Warning "Signing not configured or no signature was produced (status '$($signature.Status)'). Leaving the MSI unsigned."
+                Write-Warning "Signing did not produce a valid signature (status '$($signature.Status)'). Leaving the MSI unsigned."
             }
         }
     }
