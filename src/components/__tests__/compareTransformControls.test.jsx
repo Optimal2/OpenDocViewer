@@ -424,7 +424,7 @@ describe('CompareTransformControls', () => {
     await aligned.cleanup();
   });
 
-  it('has the position group by default (the overlay and curtain views)', async () => {
+  it('has the zoom, position, rotation and image groups, in that order', async () => {
     const { container, cleanup } = await renderBar({});
     const groups = Array.from(container.querySelectorAll('.compare-transform-group')).map((node) => node.getAttribute('aria-label'));
     expect(groups).toEqual(['Zoom', 'Position', 'Rotation', 'Image']);

@@ -9,15 +9,15 @@
  * viewer has the zone at each page's top-left corner (CompareZoomOverlay.jsx). Each kind of
  * adjustment is a framed group that ends in its own reset (↺), and one reset for all of it follows:
  *
- *   zoom      [−] [ 100,0 ] % [+] [↺]              0.1 % steps (Shift: 1 %), Ctrl+wheel on the page: 1 %
+ *   zoom      [−] [ 100,0 ] % [+] [↺]              0.1 % steps (Shift: 1 %)
  *   position  [✥] X [ 0,0 ] Y [ 0,0 ] [↺]          drag the page, or arrow keys on ✥ (1 px, Shift: 10 px)
  *   rotation  [⟲90] [↺] [ 0,0 ] ° [↻] [⟳90] [↺]   0.1° steps (Shift: 1°); 90° keeps the fine residual
  *   image     ☀ [ 100 ] %  ◑ [ 100 ] %  ▦ [ 0 ] %  [ ] Invert [↺]    1 % steps (Shift: 10 %)
  *   [↺ all]
  *
  * The resets are icon buttons named by their tooltip and accessible name, and each is disabled
- * while there is nothing for it to clear. The image group needs `imageHandlers`; the reset of
- * everything clears the image with or without the group.
+ * while there is nothing for it to clear. The image group is drawn when `imageHandlers` is
+ * given; the reset of everything clears the image either way.
  *
  * With `collapsible` the panel has a disclosure button with a short summary (`100,0 % · 0,0°`,
  * and a one-character ◐ badge while any image adjustment is active) that hides and shows the

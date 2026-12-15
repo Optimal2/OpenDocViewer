@@ -61,9 +61,11 @@ function layerCard(view, number) {
 test('overlay view: open from compare, calibrate, close and reopen keep the calibration', async ({ page }) => {
   await openCompare(page);
 
-  // In the compare view page B gets a zoom of its own, from its zone. It is the ordinary
-  // viewer's and stays there. (A turn made there stays there too: the rotation test below.)
+  // In the compare view page B gets a zoom of its own and a quarter turn, from its zone. Both
+  // are the ordinary viewer's and stay there.
   await stepPaneZoom(page, 'compare', 100, 130);
+  await pressInZone(page, 'compare', zoneControl(page, 'rotate-right', 'compare'));
+  await expectPaneRotation(page, 90, 'compare');
 
   // Open the overlay view: full surface with its own toolbar, the main toolbar is gone.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
@@ -162,13 +164,13 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(cardB.locator('.compare-layer-select')).toHaveAttribute('aria-pressed', 'true');
 
   // Leave: back to the compare view with both pages. The alignment is saved but not shown
-  // there: page B has its own zoom from before, is not turned and is not moved.
+  // there: page B has its own zoom and its quarter turn from before, and is not moved.
   await view.getByRole('button', { name: LEAVE }).click();
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-primary-pane')).toBeVisible();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await expectPaneZoom(page, 130, 'compare');
-  await expectPaneRotation(page, 0, 'compare');
+  await expectPaneRotation(page, 90, 'compare');
   await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   expect(await page.locator('.document-pane-frame.is-compare-pane .document-render-container')
     .evaluate((node) => /** @type {HTMLElement} */ (node).style.transform)).toBe('');
@@ -196,14 +198,14 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(reset).toBeDisabled();
   await expect(cardB.getByRole('tab', { name: /^Basic/ })).not.toHaveClass(/is-adjusted/);
 
-  // Escape closes the view as well. The page's own zoom in the ordinary viewer was not the
-  // overlay view's to reset.
+  // Escape closes the view as well. The page's own zoom and turn in the ordinary viewer were
+  // not the overlay view's to reset.
   await view.locator('.compare-overlay-stage').focus();
   await page.keyboard.press('Escape');
   await expect(view).toHaveCount(0);
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await expectPaneZoom(page, 130, 'compare');
-  await expectPaneRotation(page, 0, 'compare');
+  await expectPaneRotation(page, 90, 'compare');
 });
 
 /**
