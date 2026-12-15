@@ -11,8 +11,7 @@
  * - Compare mode: the button is the last control under each pane's marker ring, as it is under the
  *   zone's own ring with one page shown. One panel is open
  *   at a time; the other pane's button points it at that pane and leaves it where it is.
- * - The ordinary viewer's fine-tuning panel has no image group, and its reset of everything
- *   still clears what the image panel set.
+ * - The zone's reset clears what the image panel set (tests/ui/pane-zone.spec.mjs).
  *
  * Elements are found by their data attributes: the installed browser may start the viewer in
  * Swedish.
@@ -246,23 +245,4 @@ test('compare mode: the button is under each ring, and one panel is pointed at e
   await page.locator('.compare-zoom-zone.is-primary').hover();
   await button(page, 'primary').click();
   await expect(panel(page)).toHaveCount(0);
-});
-
-test('the fine-tuning panel of the ordinary viewer has no image group, and its reset of everything clears the image', async ({ page }) => {
-  await loadSession(page, { siteConfig: {} });
-  const frame = page.locator('.document-pane-frame.is-single-pane');
-  await expect(frame.locator('img[data-page-number]')).toBeVisible();
-  await page.locator('.toolbar .fine-tune-toggle').click();
-  const bar = page.locator('.compare-transform-bar.is-primary');
-  await expect(bar).toBeVisible();
-  // Zoom and rotation: the ordinary viewer shows no page offset, so no position group either.
-  await expect(bar.locator('.compare-transform-group')).toHaveCount(2);
-  await expect(bar.locator('.compare-transform-field.is-image')).toHaveCount(0);
-
-  await pressButton(page);
-  await slider(page, 'brightness').fill('70');
-  await expect(frame.locator('canvas[data-page-number]')).toBeVisible();
-  await bar.locator('.compare-transform-reset.is-all').click();
-  await expect(value(page, 'brightness')).toHaveValue('100');
-  await expect(frame.locator('img[data-page-number]')).toBeVisible();
 });

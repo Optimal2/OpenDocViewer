@@ -3,15 +3,13 @@
 /**
  * Floating image panel (ImageAdjustPanel): one row per adjustment with a slider and a typed
  * value, Invert, the reset and close buttons, the arrow keys on the handle, Escape, and the
- * rule that the global viewer shortcuts leave the panel alone. Also the fine-tuning panel's
- * `imageGroup={false}`, with which the ordinary viewer hands the image adjustments to this panel.
+ * rule that the global viewer shortcuts leave the panel alone.
  */
 
 import { describe, it, expect, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import ImageAdjustPanel from '../DocumentViewer/ImageAdjustPanel.jsx';
-import CompareTransformControls from '../DocumentViewer/CompareTransformControls.jsx';
 import { shouldIgnoreViewerShortcut } from '../DocumentViewer/hooks/useViewerEffects.js';
 
 vi.mock('react-i18next', () => ({
@@ -165,32 +163,5 @@ describe('ImageAdjustPanel', () => {
     const slider = panel.querySelector('input[type="range"]');
     expect(shouldIgnoreViewerShortcut({ target: slider, key: 'ArrowLeft' })).toBe(true);
     await cleanup();
-  });
-});
-
-describe('CompareTransformControls without its image group', () => {
-  it('leaves the image fields out and still resets the image with the reset of everything', async () => {
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    const root = createRoot(container);
-    const imageHandlers = makeImageHandlers();
-    const onAction = vi.fn();
-    await act(() => root.render(createElement(CompareTransformControls, {
-      pane: 'primary',
-      transform: { scale: 1, dx: 0, dy: 0, rotation: 0 },
-      imageProperties: { ...NEUTRAL_IMAGE, brightness: 130 },
-      imageHandlers,
-      imageGroup: false,
-      onAction,
-    })));
-    expect(container.querySelector('[aria-label="Brightness in percent (100 = unchanged)"]')).toBeNull();
-    expect(Array.from(container.querySelectorAll('.compare-transform-group')).map((group) => group.getAttribute('aria-label')))
-      .toEqual(['Zoom', 'Position', 'Rotation']);
-    const resetAll = container.querySelector('[aria-label="Reset all (layout and image)"]');
-    expect(resetAll.disabled).toBe(false);
-    await act(() => resetAll.click());
-    expect(imageHandlers.onResetPane).toHaveBeenCalledWith('primary');
-    await act(() => root.unmount());
-    container.remove();
   });
 });

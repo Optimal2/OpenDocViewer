@@ -1,19 +1,19 @@
 # Page fine tuning and comparison
 
-The ordinary viewer starts with fine tuning hidden. The localized **Fine tuning** toolbar button
-toggles controls for the displayed page or both side-by-side pages. Its pressed/expanded state
-reflects visibility, and the session choice survives entering/leaving compare and fullscreen views.
-The button uses the toolbar's square icon-button layout in both densities; its accessible name and
-state-specific tooltip remain localized.
-Hiding controls disables Ctrl/Cmd-wheel editing of the page's own zoom without changing any
-geometry or image adjustment. The toolbar button is the only switch in the ordinary viewer: a panel has no
-disclosure of its own there, so there is never a second button to press before the controls show.
+In the ordinary viewer a page is adjusted from the zone at its top-left corner, see
+[The pane's zone](#the-panes-zone): zoom in steps of 10 %, rotation by 90°, the image, a higher
+resolution for a PDF page, and a reset. There is no other adjustment surface there. The toolbar
+had a **Fine tuning** toggle that showed a panel above each displayed page, with the page's own
+zoom and rotation in steps of 0.1 and Ctrl/Cmd+wheel as a 1 % zoom of that page alone; the
+toggle, those panels and that wheel gesture are gone. In the ordinary viewer Ctrl/Cmd+wheel
+changes the shared zoom, and a page is turned by quarter turns only.
 
 `fineTune.enabled` is the independent master capability (strict boolean, default `true`). When
-false, controls, fine gestures, overlay, curtain and their print surfaces are unavailable. Ordinary
-viewing, simple comparison and printing remain available. Overlay and curtain always open with
-both reusable fine-tuning panels expanded, regardless of ordinary viewer visibility. Those two
-views have no toolbar toggle, so there each panel keeps a disclosure button of its own.
+false, the zones, overlay, curtain and their print surfaces are unavailable. Ordinary
+viewing, simple comparison and printing remain available. The fine steps live on in the overlay
+and curtain views, which exist to align two pages: the overlay view has them on its layer cards,
+and the curtain view opens with a fine-tuning panel per page, each with a disclosure button of
+its own.
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
 semi-transparent overlay or with a draggable "curtain" border — the two pages must first be aligned.
@@ -100,8 +100,9 @@ The state is plain JSON. A later view reads and writes it through the context:
   transform limits (`COMPARE_TRANSFORM_LIMITS`, 10 %–800 %). Fit and actual-size modes dispatch
   `resetScale` with `view: 'standard'`, as the old pane zoom reset did; the alignment's zoom is
   left alone.
-- The 90° toolbar buttons, the panel's 90° quick buttons and Ctrl+Arrow shortcuts dispatch
-  `rotate` (±90). A fine residual is kept.
+- The zone's 90° buttons, the 90° toolbar buttons (fine tuning turned off), the 90° quick
+  buttons of the overlay and curtain views and the Ctrl+Arrow shortcuts dispatch `rotate`
+  (±90). A fine residual is kept.
 - Calibration and image adjustments belong to the page, by original page number, whichever
   pane shows it. Navigation saves the page that is left and restores the one that is shown. An
   unvisited page starts neutral; returning restores its values, in either pane. A page edited
@@ -156,7 +157,7 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 ## One adjustment model per page
 
-Each page has exactly one adjustment state, and each pane one panel for the page it shows. The
+Each page has exactly one adjustment state, whichever surface changes it. The
 state is the page's transform above plus its image adjustment, held per page by
 `hooks/usePaneImageAdjustments.js` and implemented in `src/utils/imageAdjustments.js`:
 
@@ -178,24 +179,21 @@ one used before grayscale and invert existed, so neutral pages draw the same pix
 
 ### The panel
 
-`CompareTransformControls.jsx` renders one panel above each displayed page when fine tuning is
-visible. In the ordinary viewer (one page or two side by side) the toolbar toggle alone shows and
-hides the panels, and both pages' panels follow it together. The overlay and curtain views pass
-`collapsible`: there each panel has a disclosure button that collapses it to a summary
-(`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted.
+`CompareTransformControls.jsx` renders the curtain view's panel, one per page. The view passes
+`collapsible`: each panel has a disclosure button that collapses it to a summary
+(`100,0 % · 0,0°`), followed by a one-character `◐` badge while the image is adjusted. The
+overlay view has the same settings on its layer cards (`CompareLayerPanel.jsx`, which reuses
+the panel's numeric field and reset button). The ordinary viewer has no such panel: its pages
+are adjusted from their zones, see [The pane's zone](#the-panes-zone).
 
-The panel holds what the page can be adjusted with, in groups. Each group has a
+The panel holds what the page can be adjusted with, in four groups. Each group has a
 hairline frame of its own (the frame adds nothing to the height of a row of controls) and ends
-with its own reset. The overlay and curtain views show all four groups. The ordinary viewer
-shows zoom and rotation (`positionGroup={false}`, `imageGroup={false}`): it shows no page
-offset, and it has the image adjustments in a floating panel of their own, see
-[The image panel](#the-image-panel):
+with its own reset:
 
-- Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %), Ctrl+wheel over the page
-  (1 % per notch). In the ordinary viewer it is the page's own zoom, in the overlay and curtain
-  views the alignment's.
-- Position, in the overlay and curtain views only: drag the page, arrow keys on the move control
-  (1 px, Shift 10 px), numeric X/Y fields.
+- Zoom: numeric field in percent (0.1 %), −/+ buttons (0.1 %, Shift 1 %). It is the alignment's
+  zoom.
+- Position: drag the page, arrow keys on the move control (1 px, Shift 10 px), numeric X/Y
+  fields.
 - Rotation: numeric field in degrees (0.1°, shown signed), −/+ buttons (0.1°, Shift 1°), and a 90°
   quick button on each side of the field. A quarter turn is added to the whole rotation and keeps
   the fine part, so 4,6° followed by the clockwise quick button reads 94,6° (and the
@@ -219,14 +217,8 @@ offset, and it has the image adjustments in a floating panel of their own, see
 
   Each reset is disabled while there is nothing for it to clear.
 
-Showing and hiding the panel is eased: the controls fade and slide in over 140 ms and out over
-110 ms (`hooks/usePresence.js` keeps the hidden panel mounted, inert, for that long). The page
-below takes its new height at once in both directions: a leaving panel is taken out of the flow
-and fades out over the page's top edge. The page's Ctrl+wheel zoom follows the toggle without
-the delay.
-With `prefers-reduced-motion: reduce` nothing is animated and nothing lingers. In the overlay and
-curtain views the controls ease in the same way when a panel's disclosure expands them; they
-collapse at once.
+The controls ease in when a panel's disclosure expands them: they fade and slide in over
+140 ms, and collapse at once. With `prefers-reduced-motion: reduce` nothing is animated.
 
 ### The pane's zone
 
@@ -243,8 +235,11 @@ way backwards, when the pointer and focus have left, or on Escape. Keyboard focu
 is shown around the frame, the whole shape, and not around the ring inside it; and while the
 one shown page has an adjustment the whole frame is filled, folded and unfolded:
 
-- zoom in, the factor and zoom out (the reducer's `zoomStep`, ±0.1, of the page's own zoom);
-- rotate left and right by 90° (`rotate`, which keeps the fine residual);
+- zoom in, the zoom and zoom out (the reducer's `zoomStep`, ±0.1, of the page's own zoom). The
+  zoom is shown as a whole percent (`120 %` for a factor of 1.2) and read out in the user's
+  language;
+- rotate left and right by 90° (`rotate`), with the plain rotation icons (`rotate_left`,
+  `rotate_right`);
 - the image button, see [The image panel](#the-image-panel);
 - the resolution control, on a PDF page only: it renders the page once more at a higher
   resolution (the viewer context's `enhancePdfPageResolution`). A page of any other kind has no
@@ -266,8 +261,10 @@ by scrolling its pane.
 
 In compare mode the ring is the pane marker ring, which also selects the pane. With one page
 shown the zone has a ring of its own (`.odv-pane-tools-head`) that only opens it; while the
-page has any adjustment the zone's whole frame is filled. The zone repeats what the fine-tuning panel holds in coarser
-steps; the panel keeps all of its groups. With `isFineTuneEnabled()` false the zone is only the
+page has any adjustment the zone's whole frame is filled. The zone is the ordinary viewer's
+one adjustment surface. Each pane frame carries `data-odv-page-rotation`, the rotation the
+pane shows its page with in degrees (0 to below 360): there is no other read-out of it. With
+`isFineTuneEnabled()` false the zone is only the
 pane marker ring in compare mode, and nothing with one page shown; the main toolbar then holds
 the image controls, see [The main toolbar](#the-main-toolbar).
 
@@ -285,7 +282,7 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
 - The panel has one row per adjustment, in the order icon, name, slider, value: brightness and
   contrast (0–200 %), grayscale (0–100 %), and an Invert checkbox on a row of its own. The
   value is a field that reads as text until it is pointed at or focused: click it and type;
-  Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the fine-tuning panel's
+  Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the curtain panel's
   `TransformNumberField`). The header holds the reset of the image and a close button.
 - The panel is `position: fixed` and is moved by dragging its header (pointer capture) or with
   the arrow keys on its handle (16 px, Shift 64 px). It is kept inside the window, also when
@@ -299,8 +296,7 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
 - It is not modal (`role="dialog"` without `aria-modal`) and carries
   `data-odv-shortcuts="off"`, so the viewer's shortcuts leave its sliders alone.
 - It changes the same page state as the overlay and curtain panels (`compareImageHandlers`); it
-  is not a second model. The fine-tuning panel's **Reset
-  all (layout and image)** still clears the image.
+  is not a second model. The zone's reset clears the image too.
 
 ### The main toolbar
 
@@ -325,9 +321,8 @@ as every other surface; it is not a second model. Which page it targets follows 
   image.
 
 `compare.adjust.toolbarMode` (`'mirror'` | `'hide'`) used to choose whether the group stayed or
-gave way while the fine-tuning panels were shown in compare mode. The key is retired: with fine
-tuning enabled there is no group to hide, and `'hide'` only ever applied while fine tuning was
-shown. A site file that still sets it is accepted and the key ignored
+gave way while the ordinary viewer's fine-tuning panels were shown in compare mode. The key is
+retired: with fine tuning enabled there is no group to hide, and those panels are gone. A site file that still sets it is accepted and the key ignored
 (`src/utils/__tests__/siteConfigMerge.test.js`).
 
 ### Where the adjustment travels
@@ -338,7 +333,7 @@ shown. A site file that still sets it is accepted and the key ignored
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
   the ordinary viewer's reading of the page (its own zoom and its fine angle, never an offset)
   inside the original page frame (white outside content, clipped at page edges). Quarter turns
-  and filters are already drawn. Panel visibility does not affect output. Overlay/curtain
+  and filters are already drawn. Overlay/curtain
   composition continues to read raw `getActiveCanvas()` and applies the alignment once in the
   shared stage frame.
 - Multi-page printing (all pages, a range, a sequence, the selection; HTML and PDF) carries the
@@ -391,9 +386,8 @@ Numeric fields accept a decimal comma or point (`parseLocaleNumber`), commit on 
 revert on Escape, and step with ArrowUp/ArrowDown (Shift ×10). The move control of the curtain
 view's panels carries `data-odv-shortcuts="off"` so the viewer's arrow-key navigation does
 not also fire; in the overlay view the tabs of a card and the side panel's edge carry it, so
-that their arrow keys do not also move the selected layer. In the ordinary viewer a drag always scrolls the pane, with fine tuning shown or
-hidden; while fine tuning is shown, Ctrl+wheel over a page changes that page's own zoom
-instead of the shared zoom. In the overlay view a drag moves the selected layer, and in the curtain view the top page: the
+that their arrow keys do not also move the selected layer. In the ordinary viewer a drag
+always scrolls the pane, and Ctrl+wheel changes the shared zoom. In the overlay view a drag moves the selected layer, and in the curtain view the top page: the
 stage style is updated directly and the offset is committed to the context on release, so a
 drag does not re-render the viewer for every pointer move.
 

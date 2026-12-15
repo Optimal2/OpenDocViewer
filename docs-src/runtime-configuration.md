@@ -1331,10 +1331,11 @@ the deployed `odv.config.js`, rename it to `odv.site.config.js`, and review its 
 The sample already contains the all-off block above. Reload the viewer after changing the file.
 See [Printing design notes](printing.md) for the composed-page output and shared print options.
 
-### Fine-tuning capability and visibility
+### Fine-tuning capability
 
-`fineTune.enabled` is the canonical master switch for fine tuning in both ordinary single-page and
-side-by-side views, plus the calibration-dependent overlay and curtain views. It defaults to `true`.
+`fineTune.enabled` is the canonical master switch for the page adjustments of the ordinary
+single-page and side-by-side views (the zone at each page's top-left corner), plus the
+calibration-dependent overlay and curtain views. It defaults to `true`.
 Only a real boolean `false` disables it; missing, null, strings, numbers and objects use the default.
 Set it in the existing site configuration object; normal deep-merge precedence applies:
 
@@ -1342,19 +1343,16 @@ Set it in the existing site configuration object; normal deep-merge precedence a
 fineTune: { enabled: false },
 ```
 
-With capability disabled, the toggle, panels and fine-edit gestures are unavailable. Overlay and
+With capability disabled, the pages' zones are unavailable. Overlay and
 curtain are blocked at availability, open, render and print boundaries, even with individual child
 flags enabled or stored calibration/open flags. Ordinary viewing, simple side-by-side comparison
 and normal printing remain available. Child view/print flags continue to restrict each surface
 independently when the master capability is enabled.
 
-This switch is distinct from the session's **Fine tuning** toolbar selection. Ordinary panels start
-hidden; the selection survives mode changes and hides only controls/gestures, preserving edits.
-The ordinary panels have no switch of their own: the toolbar button alone shows and hides them.
-The overlay view always has a card per layer in its side panel, and the curtain view always opens
-its own per-image controls expanded, each with a disclosure button of its own (those views have
-no toolbar toggle); neither writes its visibility into
-the ordinary viewer selection.
+The ordinary viewer has no fine-tuning panels and no toolbar toggle for them: a page is
+adjusted from its zone, in steps of 10 % zoom and 90° rotation. The fine steps (0.1 % and 0.1°)
+are in the overlay view, which has a card per layer in its side panel, and in the curtain view,
+which opens its per-page controls expanded, each with a disclosure button of its own.
 
 With `fineTune.enabled: false` the pages have no zone at their top-left corner, and the main
 toolbar holds the image controls instead (the 90° buttons, the PDF resolution control,
@@ -1378,8 +1376,9 @@ these while fine tuning is enabled.
 | `false` | No zones. The toolbar holds the group: 90° buttons, PDF resolution, brightness, contrast, reset. In compare mode it targets the active pane (Shift: the other one) and shows that page's current values. |
 
 `compare.adjust.toolbarMode` (`'mirror'` | `'hide'`) is retired. It chose whether the toolbar
-group stayed or gave way while the fine-tuning panels were shown in compare mode; with fine
-tuning enabled there is no toolbar group any more, and with it disabled `'hide'` never applied.
+group stayed or gave way while the ordinary viewer's fine-tuning panels were shown in compare
+mode; those panels are gone, with fine tuning enabled there is no toolbar group any more, and
+with it disabled `'hide'` never applied.
 A site file that still sets the key is accepted, and the key is ignored.
 
 See [Compare view: free per-page transform](compare-transform.md#the-main-toolbar) for the

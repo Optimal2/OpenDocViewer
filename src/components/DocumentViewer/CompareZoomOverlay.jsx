@@ -9,7 +9,7 @@
  *
  *     ( ring )
  *   [ zoom_in ]
- *       ×N
+ *      N %
  *   [ zoom_out ]
  *   [ rotate −90° ]
  *   [ rotate +90° ]
@@ -36,12 +36,13 @@
  * - Only the shape on screen takes pointer events: the capsule at rest (the ring and the lip below
  *   it), the pill when unfolded. The collapsed controls are hidden (not focusable, not in the
  *   accessibility tree), so scrolling and clicking the page around it stay natural.
- * - Accessible: titles/aria-labels, a focusable live-updating factor, Tab order ring → zoom in →
- *   factor → zoom out → rotation → image → resolution → reset.
+ * - The zoom is shown in percent (`120 %` for a factor of 1.2), read out in the user's language.
+ * - Accessible: titles/aria-labels, a focusable live-updating zoom value, Tab order ring → zoom
+ *   in → zoom value → zoom out → rotation → image → resolution → reset.
  *
  * @component
  * @param {Object} props
- * @param {number} props.value              Current post-zoom factor (e.g., 1.0)
+ * @param {number} props.value              Current post-zoom factor (e.g., 1.0); shown as 100 %
  * @param {function():void} props.onInc     Increment handler (e.g., +0.1, clamped upstream)
  * @param {function():void} props.onDec     Decrement handler (e.g., -0.1, clamped upstream)
  * @param {number} [props.min]  Lower clamp for disabling "−"; defaults to the transform's minScale (0.1).
@@ -82,6 +83,20 @@ function isKeyboardFocus(target) {
 }
 
 /**
+ * A whole percent written the way the language writes it (`120%`, `120 %`).
+ * @param {number} percent
+ * @param {string} language
+ * @returns {string}
+ */
+function formatPercent(percent, language) {
+  try {
+    return new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format(percent / 100);
+  } catch {
+    return `${percent} %`;
+  }
+}
+
+/**
  * CompareZoomOverlay
  * Parent owns the page's transform and clamping; this component only owns the expanded/collapsed
  * state.
@@ -101,9 +116,11 @@ const CompareZoomOverlay = ({
   onBoostResolution,
   onReset,
 }) => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const v = Number.isFinite(value) ? value : 1.0;
-  const display = `×${v.toFixed(1)}`;
+  // Shown as a whole percent: the number, and a small unit sign that fits the narrow column.
+  const percent = Math.round(v * 100);
+  const spokenPercent = formatPercent(percent, String(i18n?.resolvedLanguage || i18n?.language || 'en'));
   const target = pane === 'compare' ? 'compare' : 'primary';
   const canTransform = typeof onAction === 'function';
 
@@ -293,10 +310,10 @@ const CompareZoomOverlay = ({
           <output
             className="factor"
             tabIndex={0}
-            aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom factor' })} ${display}`}
+            aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom' })} ${spokenPercent}`}
             aria-live="polite"
           >
-            {display}
+            {percent}<span className="factor-unit" aria-hidden="true">%</span>
           </output>
 
           <button
@@ -324,7 +341,7 @@ const CompareZoomOverlay = ({
                 title={rotateLeftLabel}
                 aria-label={rotateLeftLabel}
               >
-                <span className="material-icons" aria-hidden="true">rotate_90_degrees_ccw</span>
+                <span className="material-icons" aria-hidden="true">rotate_left</span>
               </button>
               <button
                 type="button"
@@ -335,7 +352,7 @@ const CompareZoomOverlay = ({
                 title={rotateRightLabel}
                 aria-label={rotateRightLabel}
               >
-                <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
+                <span className="material-icons" aria-hidden="true">rotate_right</span>
               </button>
             </>
           ) : null}

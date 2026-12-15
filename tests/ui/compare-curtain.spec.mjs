@@ -21,9 +21,9 @@ async function openCompare(page, session = undefined) {
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  // Fine tuning shown: both compared pages have their panel.
-  await page.locator('.fine-tune-toggle').click();
-  await expect(page.locator('.compare-transform-bar .compare-transform-controls')).toHaveCount(2);
+  // The ordinary viewer has no fine-tuning panel: the pages are adjusted from their zones.
+  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
+  await expect(page.locator('.compare-zoom-zone')).toHaveCount(2);
 }
 
 /** @param {import('@playwright/test').Page} page */
@@ -129,8 +129,9 @@ test('curtain view: both pages show the same colour as side by side after calibr
   /** @type {Record<string, Object>} */
   const side = {};
   for (const pane of /** @type {const} */ (['primary', 'compare'])) {
-    const bar = page.locator(`.compare-transform-bar.is-${pane}`);
-    await setImageAdjustment(bar, adjustments[pane]);
+    // The pane's zone stands for the page: the image is set in the floating image panel.
+    const zone = page.locator(`.compare-zoom-zone.is-${pane}`);
+    await setImageAdjustment(zone, adjustments[pane]);
     await expect(page.locator(`.document-pane-frame.is-${pane}-pane canvas`)).toHaveCount(1);
   }
   for (const pane of ['primary', 'compare']) {

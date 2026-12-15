@@ -6,15 +6,16 @@
  * compareTransformReducer) the way DocumentViewer.jsx wires it.
  *
  * - Fine tuning enabled (the default): the group is not in the toolbar at all, with one page and
- *   in compare mode, whatever the Fine tuning toggle shows. Its controls are in the zone at the
- *   top-left corner of each page (compareZoomOverlay.test.jsx, tests/ui/pane-zone.spec.mjs).
+ *   in compare mode. Its controls are in the zone at the top-left corner of each page
+ *   (compareZoomOverlay.test.jsx, tests/ui/pane-zone.spec.mjs). The toolbar has no Fine tuning
+ *   toggle either: the ordinary viewer's fine-tuning panels are gone.
  * - The retired `compare.adjust.toolbarMode` ('mirror' | 'hide') changes nothing either way.
  * - `fineTune.enabled: false`: there are no zones, and the toolbar holds the group. It writes to
  *   the pane state and shows the pane's live values in compare mode.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, createElement, Fragment, useReducer, useState } from 'react';
+import { act, createElement, Fragment, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 
 vi.mock('../../utils/printUtils.js', () => Object.fromEntries([
@@ -33,7 +34,6 @@ vi.mock('react-i18next', () => ({
 
 const { default: DocumentToolbar } = await import('../DocumentToolbar/DocumentToolbar.jsx');
 const { default: usePrintPipeline } = await import('../DocumentToolbar/usePrintPipeline.js');
-const { default: CompareTransformControls } = await import('../DocumentViewer/CompareTransformControls.jsx');
 const { usePaneImageAdjustments } = await import('../DocumentViewer/hooks/usePaneImageAdjustments.js');
 const { INITIAL_COMPARE_TRANSFORM_STATE, compareTransformReducer } = await import('../../utils/compareTransform.js');
 
@@ -56,7 +56,6 @@ const COARSE = {
 function Viewer({ isComparing, expose }) {
   const [transforms, dispatch] = useReducer(compareTransformReducer, INITIAL_COMPARE_TRANSFORM_STATE);
   const adjustments = usePaneImageAdjustments({ isComparing, dispatchCompareTransform: dispatch });
-  const [fineTuneVisible, setFineTuneVisible] = useState(false);
   const pipeline = usePrintPipeline({
     printEnabled: true,
     isDocumentLoading: false,
@@ -89,14 +88,6 @@ function Viewer({ isComparing, expose }) {
   expose.transforms = transforms;
   expose.dispatch = dispatch;
 
-  const panel = (pane) => createElement(CompareTransformControls, {
-    pane,
-    transform: transforms[pane],
-    imageProperties: pane === 'compare' ? compareImageProperties : primaryImageProperties,
-    imageHandlers: adjustments.compareImageHandlers,
-    onAction: dispatch,
-  });
-
   return createElement(Fragment, null,
     createElement('div', { className: 'harness-toolbar' }, createElement(DocumentToolbar, {
       pageNumber: 1,
@@ -127,12 +118,8 @@ function Viewer({ isComparing, expose }) {
       handleBrightnessChange: adjustments.handleBrightnessChange,
       handleContrastChange: adjustments.handleContrastChange,
       resetImageProperties: adjustments.resetImageProperties,
-      fineTuneVisible,
-      onToggleFineTune: () => setFineTuneVisible((visible) => !visible),
       allPages: [{}, {}],
     })),
-    fineTuneVisible ? createElement('div', { className: 'harness-primary' }, panel('primary')) : null,
-    fineTuneVisible && isComparing ? createElement('div', { className: 'harness-compare' }, panel('compare')) : null,
   );
 }
 
@@ -156,12 +143,6 @@ async function renderViewer({ isComparing = true } = {}) {
   };
 }
 
-/** Presses the toolbar's Fine tuning toggle. @param {HTMLElement} container */
-async function toggleFineTune(container) {
-  const toggle = /** @type {HTMLButtonElement} */ (container.querySelector('.harness-toolbar .fine-tune-toggle'));
-  await act(() => { toggle.click(); });
-}
-
 /** @param {HTMLElement} container */
 function coarsePresence(container) {
   return Object.fromEntries(Object.entries(COARSE).map(([key, selector]) => [key, !!container.querySelector(selector)]));
@@ -182,14 +163,13 @@ describe('fine tuning enabled (default): the toolbar has no image group', () => 
   it.each([
     ['with one page shown', false],
     ['in compare mode', true],
-  ])('%s, whether fine tuning is shown or hidden', async (_label, isComparing) => {
+  ])('%s, and no Fine tuning toggle', async (_label, isComparing) => {
     const { container, cleanup } = await renderViewer({ isComparing });
     expect(container.querySelector('.editing-tools')).toBeNull();
     expect(coarsePresence(container)).toEqual(ALL_ABSENT);
     expect(container.querySelector('.harness-toolbar [aria-label="toolbar.imageAdjustments"]')).toBeNull();
-    await toggleFineTune(container);
-    expect(container.querySelectorAll('.compare-transform-controls')).toHaveLength(isComparing ? 2 : 1);
-    expect(container.querySelector('.editing-tools')).toBeNull();
+    expect(container.querySelector('.fine-tune-toggle')).toBeNull();
+    expect(container.querySelector('.harness-toolbar [aria-label="toolbar.fineTune.label"]')).toBeNull();
     await cleanup();
   });
 
@@ -207,19 +187,6 @@ describe('fine tuning enabled (default): the toolbar has no image group', () => 
     window.__ODV_CONFIG__ = { compare: { adjust: { toolbarMode } } };
     const { container, cleanup } = await renderViewer();
     expect(container.querySelector('.editing-tools')).toBeNull();
-    await toggleFineTune(container);
-    expect(container.querySelector('.editing-tools')).toBeNull();
-    await cleanup();
-  });
-
-  it('the one toggle shows the panel of both pages, and neither panel has a switch of its own', async () => {
-    const { container, cleanup } = await renderViewer();
-    await toggleFineTune(container);
-    for (const pane of ['primary', 'compare']) {
-      expect(container.querySelector(`.harness-${pane} .compare-transform-controls`)).not.toBeNull();
-      expect(container.querySelector(`.harness-${pane} .compare-transform-toggle`)).toBeNull();
-    }
-    expect(container.querySelector('.fine-tune-toggle').getAttribute('aria-pressed')).toBe('true');
     await cleanup();
   });
 });

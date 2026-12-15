@@ -50,10 +50,12 @@ export async function showLayerTab(card, name) {
  * The controls that hold a page's image adjustment. The curtain view keeps them in the page's
  * panel, `bar` itself; the overlay view on the Color tab of the layer's card, which is shown
  * here. The ordinary viewer has them in the floating image panel (ImageAdjustPanel.jsx), which
- * is opened for, or pointed at, the pane `bar` belongs to.
+ * is opened for, or pointed at, the pane `bar` belongs to: there `bar` is the pane's zone.
  *
- * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page, or the
- *   layer's `.compare-layer-card`.
+ * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page (curtain
+ *   view), the layer's `.compare-layer-card` (overlay view), or the pane's `.compare-zoom-zone`
+ *   (ordinary viewer). The last two say which page they stand for with `is-primary` or
+ *   `is-compare`.
  * @returns {Promise<import('@playwright/test').Locator>}
  */
 export async function imageControls(bar) {
@@ -96,9 +98,9 @@ export async function closeImagePanel(page) {
 }
 
 /**
- * Commits every image field of one expanded panel and sets the invert checkbox.
+ * Commits every image field of one page and sets the invert checkbox.
  *
- * @param {import('@playwright/test').Locator} bar `.compare-transform-bar` of the page.
+ * @param {import('@playwright/test').Locator} bar What stands for the page, see imageControls.
  * @param {ImageAdjustment} values
  * @returns {Promise<void>}
  */
@@ -115,9 +117,9 @@ export async function setImageAdjustment(bar, values) {
 }
 
 /**
- * Reads the image fields of one expanded panel.
+ * Reads the image fields of one page.
  *
- * @param {import('@playwright/test').Locator} bar
+ * @param {import('@playwright/test').Locator} bar What stands for the page, see imageControls.
  * @returns {Promise<ImageAdjustment>}
  */
 export async function readImageAdjustment(bar) {

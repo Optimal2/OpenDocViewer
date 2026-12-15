@@ -1433,43 +1433,19 @@
 .compare-transform-tail > .compare-transform-group { min-width: 0; }
 .compare-transform-tail > .compare-transform-reset { flex: none; }
 
-/* The panel eases in when it is shown and out when it is hidden; short enough not to be waited
-   for. The page below takes its new height at once in both directions: only the controls
-   move. The leaving time equals FINE_TUNE_LEAVE_MS in DocumentViewerRender.jsx, which unmounts
-   the panel after it. */
+/* The controls ease in when the panel's disclosure shows them; short enough not to be waited
+   for. */
 @keyframes odv-fine-tune-in {
   from { opacity: 0; transform: translateY(-5px); }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes odv-fine-tune-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(-5px); }
 }
 
 .compare-transform-controls {
   animation: odv-fine-tune-in 140ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
-/* A leaving panel is out of the flow (its container is positioned): the page takes the freed
-   height at once, and the controls fade out over its top edge instead of holding the page
-   down until they are gone. */
-.compare-transform-bar.is-leaving {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.compare-transform-bar.is-leaving .compare-transform-controls {
-  animation: odv-fine-tune-out 110ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .compare-transform-controls,
-  .compare-transform-bar.is-leaving .compare-transform-controls {
+  .compare-transform-controls {
     animation: none;
   }
 }
@@ -2269,7 +2245,7 @@ canvas {
    edge, ground and shadow in both states. At rest it is a short capsule: the ring is its top and
    its lip, below the ring, holds a chevron that says there is more underneath. Hover, keyboard
    focus or a tap expands the zone: the same frame grows downwards into a vertical pill and
-   uncovers the controls as its lower edge passes them: ring, zoom in, factor, zoom out, rotation,
+   uncovers the controls as its lower edge passes them: ring, zoom in, zoom value, zoom out, rotation,
    image, resolution (PDF pages only), reset (CompareZoomOverlay.jsx). Nothing else moves, so there is never a second shape on
    screen, and a control is where it will stay from the moment it shows.
    The zone's box is the ring. The body (.compare-zoom-body) is as tall as the unfolded pill at
@@ -2489,6 +2465,13 @@ canvas {
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: inherit;
+}
+
+/* The percent sign: smaller than the number and a hair apart, so that `800 %` fits the column. */
+.compare-zoom-overlay .factor-unit {
+  margin-left: 1px;
+  font-size: 9px;
+  font-weight: 600;
 }
 
 /* The first control of a kind (rotation, image, reset) stands a little apart from the one above. */

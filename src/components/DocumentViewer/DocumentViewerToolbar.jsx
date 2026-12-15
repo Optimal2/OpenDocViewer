@@ -196,8 +196,6 @@ const DocumentViewerToolbar = ({
   openCompareOverlay,
   compareCalibrated = false,
   openCompareCurtain,
-  fineTuneVisible,
-  onToggleFineTune,
 }) => {
   return (
     <DocumentToolbar
@@ -277,15 +275,11 @@ const DocumentViewerToolbar = ({
       openCompareOverlay={openCompareOverlay}
       compareCalibrated={compareCalibrated}
       openCompareCurtain={openCompareCurtain}
-      fineTuneVisible={fineTuneVisible}
-      onToggleFineTune={onToggleFineTune}
     />
   );
 };
 
 DocumentViewerToolbar.propTypes = {
-  fineTuneVisible: PropTypes.bool,
-  onToggleFineTune: PropTypes.func,
   runtimeStatusLedState: PropTypes.oneOf(['off', 'pending', 'ready', 'active', 'warning', 'error']).isRequired,
   runtimeStatusLedTitle: PropTypes.string.isRequired,
   pageNumber: PropTypes.number.isRequired,

@@ -57,7 +57,6 @@ import {
   getPrintSelectionWorkspaceConfig,
   getViewerEdgeScrollPageTurnConfig,
   isDocumentMetadataUiEnabled,
-  isFineTuneEnabled,
   isPageTextEnabled,
   isReadAloudEnabled,
 } from '../../utils/runtimeConfig.js';
@@ -225,13 +224,6 @@ const DocumentViewer = () => {
   const signatureOverviewOpenerRef = useRef(null);
   const [printSelectionZoomPercent] = useState(120);
   const [printSelectionToolbarState, setPrintSelectionToolbarState] = useState(null);
-  // The toolbar's Fine tuning toggle shows the adjustment panel of every displayed page at once.
-  const [fineTuneVisible, setFineTuneVisible] = useState(false);
-  const fineTuneEnabled = isFineTuneEnabled();
-  const toggleFineTune = useCallback(() => {
-    if (!isFineTuneEnabled()) return;
-    setFineTuneVisible((visible) => !visible);
-  }, []);
   const metadataUiEnabled = useMemo(() => isDocumentMetadataUiEnabled(getRuntimeConfig()), []);
   const edgeScrollPageTurnConfig = useMemo(() => getViewerEdgeScrollPageTurnConfig(getRuntimeConfig()), []);
   const printSelectionWorkspaceConfig = useMemo(() => getPrintSelectionWorkspaceConfig(getRuntimeConfig()), []);
@@ -671,8 +663,6 @@ const DocumentViewer = () => {
         openCompareOverlay={openCompareOverlay}
         compareCalibrated={compareCalibrated}
         openCompareCurtain={openCompareCurtain}
-        fineTuneVisible={fineTuneEnabled && fineTuneVisible}
-        onToggleFineTune={toggleFineTune}
       />
       )}
 
@@ -760,7 +750,6 @@ const DocumentViewer = () => {
           </div>
         ) : (
           <DocumentViewerRender
-            fineTuneVisible={fineTuneEnabled && fineTuneVisible}
             pageNumber={renderPageNumber}
             zoom={zoom}
             setZoom={setZoom}

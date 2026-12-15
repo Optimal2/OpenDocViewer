@@ -62,14 +62,23 @@ describe('help dialog entries for the compare views', () => {
     expect(sv).not.toBe(en);
   });
 
-  it.each(['en', 'sv'])('%s: the fine-tune entry names the toolbar button, the full reset and the curtain view\'s disclosure as labelled in the UI', (lng) => {
+  it.each(['en', 'sv'])('%s: the fine-tune entry names the page\'s ring, the full reset and the curtain view\'s disclosure as labelled in the UI', (lng) => {
     const fineTune = locales[lng].help.sections.compare.fineTune;
     const panel = locales[lng].compareTransform;
-    // The toolbar button that shows the panels, the reset of everything, and the disclosure
-    // button that only the curtain view has (the overlay view has a card per layer instead).
-    for (const label of [locales[lng].toolbar.fineTune.label, panel.resetAll, panel.toggle]) {
+    // The reset of everything and the disclosure button, which only the curtain view's panels
+    // have (the overlay view has a card per layer instead).
+    for (const label of [panel.resetAll, panel.toggle]) {
       expect(fineTune).toContain(label);
     }
+    // The ordinary viewer's adjustments are in the ring at the page's corner, in whole steps:
+    // the toolbar's Fine tuning toggle and its panels are gone, and so are their strings.
+    expect(fineTune).toContain(lng === 'sv' ? 'ringen i sidans övre vänstra hörn' : 'the ring in the page’s top-left corner');
+    expect(fineTune).toContain('10 %');
+    expect(fineTune).not.toMatch(/Fine tuning button|knappen Finjustering|Ctrl \+ wheel|Ctrl \+ mushjulet/);
+    expect(locales[lng].toolbar.fineTune).toBeUndefined();
+    expect(source).not.toContain("'toolbar.fineTune.");
+    // The JSX fallback must match the English locale text.
+    if (lng === 'en') expect(source).toContain(`defaultValue: ${JSON.stringify(fineTune)}`);
     expect(fineTune).toContain(lng === 'sv' ? '4,6° → 94,6°' : '4.6° → 94.6°');
     // The resets of the groups are icons: the entry does not quote labels that are not drawn,
     // and the separate reset of the whole layout is gone.

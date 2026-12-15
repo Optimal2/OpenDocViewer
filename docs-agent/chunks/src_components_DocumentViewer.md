@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 22. Line count: 9285. JSDoc symbol count: 179.
+File count: 22. Line count: 9202. JSDoc symbol count: 178.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -60,7 +60,7 @@ Symbols:
 
 ## src/components/DocumentViewer/CompareTransformControls.jsx
 
-Fine\-tuning panel for one page: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
+Fine\-tuning panel for one page of the curtain view: everything the page can be adjusted with \- its free transform \(utils/compareTransform.js\) and its image adjustments \(utils/imageAdjustments.js\).
 
 Exports: `ResetButton`, `TransformNumberField`, `toSignedRotation`, `CompareTransformControls`
 
@@ -99,6 +99,7 @@ Symbols:
 
 - `COLLAPSE_DELAY_MS` (constant) - Delay before the zone collapses after the pointer/focus has left, so it does not flicker.
 - `isKeyboardFocus` (function) - No description.
+- `formatPercent` (function) - A whole percent written the way the language writes it \( 120% , 120 % \).
 - `CompareZoomOverlay` (function) - CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state.
 
 ## src/components/DocumentViewer/DocumentViewer.jsx
@@ -124,14 +125,13 @@ OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane
 
 Exports: `DocumentViewerRender`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/CompareTransformControls.jsx`, `src/components/DocumentViewer/ImageAdjustPanel.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/hooks/usePresence.js`, `src/utils/documentMetadata.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareZoomOverlay.jsx`, `src/components/DocumentViewer/ImageAdjustPanel.jsx`, `src/contexts/viewerContext.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/runtimeConfig.js`, `src/components/DocumentViewer/hooks/useViewerEffects.js`, `src/utils/documentMetadata.js`, `src/components/KeyTips.jsx`, `src/contexts/readAloudContext.js`
 
 Symbols:
 
 - `ViewerPaneKey` (typedef) - No description.
 - `ViewerContextMenuState` (typedef) - No description.
 - `getPageSelectionContext` (function) - No description.
-- `FINE_TUNE_LEAVE_MS` (constant) - How long a hidden fine\-tuning panel stays mounted; the leaving animation in styles/layout.css is as long.
 - `isPaneInteractiveTarget` (function) - No description.
 - `isPannableViewport` (function) - No description.
 - `isPointerOnViewportScrollbar` (function) - No description.
@@ -140,6 +140,7 @@ Symbols:
 - `isAtScrollBottom` (function) - No description.
 - `preventDefaultIfCancelable` (function) - No description.
 - `DocumentViewerRender` (function) - DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.
+- `<anonymous>~anchor` (function) - The scroll position that keeps the page point in the middle of the pane, on one axis.
 
 ## src/components/DocumentViewer/DocumentViewerThumbnails.jsx
 

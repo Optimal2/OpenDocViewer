@@ -1,17 +1,17 @@
 // File: tests/ui/compare-transform.spec.mjs
 /**
  * The page's adjustment in the ordinary viewer (utils/compareTransform.js,
- * docs-src/compare-transform.md): the toolbar's Fine tuning toggle gives each compared page one
- * adjustment panel whose numeric fields, fine buttons, 90° quick buttons and Ctrl+wheel write the
- * page's own zoom and its own rotation. The ordinary viewer shows no page offset: the alignment
- * belongs to the overlay and curtain views, which also have a rotation of their own
- * (tests/ui/compare-overlay.spec.mjs). The page's own
- * zoom is a layout size, so a zoomed page is panned by scrolling its pane, to every edge; only a
- * fine angle is a CSS transform on the page stage. The page's image adjustment is written by the
- * floating image panel, opened from the image button under the pane's ring
- * (ImageAdjustPanel.jsx). Each group of the panel has its own reset; the reset of the page's
- * zone and the panel's full reset are measured to end in the same state. The main toolbar holds
- * no image group while the pages have their zones, and holds it with fine tuning turned off.
+ * docs-src/compare-transform.md): the zone at the top-left corner of each compared page writes
+ * the page's own zoom (10 % a step) and its own rotation (a quarter turn a step); Ctrl+Arrow
+ * turns the active pane's page too. There is no fine-tuning panel and no Fine tuning toggle:
+ * the fine steps belong to the overlay and curtain views (tests/ui/compare-overlay.spec.mjs,
+ * tests/ui/compare-curtain.spec.mjs). The ordinary viewer shows no page offset. The page's own
+ * zoom is a layout size, so a zoomed page is panned by scrolling its pane, to every edge, and
+ * Ctrl+wheel changes the shared zoom of both pages. The page's image adjustment is written by
+ * the floating image panel, opened from the image button under the pane's ring
+ * (ImageAdjustPanel.jsx). The zone's reset is measured to end on the neutral page. The main
+ * toolbar holds no image group while the pages have their zones, and holds it with fine tuning
+ * turned off.
  * The last test measures frame times for panning
  * and rotating a 300 dpi A4 raster through a stage CSS transform, the path the overlay and
  * curtain views use, and logs the numbers; keep it last.
@@ -19,27 +19,28 @@
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
 import { closeImagePanel, imageControls } from './compareImageAdjust.mjs';
+import {
+  expectPaneRotation, expectPaneZoom, paneFrame, paneZone, pressInZone, stepPaneZoom, zoneControl,
+} from './paneState.mjs';
 
-/** The panel's numeric fields by accessible name (English). */
-const PANEL_FIELDS = {
-  zoom: 'Page zoom in percent',
-  rotation: 'Rotation in degrees',
+/** The image panel's numeric fields by accessible name (English). */
+const IMAGE_FIELDS = {
   brightness: 'Brightness in percent (100 = unchanged)',
   contrast: 'Contrast in percent (100 = unchanged)',
   grayscale: 'Grayscale in percent (0 = in color)',
 };
-const IMAGE_KEYS = new Set(['brightness', 'contrast', 'grayscale']);
 
 /**
- * One field of a page: the layout fields are in the page's panel (`bar`), the image fields in
- * the floating image panel, which is pointed at that page first.
- * @param {import('@playwright/test').Locator} bar
- * @param {keyof typeof PANEL_FIELDS} key
+ * One image field of a pane's page, in the floating image panel, which is pointed at that page
+ * first.
+ * @param {import('@playwright/test').Page} page
+ * @param {('primary'|'compare')} pane
+ * @param {keyof typeof IMAGE_FIELDS} key
  * @returns {Promise<import('@playwright/test').Locator>}
  */
-async function panelField(bar, key) {
-  const scope = IMAGE_KEYS.has(key) ? await imageControls(bar) : bar;
-  return scope.getByRole('spinbutton', { name: PANEL_FIELDS[key] });
+async function imageField(page, pane, key) {
+  const scope = await imageControls(paneZone(page, pane));
+  return scope.getByRole('spinbutton', { name: IMAGE_FIELDS[key] });
 }
 
 /**
@@ -50,14 +51,11 @@ async function panelField(bar, key) {
 async function openCompare(page, { query = '', siteConfig = null, showToRight = /show to right/i } = {}) {
   await loadSession(page, { query, siteConfig });
   await expect(page.locator('#thumbnail-1 .thumbnail-image-stage img')).toBeVisible();
-  // Not in compare mode yet: no fine-tuning bar anywhere.
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
   await page.locator('#thumbnail-2').click({ button: 'right' });
   await page.locator('.odv-context-menu-item', { hasText: showToRight }).click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  // The one switch: it shows the panel of both pages.
-  await page.locator('.fine-tune-toggle').click();
-  await expect(page.locator('.compare-transform-bar .compare-transform-controls')).toHaveCount(2);
+  // No fine-tuning panel in the ordinary viewer, with one page or two.
+  await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
 }
 
 /** @param {import('@playwright/test').Page} page @param {'primary'|'compare'} pane */
@@ -89,61 +87,46 @@ function paneScroll(page, pane) {
     .evaluate((node) => [Math.round(node.scrollLeft), Math.round(node.scrollTop)]);
 }
 
-test('fine-tuning bar: numeric fields and fine buttons write the page zoom and rotation', async ({ page }) => {
+test('the zone writes the page zoom and rotation: the zoom is a layout size, and the other page is untouched', async ({ page }) => {
   await openCompare(page);
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  await expect(page.locator('.compare-transform-bar')).toHaveCount(2);
-  // No switch of its own: the toolbar toggle is the only one.
-  await expect(page.locator('.compare-transform-toggle')).toHaveCount(0);
-  // The ordinary viewer shows no page offset: no position fields and no move control.
-  await expect(bar.getByRole('spinbutton', { name: /offset in pixels/ })).toHaveCount(0);
-  await expect(bar.getByRole('button', { name: /Move the page/ })).toHaveCount(0);
-  await expect(bar.getByRole('button', { name: /Reset position/ })).toHaveCount(0);
-
-  // Rotation 0.5 degrees typed with a decimal comma, committed with Enter.
-  const rotation = bar.getByRole('spinbutton', { name: 'Rotation in degrees' });
-  await rotation.fill('0,5');
-  await rotation.press('Enter');
-  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.5deg)');
-  await expect(rotation).toHaveValue('0.5');
-
-  // Fine rotate button: -0.1 degrees, Shift: -1 degree.
-  await bar.getByRole('button', { name: 'Rotate 0.1° counter-clockwise (Shift: 1°)' }).click();
-  await expect(rotation).toHaveValue('0.4');
-  await bar.getByRole('button', { name: 'Rotate 0.1° counter-clockwise (Shift: 1°)' }).click({ modifiers: ['Shift'] });
-  await expect(rotation).toHaveValue('-0.6');
-
-  // Zoom field, 0.1 % resolution. The page's own zoom is a layout size: the stage grows by the
-  // factor and the CSS transform keeps only the fine angle.
+  const frame = paneFrame(page, 'compare');
+  // The page is drawn at its size before it is zoomed.
+  await expect(frame.locator('img[data-page-number], canvas[data-page-number]').first()).toBeVisible();
+  await expect.poll(() => stageLayoutWidth(page, 'compare')).toBeGreaterThan(100);
   const widthBefore = await stageLayoutWidth(page, 'compare');
   const leftWidthBefore = await stageLayoutWidth(page, 'primary');
-  const zoom = bar.getByRole('spinbutton', { name: 'Page zoom in percent' });
-  await zoom.fill('101.5');
-  await zoom.press('Enter');
-  await expect(zoom).toHaveValue('101.5');
-  await expect.poll(async () => Math.abs(await stageLayoutWidth(page, 'compare') - widthBefore * 1.015)).toBeLessThan(0.5);
-  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(-0.6deg)');
+
+  // Two zoom steps: 120 %. The page's own zoom is a layout size: the stage grows by the factor
+  // and there is no CSS transform at all.
+  await stepPaneZoom(page, 'compare', 100, 120);
+  await expect.poll(async () => Math.abs(await stageLayoutWidth(page, 'compare') - widthBefore * 1.2)).toBeLessThan(0.5);
+  expect(await stageTransform(page, 'compare')).toBe('');
+
+  // A quarter turn: the canvas draws it, and a whole turn has no CSS residual.
+  await pressInZone(page, 'compare', zoneControl(page, 'rotate-right', 'compare'));
+  await expectPaneRotation(page, 90, 'compare');
+  await expect(frame.locator('canvas[data-page-number]')).toBeVisible();
+  expect(await stageTransform(page, 'compare')).toBe('');
+  await expectPaneZoom(page, 120, 'compare');
 
   // The left page is untouched.
+  await expectPaneZoom(page, 100, 'primary');
+  await expectPaneRotation(page, 0, 'primary');
   expect(await stageTransform(page, 'primary')).toBe('');
   expect(await stageLayoutWidth(page, 'primary')).toBe(leftWidthBefore);
 
-  // Each group's own reset clears that group and leaves the other.
-  await bar.getByRole('button', { name: 'Reset rotation (0°)', exact: true }).click();
-  await expect.poll(() => stageTransform(page, 'compare')).toBe('');
-  await expect(zoom).toHaveValue('101.5');
-  await expect.poll(async () => Math.abs(await stageLayoutWidth(page, 'compare') - widthBefore * 1.015)).toBeLessThan(0.5);
-  await bar.getByRole('button', { name: 'Reset zoom (100 %)', exact: true }).click();
-  await expect(zoom).toHaveValue('100.0');
+  // Turned back and zoomed out again, the page is as it was: the plain image at its first size.
+  await pressInZone(page, 'compare', zoneControl(page, 'rotate-left', 'compare'));
+  await expectPaneRotation(page, 0, 'compare');
+  await stepPaneZoom(page, 'compare', 120, 100);
   await expect.poll(async () => Math.abs(await stageLayoutWidth(page, 'compare') - widthBefore)).toBeLessThan(0.5);
+  await expect(frame.locator('canvas[data-page-number]')).toHaveCount(0);
 });
 
-test('a page zoomed on its own is panned to every edge by scrolling, a drag scrolls, and Ctrl+wheel zooms only that page', async ({ page }) => {
+test('a page zoomed on its own is panned to every edge by scrolling, a drag scrolls, and Ctrl+wheel changes the shared zoom', async ({ page }) => {
   await openCompare(page);
-  const bar = page.locator('.compare-transform-bar.is-compare');
   const frame = page.locator('.document-pane-frame.is-compare-pane');
   const viewport = frame.locator('.document-render-viewport');
-  const zoom = bar.getByRole('spinbutton', { name: 'Page zoom in percent' });
   /**
    * The point of the page in the middle of the pane, as a fraction of the page on each axis. A
    * page that fits in the pane is shown whole, and its middle counts as the point.
@@ -163,21 +146,15 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
   await expect(frame.locator('img[data-page-number], canvas[data-page-number]').first()).toBeVisible();
   await expect.poll(() => stageLayoutWidth(page, 'compare')).toBeGreaterThan(100);
   const middleBefore = await middleOfView();
-  await zoom.fill('180');
-  await zoom.press('Enter');
-  await expect(zoom).toHaveValue('180.0');
-  // The zoom step keeps the middle of the view where it was.
-  await expect.poll(() => middleMoved(middleBefore)).toBeLessThan(0.01);
+  await stepPaneZoom(page, 'compare', 100, 180);
+  // The zoom steps keep the middle of the view where it was.
+  await expect.poll(() => middleMoved(middleBefore)).toBeLessThan(0.02);
   // And once more from a scrolled place, where the page no longer fits.
   await viewport.evaluate((node) => { node.scrollLeft = 60; node.scrollTop = 90; });
   const middleScrolled = await middleOfView();
-  await zoom.fill('220');
-  await zoom.press('Enter');
-  await expect(zoom).toHaveValue('220.0');
-  await expect.poll(() => middleMoved(middleScrolled)).toBeLessThan(0.01);
-  await zoom.fill('180');
-  await zoom.press('Enter');
-  await expect(zoom).toHaveValue('180.0');
+  await stepPaneZoom(page, 'compare', 180, 220);
+  await expect.poll(() => middleMoved(middleScrolled)).toBeLessThan(0.02);
+  await stepPaneZoom(page, 'compare', 220, 180);
 
   // The pane scrolls over the whole zoomed page: its scroll size is the stage's size.
   await expect.poll(() => viewport.evaluate((node) => {
@@ -213,7 +190,7 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
   // their own width at the scroll end, as they do for a page zoomed with the shared zoom.
   expect(cut.right).toBeLessThanOrEqual(2 * cut.gutter + 0.5);
 
-  // A drag scrolls the pane, also while fine tuning is shown: the page follows the pointer.
+  // A drag scrolls the pane: the page follows the pointer.
   await viewport.evaluate((node) => { node.scrollLeft = 120; node.scrollTop = 150; });
   const before = await paneScroll(page, 'compare');
   expect(before).toEqual([120, 150]);
@@ -227,83 +204,63 @@ test('a page zoomed on its own is panned to every edge by scrolling, a drag scro
   await expect.poll(() => paneScroll(page, 'compare')).toEqual([before[0] - 40, before[1] - 25]);
   expect(await stageTransform(page, 'compare')).toBe('');
 
-  // Ctrl+wheel over the fine-tuned page: +1 % per notch, base zoom (left page size) unchanged.
-  const primaryWidthBefore = await stageLayoutWidth(page, 'primary');
-  await page.mouse.move(startX, startY);
-  await page.keyboard.down('Control');
-  await page.mouse.wheel(0, -100);
-  await page.keyboard.up('Control');
-  await expect(zoom).toHaveValue('181.0');
-  expect(await stageLayoutWidth(page, 'primary')).toBe(primaryWidthBefore);
-
   // Another page coming into the pane is not a zoom step: from an unzoomed page, the zoomed
   // page is not shown scrolled to somewhere in its middle.
   await page.locator('#thumbnail-3').click();
   await expect(frame.locator('[data-page-number="3"]')).toBeVisible();
-  await expect(zoom).toHaveValue('100.0');
+  await expectPaneZoom(page, 100, 'compare');
   await expect.poll(() => paneScroll(page, 'compare')).toEqual([0, 0]);
   await page.locator('#thumbnail-2').click();
   await expect(frame.locator('[data-page-number="2"]')).toBeVisible();
-  await expect(zoom).toHaveValue('181.0');
+  await expectPaneZoom(page, 180, 'compare');
   await page.waitForTimeout(300);
   expect(await paneScroll(page, 'compare')).toEqual([0, 0]);
 
-  // Hiding fine tuning leaves the page's zoom and hands Ctrl+wheel back to the shared zoom.
-  await page.locator('.fine-tune-toggle').click();
-  await expect(frame).not.toHaveAttribute('data-odv-transform-wheel', 'on');
-  await expect(page.locator('.document-pane-frame.is-primary-pane')).not.toHaveAttribute('data-odv-transform-wheel', 'on');
+  // Ctrl+wheel over the zoomed page changes the shared zoom, never that page's own: both pages
+  // grow, and each keeps the zoom of its own that its zone shows.
+  const rightWidthBefore = await stageLayoutWidth(page, 'compare');
+  const leftWidthBefore = await stageLayoutWidth(page, 'primary');
+  await page.mouse.move(startX, startY);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect.poll(() => stageLayoutWidth(page, 'primary')).toBeGreaterThan(leftWidthBefore);
+  await expect.poll(() => stageLayoutWidth(page, 'compare')).toBeGreaterThan(rightWidthBefore);
+  await expect.poll(async () => Math.abs(
+    (await stageLayoutWidth(page, 'compare')) / rightWidthBefore - (await stageLayoutWidth(page, 'primary')) / leftWidthBefore,
+  )).toBeLessThan(0.01);
+  await expectPaneZoom(page, 180, 'compare');
+  await expectPaneZoom(page, 100, 'primary');
 });
 
-test('the 90 degree preset and the pane zoom preset write what the panel shows', async ({ page }) => {
+test('Ctrl+Arrow turns the active pane a quarter at a time, as the zone does', async ({ page }) => {
   await openCompare(page);
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  const zoom = bar.getByRole('spinbutton', { name: 'Page zoom in percent' });
   const frame = page.locator('.document-pane-frame.is-compare-pane');
-  await frame.locator('.odv-pane-selector').hover();
-  await frame.getByRole('button', { name: 'Increase pane zoom' }).click();
-  await expect(zoom).toHaveValue('110.0');
+  await stepPaneZoom(page, 'compare', 100, 110);
 
   // Ctrl+ArrowRight rotates the active (right) pane by a quarter turn: the canvas draws the 90°,
-  // a fine step on top only adds a CSS residual, and the next quarter turn keeps that residual.
-  const rotation = bar.getByRole('spinbutton', { name: 'Rotation in degrees' });
+  // and there is no CSS residual. The next quarter turn makes it 180°.
   await frame.locator('.odv-pane-selector').click();
   await expect(frame.locator('.odv-pane-selector')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Control+ArrowRight');
-  await expect(rotation).toHaveValue('90.0');
+  await expectPaneRotation(page, 90, 'compare');
   await expect(frame.locator('canvas')).toHaveCount(1);
-  await bar.getByRole('button', { name: 'Rotate 0.1° clockwise (Shift: 1°)' }).click();
-  await expect(rotation).toHaveValue('90.1');
-  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(0.1deg)');
-  await frame.locator('.odv-pane-selector').click();
+  expect(await stageTransform(page, 'compare')).toBe('');
   await page.keyboard.press('Control+ArrowRight');
-  await expect(rotation).toHaveValue('-179.9');
-});
-
-test('the panel 90° quick button keeps the fine rotation: 4,6° + 90° reads 94,6 (Swedish)', async ({ page }) => {
-  await openCompare(page, { query: 'lng=sv', showToRight: /visa till höger/i });
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  const rotation = bar.getByRole('spinbutton', { name: 'Rotation i grader' });
-  await rotation.fill('4,6');
-  await rotation.press('Enter');
-  await expect(rotation).toHaveValue('4,6');
-
-  // The clockwise quick button sits right of the field and adds a quarter turn on top of the fine part.
-  await bar.getByRole('button', { name: 'Rotera höger 90°' }).click();
-  await expect(rotation).toHaveValue('94,6');
-  // The canvas draws the quarter turn; the CSS keeps only the 4.6° residual.
-  await expect(page.locator('.document-pane-frame.is-compare-pane canvas')).toHaveCount(1);
-  await expect.poll(() => stageTransform(page, 'compare')).toBe('scale(1) translate(0px, 0px) rotate(4.6deg)');
-
-  // The counter-clockwise quick button takes it back to 4,6.
-  await bar.getByRole('button', { name: 'Rotera vänster 90°' }).click();
-  await expect(rotation).toHaveValue('4,6');
+  await expectPaneRotation(page, 180, 'compare');
+  // The zone's button takes one quarter back, and the left page was never turned.
+  await pressInZone(page, 'compare', zoneControl(page, 'rotate-left', 'compare'));
+  await expectPaneRotation(page, 90, 'compare');
+  await expectPaneRotation(page, 0, 'primary');
+  await expectPaneZoom(page, 110, 'compare');
 });
 
 /**
  * Everything a user can observe of the right (compared) page's adjustment: the stage CSS
  * transform, which surface draws the page (canvas = an adjustment or quarter turn is active, plain
- * img = the neutral fast path), every numeric field of the panel, the invert checkbox, the
- * enabled state of the four resets, and whether the zone's reset has anything to take back.
+ * img = the neutral fast path), the zoom its zone shows, the way it is turned, every numeric
+ * field of the image panel, the invert checkbox, whether the image panel's reset has anything
+ * to clear, and whether the zone's reset has anything to take back.
  * The left page (kept adjusted on purpose) is captured too, so a reset that reaches the wrong
  * page, or both pages, shows up as well.
  *
@@ -311,35 +268,30 @@ test('the panel 90° quick button keeps the fine rotation: 4,6° + 90° reads 94
  * @returns {Promise<Object>}
  */
 async function captureCompareAdjustment(page) {
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  const leftBar = page.locator('.compare-transform-bar.is-primary');
-  const zoneReset = page.locator('.compare-zoom-zone.is-compare [data-odv-zone-control="reset"]');
+  const zoneReset = zoneControl(page, 'reset', 'compare');
   /** @type {Record<string, string>} */
   const fields = {};
-  for (const key of Object.keys(PANEL_FIELDS)) {
-    fields[key] = await (await panelField(bar, /** @type {keyof typeof PANEL_FIELDS} */ (key))).inputValue();
+  for (const key of Object.keys(IMAGE_FIELDS)) {
+    fields[key] = await (await imageField(page, 'compare', /** @type {keyof typeof IMAGE_FIELDS} */ (key))).inputValue();
   }
   // The image panel now points at the right page: its Invert and its reset are read there.
-  const image = await imageControls(bar);
+  const image = await imageControls(paneZone(page, 'compare'));
   const invert = await image.getByRole('checkbox', { name: 'Invert colors' }).isChecked();
   const imageResetEnabled = await image.getByRole('button', { name: 'Reset image (brightness, contrast, color)' }).isEnabled();
-  const leftBrightness = await (await panelField(leftBar, 'brightness')).inputValue();
+  const leftBrightness = await (await imageField(page, 'primary', 'brightness')).inputValue();
   return {
     stageTransform: await stageTransform(page, 'compare'),
     canvasCount: await page.locator('.document-pane-frame.is-compare-pane canvas').count(),
+    zoom: await paneZone(page, 'compare').locator('.factor').textContent(),
+    rotation: await paneFrame(page, 'compare').getAttribute('data-odv-page-rotation'),
     fields,
     invert,
-    resetsEnabled: {
-      all: await bar.getByRole('button', { name: 'Reset all (layout and image)' }).isEnabled(),
-      zoom: await bar.getByRole('button', { name: 'Reset zoom (100 %)' }).isEnabled(),
-      rotation: await bar.getByRole('button', { name: 'Reset rotation (0°)' }).isEnabled(),
-      image: imageResetEnabled,
-    },
+    imageResetEnabled,
     zoneResetIdle: (await zoneReset.getAttribute('aria-disabled')) === 'true',
     leftPage: {
       stageTransform: await stageTransform(page, 'primary'),
       canvasCount: await page.locator('.document-pane-frame.is-primary-pane canvas').count(),
-      zoom: await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).inputValue(),
+      zoom: await paneZone(page, 'primary').locator('.factor').textContent(),
       brightness: leftBrightness,
     },
   };
@@ -366,83 +318,59 @@ async function captureAfterReset(page, before) {
   return JSON.parse(previous);
 }
 
-/**
- * Builds the same non-trivial adjustment on the right page every time - zoom, a fine rotation,
- * a 90° turn, brightness, contrast, grayscale and invert - and returns its capture.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {Promise<Object>}
- */
-async function buildCompareAdjustment(page) {
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  /** @param {keyof typeof PANEL_FIELDS} key @param {string} value */
-  const commit = async (key, value) => {
-    const input = await panelField(bar, key);
+test('the zone reset takes a fully adjusted page back to the neutral page, and leaves the other page alone', async ({ page }) => {
+  await openCompare(page);
+  // The main toolbar has no image group: each page has its controls in its zone.
+  await expect(page.locator('.toolbar .editing-tools')).toHaveCount(0);
+  /** @param {('primary'|'compare')} pane @param {keyof typeof IMAGE_FIELDS} key @param {string} value */
+  const commit = async (pane, key, value) => {
+    const input = await imageField(page, pane, key);
     await input.fill(value);
     await input.press('Enter');
   };
-  await commit('zoom', '103.5');
-  await commit('rotation', '2.3');
-  await bar.getByRole('button', { name: 'Rotate right 90°' }).click();
-  await commit('brightness', '130');
-  await commit('contrast', '80');
-  await commit('grayscale', '40');
-  await (await imageControls(bar)).getByRole('checkbox', { name: 'Invert colors' }).check();
-  await expect(bar.getByRole('spinbutton', { name: PANEL_FIELDS.rotation })).toHaveValue('92.3');
-  await expect(await panelField(bar, 'grayscale')).toHaveValue('40');
-  await expect(page.locator('.document-pane-frame.is-compare-pane canvas')).toHaveCount(1);
-  return captureCompareAdjustment(page);
-}
 
-test('the zone reset and the panel full reset reach the same end state (both measured)', async ({ page }) => {
-  await openCompare(page);
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  // The main toolbar has no image group: each page has its controls in its zone.
-  await expect(page.locator('.toolbar .editing-tools')).toHaveCount(0);
-
-  // The left page stays adjusted throughout; neither reset may touch it.
-  const leftBar = page.locator('.compare-transform-bar.is-primary');
-  await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).fill('98');
-  await leftBar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).press('Enter');
-  await (await panelField(leftBar, 'brightness')).fill('115');
-  await (await panelField(leftBar, 'brightness')).press('Enter');
+  // The left page stays adjusted throughout; the reset may not touch it.
+  await stepPaneZoom(page, 'primary', 100, 90);
+  await commit('primary', 'brightness', '115');
   await expect(page.locator('.document-pane-frame.is-primary-pane canvas')).toHaveCount(1);
 
-  const startViaZone = await buildCompareAdjustment(page);
-  // The zone's reset is the last control of the column the right page's ring unfolds.
-  const zone = page.locator('.compare-zoom-zone.is-compare');
-  await zone.locator('.odv-pane-selector').hover();
-  await expect(zone).toHaveClass(/is-expanded/);
-  await zone.locator('[data-odv-zone-control="reset"]').click();
-  const afterZone = await captureAfterReset(page, startViaZone);
+  // The right page: zoom, a quarter turn, brightness, contrast, grayscale and invert.
+  await stepPaneZoom(page, 'compare', 100, 130);
+  await pressInZone(page, 'compare', zoneControl(page, 'rotate-right', 'compare'));
+  await commit('compare', 'brightness', '130');
+  await commit('compare', 'contrast', '80');
+  await commit('compare', 'grayscale', '40');
+  await (await imageControls(paneZone(page, 'compare'))).getByRole('checkbox', { name: 'Invert colors' }).check();
+  await expect(await imageField(page, 'compare', 'grayscale')).toHaveValue('40');
+  await expect(page.locator('.document-pane-frame.is-compare-pane canvas')).toHaveCount(1);
+  const start = await captureCompareAdjustment(page);
 
-  const startViaPanel = await buildCompareAdjustment(page);
-  await bar.getByRole('button', { name: 'Reset all (layout and image)' }).click();
-  const afterPanel = await captureAfterReset(page, startViaPanel);
-
-  const leftPage = { stageTransform: '', canvasCount: 1, zoom: '98.0', brightness: '115' };
-
-  // Both runs started from the same, really adjusted state, so the equality below means something.
-  expect(startViaPanel).toEqual(startViaZone);
-  expect(startViaZone).toEqual({
-    stageTransform: 'scale(1) translate(0px, 0px) rotate(2.3deg)',
+  const leftPage = { stageTransform: '', canvasCount: 1, zoom: '90%', brightness: '115' };
+  // The reset starts from a really adjusted state, so the end state below means something.
+  expect(start).toEqual({
+    stageTransform: '',
     canvasCount: 1,
-    fields: { zoom: '103.5', rotation: '92.3', brightness: '130', contrast: '80', grayscale: '40' },
+    zoom: '130%',
+    rotation: '90',
+    fields: { brightness: '130', contrast: '80', grayscale: '40' },
     invert: true,
-    resetsEnabled: { all: true, zoom: true, rotation: true, image: true },
+    imageResetEnabled: true,
     zoneResetIdle: false,
     leftPage,
   });
 
-  // The claim: the zone's reset and the panel's full reset end in the same observable state ...
-  expect(afterZone).toEqual(afterPanel);
-  // ... and that state is the neutral page on the plain <img> fast path.
-  expect(afterPanel).toEqual({
+  // The zone's reset is the last control of the column the right page's ring unfolds.
+  await pressInZone(page, 'compare', zoneControl(page, 'reset', 'compare'));
+  const after = await captureAfterReset(page, start);
+  // The neutral page on the plain <img> fast path, with nothing left for any reset to clear.
+  expect(after).toEqual({
     stageTransform: '',
     canvasCount: 0,
-    fields: { zoom: '100.0', rotation: '0.0', brightness: '100', contrast: '100', grayscale: '0' },
+    zoom: '100%',
+    rotation: '0',
+    fields: { brightness: '100', contrast: '100', grayscale: '0' },
     invert: false,
-    resetsEnabled: { all: false, zoom: false, rotation: false, image: false },
+    imageResetEnabled: false,
     zoneResetIdle: true,
     leftPage,
   });
@@ -452,7 +380,6 @@ for (const toolbarMode of [undefined, 'mirror', 'hide']) {
   test(`the toolbar holds no image group while the pages have their zones (retired toolbarMode: ${toolbarMode})`, async ({ page }) => {
     await openCompare(page, toolbarMode ? { siteConfig: { compare: { adjust: { toolbarMode } } } } : {});
     const toolbar = page.locator('.toolbar');
-    const fineTune = page.locator('.fine-tune-toggle');
     const expectNoGroup = async () => {
       await expect(toolbar.locator('.editing-tools')).toHaveCount(0);
       await expect(toolbar.locator('.toolbar-reset-adjustments')).toHaveCount(0);
@@ -461,12 +388,11 @@ for (const toolbarMode of [undefined, 'mirror', 'hide']) {
       }
       await expect(toolbar.locator('.material-icons', { hasText: /^high_quality$/ })).toHaveCount(0);
     };
-    // Compare mode, fine tuning shown and hidden.
-    await expect(fineTune).toHaveAttribute('aria-pressed', 'true');
+    // Compare mode: no group, no Fine tuning toggle and no fine-tuning panel.
     await expectNoGroup();
-    await fineTune.click();
+    await expect(page.locator('.fine-tune-toggle')).toHaveCount(0);
+    await expect(toolbar.getByRole('button', { name: 'Fine tuning', exact: true })).toHaveCount(0);
     await expect(page.locator('.compare-transform-bar')).toHaveCount(0);
-    await expectNoGroup();
     // Each page has the controls in its zone instead.
     for (const pane of ['primary', 'compare']) {
       const zone = page.locator(`.compare-zoom-zone.is-${pane}`);
@@ -522,9 +448,8 @@ test('dragging a zoomed, adjusted page scrolls its pane without redrawing either
   });
   await openCompare(page);
   // Both pages adjusted, so both are drawn on a canvas.
-  for (const pane of ['primary', 'compare']) {
-    const paneBar = page.locator(`.compare-transform-bar.is-${pane}`);
-    const brightness = await panelField(paneBar, 'brightness');
+  for (const pane of /** @type {const} */ (['primary', 'compare'])) {
+    const brightness = await imageField(page, pane, 'brightness');
     await brightness.fill('120');
     await brightness.press('Enter');
     await expect(page.locator(`.document-pane-frame.is-${pane}-pane canvas`).first()).toBeVisible();
@@ -532,10 +457,7 @@ test('dragging a zoomed, adjusted page scrolls its pane without redrawing either
   // The image panel floats over the right page: closed, it is not in the way of the drag.
   await closeImagePanel(page);
   // Zoomed on its own, the right page is larger than its pane and can be dragged around.
-  const bar = page.locator('.compare-transform-bar.is-compare');
-  await bar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).fill('180');
-  await bar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom }).press('Enter');
-  await expect(bar.getByRole('spinbutton', { name: PANEL_FIELDS.zoom })).toHaveValue('180.0');
+  await stepPaneZoom(page, 'compare', 100, 180);
   await page.locator('.document-pane-frame.is-compare-pane .document-render-viewport')
     .evaluate((node) => { node.scrollLeft = 120; node.scrollTop = 150; });
   await page.waitForTimeout(500);

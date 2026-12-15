@@ -10,19 +10,16 @@
  * - The page preview of the print selection view shows a turned page turned, fitted in the
  *   window, and says that the page is adjusted. An unadjusted page is fitted in the window too.
  *
- * The fine-tuning panel's fields are the witnesses of a page's transform.
+ * The percent in a pane's zone and the pane frame's `data-odv-page-rotation` are the witnesses
+ * of a page's transform (tests/ui/paneState.mjs).
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { expectPaneRotation, expectPaneZoom, pressInZone } from './paneState.mjs';
 
 const zone = (page, pane = 'primary') => page.locator(`.compare-zoom-zone.is-${pane}`);
 const control = (page, name, pane = 'primary') => zone(page, pane).locator(`[data-odv-zone-control="${name}"]`);
-const bar = (page, pane = 'primary') => page.locator(`.compare-transform-bar.is-${pane}`);
-const field = (page, name, pane = 'primary') => bar(page, pane).getByRole('spinbutton', { name });
 const edited = (page, number) => page.locator(`#thumbnail-${number} .thumbnail-selection-badge.edited`);
-
-const ZOOM = 'Page zoom in percent';
-const ROTATION = 'Rotation in degrees';
 
 /**
  * Opens the default session and waits for the whole document. The first page shows while the
@@ -34,27 +31,6 @@ async function openDocument(page) {
   await loadSession(page, { siteConfig: {} });
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
   await expect(page.locator('.toolbar .page-navigation-group')).toHaveAttribute('aria-busy', 'false');
-}
-
-/**
- * Presses a quick adjustment in the pane's zone, which is pointed at first so that it unfolds.
- * The zone folds again when the pointer is no longer over it, so pointing and finding the
- * control ready are one step that is tried again: a check that finds the controls hidden gives
- * up after a moment, with its own report, instead of waiting out the whole test.
- *
- * Only the check is tried again, never the press. A turn in compare mode keeps a slow runner's
- * page busy for some three seconds, and a press given a short time of its own was then reported
- * as failed after it had landed, and made a second time: the page turned twice.
- * @param {import('@playwright/test').Page} page
- * @param {('primary'|'compare')} pane
- * @param {import('@playwright/test').Locator} button
- */
-async function pressInZone(page, pane, button) {
-  await expect(async () => {
-    await zone(page, pane).hover();
-    await button.click({ trial: true, timeout: 3000 });
-  }).toPass({ timeout: 30000 });
-  await button.click();
 }
 
 test('pages edited one at a time have their edits side by side, and an edit made in the right pane is the page\'s', async ({ page }) => {
@@ -74,14 +50,13 @@ test('pages edited one at a time have their edits side by side, and an edit made
   await page.locator('.toolbar .compare-button').click();
   const right = page.locator('.document-pane-frame.is-compare-pane');
   await expect(right).toBeVisible();
-  await page.locator('.toolbar .fine-tune-toggle').click();
-  await expect(field(page, ROTATION, 'primary')).toHaveValue('-90.0');
-  await expect(field(page, ROTATION, 'compare')).toHaveValue('-90.0');
+  await expectPaneRotation(page, 270, 'primary');
+  await expectPaneRotation(page, 270, 'compare');
 
   // Page 1 goes to the right pane, which is the active one: it has its own turn there, drawn.
   await page.locator('#thumbnail-1').click();
-  await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
-  await expect(field(page, ROTATION, 'primary')).toHaveValue('-90.0');
+  await expectPaneRotation(page, 90, 'compare');
+  await expectPaneRotation(page, 270, 'primary');
   const drawn = right.locator('canvas[data-page-number="1"]');
   await expect(drawn).toBeVisible();
   const size = await drawn.evaluate((node) => ({ width: node.width, height: node.height }));
@@ -89,47 +64,45 @@ test('pages edited one at a time have their edits side by side, and an edit made
 
   // Zoomed in the right pane: that is page 1's zoom, and page 2 in the left pane keeps its own.
   await pressInZone(page, 'compare', zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }));
-  await expect(field(page, ZOOM, 'compare')).toHaveValue('110.0');
-  await expect(field(page, ZOOM, 'primary')).toHaveValue('100.0');
+  await expectPaneZoom(page, 110, 'compare');
+  await expectPaneZoom(page, 100, 'primary');
 
   // Compare mode is left and page 1 is shown alone: it has its turn and the zoom from the right pane.
   await page.locator('.toolbar .compare-button').click();
   await expect(single).toBeVisible();
-  await expect(field(page, ROTATION)).toHaveValue('-90.0');
+  await expectPaneRotation(page, 270);
   await page.locator('#thumbnail-1').click();
   await expect(page.locator('#thumbnail-1')).toHaveAttribute('aria-current', 'page');
-  await expect(field(page, ROTATION)).toHaveValue('90.0');
-  await expect(field(page, ZOOM)).toHaveValue('110.0');
+  await expectPaneRotation(page, 90);
+  await expectPaneZoom(page, 110);
 });
 
 test('both panes showing the same page show one edit, and a page edited only in the right pane is marked in its thumbnail', async ({ page }) => {
   await openDocument(page);
   await page.locator('.toolbar .compare-button').click();
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
-  await page.locator('.toolbar .fine-tune-toggle').click();
-  await expect(bar(page, 'compare')).toBeVisible();
 
   // Page 1 is in both panes: a turn made in the right pane is the left pane's too, and a zoom
   // made in the left pane the right pane's.
   await pressInZone(page, 'compare', control(page, 'rotate-right', 'compare'));
-  await expect(field(page, ROTATION, 'compare')).toHaveValue('90.0');
-  await expect(field(page, ROTATION, 'primary')).toHaveValue('90.0');
+  await expectPaneRotation(page, 90, 'compare');
+  await expectPaneRotation(page, 90, 'primary');
   await pressInZone(page, 'primary', zone(page, 'primary').getByRole('button', { name: 'Increase pane zoom' }));
-  await expect(field(page, ZOOM, 'primary')).toHaveValue('110.0');
-  await expect(field(page, ZOOM, 'compare')).toHaveValue('110.0');
+  await expectPaneZoom(page, 110, 'primary');
+  await expectPaneZoom(page, 110, 'compare');
   await expect(edited(page, 1)).toBeVisible();
 
   // Page 2 goes to the right pane: it is as it was left, unadjusted, and page 1 keeps its edit.
   await page.locator('#thumbnail-2').click();
-  await expect(field(page, ROTATION, 'compare')).toHaveValue('0.0');
-  await expect(field(page, ZOOM, 'compare')).toHaveValue('100.0');
-  await expect(field(page, ROTATION, 'primary')).toHaveValue('90.0');
+  await expectPaneRotation(page, 0, 'compare');
+  await expectPaneZoom(page, 100, 'compare');
+  await expectPaneRotation(page, 90, 'primary');
   await expect(edited(page, 2)).toHaveCount(0);
 
   // Turned in the right pane only, page 2 is marked and turned in its thumbnail.
   await pressInZone(page, 'compare', control(page, 'rotate-left', 'compare'));
-  await expect(field(page, ROTATION, 'compare')).toHaveValue('-90.0');
-  await expect(field(page, ROTATION, 'primary')).toHaveValue('90.0');
+  await expectPaneRotation(page, 270, 'compare');
+  await expectPaneRotation(page, 90, 'primary');
   await expect(edited(page, 2)).toBeVisible();
   await expect(page.locator('#thumbnail-2 img.thumbnail')).toHaveClass(/is-sideways/);
 });

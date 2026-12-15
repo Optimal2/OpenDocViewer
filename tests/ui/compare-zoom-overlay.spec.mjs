@@ -131,7 +131,7 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
       expect(Math.abs(m.controls[index].y - folded.controls[index].y), m.controls[index].label).toBeLessThanOrEqual(0.5);
     }
     expect(m.controls.map((control) => control.label)).toEqual([
-      'Increase pane zoom', expect.stringMatching(/^Pane zoom factor ×\d+\.\d$/), 'Decrease pane zoom',
+      'Increase pane zoom', 'Pane zoom 100%', 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°',
       expect.stringMatching(/^Image of the (left|right) page/),
       // The fixture pages are PDF pages, so each has the resolution control; the reset is last.

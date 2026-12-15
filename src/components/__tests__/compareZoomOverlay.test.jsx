@@ -2,7 +2,8 @@
 // File: src/components/__tests__/compareZoomOverlay.test.jsx
 /**
  * The pane's zone (CompareZoomOverlay): the ring it opens from (the pane marker ring it is given,
- * or one of its own), the rotation controls with the actions they dispatch, the rule that
+ * or one of its own), the zoom shown in percent, the rotation controls with their icons and the
+ * actions they dispatch, the rule that
  * it holds no move control (the ordinary viewer shows no page offset), and its last two controls:
  * the resolution control, which only a PDF page has, and the reset.
  * How the zone unfolds and where it sits is measured in a real browser
@@ -14,10 +15,11 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import CompareZoomOverlay from '../DocumentViewer/CompareZoomOverlay.jsx';
 
+const i18nState = vi.hoisted(() => ({ language: 'en' }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key, options) => (options && options.defaultValue) || key,
-    i18n: { language: 'en' },
+    i18n: { language: i18nState.language },
   }),
 }));
 
@@ -107,12 +109,44 @@ describe('CompareZoomOverlay', () => {
     const labels = Array.from(container.querySelectorAll('.compare-zoom-overlay button, .compare-zoom-overlay .factor'))
       .map((node) => node.getAttribute('aria-label') || (node.getAttribute('data-extra') ? 'extra' : ''));
     expect(labels).toEqual([
-      'Increase pane zoom', 'Pane zoom factor ×1.0', 'Decrease pane zoom',
+      'Increase pane zoom', 'Pane zoom 100%', 'Decrease pane zoom',
       'Rotate left 90°', 'Rotate right 90°',
       'extra',
       'Increase PDF page resolution',
       'Reset the page: zoom, rotation and image',
     ]);
+    await cleanup();
+  });
+
+  it('shows the zoom as a whole percent, and reads it out the way the language writes it', async () => {
+    const factor = (container) => /** @type {HTMLElement} */ (container.querySelector('.compare-zoom-overlay .factor'));
+    for (const [value, text] of [[1, '100%'], [1.2, '120%'], [0.1, '10%'], [8, '800%'], [1.3000000000000003, '130%']]) {
+      const { container, cleanup } = await renderZone({ value });
+      expect(factor(container).textContent, String(value)).toBe(text);
+      // No multiplier is left on screen.
+      expect(factor(container).textContent).not.toMatch(/[×x]/);
+      expect(factor(container).getAttribute('aria-label')).toBe(`Pane zoom ${text}`);
+      // The sign is a part of its own, so that it can be set smaller than the number.
+      expect(factor(container).querySelector('.factor-unit').textContent).toBe('%');
+      await cleanup();
+    }
+
+    i18nState.language = 'sv';
+    try {
+      const { container, cleanup } = await renderZone({ value: 1.2 });
+      expect(factor(container).textContent).toBe('120%');
+      // Swedish writes a (non-breaking) space before the sign.
+      expect(factor(container).getAttribute('aria-label')).toMatch(/^Pane zoom 120\s%$/);
+      await cleanup();
+    } finally {
+      i18nState.language = 'en';
+    }
+  });
+
+  it('turns the page with the plain rotation icons', async () => {
+    const { control, cleanup } = await renderZone();
+    expect(control('rotate-left').querySelector('.material-icons').textContent).toBe('rotate_left');
+    expect(control('rotate-right').querySelector('.material-icons').textContent).toBe('rotate_right');
     await cleanup();
   });
 

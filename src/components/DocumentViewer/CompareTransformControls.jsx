@@ -2,8 +2,11 @@
 /**
  * File: src/components/DocumentViewer/CompareTransformControls.jsx
  *
- * Fine-tuning panel for one page: everything the page can be adjusted with - its free transform
- * (utils/compareTransform.js) and its image adjustments (utils/imageAdjustments.js). Each kind of
+ * Fine-tuning panel for one page of the curtain view: everything the page can be adjusted with -
+ * its free transform (utils/compareTransform.js) and its image adjustments
+ * (utils/imageAdjustments.js). The overlay view has the same settings on its layer cards
+ * (CompareLayerPanel.jsx, which reuses the field and the reset from here), and the ordinary
+ * viewer has the zone at each page's top-left corner (CompareZoomOverlay.jsx). Each kind of
  * adjustment is a framed group that ends in its own reset (↺), and one reset for all of it follows:
  *
  *   zoom      [−] [ 100,0 ] % [+] [↺]              0.1 % steps (Shift: 1 %), Ctrl+wheel on the page: 1 %
@@ -13,19 +16,15 @@
  *   [↺ all]
  *
  * The resets are icon buttons named by their tooltip and accessible name, and each is disabled
- * while there is nothing for it to clear. The image group needs `imageHandlers`, and is left out
- * with `imageGroup={false}`: the ordinary viewer has the image adjustments in a floating panel
- * of their own (ImageAdjustPanel.jsx), while the overlay and curtain views keep the group. The
- * reset of everything clears the image either way.
+ * while there is nothing for it to clear. The image group needs `imageHandlers`; the reset of
+ * everything clears the image with or without the group.
  *
- * The ordinary viewer shows the panel with its toolbar's Fine tuning toggle and nothing else: the
- * panel has no switch of its own there. The overlay and curtain views have no such toggle, so they
- * pass `collapsible`: a disclosure button with a short summary (`100,0 % · 0,0°`, and a
- * one-character ◐ badge while any image adjustment is active) then hides and shows the controls.
+ * With `collapsible` the panel has a disclosure button with a short summary (`100,0 % · 0,0°`,
+ * and a one-character ◐ badge while any image adjustment is active) that hides and shows the
+ * controls. Without it the controls are always shown.
  *
  * Numeric fields accept both decimal comma and point; Enter or blur commits, Escape reverts,
- * ArrowUp/ArrowDown step. While the panel is shown the parent turns drag and Ctrl+wheel on the
- * page into transform changes.
+ * ArrowUp/ArrowDown step.
  *
  * @component
  */
@@ -214,21 +213,16 @@ ResetButton.propTypes = {
  *   onResetImage: function(string): void,
  *   onResetPane: function(string): void
  * }=} props.imageHandlers The viewer's image handlers (hooks/usePaneImageAdjustments.js); they clamp.
- * @param {boolean=} props.imageGroup Show the image group (default). False where the image
- *   adjustments have a panel of their own.
- * @param {boolean=} props.positionGroup Show the position group (default). False in the ordinary
- *   viewer, which shows no page offset: the offset belongs to the overlay and curtain views.
- * @param {boolean=} props.collapsible The panel has its own disclosure button (overlay and curtain
- *   views). Without it the controls are always shown and `expanded` is not read.
+ * @param {boolean=} props.collapsible The panel has its own disclosure button (the curtain
+ *   view). Without it the controls are always shown and `expanded` is not read.
  * @param {boolean=} props.expanded With `collapsible`: whether the controls are shown.
  * @param {function(boolean): void=} props.onExpandedChange With `collapsible`: the disclosure was pressed.
- * @param {boolean=} props.leaving The panel is being hidden: it plays its leaving animation and is inert.
  * @param {function(Object): void} props.onAction compareTransformReducer action dispatcher.
  * @returns {React.ReactElement}
  */
 const CompareTransformControls = ({
-  pane, transform, imageProperties, imageHandlers, imageGroup = true, positionGroup = true,
-  collapsible = false, expanded = true, onExpandedChange, leaving = false, onAction,
+  pane, transform, imageProperties, imageHandlers,
+  collapsible = false, expanded = true, onExpandedChange, onAction,
 }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
@@ -296,13 +290,11 @@ const CompareTransformControls = ({
         'compare-transform-bar',
         target === 'compare' ? 'is-compare' : 'is-primary',
         controlsShown ? 'is-expanded' : '',
-        leaving ? 'is-leaving' : '',
       ].filter(Boolean).join(' ')}
       role="toolbar"
       aria-label={target === 'compare'
         ? t('compareTransform.toolbarCompare', { defaultValue: 'Fine-tuning, right page' })
         : t('compareTransform.toolbarPrimary', { defaultValue: 'Fine-tuning, left page' })}
-      inert={leaving ? true : undefined}
     >
       {collapsible ? (
         <button
@@ -369,7 +361,6 @@ const CompareTransformControls = ({
             />
           </span>
 
-          {positionGroup ? (
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.moveGroup', { defaultValue: 'Position' })}>
             <button
               type="button"
@@ -413,7 +404,6 @@ const CompareTransformControls = ({
               onClick={() => set({ dx: 0, dy: 0 })}
             />
           </span>
-          ) : null}
 
           <span className="compare-transform-group" role="group" aria-label={t('compareTransform.rotationGroup', { defaultValue: 'Rotation' })}>
             <button
@@ -474,7 +464,7 @@ const CompareTransformControls = ({
           {/* The last group and the reset of everything wrap together, so that the reset never
               stands on a row of its own. */}
           <span className="compare-transform-tail">
-            {imageHandlers && imageGroup ? (
+            {imageHandlers ? (
               <span className="compare-transform-group" role="group" aria-label={t('compareTransform.imageGroup', { defaultValue: 'Image' })}>
                 <TransformNumberField
                   className="is-image"
@@ -574,12 +564,9 @@ CompareTransformControls.propTypes = {
     onResetImage: PropTypes.func.isRequired,
     onResetPane: PropTypes.func.isRequired,
   }),
-  imageGroup: PropTypes.bool,
-  positionGroup: PropTypes.bool,
   collapsible: PropTypes.bool,
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,
-  leaving: PropTypes.bool,
   onAction: PropTypes.func.isRequired,
 };
 

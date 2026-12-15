@@ -21,9 +21,11 @@
  *     rotation of their own).
  *   - The pane zoom multiplies the size the page is laid out at (DocumentRender's `paneScale`),
  *     so the pane scrolls over the whole zoomed page. Only a fine angle is a CSS transform on
- *     the page stage. The per-pane ±0.1 zoom buttons and the 90° buttons are presets.
- *   - Dragging a page always scrolls its pane. While the fine-tuning panels are shown,
- *     Ctrl+wheel over a page changes that page's pane zoom instead of the shared zoom.
+ *     the page stage. The pane's zone changes them: its zoom buttons step the pane zoom by 0.1
+ *     (10 %), its rotation buttons turn the page by 90°.
+ *   - Dragging a page always scrolls its pane, and Ctrl+wheel changes the shared zoom.
+ *   - Each pane frame says which way its page is turned in `data-odv-page-rotation` (degrees,
+ *     0 to below 360): the ordinary viewer has no other read-out of the rotation.
  *   - Sticky fit modes are still honored after each pane renders.
  *   - Per-pane floating zoom controls are rendered above the pane viewport so the
  *     scrollable document surface never overlaps the controls.
@@ -41,7 +43,6 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
 import CompareZoomOverlay from './CompareZoomOverlay.jsx';
-import CompareTransformControls from './CompareTransformControls.jsx';
 import ImageAdjustPanel from './ImageAdjustPanel.jsx';
 import ViewerContext from '../../contexts/viewerContext.js';
 import { IDENTITY_COMPARE_TRANSFORM, buildCompareTransformCss, isIdentityCompareTransform } from '../../utils/compareTransform.js';
@@ -49,7 +50,6 @@ import { hasImageAdjustment, needsCanvas } from '../../utils/imageAdjustments.js
 import { readPdfResolutionBoostStatus } from '../../utils/pdfResolutionBoost.js';
 import { isFineTuneEnabled } from '../../utils/runtimeConfig.js';
 import { hasActiveModalDialog, isEditableTarget } from './hooks/useViewerEffects.js';
-import usePresence from '../../hooks/usePresence.js';
 import { bundleDocumentHasMetadata } from '../../utils/documentMetadata.js';
 import KeyTips from '../KeyTips.jsx';
 import ReadAloudContext from '../../contexts/readAloudContext.js';
@@ -91,8 +91,6 @@ function getPageSelectionContext(allPages, originalPageNumber) {
 const EDGE_SCROLL_DIRECTION_PREVIOUS = 'previous';
 const EDGE_SCROLL_DIRECTION_NEXT = 'next';
 const PAN_POINTER_MOVE_THRESHOLD_PX = 3;
-/** How long a hidden fine-tuning panel stays mounted; the leaving animation in styles/layout.css is as long. */
-const FINE_TUNE_LEAVE_MS = 110;
 
 /**
  * @param {*} target
@@ -195,7 +193,6 @@ function preventDefaultIfCancelable(event) {
  * @param {number} props.zoom
  * @param {SetNumberState} props.setZoom
  * @param {boolean} props.isComparing
- * @param {boolean=} props.fineTuneVisible Ordinary viewer panel visibility (separate from capability).
  * @param {ViewerPaneKey=} props.activePane
  * @param {ViewerPaneKey=} props.effectivePane
  * @param {function(ViewerPaneKey): void=} props.onSetActivePane
@@ -233,7 +230,6 @@ const DocumentViewerRender = ({
   zoom,
   setZoom,
   isComparing,
-  fineTuneVisible = false,
   activePane = 'primary',
   effectivePane = 'primary',
   onSetActivePane,
@@ -269,10 +265,6 @@ const DocumentViewerRender = ({
   closeCompare,
 }) => {
   const { t } = useTranslation('common');
-  // Shown: the panels are there and drag and Ctrl+wheel on a page change its transform. The
-  // panels stay mounted a moment longer than that, to be animated out (styles/layout.css).
-  const fineTuneShown = fineTuneVisible && isFineTuneEnabled();
-  const fineTunePanels = usePresence(fineTuneShown, FINE_TUNE_LEAVE_MS);
   const { bundle, enhancePdfPageResolution, pdfResolutionBoostState } = useContext(ViewerContext);
   // Null unless OCR and read-aloud are on (ReadAloudProvider is mounted by DocumentViewer).
   const readAloud = useContext(ReadAloudContext);
@@ -323,38 +315,6 @@ const DocumentViewerRender = ({
     if (hasComparePane) return;
     setImagePanel((current) => (current && current.pane !== 'primary' ? { ...current, pane: 'primary' } : current));
   }, [hasComparePane]);
-  const transformPropsRef = useRef({ onCompareTransformAction, fineTuneShown });
-  transformPropsRef.current = { onCompareTransformAction, fineTuneShown };
-
-  // Both panes follow the one toolbar toggle; `pane` only says which page a gesture is over.
-  const isTransformPaneActive = useCallback(() => {
-    const current = transformPropsRef.current;
-    return !!current.fineTuneShown && isFineTuneEnabled()
-      && typeof current.onCompareTransformAction === 'function';
-  }, []);
-
-  /**
-   * Ctrl/Cmd+wheel over a pane while fine tuning is shown: ±1 % pane zoom per notch.
-   * @param {WheelEvent} event
-   * @param {ViewerPaneKey} pane
-   * @returns {boolean} true when the event was consumed.
-   */
-  const handleTransformWheel = useCallback((event, pane) => {
-    if (!(event.ctrlKey || event.metaKey) || !isTransformPaneActive(pane)) return false;
-    event.preventDefault();
-    event.stopPropagation();
-    const deltaY = Number(event.deltaY) || 0;
-    if (deltaY !== 0) {
-      transformPropsRef.current.onCompareTransformAction({
-        type: 'nudge',
-        target: pane,
-        field: 'scale',
-        delta: deltaY < 0 ? 0.01 : -0.01,
-      });
-    }
-    return true;
-  }, [isTransformPaneActive]);
-
   const primaryCanvasEnabled = needsCanvas(primaryImageProperties);
   const compareCanvasEnabled = needsCanvas(compareImageProperties);
 
@@ -645,7 +605,6 @@ const DocumentViewerRender = ({
       .filter((entry) => entry.element instanceof HTMLElement)
       .map((entry) => {
         const listener = (event) => {
-          if (handleTransformWheel(event, entry.pane)) return;
           handlePaneWheelCaptureRef.current?.(event, entry.pane);
         };
         entry.element.addEventListener('wheel', listener, listenerOptions);
@@ -657,7 +616,7 @@ const DocumentViewerRender = ({
         element.removeEventListener('wheel', listener, removeOptions);
       }
     };
-  }, [comparePageNumber, handleTransformWheel, isComparing]);
+  }, [comparePageNumber, isComparing]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -756,7 +715,7 @@ const DocumentViewerRender = ({
     const paneElement = getPaneElement(pane);
     const viewport = getPaneViewport(pane);
 
-    // A drag pans the pane by scrolling it, with or without the fine-tuning panels: this viewer
+    // A drag pans the pane by scrolling it: this viewer
     // shows no page offset to drag.
     const canPan = isPannableViewport(viewport);
     setPanePannable(pane, canPan);
@@ -818,7 +777,7 @@ const DocumentViewerRender = ({
   }, [updatePanePannability]);
 
   // A native drag-and-drop started under the pointer (e.g. the loading indicator image) makes Chromium send
-  // pointercancel, which would end a pan or fine-tuning drag after its first step.
+  // pointercancel, which would end a pan after its first step.
   const handlePaneDragStart = useCallback((event) => {
     if (panStateRef.current) event.preventDefault();
   }, []);
@@ -996,8 +955,6 @@ const DocumentViewerRender = ({
   // no offset is shown here: that belongs to the overlay and curtain views.
   const primarySurfaceTransform = buildCompareTransformCss({ rotation: primaryTransform.rotation });
   const compareSurfaceTransform = isComparing ? buildCompareTransformCss({ rotation: compareTransform.rotation }) : '';
-  const primaryTransformActive = fineTuneShown && typeof onCompareTransformAction === 'function';
-  const compareTransformActive = primaryTransformActive;
   const normalizedActivePane = isComparing && activePane === 'compare' ? 'compare' : 'primary';
   const normalizedEffectivePane = isComparing && effectivePane === 'compare' ? 'compare' : 'primary';
   const canHidePageFromSelection = !!selectionPanelEnabled && typeof onHidePageFromSelection === 'function';
@@ -1191,18 +1148,6 @@ const DocumentViewerRender = ({
           className={isComparing ? 'document-render-container-comparison' : 'document-render-container-single'}
           style={{ position: 'relative' }}
         >
-          {fineTunePanels.mounted && typeof onCompareTransformAction === 'function' && (
-            <CompareTransformControls
-              pane="primary"
-              transform={primaryTransform}
-              imageProperties={primaryImageProperties}
-              imageHandlers={compareImageHandlers}
-              imageGroup={false}
-              positionGroup={false}
-              leaving={fineTunePanels.leaving}
-              onAction={onCompareTransformAction}
-            />
-          )}
           <div
             ref={primaryPaneRef}
             className={[
@@ -1211,7 +1156,7 @@ const DocumentViewerRender = ({
               pannablePanes.primary ? 'is-pannable' : '',
               activePanPane === 'primary' ? 'is-panning' : '',
             ].filter(Boolean).join(' ')}
-            data-odv-transform-wheel={primaryTransformActive ? 'on' : undefined}
+            data-odv-page-rotation={Number(primaryTransform.rotation) || 0}
             onContextMenu={(event) => handlePaneContextMenu(event, pageNumber, 'primary')}
             onPointerEnter={() => updatePanePannability('primary')}
             onPointerDownCapture={(event) => handlePanePointerDown(event, 'primary')}
@@ -1259,18 +1204,6 @@ const DocumentViewerRender = ({
         {/* RIGHT / COMPARE PANE */}
         {isComparing && comparePageNumber !== null && (
           <div className="document-render-container-comparison" style={{ position: 'relative' }}>
-            {fineTunePanels.mounted && typeof onCompareTransformAction === 'function' && (
-              <CompareTransformControls
-                pane="compare"
-                transform={compareTransform}
-                imageProperties={compareImageProperties}
-                imageHandlers={compareImageHandlers}
-                imageGroup={false}
-                positionGroup={false}
-                leaving={fineTunePanels.leaving}
-                onAction={onCompareTransformAction}
-              />
-            )}
             <div
               ref={comparePaneRef}
               className={[
@@ -1279,7 +1212,7 @@ const DocumentViewerRender = ({
                 pannablePanes.compare ? 'is-pannable' : '',
                 activePanPane === 'compare' ? 'is-panning' : '',
               ].filter(Boolean).join(' ')}
-              data-odv-transform-wheel={compareTransformActive ? 'on' : undefined}
+              data-odv-page-rotation={Number(compareTransform.rotation) || 0}
               onContextMenu={(event) => handlePaneContextMenu(event, comparePageNumber, 'compare')}
               onPointerEnter={() => updatePanePannability('compare')}
               onPointerDownCapture={(event) => handlePanePointerDown(event, 'compare')}
@@ -1425,7 +1358,6 @@ const DocumentViewerRender = ({
 };
 
 DocumentViewerRender.propTypes = {
-  fineTuneVisible: PropTypes.bool,
   pageNumber: PropTypes.number.isRequired,
   zoom: PropTypes.number.isRequired,
   setZoom: PropTypes.func.isRequired,

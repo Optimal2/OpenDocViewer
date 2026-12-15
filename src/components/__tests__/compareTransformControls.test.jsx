@@ -101,20 +101,6 @@ describe('CompareTransformControls', () => {
     }
   });
 
-  it('leaving: the panel is marked for its leaving animation and is inert', async () => {
-    const shown = await renderBar();
-    const shownBar = shown.container.querySelector('.compare-transform-bar');
-    expect(shownBar.classList.contains('is-leaving')).toBe(false);
-    expect(shownBar.hasAttribute('inert')).toBe(false);
-    await shown.cleanup();
-
-    const leaving = await renderBar({ leaving: true });
-    const leavingBar = leaving.container.querySelector('.compare-transform-bar');
-    expect(leavingBar.classList.contains('is-leaving')).toBe(true);
-    expect(leavingBar.hasAttribute('inert')).toBe(true);
-    await leaving.cleanup();
-  });
-
   it('collapsible and collapsed: one disclosure button with a summary; it asks to expand', async () => {
     const { container, onExpandedChange, cleanup } = await renderBar({
       collapsible: true,
@@ -418,18 +404,6 @@ describe('CompareTransformControls', () => {
     expect(/** @type {HTMLInputElement} */ (byLabel(container, 'Page zoom in percent')).value).toBe('99.5');
     expect(/** @type {HTMLInputElement} */ (byLabel(container, 'Horizontal offset in pixels')).value).toBe('-2.5');
     expect(/** @type {HTMLInputElement} */ (byLabel(container, 'Rotation in degrees')).value).toBe('12.3');
-    await cleanup();
-  });
-
-  it('has no position group where the offset is not shown (the ordinary viewer)', async () => {
-    const { container, cleanup } = await renderBar({ positionGroup: false, imageGroup: false });
-    const groups = Array.from(container.querySelectorAll('.compare-transform-group')).map((node) => node.getAttribute('aria-label'));
-    expect(groups).toEqual(['Zoom', 'Rotation']);
-    expect(byLabel(container, 'Horizontal offset in pixels')).toBeNull();
-    expect(byLabel(container, GROUP_RESETS.Position)).toBeNull();
-    expect(container.querySelector('.compare-transform-pad')).toBeNull();
-    // The reset of everything is still there.
-    expect(byLabel(container, RESET_ALL)).not.toBeNull();
     await cleanup();
   });
 
