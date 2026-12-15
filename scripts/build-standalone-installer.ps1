@@ -127,11 +127,91 @@ function Get-StableGuid {
     return ([System.Guid]::new($guidBytes)).ToString().ToUpperInvariant()
 }
 
+function Read-AdminFileRules {
+    param(
+        [string]$ConfigPath,
+        [string]$PayloadRoot,
+        [System.IO.FileInfo[]]$PayloadFiles
+    )
+
+    if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
+        throw "Administrator-file configuration was not found: $ConfigPath"
+    }
+
+    $config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+    $shippedEditable = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $adminCreatedExact = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+
+    foreach ($entry in @($config.files)) {
+        $relativePath = ([string]$entry.path).Replace('\', '/')
+        if ([string]::IsNullOrWhiteSpace($relativePath) -or
+            [System.IO.Path]::IsPathRooted($relativePath) -or
+            $relativePath.StartsWith('/') -or
+            @($relativePath.Split('/') | Where-Object { $_ -eq '' -or $_ -eq '.' -or $_ -eq '..' }).Count -gt 0) {
+            throw "Administrator-file path '$($entry.path)' is invalid. Use a normalized relative path."
+        }
+
+        $isGlob = $relativePath.IndexOfAny([char[]]@('*', '?')) -ge 0
+        if ($entry.category -eq 'shipped-editable') {
+            if ($isGlob) {
+                throw "Shipped-editable path '$relativePath' must be an exact path, not a glob."
+            }
+            if (-not $shippedEditable.Add($relativePath)) {
+                throw "Shipped-editable path '$relativePath' is listed more than once."
+            }
+        }
+        elseif ($entry.category -eq 'admin-created') {
+            if ($isGlob) {
+                # By schema contract, globs classify only files absent from the
+                # dist zip. Shipped files that match a glob remain ordinary payload.
+                continue
+            }
+            elseif (-not $adminCreatedExact.Add($relativePath)) {
+                throw "Admin-created path '$relativePath' is listed more than once."
+            }
+        }
+        else {
+            throw "Administrator-file path '$relativePath' has unsupported category '$($entry.category)'."
+        }
+    }
+
+    foreach ($path in $shippedEditable) {
+        if ($adminCreatedExact.Contains($path)) {
+            throw "Administrator-file path '$path' cannot be both shipped-editable and admin-created."
+        }
+    }
+
+    $payloadPaths = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($file in $PayloadFiles) {
+        $relativePath = [System.IO.Path]::GetRelativePath($PayloadRoot, $file.FullName).Replace('\', '/')
+        $payloadPaths.Add($relativePath) | Out-Null
+    }
+
+    foreach ($path in $shippedEditable) {
+        if (-not $payloadPaths.Contains($path)) {
+            throw "Shipped-editable path '$path' is missing from the distribution payload. Correct the zip or $ConfigPath."
+        }
+    }
+
+    foreach ($relativePath in $payloadPaths) {
+        if ($shippedEditable.Contains($relativePath)) {
+            continue
+        }
+
+        if ($adminCreatedExact.Contains($relativePath)) {
+            throw "Admin-created path '$relativePath' is present in the distribution payload. Remove it from the zip or correct $ConfigPath."
+        }
+    }
+
+    return $shippedEditable
+}
+
 function Write-PayloadDirectory {
     param(
         [System.Xml.XmlWriter]$Writer,
         [System.IO.DirectoryInfo]$Directory,
         [string]$RelativeDirectory,
+        [System.Collections.Generic.HashSet[string]]$ShippedEditablePaths,
         [System.Collections.Generic.List[string]]$ComponentIds,
         [ref]$GeneratedFileCount,
         [ref]$EmptyDirectoryCount
@@ -150,15 +230,26 @@ function Write-PayloadDirectory {
         }
 
         $componentId = Get-StableId -Prefix 'cmp_' -RelativePath $relativeFile
+        $isShippedEditable = $ShippedEditablePaths.Contains($relativeFile)
         $ComponentIds.Add($componentId) | Out-Null
         $GeneratedFileCount.Value++
 
         $Writer.WriteStartElement('Component')
         $Writer.WriteAttributeString('Id', $componentId)
-        $Writer.WriteAttributeString('Guid', '*')
+        if ($isShippedEditable) {
+            $Writer.WriteAttributeString('Guid', (Get-StableGuid -RelativePath ('shipped-editable:' + $relativeFile)))
+            $Writer.WriteAttributeString('Permanent', 'yes')
+            $Writer.WriteAttributeString('NeverOverwrite', 'yes')
+        }
+        else {
+            $Writer.WriteAttributeString('Guid', '*')
+        }
         $Writer.WriteAttributeString('Bitness', 'always64')
         $Writer.WriteStartElement('File')
         $Writer.WriteAttributeString('Source', $file.FullName)
+        if ($isShippedEditable) {
+            $Writer.WriteAttributeString('KeyPath', 'yes')
+        }
         $Writer.WriteEndElement()
         $Writer.WriteEndElement()
     }
@@ -189,7 +280,7 @@ function Write-PayloadDirectory {
         $Writer.WriteStartElement('Directory')
         $Writer.WriteAttributeString('Id', (Get-StableId -Prefix 'dir_' -RelativePath $relativeChild))
         $Writer.WriteAttributeString('Name', $child.Name)
-        Write-PayloadDirectory -Writer $Writer -Directory $child -RelativeDirectory $relativeChild -ComponentIds $ComponentIds -GeneratedFileCount $GeneratedFileCount -EmptyDirectoryCount $EmptyDirectoryCount
+        Write-PayloadDirectory -Writer $Writer -Directory $child -RelativeDirectory $relativeChild -ShippedEditablePaths $ShippedEditablePaths -ComponentIds $ComponentIds -GeneratedFileCount $GeneratedFileCount -EmptyDirectoryCount $EmptyDirectoryCount
         $Writer.WriteEndElement()
     }
 }
@@ -197,13 +288,15 @@ function Write-PayloadDirectory {
 function New-PayloadFragment {
     param(
         [string]$PayloadRoot,
-        [string]$FragmentPath
+        [string]$FragmentPath,
+        [string]$AdminFileConfigPath
     )
 
     $files = @(Get-ChildItem -LiteralPath $PayloadRoot -Recurse -Force -File)
     if ($files.Count -eq 0) {
         throw "The distribution payload '$PayloadRoot' contains no files."
     }
+    $shippedEditablePaths = Read-AdminFileRules -ConfigPath $AdminFileConfigPath -PayloadRoot $PayloadRoot -PayloadFiles $files
 
     $componentIds = New-Object 'System.Collections.Generic.List[string]'
     $generatedFileCount = 0
@@ -219,7 +312,7 @@ function New-PayloadFragment {
         $writer.WriteStartElement('Fragment')
         $writer.WriteStartElement('DirectoryRef')
         $writer.WriteAttributeString('Id', 'INSTALLFOLDER')
-        Write-PayloadDirectory -Writer $writer -Directory (Get-Item -LiteralPath $PayloadRoot) -RelativeDirectory '' -ComponentIds $componentIds -GeneratedFileCount ([ref]$generatedFileCount) -EmptyDirectoryCount ([ref]$emptyDirectoryCount)
+        Write-PayloadDirectory -Writer $writer -Directory (Get-Item -LiteralPath $PayloadRoot) -RelativeDirectory '' -ShippedEditablePaths $shippedEditablePaths -ComponentIds $componentIds -GeneratedFileCount ([ref]$generatedFileCount) -EmptyDirectoryCount ([ref]$emptyDirectoryCount)
         $writer.WriteEndElement()
 
         $writer.WriteStartElement('ComponentGroup')
@@ -242,7 +335,7 @@ function New-PayloadFragment {
         throw "Internal payload generation error: discovered $($files.Count) files but generated $generatedFileCount file components."
     }
 
-    Write-Host "Generated WiX payload: $generatedFileCount files, $emptyDirectoryCount empty directories."
+    Write-Host "Generated WiX payload: $generatedFileCount files, $emptyDirectoryCount empty directories, $($shippedEditablePaths.Count) shipped-editable files."
 }
 
 function Invoke-ExternalSignScript {
@@ -312,6 +405,7 @@ $msiPath = Join-Path $resolvedOutputDirectory ($msiBaseName + '.msi')
 $workRoot = Join-Path $resolvedOutputDirectory ('.work-' + [Guid]::NewGuid().ToString('N'))
 $extractionRoot = Join-Path $workRoot 'extracted'
 $projectPath = Join-Path $repositoryRoot 'installer\OpenDocViewer.Installer.wixproj'
+$adminFileConfigPath = Join-Path $PSScriptRoot 'standalone-installer-admin-files.json'
 $objectDirectory = Join-Path $repositoryRoot 'installer\obj'
 $generatedFragment = Join-Path $objectDirectory 'GeneratedPayload.wxs'
 
@@ -350,7 +444,7 @@ try {
     $payloadRoot = if ($null -ne $distDirectory) { $distDirectory.FullName } else { $extractionRoot }
     Write-Host "Payload root: $payloadRoot"
 
-    New-PayloadFragment -PayloadRoot $payloadRoot -FragmentPath $generatedFragment
+    New-PayloadFragment -PayloadRoot $payloadRoot -FragmentPath $generatedFragment -AdminFileConfigPath $adminFileConfigPath
 
     $buildArguments = @(
         'build',
