@@ -188,6 +188,30 @@ describe('CompareCurtainView', () => {
     await cleanup();
   });
 
+  it('the toolbar starts as the overlay view\'s does, and the direction of the border follows the mode switch', async () => {
+    const NAMES = ['compare-view-leave', 'compare-curtain-reset', 'compare-curtain-print', 'separator', 'compare-view-mode',
+      'compare-curtain-mode'];
+    const kindsOf = (root) => [...root.querySelector('.compare-curtain-toolbar').children]
+      .map((child) => NAMES.find((name) => child.classList.contains(name))).filter(Boolean);
+    const { container, cleanup } = await renderCurtain({ onOpenOverlay: () => {}, onPrint: () => {} });
+    expect(kindsOf(container)).toEqual([
+      'compare-view-leave', 'compare-curtain-reset', 'separator', 'compare-view-mode',
+      'separator', 'compare-curtain-print', 'compare-curtain-mode',
+    ]);
+    // Print is hidden by a setting of this view's own. What stands before the switch is the
+    // same without it, so the switch is where the overlay view has it whatever the two say.
+    const before = (kinds) => kinds.slice(0, kinds.indexOf('compare-view-mode'));
+    const withoutPrint = await renderCurtain({ onOpenOverlay: () => {} });
+    expect(kindsOf(withoutPrint.container)).not.toContain('compare-curtain-print');
+    expect(before(kindsOf(withoutPrint.container))).toEqual(before(kindsOf(container)));
+    expect(before(kindsOf(container))).toEqual(['compare-view-leave', 'compare-curtain-reset', 'separator']);
+    await withoutPrint.cleanup();
+    for (const option of container.querySelectorAll('.compare-view-mode-option')) {
+      expect(option.getAttribute('data-label')).toBe(option.textContent);
+    }
+    await cleanup();
+  });
+
   it('has no mode switch when compare.overlay.enabled is false', async () => {
     window.__ODV_CONFIG__ = { compare: { overlay: { enabled: false } } };
     const { container, cleanup } = await renderCurtain({ onOpenOverlay: () => {} });

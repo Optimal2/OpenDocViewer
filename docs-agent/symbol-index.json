@@ -9651,7 +9651,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-    "line": 85,
+    "line": 87,
     "description": "Write the clip and the grab bar position straight to the DOM (drag path, no React render).",
     "params": [
       {
@@ -9694,7 +9694,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-    "line": 133,
+    "line": 135,
     "description": "",
     "params": [
       {
@@ -9833,7 +9833,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-    "line": 71,
+    "line": 73,
     "description": "",
     "params": [],
     "returns": [],
@@ -9846,7 +9846,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-    "line": 72,
+    "line": 74,
     "description": "",
     "params": [],
     "returns": [],
@@ -9859,7 +9859,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-    "line": 100,
+    "line": 102,
     "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
     "params": [
       {
@@ -10130,7 +10130,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 119,
+    "line": 123,
     "description": "",
     "params": [
       {
@@ -10281,7 +10281,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 83,
+    "line": 87,
     "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
     "params": [
       {
@@ -10306,7 +10306,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-    "line": 72,
+    "line": 76,
     "description": "",
     "params": [],
     "returns": [],

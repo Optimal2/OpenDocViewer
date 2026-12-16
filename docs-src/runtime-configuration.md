@@ -1257,6 +1257,22 @@ stylesheet and holds them to it. The scrolling surfaces whose ground is a blend 
 single surface a scrollbar of its own: set `scrollbar-width` or `scrollbar-color` on an element
 and Chromium drops the pill there.
 
+A surface whose content starts and ends inside a padding can tell the pill so, with
+`--odv-scrollbar-content-start` and `--odv-scrollbar-content-end` (how far in the content
+starts and ends). The lane is then shortened by that, less the pill's own 3 px of air, and the
+pill's ends meet the content's instead of the surface's edges. The thumbnail list does this
+(10 px and 14 px: its own padding plus the row's), so the pill starts level with the first
+row's content, which is its page (or, a pixel further down, the document heading over it), and
+ends level with the last row's. With documents shown as groups the list ends with the End
+marker instead. The marker stands below the box of the rows, so the list's bottom padding is
+not added under it and it reaches the list's bottom edge; the end figure is therefore 0 there
+and the pill ends as on any other surface (`tests/ui/scrollbars.spec.mjs` measures both
+layouts in the browser). The pill's ends only show with the list at its top and at its
+end, so the sticky document heading, which is shown further down, does not come into it. Only
+the pill follows the figures; Firefox's own bar keeps the full height. Custom properties are inherited, so a surface that sets the two also resets them on
+its children (`initial`), as the thumbnail list does: a surface that scrolls inside it then
+keeps its own full lane.
+
 Known trade-off: styling the pseudo-elements makes the scrollbar a classic one. Where the
 system's scrollbars are overlaid (macOS by default, ChromeOS, Android), Chromium and Safari
 therefore show the pill at all times and give it its 12 px, where the system's bar took no room

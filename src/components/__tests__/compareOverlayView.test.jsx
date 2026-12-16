@@ -441,6 +441,33 @@ describe('CompareOverlayView availability gating', () => {
     await cleanup();
   });
 
+  it('the toolbar starts as the curtain view\'s does, and the view\'s own controls follow the mode switch', async () => {
+    const NAMES = ['compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print', 'separator', 'compare-view-mode',
+      'compare-overlay-swap', 'compare-overlay-copy', 'compare-overlay-opacity-group'];
+    const kindsOf = (root) => [...root.querySelector('.compare-overlay-toolbar').children]
+      .map((child) => NAMES.find((name) => child.classList.contains(name))).filter(Boolean);
+    const { container, cleanup } = await renderView({ onOpenCurtain: () => {}, onPrint: () => {} });
+    // Leave, reset and the switch come first, as in the curtain view, so the switch stands in
+    // the same place in both. Print, swap, copy and the slider come after it.
+    expect(kindsOf(container)).toEqual([
+      'compare-view-leave', 'compare-overlay-reset', 'separator', 'compare-view-mode',
+      'separator', 'compare-overlay-print', 'compare-overlay-swap', 'compare-overlay-copy', 'compare-overlay-opacity-group',
+    ]);
+    // Print is hidden by a setting of this view's own. What stands before the switch is the
+    // same without it, so the switch is where the curtain view has it whatever the two say.
+    const before = (kinds) => kinds.slice(0, kinds.indexOf('compare-view-mode'));
+    const withoutPrint = await renderView({ onOpenCurtain: () => {} });
+    expect(kindsOf(withoutPrint.container)).not.toContain('compare-overlay-print');
+    expect(before(kindsOf(withoutPrint.container))).toEqual(before(kindsOf(container)));
+    expect(before(kindsOf(container))).toEqual(['compare-view-leave', 'compare-overlay-reset', 'separator']);
+    await withoutPrint.cleanup();
+    // Each option reserves the width of its own text written heavier.
+    for (const option of container.querySelectorAll('.compare-view-mode-option')) {
+      expect(option.getAttribute('data-label')).toBe(option.textContent);
+    }
+    await cleanup();
+  });
+
   it('has no mode switch without a way to open the curtain view', async () => {
     const { container, cleanup } = await renderView();
     expect(container.querySelector('.compare-view-mode')).toBeNull();

@@ -6,7 +6,7 @@
  * (left/primary) below and page B (right/compare) above, page B clipped to one side of a
  * draggable border.
  *
- *   [leave] [reset] [print] | [horizontal|vertical] | [Transparency|Curtain]          [gear] [help]
+ *   [leave] [reset] | [Transparency|Curtain] | [print] [horizontal|vertical]          [gear] [help]
  *   ┌ side panel ─────┐ ║ ┌ stage ──────────────────┬───────────────────────────────────┐
  *   │ Layer 1 (page A)│ ║ │ A · page 3              ┃                        B · page 7 │
  *   │ Layer 2 (page B)│ ║ │ page A                  ┃ page B (clip-path: inset(0 0 0 p%))│
@@ -29,6 +29,8 @@
  *   (hooks/useCompareLayerGestures.js). Layer 2 is selected when the view opens.
  * - "Reset" clears both layers, as the reset of each card does for its own.
  * - The mode switch shows which of the two views this is; "Transparency" shows the overlay view.
+ *   It stands where the overlay view has it, after Leave and reset, so it does not move when it
+ *   is pressed; Print and the direction of the border come after it.
  * - Escape or Leave returns to the compare view (hooks/useCompareOverlay.js). Leave has a red
  *   fill, and the toolbar ends with the settings button and the help menu (`toolbarEnd`).
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
@@ -302,6 +304,8 @@ const CompareCurtainView = ({
   const resetLabel = t('compareOverlay.resetLayers', { defaultValue: 'Reset both layers: zoom, rotation, position and color' });
   const overlayLabel = t('toolbar.compareOverlay.open', { defaultValue: 'Overlay the two pages (transparency)' });
   const showModeSwitch = typeof onOpenOverlay === 'function' && isCompareOverlayEnabled();
+  const overlayModeText = t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' });
+  const curtainModeText = t('compareCurtain.title', { defaultValue: 'Curtain' });
   const printLabel = t('compareCurtain.print', { defaultValue: 'Print the curtain view as one page' });
   const showPrint = typeof onPrint === 'function' && isCompareCurtainPrintEnabled();
   const borderLabel = mode === 'horizontal'
@@ -373,33 +377,9 @@ const CompareCurtainView = ({
           <span className="material-icons" aria-hidden="true">restart_alt</span>
         </button>
 
-        {/* Print entry: hidden when compare.curtain.print.enabled is false */}
-        {showPrint ? (
-          <button
-            type="button"
-            className="odv-btn compare-curtain-print"
-            title={printLabel}
-            aria-label={printLabel}
-            disabled={printDisabled}
-            onClick={handlePrint}
-          >
-            <span className="material-icons" aria-hidden="true">print</span>
-          </button>
-        ) : null}
-
-        <div className="separator" />
-
-        <div
-          className="compare-curtain-mode"
-          role="group"
-          aria-label={t('compareCurtain.mode', { defaultValue: 'Direction of the border' })}
-        >
-          {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }), 'border_horizontal')}
-          {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }), 'border_vertical')}
-        </div>
-
         {/* The two full-surface compare views as one switch. The transparency option is hidden
-            when compare.overlay.enabled is false, and with it the switch. */}
+            when compare.overlay.enabled is false, and with it the switch. data-label reserves
+            the width of the pressed option's heavier text. */}
         {showModeSwitch ? (
           <>
             <div className="separator" />
@@ -414,16 +394,50 @@ const CompareCurtainView = ({
                 aria-pressed="false"
                 aria-label={overlayLabel}
                 title={overlayLabel}
+                data-label={overlayModeText}
                 onClick={onOpenOverlay}
               >
-                {t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' })}
+                {overlayModeText}
               </button>
-              <button type="button" className="odv-btn compare-view-mode-option is-active" aria-pressed="true">
-                {t('compareCurtain.title', { defaultValue: 'Curtain' })}
+              <button
+                type="button"
+                className="odv-btn compare-view-mode-option is-active"
+                aria-pressed="true"
+                data-label={curtainModeText}
+              >
+                {curtainModeText}
               </button>
             </div>
           </>
         ) : null}
+
+        {/* What follows the switch may differ between the views. Print is first, where the
+            overlay view has it; it is hidden by a setting of each view's own, which is why
+            it does not stand before the switch. Then the direction of the border. */}
+        <div className="separator" />
+
+        {/* Print entry: hidden when compare.curtain.print.enabled is false */}
+        {showPrint ? (
+          <button
+            type="button"
+            className="odv-btn compare-curtain-print"
+            title={printLabel}
+            aria-label={printLabel}
+            disabled={printDisabled}
+            onClick={handlePrint}
+          >
+            <span className="material-icons" aria-hidden="true">print</span>
+          </button>
+        ) : null}
+
+        <div
+          className="compare-curtain-mode"
+          role="group"
+          aria-label={t('compareCurtain.mode', { defaultValue: 'Direction of the border' })}
+        >
+          {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }), 'border_horizontal')}
+          {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }), 'border_vertical')}
+        </div>
 
         {/* Settings and help stand last, pushed to the end as in the ordinary toolbar. */}
         {toolbarEnd ? <div className="toolbar-spacer" /> : null}

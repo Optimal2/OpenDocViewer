@@ -5,7 +5,7 @@
  * Overlay view of the compare mode: the two compared pages stacked in one coordinate space,
  * page A (left/primary) below and page B (right/compare) above, so differences show through.
  *
- *   [leave] [swap] [reset] [copy] [print] | Opacity [——●——] 50 % | [Transparency|Curtain]   [gear] [help]
+ *   [leave] [reset] | [Transparency|Curtain] | [print] [swap] [copy] Opacity [——●——] 50 %   [gear] [help]
  *   ┌ side panel ─────┐ ║ ┌ stage ───────────────────────────────────────────────────────┐
  *   │ Layer 1 (page A)│ ║ │ page A with its transform, below; page B with its transform,  │
  *   │ Layer 2 (page B)│ ║ │ above at 50 % opacity                                         │
@@ -31,6 +31,10 @@
  *   context, so it survives closing and reopening the view.
  * - The mode switch shows which of the two views this is; "Curtain" opens the curtain view
  *   (CompareCurtainView.jsx) with this calibration, and its "Transparency" returns here.
+ * - The toolbar starts with what both views always have, in the same order (leave, reset, the
+ *   mode switch), so the switch stands in the same place in both and is pressed back and forth
+ *   without the pointer being moved. Everything that one view may have and the other not comes
+ *   after it: Print (each view has a setting of its own for it), swap, copy and the slider.
  * - The buttons of the toolbar are icons alone, with the name as tooltip and accessible name; the
  *   mode switch is the exception and is written out. Leave has a red fill.
  * - The toolbar ends where the ordinary one does: with the settings button and the help menu
@@ -246,6 +250,8 @@ const CompareOverlayView = ({
   const curtainLabel = t('compareCurtain.open', { defaultValue: 'Curtain: show the calibrated pages with a draggable border' });
   const showPrint = typeof onPrint === 'function' && isCompareOverlayPrintEnabled();
   const showModeSwitch = typeof onOpenCurtain === 'function' && isCompareCurtainEnabled();
+  const overlayModeText = t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' });
+  const curtainModeText = t('compareCurtain.title', { defaultValue: 'Curtain' });
 
   // What the reset of both layers has to clear. The page's own zoom in the ordinary viewer may
   // ride along in a transform: it is not this view's.
@@ -314,16 +320,6 @@ const CompareOverlayView = ({
 
         <button
           type="button"
-          className="odv-btn compare-overlay-swap"
-          title={swapLabel}
-          aria-label={swapLabel}
-          onClick={() => onOverlayAction({ type: 'swap' })}
-        >
-          <span className="material-icons" aria-hidden="true">swap_vert</span>
-        </button>
-
-        <button
-          type="button"
           className="odv-btn compare-overlay-reset"
           title={resetLabel}
           aria-label={resetLabel}
@@ -333,15 +329,46 @@ const CompareOverlayView = ({
           <span className="material-icons" aria-hidden="true">restart_alt</span>
         </button>
 
-        <button
-          type="button"
-          className="odv-btn compare-overlay-copy"
-          title={copyLabel}
-          aria-label={copyLabel}
-          onClick={handleCopy}
-        >
-          <span className="material-icons" aria-hidden="true">content_copy</span>
-        </button>
+        {/* The two full-surface compare views as one switch. The curtain option is hidden when
+            compare.curtain.enabled is false, and with it the switch. Leave and reset before it
+            are always there in both views, so the switch does not move when it is pressed.
+            data-label reserves the width of the pressed option's heavier text. */}
+        {showModeSwitch ? (
+          <>
+            <div className="separator" />
+            <div
+              className="compare-view-mode"
+              role="group"
+              aria-label={t('compareOverlay.mode', { defaultValue: 'Compare view' })}
+            >
+              <button
+                type="button"
+                className="odv-btn compare-view-mode-option is-active"
+                aria-pressed="true"
+                data-label={overlayModeText}
+              >
+                {overlayModeText}
+              </button>
+              <button
+                type="button"
+                className="odv-btn compare-view-mode-option compare-overlay-curtain"
+                aria-pressed="false"
+                aria-label={curtainLabel}
+                title={curtainLabel}
+                data-label={curtainModeText}
+                onClick={onOpenCurtain}
+              >
+                {curtainModeText}
+              </button>
+            </div>
+          </>
+        ) : null}
+
+        {/* What follows the switch may differ between the views. Print is first, where the
+            curtain view has it; it is hidden by a setting of each view's own, which is why
+            it does not stand before the switch. Swap decides which layer the slider acts on,
+            so those two stand together. */}
+        <div className="separator" />
 
         {/* Print entry: hidden when compare.overlay.print.enabled is false */}
         {showPrint ? (
@@ -357,7 +384,25 @@ const CompareOverlayView = ({
           </button>
         ) : null}
 
-        <div className="separator" />
+        <button
+          type="button"
+          className="odv-btn compare-overlay-swap"
+          title={swapLabel}
+          aria-label={swapLabel}
+          onClick={() => onOverlayAction({ type: 'swap' })}
+        >
+          <span className="material-icons" aria-hidden="true">swap_vert</span>
+        </button>
+
+        <button
+          type="button"
+          className="odv-btn compare-overlay-copy"
+          title={copyLabel}
+          aria-label={copyLabel}
+          onClick={handleCopy}
+        >
+          <span className="material-icons" aria-hidden="true">content_copy</span>
+        </button>
 
         <label className={`compare-overlay-opacity-group is-${top}`} title={opacityLabel}>
           <span className="compare-overlay-opacity-label">
@@ -377,33 +422,6 @@ const CompareOverlayView = ({
           />
           <output className="compare-overlay-opacity-value" aria-hidden="true">{`${opacity} %`}</output>
         </label>
-
-        {/* The two full-surface compare views as one switch. The curtain option is hidden when
-            compare.curtain.enabled is false, and with it the switch. */}
-        {showModeSwitch ? (
-          <>
-            <div className="separator" />
-            <div
-              className="compare-view-mode"
-              role="group"
-              aria-label={t('compareOverlay.mode', { defaultValue: 'Compare view' })}
-            >
-              <button type="button" className="odv-btn compare-view-mode-option is-active" aria-pressed="true">
-                {t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' })}
-              </button>
-              <button
-                type="button"
-                className="odv-btn compare-view-mode-option compare-overlay-curtain"
-                aria-pressed="false"
-                aria-label={curtainLabel}
-                title={curtainLabel}
-                onClick={onOpenCurtain}
-              >
-                {t('compareCurtain.title', { defaultValue: 'Curtain' })}
-              </button>
-            </div>
-          </>
-        ) : null}
 
         <span className="compare-overlay-status" role="status" aria-live="polite">
           {copyStatus === 'copied' ? t('compareOverlay.copied', { defaultValue: 'Calibration copied' }) : null}

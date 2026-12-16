@@ -396,7 +396,7 @@ toolbar row with Leave first, the mode switch, and the settings and help last; t
 The view is a toolbar row over a side panel and the stage:
 
 ```
-[leave] [swap] [reset] [copy] [print] | Opacity [--o--] 50 % | [Transparency|Curtain]   [gear] [help]
+[leave] [reset] | [Transparency|Curtain] | [print] [swap] [copy] Opacity [--o--] 50 %   [gear] [help]
 + side panel -----+ : + stage ------------------------------------------------+
 | Layer 1, page A | : | page A below, page B above at the slider's opacity    |
 | Layer 2, page B | : |                                                       |
@@ -409,6 +409,16 @@ The view is a toolbar row over a side panel and the stage:
   and its Curtain option opens the curtain view. The switch is left out with
   `compare.curtain.enabled: false`. In the curtain view the same switch has Curtain pressed and
   Transparency shows the overlay view; there it is left out with `compare.overlay.enabled: false`.
+- The row starts with what both views always have, in the same order: Leave, Reset and the mode
+  switch. The switch therefore stands in the same place in both views, and is pressed back and
+  forth without the pointer being moved. Each option also keeps room for its own text written
+  heavier (`data-label` and a hidden `::after` in `layout.css`), so the switch is as wide with
+  one option pressed as with the other. Everything that one view may have and the other not
+  comes after the switch: Print first in both (each view has a setting of its own for it,
+  `compare.overlay.print.enabled` and `compare.curtain.print.enabled`, so it cannot stand before
+  the switch), then swap, copy and the opacity slider here, and the direction of the border in
+  the curtain view. Keep that order when a control is added: before the switch only what both
+  views show unconditionally, everything else after it.
 - The toolbar ends as the ordinary one does, with the settings button and the help menu
   (`DocumentToolbar/ToolbarEndActions.jsx`, the same component in both toolbars and in the same
   place), so the settings and the manual are reached without leaving the view. Their dialogs are
@@ -489,7 +499,7 @@ overlay's coordinate space (same `DocumentRender` layers and transforms), page A
 above, page B clipped to one side of the border. It has the overlay view's shell:
 
 ```
-[leave] [reset] [print] | [horizontal|vertical] | [Transparency|Curtain]             [gear] [help]
+[leave] [reset] | [Transparency|Curtain] | [print] [horizontal|vertical]             [gear] [help]
 + side panel -----+ : + stage --------------------+-----------------------------+
 | Layer 1, page A | : | A · page 3                |                  B · page 7 |
 | Layer 2, page B | : | page A                    | page B, clipped             |

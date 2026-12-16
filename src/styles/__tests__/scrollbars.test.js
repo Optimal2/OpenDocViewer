@@ -7,7 +7,9 @@
  * - the pill (`::-webkit-scrollbar`) and the fallback for browsers without those pseudo-elements
  *   (`scrollbar-width`, `scrollbar-color`) sit in opposite `@supports` branches, and no other rule
  *   in any stylesheet under src sets the standard properties: Chromium drops the pill wherever
- *   they are set.
+ *   they are set;
+ * - the thumbnail list tells the pill where its pages start and end, and the two figures are the
+ *   paddings they stand for.
  */
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -113,6 +115,37 @@ describe('scrollbars', () => {
     expect(standard.every((index) => inside(fallback, index))).toBe(true);
     // A forced-colours mode keeps the system's scrollbar.
     expect(themeCss.slice(pill.start, pill.end)).toContain('@media (forced-colors: none)');
+  });
+
+  it('the thumbnail list\'s pill spans the pages: the lane gives up the paddings above the first and below the last', () => {
+    // The lane is shortened by what the surface says, less the pill's own 3px of air.
+    const air = themeCss.match(/::-webkit-scrollbar-thumb \{\s*border: (\d+)px solid transparent;/);
+    expect(air, 'the pill\'s air').toBeTruthy();
+    const track = themeCss.match(/::-webkit-scrollbar-track:vertical \{([^}]*)\}/);
+    expect(track, 'the vertical lane\'s rule').toBeTruthy();
+    expect(track[1]).toContain(`margin-top: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - ${air[1]}px));`);
+    expect(track[1]).toContain(`margin-bottom: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - ${air[1]}px));`);
+    // The figures are the list's own padding plus the row's.
+    const layout = sheets['styles/layout.css'];
+    const list = layout.match(/\.thumbnails-container \{\s*position: relative;([^}]*)\}/);
+    const row = layout.match(/\.thumbnail-row-shell \{([^}]*)\}/);
+    expect(list && row, 'the list\'s and the row\'s rules').toBeTruthy();
+    const listPadding = list[1].match(/padding: (\d+)px 0 (\d+)px;/);
+    const rowPadding = row[1].match(/padding: (\d+)px \d+px (\d+)px;/);
+    expect(listPadding && rowPadding, 'the two paddings').toBeTruthy();
+    expect(list[1]).toContain(`--odv-scrollbar-content-start: ${Number(listPadding[1]) + Number(rowPadding[1])}px;`);
+    expect(list[1]).toContain(`--odv-scrollbar-content-end: ${Number(listPadding[2]) + Number(rowPadding[2])}px;`);
+    // With documents shown as groups the End marker is last, and it reaches the list's bottom
+    // edge (tests/ui/scrollbars.spec.mjs measures it): nothing is given up there.
+    const grouped = layout.match(/\.thumbnails-container:has\(> \.thumbnails-static-list > \.end-of-strip\) \{([^}]*)\}/);
+    expect(grouped, 'the rule for a list that ends with the End marker').toBeTruthy();
+    expect(grouped[1]).toContain('--odv-scrollbar-content-end: 0px;');
+    // The figures stop at the list: custom properties are inherited, and a surface that
+    // scrolls inside the list would otherwise have its own lane shortened by them.
+    const inside = layout.match(/\.thumbnails-container > \* \{([^}]*)\}/);
+    expect(inside, 'the reset for what is inside the list').toBeTruthy();
+    expect(inside[1]).toContain('--odv-scrollbar-content-start: initial;');
+    expect(inside[1]).toContain('--odv-scrollbar-content-end: initial;');
   });
 
   it('no other stylesheet gives a surface a scrollbar of its own', () => {

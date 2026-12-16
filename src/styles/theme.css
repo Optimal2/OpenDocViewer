@@ -191,6 +191,14 @@ button * {
       display: none;
     }
 
+    /* A surface whose content starts and ends inside a padding says how far in
+       (--odv-scrollbar-content-start, --odv-scrollbar-content-end). The lane is shortened by
+       that, less the 3px of air the pill has of its own, so the pill's ends meet the content's. */
+    ::-webkit-scrollbar-track:vertical {
+      margin-top: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - 3px));
+      margin-bottom: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - 3px));
+    }
+
     /* The transparent border is the air around the pill; the whole lane still takes the pointer. */
     ::-webkit-scrollbar-thumb {
       border: 3px solid transparent;

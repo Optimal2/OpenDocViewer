@@ -1391,10 +1391,12 @@
   background-color: #991b1b;
 }
 
+/* The slider follows the swap and copy buttons; the margin keeps its label off them. */
 .compare-overlay-opacity-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-inline-start: 6px;
 }
 
 /* The slider takes the colour of the layer it acts on: the one on top. */
@@ -1424,10 +1426,26 @@
   align-items: stretch;
 }
 
+/* The pressed option is written heavier. Each option keeps room for its heavier text
+   (data-label, laid out at no height below the text), so the switch has one width in both
+   views and the border between its two options does not move when it is pressed. */
 .toolbar .compare-view-mode-option {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
   padding-inline: 12px;
   border-radius: 0;
   white-space: nowrap;
+}
+
+.toolbar .compare-view-mode-option::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
 
 .toolbar .compare-view-mode-option:first-child {
@@ -2766,9 +2784,29 @@ canvas {
   box-sizing: border-box;
 }
 
+/* The first row's content (its page, or the document heading over it) starts 10px down: 6px
+   here and 4px in the row. The last row's ends 14px up: 8px and 6px. The scrollbar's pill is
+   told so, and spans the rows instead of the padding. */
 .thumbnails-container {
   position: relative;
   padding: 6px 0 8px;
+  --odv-scrollbar-content-start: 10px;
+  --odv-scrollbar-content-end: 14px;
+}
+
+/* With documents shown as groups the list ends with the End marker. The marker stands below
+   the box of .thumbnails-static-list, which is held to the height of its rows, so the list's
+   bottom padding is not added under it and the marker goes all the way down to the list's
+   bottom edge (tests/ui/scrollbars.spec.mjs measures it). There the pill ends as it does on
+   any other surface. */
+.thumbnails-container:has(> .thumbnails-static-list > .end-of-strip) {
+  --odv-scrollbar-content-end: 0px;
+}
+
+/* The two figures are the list's own: nothing that scrolls inside it takes them over. */
+.thumbnails-container > * {
+  --odv-scrollbar-content-start: initial;
+  --odv-scrollbar-content-end: initial;
 }
 
 .thumbnail-sticky-document-header {

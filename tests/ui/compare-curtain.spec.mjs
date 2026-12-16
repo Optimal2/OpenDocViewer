@@ -62,11 +62,34 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(overlay).toBeVisible();
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
+  /** Where the mode switch and its two options are: left edge and width of each, to a tenth. */
+  const switchPlace = (view) => view.locator('.compare-view-mode, .compare-view-mode-option').evaluateAll((nodes) => nodes
+    .map((node) => node.getBoundingClientRect())
+    .map((box) => [Math.round(box.left * 10) / 10, Math.round(box.width * 10) / 10]));
+  const switchInOverlay = await switchPlace(overlay);
+  expect(switchInOverlay).toHaveLength(3);
+  // Each option keeps room for its own text written as heavy as the pressed option's, which is
+  // what gives the switch one width with either option pressed.
+  const reserved = await overlay.locator('.compare-view-mode-option').evaluateAll((options) => options.map((option) => {
+    const after = getComputedStyle(option, '::after');
+    return { content: after.content, weight: after.fontWeight, visibility: after.visibility, height: after.height };
+  }));
+  const pressedWeight = await overlay.locator('.compare-view-mode-option.is-active').evaluate((option) => getComputedStyle(option).fontWeight);
+  expect(reserved).toEqual([
+    { content: '"Transparency"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
+    { content: '"Curtain"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
+  ]);
+  // The slider, which only the overlay view has, stands after the switch.
+  const sliderBox = await overlay.locator('.compare-overlay-opacity-group').boundingBox();
+  expect(sliderBox.x).toBeGreaterThan(switchInOverlay[0][0] + switchInOverlay[0][1]);
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
 
   const curtain = page.locator('.compare-curtain-view');
   await expect(curtain).toBeVisible();
   await expect(overlay).toHaveCount(0);
+  // The switch has not moved: it and both its options are where the overlay view had them, so
+  // it is pressed back and forth without the pointer being moved.
+  expect(await switchPlace(curtain)).toEqual(switchInOverlay);
   await expect(page.locator('.document-pane-frame')).toHaveCount(0);
   await expect(page.locator('.compare-curtain-layer.is-primary img, .compare-curtain-layer.is-primary canvas').first()).toBeVisible();
   await expect(page.locator('.compare-curtain-layer.is-compare img, .compare-curtain-layer.is-compare canvas').first()).toBeVisible();
@@ -75,8 +98,8 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(curtain.locator('.compare-curtain-label.is-primary')).toHaveText('A · page 1');
   await expect(curtain.locator('.compare-curtain-label.is-compare')).toHaveText('B · page 2');
 
-  // The toolbar is the overlay view's: Leave first and red, then reset and Print, the direction
-  // of the border, the mode switch, and settings and help at the end.
+  // The toolbar is the overlay view's: Leave first and red, then reset, the mode switch, Print,
+  // the direction of the border, and settings and help at the end.
   const toolbar = curtain.locator('.compare-curtain-toolbar');
   const ownButtons = toolbar.locator(':scope > button, .compare-curtain-mode button');
   await expect(ownButtons).toHaveCount(5);
