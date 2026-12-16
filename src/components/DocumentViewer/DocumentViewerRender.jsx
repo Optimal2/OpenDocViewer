@@ -1040,11 +1040,8 @@ const DocumentViewerRender = ({
     if (!compareImageHandlers || !isFineTuneEnabled()) return null;
     const open = imagePanelPane === pane;
     const adjusted = hasImageAdjustment(pane === 'compare' ? compareImageProperties : primaryImageProperties);
-    const label = !isComparing
-      ? t('imagePanel.open', { defaultValue: 'Image: brightness, contrast, grayscale and invert' })
-      : pane === 'compare'
-        ? t('imagePanel.openCompare', { defaultValue: 'Image of the right page: brightness, contrast, grayscale and invert' })
-        : t('imagePanel.openPrimary', { defaultValue: 'Image of the left page: brightness, contrast, grayscale and invert' });
+    // A short name, as the zone's other controls have; the panel's own title says which page.
+    const label = t('imagePanel.open', { defaultValue: 'Color settings' });
     return (
       <button
         type="button"

@@ -76,8 +76,7 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
 
   // The toolbar's own buttons are icons alone, with the name as tooltip and accessible name.
-  // Leave comes first, then reset; swap and copy stand after the mode switch. Print follows the
-  // configuration.
+  // Leave comes first, then reset, Print (which follows the configuration), swap and copy.
   const toolbarButtons = await view.locator('.compare-overlay-toolbar > button').evaluateAll((buttons) => buttons.map((button) => ({
     icons: button.querySelectorAll('.material-icons').length,
     text: Array.from(button.childNodes).filter((child) => !(child instanceof Element && child.classList.contains('material-icons')))

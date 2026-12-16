@@ -62,10 +62,14 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(overlay).toBeVisible();
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
-  /** Where the mode switch and its two options are: left edge and width of each, to a tenth. */
+  /** The mode switch and its two options: left edge and width of each, to a tenth. */
   const switchPlace = (view) => view.locator('.compare-view-mode, .compare-view-mode-option').evaluateAll((nodes) => nodes
     .map((node) => node.getBoundingClientRect())
     .map((box) => [Math.round(box.left * 10) / 10, Math.round(box.width * 10) / 10]));
+  const widths = (place) => place.map(([, width]) => width);
+  // Print is in the toolbar once every page has loaded, and it stands before the switch: the
+  // places are measured with it there.
+  await expect(overlay.locator('.compare-overlay-print')).toBeVisible();
   const switchInOverlay = await switchPlace(overlay);
   expect(switchInOverlay).toHaveLength(3);
   // Each option keeps room for its own text written as heavy as the pressed option's, which is
@@ -79,17 +83,25 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
     { content: '"Transparency"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
     { content: '"Curtain"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
   ]);
-  // The slider, which only the overlay view has, stands after the switch.
+  // The order: the buttons, with swap and copy last of them, then the switch, then the slider.
+  const copyBox = await overlay.locator('.compare-overlay-copy').boundingBox();
   const sliderBox = await overlay.locator('.compare-overlay-opacity-group').boundingBox();
+  expect(copyBox.x + copyBox.width).toBeLessThanOrEqual(switchInOverlay[0][0]);
   expect(sliderBox.x).toBeGreaterThan(switchInOverlay[0][0] + switchInOverlay[0][1]);
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
 
   const curtain = page.locator('.compare-curtain-view');
   await expect(curtain).toBeVisible();
   await expect(overlay).toHaveCount(0);
-  // The switch has not moved: it and both its options are where the overlay view had them, so
-  // it is pressed back and forth without the pointer being moved.
-  expect(await switchPlace(curtain)).toEqual(switchInOverlay);
+  // The switch and its options are as wide here, with the other option pressed. It stands after
+  // the buttons (Print is the last of them here) and before the direction of the border.
+  await expect(curtain.locator('.compare-curtain-print')).toBeVisible();
+  const switchInCurtain = await switchPlace(curtain);
+  expect(widths(switchInCurtain)).toEqual(widths(switchInOverlay));
+  const printBox = await curtain.locator('.compare-curtain-print').boundingBox();
+  const directionBox = await curtain.locator('.compare-curtain-mode').boundingBox();
+  expect(printBox.x + printBox.width).toBeLessThanOrEqual(switchInCurtain[0][0]);
+  expect(directionBox.x).toBeGreaterThan(switchInCurtain[0][0] + switchInCurtain[0][1]);
   await expect(page.locator('.document-pane-frame')).toHaveCount(0);
   await expect(page.locator('.compare-curtain-layer.is-primary img, .compare-curtain-layer.is-primary canvas').first()).toBeVisible();
   await expect(page.locator('.compare-curtain-layer.is-compare img, .compare-curtain-layer.is-compare canvas').first()).toBeVisible();
@@ -98,8 +110,8 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(curtain.locator('.compare-curtain-label.is-primary')).toHaveText('A · page 1');
   await expect(curtain.locator('.compare-curtain-label.is-compare')).toHaveText('B · page 2');
 
-  // The toolbar is the overlay view's: Leave first and red, then reset, the mode switch, Print,
-  // the direction of the border, and settings and help at the end.
+  // The toolbar is the overlay view's: Leave first and red, then reset and Print, the mode
+  // switch, the direction of the border, and settings and help at the end.
   const toolbar = curtain.locator('.compare-curtain-toolbar');
   const ownButtons = toolbar.locator(':scope > button, .compare-curtain-mode button');
   await expect(ownButtons).toHaveCount(5);

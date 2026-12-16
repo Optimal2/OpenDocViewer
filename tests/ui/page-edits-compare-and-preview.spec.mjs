@@ -63,7 +63,7 @@ test('pages edited one at a time have their edits side by side, and an edit made
   expect(size.width).toBeGreaterThan(size.height);
 
   // Zoomed in the right pane: that is page 1's zoom, and page 2 in the left pane keeps its own.
-  await pressInZone(page, 'compare', zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }));
+  await pressInZone(page, 'compare', zone(page, 'compare').getByRole('button', { name: 'Zoom in' }));
   await expectPaneZoom(page, 110, 'compare');
   await expectPaneZoom(page, 100, 'primary');
 
@@ -87,7 +87,7 @@ test('both panes showing the same page show one edit, and a page edited only in 
   await pressInZone(page, 'compare', control(page, 'rotate-right', 'compare'));
   await expectPaneRotation(page, 90, 'compare');
   await expectPaneRotation(page, 90, 'primary');
-  await pressInZone(page, 'primary', zone(page, 'primary').getByRole('button', { name: 'Increase pane zoom' }));
+  await pressInZone(page, 'primary', zone(page, 'primary').getByRole('button', { name: 'Zoom in' }));
   await expectPaneZoom(page, 110, 'primary');
   await expectPaneZoom(page, 110, 'compare');
   await expect(edited(page, 1)).toBeVisible();

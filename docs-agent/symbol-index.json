@@ -11223,7 +11223,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1086,
+    "line": 1083,
     "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
     "params": [
       {

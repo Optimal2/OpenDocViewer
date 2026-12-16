@@ -1391,12 +1391,10 @@
   background-color: #991b1b;
 }
 
-/* The slider follows the swap and copy buttons; the margin keeps its label off them. */
 .compare-overlay-opacity-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-inline-start: 6px;
 }
 
 /* The slider takes the colour of the layer it acts on: the one on top. */
@@ -1427,8 +1425,8 @@
 }
 
 /* The pressed option is written heavier. Each option keeps room for its heavier text
-   (data-label, laid out at no height below the text), so the switch has one width in both
-   views and the border between its two options does not move when it is pressed. */
+   (data-label, laid out at no height below the text), so the switch is as wide in one view
+   as in the other. */
 .toolbar .compare-view-mode-option {
   display: inline-flex;
   flex-direction: column;

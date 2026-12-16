@@ -247,9 +247,8 @@ const CompareZoomOverlay = ({
 
   // The reset: the last control, with something to do only while the page is adjusted.
   const showReset = typeof onReset === 'function';
-  const resetLabel = adjusted
-    ? t('compareZoom.reset', { defaultValue: 'Reset the page: zoom, rotation and image' })
-    : t('compareZoom.resetNothing', { defaultValue: 'Nothing to reset: the page has no adjustments' });
+  // One name in both states: the dimmed button says that there is nothing to reset.
+  const resetLabel = t('compareZoom.reset', { defaultValue: 'Reset' });
   const reset = () => { if (adjusted) onReset?.(); };
 
   if (!isFineTuneEnabled()) return marker ? <div className="compare-zoom-zone">{marker}</div> : null;
@@ -299,8 +298,8 @@ const CompareZoomOverlay = ({
             onMouseDown={preventSelect}
             onDoubleClick={preventSelect}
             draggable={false}
-            title={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
-            aria-label={t('compareZoom.increase', { defaultValue: 'Increase pane zoom' })}
+            title={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
+            aria-label={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
             disabled={atMax}
           >
             {/* Use same icon family as main toolbar, just smaller; CSS will size/color */}
@@ -323,8 +322,8 @@ const CompareZoomOverlay = ({
             onMouseDown={preventSelect}
             onDoubleClick={preventSelect}
             draggable={false}
-            title={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
-            aria-label={t('compareZoom.decrease', { defaultValue: 'Decrease pane zoom' })}
+            title={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
+            aria-label={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
             disabled={atMin}
           >
             <span className="material-icons" aria-hidden="true">zoom_out</span>

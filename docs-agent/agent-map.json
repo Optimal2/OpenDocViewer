@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 235,
-    "sourceLineCount": 78655,
+    "sourceLineCount": 78647,
     "docletCount": 2298,
     "documentedFileCount": 229,
     "lowConfidenceSummaryCount": 2,
@@ -1402,7 +1402,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 24,
-      "lineCount": 9159,
+      "lineCount": 9151,
       "docletCount": 180,
       "importantFiles": [
         {
@@ -1426,7 +1426,7 @@
         {
           "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
           "score": 48,
-          "lines": 1432,
+          "lines": 1429,
           "incomingLocalImports": 1,
           "doclets": 23,
           "summary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -20650,7 +20650,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "lines": 567,
+      "lines": 566,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A (left/primary) below and page B (right/compare) above, page B clipped to one side of a draggable border.",
@@ -20776,7 +20776,7 @@
         {
           "name": "CompareCurtainView",
           "kind": "default",
-          "line": 566
+          "line": 565
         }
       ],
       "declarations": [
@@ -21816,7 +21816,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "lines": 519,
+      "lines": 516,
       "extension": ".jsx",
       "jsdocBlockCount": 11,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
@@ -21929,7 +21929,7 @@
         {
           "name": "CompareOverlayView",
           "kind": "default",
-          "line": 518
+          "line": 515
         }
       ],
       "declarations": [
@@ -22432,7 +22432,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "lines": 412,
+      "lines": 411,
       "extension": ".jsx",
       "jsdocBlockCount": 9,
       "sourceSummary": "The pane's quick adjustments, tucked behind a ring at the top-left of the pane.",
@@ -22486,7 +22486,7 @@
         {
           "name": "CompareZoomOverlay",
           "kind": "default",
-          "line": 411
+          "line": 410
         }
       ],
       "declarations": [
@@ -22558,7 +22558,7 @@
         {
           "name": "reset",
           "kind": "function",
-          "line": 253
+          "line": 252
         }
       ],
       "parseError": null,
@@ -23421,7 +23421,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "lines": 1432,
+      "lines": 1429,
       "extension": ".jsx",
       "jsdocBlockCount": 43,
       "sourceSummary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -23569,7 +23569,7 @@
         {
           "name": "DocumentViewerRender",
           "kind": "default",
-          "line": 1431
+          "line": 1428
         }
       ],
       "declarations": [
@@ -23711,12 +23711,12 @@
         {
           "name": "paneZoneActions",
           "kind": "function",
-          "line": 1086
+          "line": 1083
         },
         {
           "name": "renderPaneSelector",
           "kind": "component",
-          "line": 1101
+          "line": 1098
         }
       ],
       "parseError": null,
@@ -24478,7 +24478,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1086,
+          "line": 1083,
           "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
           "params": [
             {
@@ -107549,7 +107549,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1086,
+      "line": 1083,
       "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
       "params": [
         {

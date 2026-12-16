@@ -95,7 +95,7 @@ export async function pressInZone(page, pane, button) {
  * @returns {Promise<void>}
  */
 export async function stepPaneZoom(page, pane, from, to) {
-  const name = to > from ? 'Increase pane zoom' : 'Decrease pane zoom';
+  const name = to > from ? 'Zoom in' : 'Zoom out';
   const step = to > from ? 10 : -10;
   for (let percent = from; percent !== to; percent += step) {
     await pressInZone(page, pane, paneZone(page, pane).getByRole('button', { name }));

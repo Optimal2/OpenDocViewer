@@ -29,8 +29,8 @@ import { expectPaneRotation, expectPaneZoom } from './paneState.mjs';
 const zone = (page, pane = 'primary') => page.locator(`.compare-zoom-zone.is-${pane}`);
 const control = (page, name, pane = 'primary') => zone(page, pane).locator(`[data-odv-zone-control="${name}"]`);
 
-const RESET = 'Reset the page: zoom, rotation and image';
-const NOTHING_TO_RESET = 'Nothing to reset: the page has no adjustments';
+// One name in both states: the dimmed button is what says that there is nothing to reset.
+const RESET = 'Reset';
 
 /** Unfold a pane's zone and wait until its column has settled. */
 async function unfold(page, pane = 'primary') {
@@ -81,9 +81,9 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
     return { label: item.getAttribute('aria-label'), y: box.y, width: box.width, height: box.height, centre: box.x + box.width / 2 };
   }));
   expect(controls.map((item) => item.label)).toEqual([
-    'Increase pane zoom', 'Pane zoom 100%', 'Decrease pane zoom',
-    'Rotate left 90°', 'Rotate right 90°', expect.stringMatching(/^Image:/),
-    'Increase PDF page resolution', NOTHING_TO_RESET,
+    'Zoom in', 'Pane zoom 100%', 'Zoom out',
+    'Rotate left 90°', 'Rotate right 90°', 'Color settings',
+    'Increase PDF page resolution', RESET,
   ]);
   // The whole column is inside the frame that is drawn around it.
   const shape = await zone(page).locator('.compare-zoom-frame').boundingBox();
@@ -111,7 +111,7 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   }
 
   // Zoom writes the page's own zoom, and the zone folds when the pointer has left it.
-  await zone(page).getByRole('button', { name: 'Increase pane zoom' }).click();
+  await zone(page).getByRole('button', { name: 'Zoom in' }).click();
   await expectPaneZoom(page, 110);
   await page.mouse.move(frameBox.x + frameBox.width / 2, frameBox.y + frameBox.height / 2);
   await expect(zone(page)).not.toHaveClass(/is-expanded/);
@@ -127,7 +127,7 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   // Zoom out again, and rotation.
   await head.hover();
   await expect(zone(page)).toHaveClass(/is-expanded/);
-  await zone(page).getByRole('button', { name: 'Decrease pane zoom' }).click();
+  await zone(page).getByRole('button', { name: 'Zoom out' }).click();
   await expectPaneZoom(page, 100);
   await control(page, 'rotate-right').click();
   await expectPaneRotation(page, 90);
@@ -144,7 +144,7 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await page.keyboard.press('Enter');
   await expect(zone(page)).toHaveClass(/is-expanded/);
   await page.keyboard.press('Tab');
-  await expect(zone(page).getByRole('button', { name: 'Increase pane zoom' })).toBeFocused();
+  await expect(zone(page).getByRole('button', { name: 'Zoom in' })).toBeFocused();
 });
 
 test('compare mode: rotation and zoom act on the page of their own pane', async ({ page }) => {
@@ -166,8 +166,8 @@ test('compare mode: rotation and zoom act on the page of their own pane', async 
   await expectPaneRotation(page, 90, 'compare');
   await expectPaneRotation(page, 0, 'primary');
 
-  await zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }).click();
-  await zone(page, 'compare').getByRole('button', { name: 'Increase pane zoom' }).click();
+  await zone(page, 'compare').getByRole('button', { name: 'Zoom in' }).click();
+  await zone(page, 'compare').getByRole('button', { name: 'Zoom in' }).click();
   await expectPaneZoom(page, 120, 'compare');
   await expectPaneZoom(page, 100, 'primary');
   await expect(control(page, 'move', 'compare')).toHaveCount(0);
@@ -197,9 +197,10 @@ test('the reset is the last control: it takes back zoom, rotation and image, and
   const head = zone(page).locator('.odv-pane-tools-head');
   const reset = control(page, 'reset');
 
-  // An untouched page: the reset says there is nothing to take back, and a press does nothing.
+  // An untouched page: the reset is dimmed, which says that there is nothing to take back, and
+  // a press does nothing.
   await unfold(page);
-  await expect(reset).toHaveAttribute('aria-label', NOTHING_TO_RESET);
+  await expect(reset).toHaveAttribute('aria-label', RESET);
   await expect(reset).toHaveAttribute('aria-disabled', 'true');
   // It stays a focusable button: `aria-disabled`, not `disabled`. (Playwright reads both as
   // disabled, so the press is forced.)
@@ -213,7 +214,7 @@ test('the reset is the last control: it takes back zoom, rotation and image, and
   })).toBe('reset');
 
   // Zoom, a quarter turn and a darker image.
-  await zone(page).getByRole('button', { name: 'Increase pane zoom' }).click();
+  await zone(page).getByRole('button', { name: 'Zoom in' }).click();
   await control(page, 'rotate-right').click();
   await zone(page).locator('[data-odv-image-button]').click();
   const panel = page.locator('.image-adjust-panel');
@@ -324,13 +325,13 @@ test('Swedish: the zone reads its zoom out as percent with a space before the si
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
   await unfold(page);
   const factor = zone(page).locator('.factor');
-  await zone(page).getByRole('button', { name: 'Öka panelens zoom' }).click();
-  await zone(page).getByRole('button', { name: 'Öka panelens zoom' }).click();
+  await zone(page).getByRole('button', { name: 'Zooma in' }).click();
+  await zone(page).getByRole('button', { name: 'Zooma in' }).click();
   await expect(factor).toHaveText('120%');
   await expect(factor).toHaveAttribute('aria-label', /^Panelens zoom 120\s%$/);
-  await zone(page).getByRole('button', { name: 'Minska panelens zoom' }).click();
-  await zone(page).getByRole('button', { name: 'Minska panelens zoom' }).click();
-  await zone(page).getByRole('button', { name: 'Minska panelens zoom' }).click();
+  await zone(page).getByRole('button', { name: 'Zooma ut' }).click();
+  await zone(page).getByRole('button', { name: 'Zooma ut' }).click();
+  await zone(page).getByRole('button', { name: 'Zooma ut' }).click();
   await expect(factor).toHaveText('90%');
   await expect(factor).toHaveAttribute('aria-label', /^Panelens zoom 90\s%$/);
 });

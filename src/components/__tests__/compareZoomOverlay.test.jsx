@@ -109,11 +109,11 @@ describe('CompareZoomOverlay', () => {
     const labels = Array.from(container.querySelectorAll('.compare-zoom-overlay button, .compare-zoom-overlay .factor'))
       .map((node) => node.getAttribute('aria-label') || (node.getAttribute('data-extra') ? 'extra' : ''));
     expect(labels).toEqual([
-      'Increase pane zoom', 'Pane zoom 100%', 'Decrease pane zoom',
+      'Zoom in', 'Pane zoom 100%', 'Zoom out',
       'Rotate left 90°', 'Rotate right 90°',
       'extra',
       'Increase PDF page resolution',
-      'Reset the page: zoom, rotation and image',
+      'Reset',
     ]);
     await cleanup();
   });
@@ -191,7 +191,7 @@ describe('CompareZoomOverlay', () => {
     const idle = untouched.control('reset');
     expect(idle.disabled).toBe(false);
     expect(idle.getAttribute('aria-disabled')).toBe('true');
-    expect(idle.getAttribute('aria-label')).toBe('Nothing to reset: the page has no adjustments');
+    expect(idle.getAttribute('aria-label')).toBe('Reset');
     await act(() => idle.click());
     expect(onReset).not.toHaveBeenCalled();
     await untouched.cleanup();
@@ -199,7 +199,8 @@ describe('CompareZoomOverlay', () => {
     const adjusted = await renderZone({ adjusted: true, onReset, marker: createElement('button', { type: 'button' }) });
     const button = adjusted.control('reset');
     expect(button.getAttribute('aria-disabled')).toBeNull();
-    expect(button.getAttribute('aria-label')).toBe('Reset the page: zoom, rotation and image');
+    // The same name in both states: the dimmed button is what says there is nothing to reset.
+    expect(button.getAttribute('aria-label')).toBe('Reset');
     // The last control of the column.
     const buttons = adjusted.container.querySelectorAll('.compare-zoom-overlay button');
     expect(buttons[buttons.length - 1]).toBe(button);

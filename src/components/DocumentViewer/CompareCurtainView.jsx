@@ -6,7 +6,7 @@
  * (left/primary) below and page B (right/compare) above, page B clipped to one side of a
  * draggable border.
  *
- *   [leave] [reset] | [Transparency|Curtain] | [print] [horizontal|vertical]          [gear] [help]
+ *   [leave] [reset] [print] | [Transparency|Curtain] | [horizontal|vertical]          [gear] [help]
  *   ┌ side panel ─────┐ ║ ┌ stage ──────────────────┬───────────────────────────────────┐
  *   │ Layer 1 (page A)│ ║ │ A · page 3              ┃                        B · page 7 │
  *   │ Layer 2 (page B)│ ║ │ page A                  ┃ page B (clip-path: inset(0 0 0 p%))│
@@ -29,8 +29,8 @@
  *   (hooks/useCompareLayerGestures.js). Layer 2 is selected when the view opens.
  * - "Reset" clears both layers, as the reset of each card does for its own.
  * - The mode switch shows which of the two views this is; "Transparency" shows the overlay view.
- *   It stands where the overlay view has it, after Leave and reset, so it does not move when it
- *   is pressed; Print and the direction of the border come after it.
+ *   It stands after the view's buttons (leave, reset, print) and before the direction of the
+ *   border, as it stands before the slider in the overlay view.
  * - Escape or Leave returns to the compare view (hooks/useCompareOverlay.js). Leave has a red
  *   fill, and the toolbar ends with the settings button and the help menu (`toolbarEnd`).
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
@@ -377,6 +377,20 @@ const CompareCurtainView = ({
           <span className="material-icons" aria-hidden="true">restart_alt</span>
         </button>
 
+        {/* Print entry: hidden when compare.curtain.print.enabled is false */}
+        {showPrint ? (
+          <button
+            type="button"
+            className="odv-btn compare-curtain-print"
+            title={printLabel}
+            aria-label={printLabel}
+            disabled={printDisabled}
+            onClick={handlePrint}
+          >
+            <span className="material-icons" aria-hidden="true">print</span>
+          </button>
+        ) : null}
+
         {/* The two full-surface compare views as one switch. The transparency option is hidden
             when compare.overlay.enabled is false, and with it the switch. data-label reserves
             the width of the pressed option's heavier text. */}
@@ -411,24 +425,9 @@ const CompareCurtainView = ({
           </>
         ) : null}
 
-        {/* What follows the switch may differ between the views. Print is first, where the
-            overlay view has it; it is hidden by a setting of each view's own, which is why
-            it does not stand before the switch. Then the direction of the border. */}
+        {/* The direction of the border is this view's own control, as the slider is the overlay
+            view's: it stands after the switch. */}
         <div className="separator" />
-
-        {/* Print entry: hidden when compare.curtain.print.enabled is false */}
-        {showPrint ? (
-          <button
-            type="button"
-            className="odv-btn compare-curtain-print"
-            title={printLabel}
-            aria-label={printLabel}
-            disabled={printDisabled}
-            onClick={handlePrint}
-          >
-            <span className="material-icons" aria-hidden="true">print</span>
-          </button>
-        ) : null}
 
         <div
           className="compare-curtain-mode"

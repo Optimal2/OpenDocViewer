@@ -85,8 +85,8 @@ test('at rest each pane shows only its semi-transparent ring at the top-left; th
     expect(Math.round(m.zone.height)).toBe(Math.round(m.ring.height));
     expect(m.overlayVisibility).toBe('hidden');
     await expect(frame.locator('.compare-zoom-overlay')).toBeHidden();
-    await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toHaveCount(0);
-    await expect(frame.getByRole('button', { name: 'Decrease pane zoom' })).toHaveCount(0);
+    await expect(frame.getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
+    await expect(frame.getByRole('button', { name: 'Zoom out' })).toHaveCount(0);
     // The hint: a capsule with the ring as its top and a lip below the ring. It is as wide as
     // the ring and starts where the ring does, so the two are one shape. The lip belongs to the
     // zone and takes the pointer; just below it the page is free.
@@ -113,7 +113,7 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
     const folded = await measureZone(frame);
     await ring.hover();
     await expect(frame.locator('.compare-zoom-zone')).toHaveClass(/is-expanded/);
-    await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeVisible();
+    await expect(frame.getByRole('button', { name: 'Zoom in' })).toBeVisible();
     await expect.poll(async () => (await measureZone(frame)).overlayOpacity).toBe(1);
     // One shape: the capsule's frame has grown to the whole pill, around the controls.
     await expect.poll(async () => {
@@ -131,12 +131,12 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
       expect(Math.abs(m.controls[index].y - folded.controls[index].y), m.controls[index].label).toBeLessThanOrEqual(0.5);
     }
     expect(m.controls.map((control) => control.label)).toEqual([
-      'Increase pane zoom', 'Pane zoom 100%', 'Decrease pane zoom',
+      'Zoom in', 'Pane zoom 100%', 'Zoom out',
       'Rotate left 90°', 'Rotate right 90°',
-      expect.stringMatching(/^Image of the (left|right) page/),
+      'Color settings',
       // The fixture pages are PDF pages, so each has the resolution control; the reset is last.
       'Increase PDF page resolution',
-      'Nothing to reset: the page has no adjustments',
+      'Reset',
     ]);
     // Stacked top to bottom below the ring, on one vertical axis, each fully opaque.
     const [zoomIn, factor, zoomOut, rotateLeft, rotateRight, image, resolution, reset] = m.controls;
@@ -163,7 +163,7 @@ test('hover expands a vertical control (zoom in, factor, zoom out), fully opaque
     // Moving from the ring into the controls keeps it open; the controls work.
     const factorNode = frame.locator('.compare-zoom-overlay .factor');
     const before = await factorNode.textContent();
-    await frame.getByRole('button', { name: 'Increase pane zoom' }).click();
+    await frame.getByRole('button', { name: 'Zoom in' }).click();
     await expect(factorNode).not.toHaveText(String(before));
     await expect(frame.locator('.compare-zoom-zone')).toHaveClass(/is-expanded/);
 
@@ -191,7 +191,7 @@ test('pointing at the lip below the ring expands the zone, as pointing at the ri
   expect(m.expanded).toBe(false);
   await page.mouse.move(m.ring.x + m.ring.width / 2, m.ring.bottom + 8);
   await expect(zone).toHaveClass(/is-expanded/);
-  await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeVisible();
+  await expect(frame.getByRole('button', { name: 'Zoom in' })).toBeVisible();
 });
 
 test('keyboard: the ring expands the zone, Tab reaches zoom in, factor, zoom out, Escape collapses', async ({ page }) => {
@@ -214,12 +214,12 @@ test('keyboard: the ring expands the zone, Tab reaches zoom in, factor, zoom out
   expect(await focusMarks()).toEqual({ ring: 'none', shape: 'solid' });
 
   await page.keyboard.press('Tab');
-  await expect(frame.getByRole('button', { name: 'Increase pane zoom' })).toBeFocused();
+  await expect(frame.getByRole('button', { name: 'Zoom in' })).toBeFocused();
   expect((await focusMarks()).shape).toBe('none');
   await page.keyboard.press('Tab');
   await expect(frame.locator('.compare-zoom-overlay .factor')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(frame.getByRole('button', { name: 'Decrease pane zoom' })).toBeFocused();
+  await expect(frame.getByRole('button', { name: 'Zoom out' })).toBeFocused();
 
   // Enter on zoom out changes the factor and keeps the zone open.
   const factorNode = frame.locator('.compare-zoom-overlay .factor');
