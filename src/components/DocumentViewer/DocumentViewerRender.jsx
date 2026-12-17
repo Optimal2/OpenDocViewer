@@ -19,10 +19,13 @@
  *     ordinary view of it: the page's pane zoom as `scale`, its pane rotation as `rotation`,
  *     and no offset (the offset belongs to the overlay and curtain views, which also have a
  *     rotation of their own).
- *   - The pane zoom multiplies the size the page is laid out at (DocumentRender's `paneScale`),
+ *   - The pane zoom (compare mode only, see below) multiplies the size the page is laid out at
+ *     (DocumentRender's `paneScale`),
  *     so the pane scrolls over the whole zoomed page. Only a fine angle is a CSS transform on
  *     the page stage. The pane's zone changes them: its zoom buttons step the pane zoom by 0.1
  *     (10 %), its rotation buttons turn the page by 90°.
+ *   - The pane zoom is compare mode's. With one page shown the zone has no zoom buttons and the
+ *     page is laid out at the shared zoom alone, whatever pane zoom it was given while compared.
  *   - Dragging a page always scrolls its pane, and Ctrl+wheel changes the shared zoom.
  *   - Each pane frame says which way its page is turned in `data-odv-page-rotation` (degrees,
  *     0 to below 360): the ordinary viewer has no other read-out of the rotation.
@@ -310,6 +313,9 @@ const DocumentViewerRender = ({
   // With the compare pane gone, a panel that adjusted it adjusts the page that is left. The state
   // follows in an effect; the derived pane covers the render in between.
   const hasComparePane = isComparing && comparePageNumber !== null;
+  // The pane zoom is compare mode's. One page shown is laid out at the toolbar's zoom alone;
+  // the page keeps its pane zoom, which shows again when the page is compared.
+  const shownZoomLeft = isComparing ? postZoomLeft : 1;
   const imagePanelPane = imagePanel ? (hasComparePane ? imagePanel.pane : 'primary') : null;
   useEffect(() => {
     if (hasComparePane) return;
@@ -378,18 +384,22 @@ const DocumentViewerRender = ({
   // around what the user is looking at, not around its top-left corner. The page has its new
   // size when this runs (the page renderer is a child, so its layout comes first). Another page
   // coming into the pane with another zoom is not a zoom step: the scroll position is then left
-  // to the navigation.
+  // to the navigation. Nor is compare mode going on or off, which shows or hides the page's own
+  // zoom and changes the pane's width with it: the step's arithmetic holds for one pane size.
   const paneScaleRef = useRef({
-    primary: { scale: postZoomLeft, page: pageNumber },
+    comparing: isComparing,
+    primary: { scale: shownZoomLeft, page: pageNumber },
     compare: { scale: postZoomRight, page: comparePageNumber },
   });
   useLayoutEffect(() => {
     const previous = paneScaleRef.current;
     const next = {
-      primary: { scale: postZoomLeft, page: pageNumber },
+      comparing: isComparing,
+      primary: { scale: shownZoomLeft, page: pageNumber },
       compare: { scale: postZoomRight, page: comparePageNumber },
     };
     paneScaleRef.current = next;
+    if (previous.comparing !== next.comparing) return;
     for (const pane of /** @type {Array<ViewerPaneKey>} */ (['primary', 'compare'])) {
       const from = Number(previous[pane].scale);
       const to = Number(next[pane].scale);
@@ -416,7 +426,7 @@ const DocumentViewerRender = ({
       viewport.scrollLeft = anchor(viewport.scrollLeft, viewport.clientWidth, stage.offsetWidth);
       viewport.scrollTop = anchor(viewport.scrollTop, viewport.clientHeight, stage.offsetHeight);
     }
-  }, [comparePageNumber, getPaneViewport, pageNumber, postZoomLeft, postZoomRight]);
+  }, [comparePageNumber, getPaneViewport, isComparing, pageNumber, postZoomRight, shownZoomLeft]);
 
   const applyPaneScrollPosition = useCallback((pane, position) => {
     const viewport = getPaneViewport(pane);
@@ -631,10 +641,10 @@ const DocumentViewerRender = ({
     comparePageNumber,
     isComparing,
     pageNumber,
-    postZoomLeft,
     postZoomRight,
     primaryImageProperties?.rotation,
     setPanePannable,
+    shownZoomLeft,
     updatePanePannability,
     zoom,
   ]);
@@ -1163,16 +1173,17 @@ const DocumentViewerRender = ({
             onPointerCancelCapture={(event) => finishPanePan(event, 'primary')}
             onLostPointerCapture={(event) => finishPanePan(event, 'primary')}
           >
-            {/* Compare mode: the zone opens from the pane marker ring. One page shown: it has a
-                ring of its own. */}
+            {/* Compare mode: the zone opens from the pane marker ring and holds the pane's own
+                zoom. One page shown: it has a ring of its own and no zoom, the toolbar's zoom is
+                the only one there. */}
             <CompareZoomOverlay
               pane="primary"
               marker={isComparing ? renderPaneSelector('primary') : null}
               extra={renderImageButton('primary')}
               {...paneZoneActions('primary')}
-              value={postZoomLeft}
-              onInc={() => bumpPostZoomLeft?.(1)}
-              onDec={() => bumpPostZoomLeft?.(-1)}
+              value={shownZoomLeft}
+              onInc={isComparing ? () => bumpPostZoomLeft?.(1) : undefined}
+              onDec={isComparing ? () => bumpPostZoomLeft?.(-1) : undefined}
               onAction={onCompareTransformAction}
             />
             {renderEdgeScrollIndicator('primary')}
@@ -1181,7 +1192,7 @@ const DocumentViewerRender = ({
               ref={documentRenderRef}
               pageNumber={pageNumber}
               zoom={zoom}
-              paneScale={postZoomLeft}
+              paneScale={shownZoomLeft}
               surfaceTransform={primarySurfaceTransform}
               pageTransform={primaryTransform}
               pageEdits={pageEdits}

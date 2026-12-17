@@ -67,14 +67,19 @@ test('pages edited one at a time have their edits side by side, and an edit made
   await expectPaneZoom(page, 110, 'compare');
   await expectPaneZoom(page, 100, 'primary');
 
-  // Compare mode is left and page 1 is shown alone: it has its turn and the zoom from the right pane.
+  // Compare mode is left and page 1 is shown alone: it has its turn. The zoom from the right
+  // pane is compare mode's: the zone shows none here, and the page has it when compared again.
   await page.locator('.toolbar .compare-button').click();
   await expect(single).toBeVisible();
   await expectPaneRotation(page, 270);
   await page.locator('#thumbnail-1').click();
   await expect(page.locator('#thumbnail-1')).toHaveAttribute('aria-current', 'page');
   await expectPaneRotation(page, 90);
-  await expectPaneZoom(page, 110);
+  await expect(zone(page).locator('.factor')).toHaveCount(0);
+  await page.locator('.toolbar .compare-button').click();
+  await expect(right).toBeVisible();
+  await expectPaneRotation(page, 90, 'primary');
+  await expectPaneZoom(page, 110, 'primary');
 });
 
 test('both panes showing the same page show one edit, and a page edited only in the right pane is marked in its thumbnail', async ({ page }) => {

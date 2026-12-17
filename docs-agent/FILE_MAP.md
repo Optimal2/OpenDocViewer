@@ -30,7 +30,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentLoader/workerHandler.js</code> | 301 | 0 | 8 | high | OpenDocViewer — Worker orchestration &amp; message handling - Create image workers for off-main-thread rasterization/conversion. |
 | <code>src/components/DocumentMetadataMatrixOverlayDialog.jsx</code> | 177 | 1 | 2 | high | Session-wide document metadata matrix overlay. |
 | <code>src/components/DocumentMetadataOverlayDialog.jsx</code> | 191 | 1 | 2 | high | Document metadata overlay shown from viewer-owned context menus. |
-| <code>src/components/DocumentRender.jsx</code> | 1220 | 3 | 26 | high | OpenDocViewer — Active page renderer. |
+| <code>src/components/DocumentRender.jsx</code> | 1221 | 3 | 26 | high | OpenDocViewer — Active page renderer. |
 | <code>src/components/DocumentSelectionPanel.jsx</code> | 335 | 0 | 2 | high | Hierarchical page-selection editor shown inside the thumbnail pane. |
 | <code>src/components/DocumentThumbnailList.jsx</code> | 1636 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
 | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx</code> | 717 | 1 | 3 | high | Small About dialog for version/build/support information. |
@@ -62,9 +62,9 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx</code> | 140 | 2 | 2 | high | The side panel of a full-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, and the panel&#39;s edge. |
 | <code>src/components/DocumentViewer/CompareOverlayView.jsx</code> | 516 | 1 | 3 | high | Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through. |
 | <code>src/components/DocumentViewer/compareViewKeys.js</code> | 48 | 1 | 4 | high | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
-| <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 411 | 1 | 4 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
+| <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 422 | 1 | 4 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
 | <code>src/components/DocumentViewer/DocumentViewer.jsx</code> | 857 | 1 | 6 | high | OpenDocViewer — Document Viewer \(Container\) Tie together: • Toolbar \(actions, zoom, adjustments\) • Thumbnails \(navigation + selection reset\) • Main renderer \(canvas/img\) This component wires ViewerContext state into the |
-| <code>src/components/DocumentViewer/DocumentViewerRender.jsx</code> | 1429 | 1 | 23 | high | OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane \(and optional comparison pane\) by delegating all heavy lifting to &lt;DocumentRender /&gt;. |
+| <code>src/components/DocumentViewer/DocumentViewerRender.jsx</code> | 1440 | 1 | 23 | high | OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane \(and optional comparison pane\) by delegating all heavy lifting to &lt;DocumentRender /&gt;. |
 | <code>src/components/DocumentViewer/DocumentViewerThumbnails.jsx</code> | 141 | 1 | 1 | high | OpenDocViewer — Document Viewer Thumbnails \(Wrapper\) Provides the deterministic thumbnail list for the viewer shell. |
 | <code>src/components/DocumentViewer/DocumentViewerToolbar.jsx</code> | 419 | 1 | 5 | high | Toolbar adapter for the document viewer. |
 | <code>src/components/DocumentViewer/hooks/useCompareLayerGestures.js</code> | 172 | 2 | 5 | high | File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the... |

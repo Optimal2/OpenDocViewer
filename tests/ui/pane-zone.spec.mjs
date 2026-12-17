@@ -3,11 +3,14 @@
  * The pane's zone in a real browser (src/components/DocumentViewer/CompareZoomOverlay.jsx): the
  * ring at the top-left corner of a pane that unfolds into the page's quick adjustments.
  * - One page shown: the zone has a ring of its own. At rest only the ring shows; pointing at it
- *   unfolds zoom in, the zoom in percent, zoom out, rotate left, rotate right, image, resolution
- *   and reset.
+ *   unfolds rotate left, rotate right, image, resolution and reset. It has no zoom: one page
+ *   shown has the toolbar's zoom alone.
+ * - Compare mode: each pane's zone also has zoom in, the zoom in percent and zoom out, above the
+ *   rotation. A page zoomed there is laid out at the shared zoom when it is shown alone, and has
+ *   its zoom again when it is compared.
  * - The resolution control is there on a PDF page only, and works once per page.
- * - The reset is the last control: it takes back the page's zoom, rotation and image, and has
- *   nothing to do on an untouched page.
+ * - The reset is the last control: it takes back the page's rotation and image (and its zoom
+ *   in compare mode), and has nothing to do on an untouched page.
  * - Zoom and rotation write the page's own zoom and its rotation. The zoom is shown as a whole
  *   percent, in Swedish too, and the rotation buttons carry the plain rotation icons.
  * - There is no move control: the ordinary viewer shows no page offset, and a zoomed page is
@@ -24,7 +27,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
-import { expectPaneRotation, expectPaneZoom } from './paneState.mjs';
+import { expectPaneRotation, expectPaneZoom, stepPaneZoom } from './paneState.mjs';
 
 const zone = (page, pane = 'primary') => page.locator(`.compare-zoom-zone.is-${pane}`);
 const control = (page, name, pane = 'primary') => zone(page, pane).locator(`[data-odv-zone-control="${name}"]`);
@@ -80,22 +83,23 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
     const box = item.getBoundingClientRect();
     return { label: item.getAttribute('aria-label'), y: box.y, width: box.width, height: box.height, centre: box.x + box.width / 2 };
   }));
+  // No zoom: one page shown has the toolbar's zoom alone. The rotation is the first control.
   expect(controls.map((item) => item.label)).toEqual([
-    'Zoom in', 'Pane zoom 100%', 'Zoom out',
     'Rotate left 90°', 'Rotate right 90°', 'Color settings',
     'Increase PDF page resolution', RESET,
   ]);
-  // The whole column is inside the frame that is drawn around it.
+  await expect(zone(page).locator('.factor')).toHaveCount(0);
+  await expect(zone(page).getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
+  await expect(zone(page).getByRole('button', { name: 'Zoom out' })).toHaveCount(0);
+  await expect(head).toHaveAttribute('aria-label', 'Adjust the page: rotation and color');
+  // The whole column is inside the frame that is drawn around it, and the frame ends with it.
   const shape = await zone(page).locator('.compare-zoom-frame').boundingBox();
   const last = controls[controls.length - 1];
   expect(last.y + last.height).toBeLessThanOrEqual(shape.y + shape.height);
-  // The zoom is a whole percent, with no multiplier left on screen.
-  await expect(zone(page).locator('.factor')).toHaveText('100%');
+  expect(shape.y + shape.height - (last.y + last.height)).toBeLessThan(12);
   // The rotation buttons carry the plain rotation icons.
   await expect(control(page, 'rotate-left').locator('.material-icons')).toHaveText('rotate_left');
   await expect(control(page, 'rotate-right').locator('.material-icons')).toHaveText('rotate_right');
-  // The percent fits the column: it is not wider than the buttons above and below it.
-  expect(controls[1].width).toBeLessThanOrEqual(controls[0].width + 4);
   // No move control: the ordinary viewer shows no page offset.
   await expect(control(page, 'move')).toHaveCount(0);
   // And no other adjustment surface: no Fine tuning toggle in the toolbar.
@@ -104,15 +108,13 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
     const item = controls[index];
     if (index > 0) expect(item.y, String(item.label)).toBeGreaterThan(controls[index - 1].y + controls[index - 1].height - 1);
     expect(Math.abs(item.centre - (headBox.x + headBox.width / 2)), String(item.label)).toBeLessThanOrEqual(1);
-    if (index !== 1) {
-      expect(item.width, String(item.label)).toBeGreaterThanOrEqual(24);
-      expect(item.height, String(item.label)).toBeGreaterThanOrEqual(24);
-    }
+    expect(item.width, String(item.label)).toBeGreaterThanOrEqual(24);
+    expect(item.height, String(item.label)).toBeGreaterThanOrEqual(24);
   }
 
-  // Zoom writes the page's own zoom, and the zone folds when the pointer has left it.
-  await zone(page).getByRole('button', { name: 'Zoom in' }).click();
-  await expectPaneZoom(page, 110);
+  // A turn writes the page's rotation, and the zone folds when the pointer has left it.
+  await control(page, 'rotate-right').click();
+  await expectPaneRotation(page, 90);
   await page.mouse.move(frameBox.x + frameBox.width / 2, frameBox.y + frameBox.height / 2);
   await expect(zone(page)).not.toHaveClass(/is-expanded/);
   await expect(head).toHaveClass(/is-adjusted/);
@@ -124,14 +126,11 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   expect(filled.shape).not.toBe(plain.shape);
   expect(filled.ring).toBe('rgba(0, 0, 0, 0)');
 
-  // Zoom out again, and rotation.
+  // Turned back, and on to the other side.
   await head.hover();
   await expect(zone(page)).toHaveClass(/is-expanded/);
-  await zone(page).getByRole('button', { name: 'Zoom out' }).click();
-  await expectPaneZoom(page, 100);
-  await control(page, 'rotate-right').click();
-  await expectPaneRotation(page, 90);
   await control(page, 'rotate-left').click();
+  await expectPaneRotation(page, 0);
   await control(page, 'rotate-left').click();
   await expectPaneRotation(page, 270);
 
@@ -144,7 +143,49 @@ test('one page: the ring at the top-left unfolds the quick adjustments, and each
   await page.keyboard.press('Enter');
   await expect(zone(page)).toHaveClass(/is-expanded/);
   await page.keyboard.press('Tab');
-  await expect(zone(page).getByRole('button', { name: 'Zoom in' })).toBeFocused();
+  await expect(control(page, 'rotate-left')).toBeFocused();
+});
+
+test('the pane zoom is compare mode\'s: a page zoomed there is shown at the shared zoom alone, and has its zoom again when compared', async ({ page }) => {
+  await loadSession(page, { siteConfig: {} });
+  const single = page.locator('.document-pane-frame.is-single-pane');
+  await expect(single.locator('img[data-page-number]')).toBeVisible();
+  await expect(page.locator('.toolbar .page-navigation-group')).toHaveAttribute('aria-busy', 'false');
+  /** The laid-out width of the page stage of a pane frame: the size the pane scrolls over. */
+  const stageWidth = (frame) => frame.locator('.document-render-container')
+    .evaluate((node) => parseFloat(getComputedStyle(node).width));
+  await expect.poll(() => stageWidth(single)).toBeGreaterThan(100);
+  const aloneBefore = await stageWidth(single);
+
+  // Compare mode opens with page 1 in both panes. Each zone has its zoom, above the rotation.
+  await page.locator('.toolbar .compare-button').click();
+  const left = page.locator('.document-pane-frame.is-primary-pane');
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  for (const pane of ['primary', 'compare']) {
+    await unfold(page, pane);
+    expect(await zone(page, pane).locator('.compare-zoom-overlay').evaluate((node) => Array.from(node.querySelectorAll('button, .factor'))
+      .slice(0, 4).map((item) => item.getAttribute('aria-label')))).toEqual(['Zoom in', 'Pane zoom 100%', 'Zoom out', 'Rotate left 90°']);
+  }
+  await expect.poll(() => stageWidth(left)).toBeGreaterThan(100);
+  const comparedBefore = await stageWidth(left);
+  await stepPaneZoom(page, 'primary', 100, 130);
+  await expect.poll(async () => Math.abs(await stageWidth(left) - comparedBefore * 1.3)).toBeLessThan(0.5);
+
+  // Shown alone, the page is laid out as it was before it was zoomed, and its zone has no zoom.
+  await page.locator('.toolbar .compare-button').click();
+  await expect(single).toBeVisible();
+  await expect.poll(async () => Math.abs(await stageWidth(single) - aloneBefore)).toBeLessThan(0.5);
+  await expect(zone(page).locator('.factor')).toHaveCount(0);
+  await expect(zone(page).getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
+
+  // Compared again, the page has the zoom it was given.
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  await expectPaneZoom(page, 130, 'primary');
+  await expect.poll(async () => Math.abs(await stageWidth(left) - comparedBefore * 1.3)).toBeLessThan(0.5);
+  // The zoom coming back with compare mode is not a zoom step: the pane is not scrolled to keep
+  // a middle that belonged to another pane size, it opens at the page's top-left corner.
+  expect(await left.locator('.document-render-viewport').evaluate((node) => [node.scrollLeft, node.scrollTop])).toEqual([0, 0]);
 });
 
 test('compare mode: rotation and zoom act on the page of their own pane', async ({ page }) => {
@@ -190,7 +231,7 @@ test('compare mode: rotation and zoom act on the page of their own pane', async 
   await expectPaneZoom(page, 100, 'compare');
 });
 
-test('the reset is the last control: it takes back zoom, rotation and image, and then has nothing to do', async ({ page }) => {
+test('the reset is the last control: it takes back rotation and image, and then has nothing to do', async ({ page }) => {
   await loadSession(page, { siteConfig: {} });
   const frame = page.locator('.document-pane-frame.is-single-pane');
   await expect(frame.locator('img[data-page-number]')).toBeVisible();
@@ -206,15 +247,15 @@ test('the reset is the last control: it takes back zoom, rotation and image, and
   // disabled, so the press is forced.)
   expect(await reset.evaluate((node) => node.disabled)).toBe(false);
   await reset.click({ force: true });
-  await expectPaneZoom(page, 100);
+  await expectPaneRotation(page, 0);
   // It is the last control of the column.
   expect(await zone(page).locator('.compare-zoom-overlay').evaluate((node) => {
     const buttons = node.querySelectorAll('button');
     return buttons[buttons.length - 1].getAttribute('data-odv-zone-control');
   })).toBe('reset');
 
-  // Zoom, a quarter turn and a darker image.
-  await zone(page).getByRole('button', { name: 'Zoom in' }).click();
+  // A quarter turn and a brighter image. (The zoom that the reset also takes back is compare
+  // mode's: the test above this one.)
   await control(page, 'rotate-right').click();
   await zone(page).locator('[data-odv-image-button]').click();
   const panel = page.locator('.image-adjust-panel');
@@ -222,18 +263,16 @@ test('the reset is the last control: it takes back zoom, rotation and image, and
   const brightness = panel.locator('[data-odv-image-row="brightness"] input[type="range"]');
   await brightness.fill('140');
   await expect(brightness).toHaveValue('140');
-  await expectPaneZoom(page, 110);
   await expectPaneRotation(page, 90);
   await expect(head).toHaveClass(/is-adjusted/);
   await expect(zone(page).locator('[data-odv-image-button]')).toHaveClass(/is-adjusted/);
 
-  // One press takes all three back; the keyboard focus that pressed it stays on the control.
+  // One press takes both back; the keyboard focus that pressed it stays on the control.
   await unfold(page);
   await expect(reset).toHaveAttribute('aria-label', RESET);
   await expect(reset).not.toHaveAttribute('aria-disabled', /.*/);
   await reset.focus();
   await page.keyboard.press('Enter');
-  await expectPaneZoom(page, 100);
   await expectPaneRotation(page, 0);
   await expect(brightness).toHaveValue('100');
   await expect(head).not.toHaveClass(/is-adjusted/);
@@ -323,6 +362,11 @@ test('the resolution control is there on a PDF page only, and works once per pag
 test('Swedish: the zone reads its zoom out as percent with a space before the sign', async ({ page }) => {
   await loadSession(page, { query: 'lng=sv', siteConfig: {} });
   await expect(page.locator('.document-pane-frame.is-single-pane img[data-page-number]')).toBeVisible();
+  // One page shown: the ring says what the zone holds, and that is not a zoom.
+  await expect(zone(page).locator('.odv-pane-tools-head')).toHaveAttribute('aria-label', 'Justera sidan: rotation och färg');
+  // The zoom is compare mode's.
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
   await unfold(page);
   const factor = zone(page).locator('.factor');
   await zone(page).getByRole('button', { name: 'Zooma in' }).click();

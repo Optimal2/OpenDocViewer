@@ -8,9 +8,9 @@
  * same frame grow downwards into a vertical control, uncovering the controls as it passes them:
  *
  *     ( ring )
- *   [ zoom_in ]
- *      N %
- *   [ zoom_out ]
+ *   [ zoom_in ]       compare mode only
+ *      N %            compare mode only
+ *   [ zoom_out ]      compare mode only
  *   [ rotate −90° ]
  *   [ rotate +90° ]
  *   [ image ]
@@ -19,6 +19,9 @@
  *
  * - The ring is `marker` in compare mode: the pane marker ring, which also selects the pane. With
  *   one page shown there is no marker, and the zone has a ring of its own that only opens it.
+ * - The zoom belongs to compare mode, where each pane has a zoom of its own beside the toolbar's
+ *   shared one. With one page shown the toolbar's zoom is the only one: the parent passes no
+ *   `onInc`/`onDec` then, and the three zoom controls are not there at all.
  * - Rotation needs `onAction` (the compareTransformReducer dispatcher).
  * - There is no move control: the ordinary viewer shows no page offset (the offset belongs to
  *   the overlay and curtain views), and a zoomed page is panned by dragging or scrolling it.
@@ -38,13 +41,15 @@
  *   accessibility tree), so scrolling and clicking the page around it stay natural.
  * - The zoom is shown in percent (`120 %` for a factor of 1.2), read out in the user's language.
  * - Accessible: titles/aria-labels, a focusable live-updating zoom value, Tab order ring → zoom
- *   in → zoom value → zoom out → rotation → image → resolution → reset.
+ *   in → zoom value → zoom out → rotation → image → resolution → reset. Without the zoom (one
+ *   page shown) the order is ring → rotation → image → resolution → reset.
  *
  * @component
  * @param {Object} props
- * @param {number} props.value              Current post-zoom factor (e.g., 1.0); shown as 100 %
- * @param {function():void} props.onInc     Increment handler (e.g., +0.1, clamped upstream)
- * @param {function():void} props.onDec     Decrement handler (e.g., -0.1, clamped upstream)
+ * @param {number} [props.value=1]          Current post-zoom factor (e.g., 1.0); shown as 100 %
+ * @param {function():void} [props.onInc]   Increment handler (e.g., +0.1, clamped upstream).
+ *   The zoom controls are rendered only when both `onInc` and `onDec` are given.
+ * @param {function():void} [props.onDec]   Decrement handler (e.g., -0.1, clamped upstream)
  * @param {number} [props.min]  Lower clamp for disabling "−"; defaults to the transform's minScale (0.1).
  * @param {number} [props.max]  Upper clamp for disabling "+"; defaults to the transform's maxScale (8).
  * @param {('primary'|'compare')} [props.pane='primary']  Pane tone: blue (primary) or orange (compare).
@@ -123,6 +128,8 @@ const CompareZoomOverlay = ({
   const spokenPercent = formatPercent(percent, String(i18n?.resolvedLanguage || i18n?.language || 'en'));
   const target = pane === 'compare' ? 'compare' : 'primary';
   const canTransform = typeof onAction === 'function';
+  // Compare mode only: with one page shown the toolbar's zoom is the page's only zoom.
+  const canZoom = typeof onInc === 'function' && typeof onDec === 'function';
 
   const atMin = v <= min + 1e-9;
   const atMax = v >= max - 1e-9;
@@ -229,7 +236,7 @@ const CompareZoomOverlay = ({
 
   const rotate = (delta) => onAction?.({ type: 'rotate', target, delta });
 
-  const headLabel = t('compareZoom.open', { defaultValue: 'Adjust the page: zoom, rotation and image' });
+  const headLabel = t('compareZoom.open', { defaultValue: 'Adjust the page: rotation and color' });
   const rotateLeftLabel = t('toolbar.rotateLeft90', { defaultValue: 'Rotate left 90°' });
   const rotateRightLabel = t('toolbar.rotateRight90', { defaultValue: 'Rotate right 90°' });
 
@@ -291,49 +298,53 @@ const CompareZoomOverlay = ({
           onMouseDown={preventSelect}
           onDoubleClick={preventSelect}
         >
-          <button
-            type="button"
-            className="odv-btn icon"
-            onClick={onInc}
-            onMouseDown={preventSelect}
-            onDoubleClick={preventSelect}
-            draggable={false}
-            title={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
-            aria-label={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
-            disabled={atMax}
-          >
-            {/* Use same icon family as main toolbar, just smaller; CSS will size/color */}
-            <span className="material-icons" aria-hidden="true">zoom_in</span>
-          </button>
+          {canZoom ? (
+            <>
+              <button
+                type="button"
+                className="odv-btn icon"
+                onClick={onInc}
+                onMouseDown={preventSelect}
+                onDoubleClick={preventSelect}
+                draggable={false}
+                title={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
+                aria-label={t('compareZoom.increase', { defaultValue: 'Zoom in' })}
+                disabled={atMax}
+              >
+                {/* Use same icon family as main toolbar, just smaller; CSS will size/color */}
+                <span className="material-icons" aria-hidden="true">zoom_in</span>
+              </button>
 
-          <output
-            className="factor"
-            tabIndex={0}
-            aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom' })} ${spokenPercent}`}
-            aria-live="polite"
-          >
-            {percent}<span className="factor-unit" aria-hidden="true">%</span>
-          </output>
+              <output
+                className="factor"
+                tabIndex={0}
+                aria-label={`${t('compareZoom.factor', { defaultValue: 'Pane zoom' })} ${spokenPercent}`}
+                aria-live="polite"
+              >
+                {percent}<span className="factor-unit" aria-hidden="true">%</span>
+              </output>
 
-          <button
-            type="button"
-            className="odv-btn icon"
-            onClick={onDec}
-            onMouseDown={preventSelect}
-            onDoubleClick={preventSelect}
-            draggable={false}
-            title={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
-            aria-label={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
-            disabled={atMin}
-          >
-            <span className="material-icons" aria-hidden="true">zoom_out</span>
-          </button>
+              <button
+                type="button"
+                className="odv-btn icon"
+                onClick={onDec}
+                onMouseDown={preventSelect}
+                onDoubleClick={preventSelect}
+                draggable={false}
+                title={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
+                aria-label={t('compareZoom.decrease', { defaultValue: 'Zoom out' })}
+                disabled={atMin}
+              >
+                <span className="material-icons" aria-hidden="true">zoom_out</span>
+              </button>
+            </>
+          ) : null}
 
           {canTransform ? (
             <>
               <button
                 type="button"
-                className="odv-btn icon is-group-start"
+                className={`odv-btn icon${canZoom ? ' is-group-start' : ''}`}
                 data-odv-zone-control="rotate-left"
                 onClick={() => rotate(-90)}
                 draggable={false}
@@ -392,9 +403,9 @@ const CompareZoomOverlay = ({
 };
 
 CompareZoomOverlay.propTypes = {
-  value: PropTypes.number.isRequired,
-  onInc: PropTypes.func.isRequired,
-  onDec: PropTypes.func.isRequired,
+  value: PropTypes.number,
+  onInc: PropTypes.func,
+  onDec: PropTypes.func,
   min: PropTypes.number,
   max: PropTypes.number,
   pane: PropTypes.oneOf(['primary', 'compare']),

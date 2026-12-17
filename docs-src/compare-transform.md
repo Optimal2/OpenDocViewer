@@ -1,8 +1,9 @@
 # Page fine tuning and comparison
 
 In the ordinary viewer a page is adjusted from the zone at its top-left corner, see
-[The pane's zone](#the-panes-zone): zoom in steps of 10 %, rotation by 90°, the image, a higher
-resolution for a PDF page, and a reset. There is no other adjustment surface there. The toolbar
+[The pane's zone](#the-panes-zone): rotation by 90°, the image, a higher resolution for a PDF
+page, and a reset, and in compare mode also a zoom of the pane's own in steps of 10 %. There is
+no other adjustment surface there. The toolbar
 had a **Fine tuning** toggle that showed a panel above each displayed page, with the page's own
 zoom and rotation in steps of 0.1 and Ctrl/Cmd+wheel as a 1 % zoom of that page alone; the
 toggle, those panels and that wheel gesture are gone. In the ordinary viewer Ctrl/Cmd+wheel
@@ -37,8 +38,8 @@ compareTransforms = {
   primary: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // left pane
   compare: { scale: 1, dx: 0, dy: 0, rotation: 0 }, // right pane
 }
-// A page zoomed or turned on its own in the ordinary viewer also has `paneScale` and
-// `paneRotation`, for example { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5, paneRotation: 90 }.
+// A page turned on its own in the ordinary viewer, or zoomed on its own in compare mode, also
+// has `paneScale` and `paneRotation`, for example { scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5, paneRotation: 90 }.
 // `paneScale` is left out while it is 1 and `paneRotation` while it is 0.
 ```
 
@@ -48,8 +49,8 @@ compareTransforms = {
 - `dx`, `dy` are CSS pixels at transform scale 1. The rendered offset is `dx × scale`, so the
   alignment stays put when the page scale changes. Resolution 0.01 px, range ±20 000 px.
 - `rotation` is degrees clockwise in [0, 360) with 0.1° resolution.
-- `paneScale` is the page's own zoom in the ordinary viewer, with the range and resolution of
-  `scale`.
+- `paneScale` is the page's own zoom in compare mode, with the range and resolution of
+  `scale`. With one page shown it is kept and not laid out.
 - `paneRotation` is the page's own rotation in the ordinary viewer, with the range and
   resolution of `rotation`.
 
@@ -57,11 +58,21 @@ compareTransforms = {
 
 A page is shown in two kinds of view, and they do not show the same part of its transform:
 
-| Part | Ordinary viewer (one page, side by side) | Overlay and curtain views |
-| --- | --- | --- |
-| `scale`, `dx`, `dy`, `rotation` (the alignment) | saved, not shown | shown and edited |
-| `paneScale` (the page's own zoom) | shown and edited | saved, not shown |
-| `paneRotation` (the page's own rotation) | shown and edited | saved, not shown |
+| Part | One page shown | Compare mode (side by side) | Overlay and curtain views |
+| --- | --- | --- | --- |
+| `scale`, `dx`, `dy`, `rotation` (the alignment) | saved, not shown | saved, not shown | shown and edited |
+| `paneScale` (the page's own zoom) | saved, not shown | shown and edited | saved, not shown |
+| `paneRotation` (the page's own rotation) | shown and edited | shown and edited | saved, not shown |
+
+The zooms, by view (decided 2026-12-17):
+
+- One page shown has one zoom, the toolbar's shared zoom. The zone has no zoom buttons there,
+  and the page is laid out at the shared zoom alone (`DocumentViewerRender.jsx` hands
+  `DocumentRender` a `paneScale` of 1), whatever `paneScale` the page was given while compared.
+- Compare mode has the shared zoom and one more per pane: the page's own zoom, `paneScale`,
+  stepped from the pane's zone. A page keeps it when compare mode is left and has it again when
+  the page is compared.
+- The overlay and curtain views have the alignment's zoom, `scale`.
 
 The alignment exists to lay one page over the other, so it is shown only where the pages lie
 over each other. The ordinary viewer never shows a page moved. Its zoom and its rotation of a
@@ -136,7 +147,7 @@ The state is plain JSON. A later view reads and writes it through the context:
   `scale(s) translate(dx px, dy px) rotate(residual deg)`. The browser composites the existing
   full-resolution raster; nothing is re-rasterised per step, so fractional scales do not lose
   quality. The layers do not scroll, so a CSS transform is all they need.
-- In the ordinary viewer the page's own zoom is a layout size, not a CSS transform:
+- In compare mode the page's own zoom is a layout size, not a CSS transform:
   `DocumentRender`'s `paneScale` multiplies the base zoom the stage, the image, the canvas and
   the text layer are laid out at. The pane's scroll area is therefore the whole zoomed page, and
   the page is panned to every edge by scrolling or dragging. A CSS `scale()` would not do: it
@@ -147,9 +158,11 @@ The state is plain JSON. A later view reads and writes it through the context:
   (`DocumentViewerRender.jsx` sets the pane's scroll position in a layout effect, from the page
   point that was in the middle of the pane; a page that fitted keeps its middle there). Another
   page coming into the pane with another zoom is not a step, and the scroll position is then
-  left alone.
-- Single-page and compare modes apply the same reading of the page. Both panes share the base
-  zoom, and the fit modes fit the page at the base zoom, not at the page's own. A print of the
+  left alone. Compare mode going on or off is not a step either, though it shows or hides the
+  page's own zoom: the pane changes width with it, so the step's arithmetic does not hold.
+- Single-page and compare modes apply the same reading of the page, but for the page's own
+  zoom, which is laid out in compare mode only. Both panes share the base zoom, and the fit
+  modes fit the page at the base zoom, not at the page's own. A print of the
   page shows its own zoom inside the page frame, see
   [Where the adjustment travels](#where-the-adjustment-travels); the overlay and curtain
   compositions use the base zoom and the alignment only.
@@ -222,9 +235,10 @@ way backwards, when the pointer and focus have left, or on Escape. Keyboard focu
 is shown around the frame, the whole shape, and not around the ring inside it; and while the
 one shown page has an adjustment the whole frame is filled, folded and unfolded:
 
-- zoom in, the zoom and zoom out (the reducer's `zoomStep`, ±0.1, of the page's own zoom). The
-  zoom is shown as a whole percent (`120 %` for a factor of 1.2) and read out in the user's
-  language;
+- in compare mode only: zoom in, the zoom and zoom out (the reducer's `zoomStep`, ±0.1, of
+  the page's own zoom). The zoom is shown as a whole percent (`120 %` for a factor of 1.2) and
+  read out in the user's language. With one page shown the three are not rendered at all
+  (`CompareZoomOverlay` is given no `onInc`/`onDec`), and the rotation is the first control;
 - rotate left and right by 90° (`rotate`), with the plain rotation icons (`rotate_left`,
   `rotate_right`);
 - the image button, see [The image panel](#the-image-panel);
@@ -235,7 +249,8 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
   maxed; in the last three the control says so and does nothing, and it is filled while pending
   or done;
 - the reset, always the last control: `resetPane` for that pane's page, which takes back the
-  page's adjustments (its own zoom, its rotation and its image). A raised resolution is not an
+  page's adjustments (its own zoom, its rotation and its image). With one page shown that
+  includes a zoom the page was given in compare mode, though it is not shown there. A raised resolution is not an
   adjustment and is not taken back. On an untouched page the reset says
   there is nothing to reset and does nothing.
 

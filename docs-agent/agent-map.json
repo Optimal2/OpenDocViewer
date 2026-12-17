@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 235,
-    "sourceLineCount": 78647,
+    "sourceLineCount": 78670,
     "docletCount": 2298,
     "documentedFileCount": 229,
     "lowConfidenceSummaryCount": 2,
@@ -1145,13 +1145,13 @@
     {
       "name": "src/components",
       "fileCount": 21,
-      "lineCount": 8652,
+      "lineCount": 8653,
       "docletCount": 113,
       "importantFiles": [
         {
           "path": "src/components/DocumentRender.jsx",
           "score": 63,
-          "lines": 1220,
+          "lines": 1221,
           "incomingLocalImports": 3,
           "doclets": 26,
           "summary": "OpenDocViewer — Active page renderer.",
@@ -1402,7 +1402,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 24,
-      "lineCount": 9151,
+      "lineCount": 9173,
       "docletCount": 180,
       "importantFiles": [
         {
@@ -1425,8 +1425,8 @@
         },
         {
           "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "score": 48,
-          "lines": 1429,
+          "score": 49,
+          "lines": 1440,
           "incomingLocalImports": 1,
           "doclets": 23,
           "summary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -10423,7 +10423,7 @@
     },
     {
       "path": "src/components/DocumentRender.jsx",
-      "lines": 1220,
+      "lines": 1221,
       "extension": ".jsx",
       "jsdocBlockCount": 36,
       "sourceSummary": "OpenDocViewer — Active page renderer.",
@@ -10564,7 +10564,7 @@
         {
           "name": "DocumentRender",
           "kind": "default",
-          "line": 1219
+          "line": 1220
         }
       ],
       "declarations": [
@@ -10596,32 +10596,32 @@
         {
           "name": "DocumentRender",
           "kind": "component",
-          "line": 124
+          "line": 125
         },
         {
           "name": "normalizeRequired",
           "kind": "function",
-          "line": 267
+          "line": 268
         },
         {
           "name": "normalizeOptional",
           "kind": "function",
-          "line": 272
+          "line": 273
         },
         {
           "name": "resolveOptionalFactor",
           "kind": "function",
-          "line": 298
+          "line": 299
         },
         {
           "name": "syntheticSurface",
           "kind": "object",
-          "line": 505
+          "line": 506
         },
         {
           "name": "beginTransition",
           "kind": "function",
-          "line": 561
+          "line": 562
         }
       ],
       "parseError": null,
@@ -10774,7 +10774,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 124,
+          "line": 125,
           "description": "",
           "params": [
             {
@@ -10877,7 +10877,7 @@
               "name": "props.paneScale",
               "type": "number",
               "optional": true,
-              "description": "The page's own zoom in the ordinary viewer (default 1). It multiplies the size the page is laid out at, so the scroll area covers the whole..."
+              "description": "The page's own zoom in compare mode (default 1, which is also what a page shown alone is given: the toolbar's zoom is the only one there)...."
             },
             {
               "name": "props.surfaceTransform",
@@ -10901,7 +10901,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 175,
+          "line": 176,
           "description": "Natural size of the last finalized asset, per page index, for boost zoom compensation.",
           "params": [],
           "returns": [],
@@ -10914,7 +10914,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 230,
+          "line": 231,
           "description": "Reset the per-page blob-URL retry tracker after a successful load or when the target page changes.",
           "params": [],
           "returns": [
@@ -10932,7 +10932,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 237,
+          "line": 238,
           "description": "",
           "params": [],
           "returns": [
@@ -10950,7 +10950,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 249,
+          "line": 250,
           "description": "",
           "params": [
             {
@@ -10981,7 +10981,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 289,
+          "line": 290,
           "description": "",
           "params": [
             {
@@ -11006,7 +11006,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 427,
+          "line": 428,
           "description": "",
           "params": [
             {
@@ -11031,7 +11031,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 453,
+          "line": 454,
           "description": "Returns the surface whose intrinsic size should drive fit calculations.",
           "params": [],
           "returns": [
@@ -11049,7 +11049,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 466,
+          "line": 467,
           "description": "",
           "params": [],
           "returns": [
@@ -11067,7 +11067,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 475,
+          "line": 476,
           "description": "",
           "params": [],
           "returns": [
@@ -11085,7 +11085,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 485,
+          "line": 486,
           "description": "",
           "params": [
             {
@@ -11110,7 +11110,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 498,
+          "line": 499,
           "description": "Apply sticky fit modes before a newly loaded page becomes visible.",
           "params": [
             {
@@ -11135,7 +11135,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 521,
+          "line": 522,
           "description": "",
           "params": [],
           "returns": [
@@ -11153,7 +11153,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 544,
+          "line": 545,
           "description": "",
           "params": [
             {
@@ -11178,7 +11178,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 743,
+          "line": 744,
           "description": "",
           "params": [
             {
@@ -11209,7 +11209,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 823,
+          "line": 824,
           "description": "",
           "params": [
             {
@@ -11234,7 +11234,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 880,
+          "line": 881,
           "description": "",
           "params": [
             {
@@ -11265,7 +11265,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 906,
+          "line": 907,
           "description": "",
           "params": [
             {
@@ -11302,7 +11302,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 947,
+          "line": 948,
           "description": "",
           "params": [
             {
@@ -11333,7 +11333,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 975,
+          "line": 976,
           "description": "",
           "params": [],
           "returns": [
@@ -22432,7 +22432,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "lines": 411,
+      "lines": 422,
       "extension": ".jsx",
       "jsdocBlockCount": 9,
       "sourceSummary": "The pane's quick adjustments, tucked behind a ring at the top-left of the pane.",
@@ -22446,7 +22446,7 @@
             "useRef",
             "useState"
           ],
-          "line": 64,
+          "line": 69,
           "kind": "static"
         },
         {
@@ -22454,7 +22454,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 65,
+          "line": 70,
           "kind": "static"
         },
         {
@@ -22462,7 +22462,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 66,
+          "line": 71,
           "kind": "static"
         },
         {
@@ -22470,7 +22470,7 @@
           "specifiers": [
             "COMPARE_TRANSFORM_LIMITS"
           ],
-          "line": 67,
+          "line": 72,
           "kind": "static"
         },
         {
@@ -22478,7 +22478,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 68,
+          "line": 73,
           "kind": "static"
         }
       ],
@@ -22486,79 +22486,79 @@
         {
           "name": "CompareZoomOverlay",
           "kind": "default",
-          "line": 410
+          "line": 421
         }
       ],
       "declarations": [
         {
           "name": "isKeyboardFocus",
           "kind": "function",
-          "line": 77
+          "line": 82
         },
         {
           "name": "formatPercent",
           "kind": "function",
-          "line": 91
+          "line": 96
         },
         {
           "name": "CompareZoomOverlay",
           "kind": "component",
-          "line": 104
+          "line": 109
         },
         {
           "name": "onPointerDown",
           "kind": "function",
-          "line": 162
+          "line": 169
         },
         {
           "name": "handlePointerEnter",
           "kind": "function",
-          "line": 175
+          "line": 182
         },
         {
           "name": "handlePointerLeave",
           "kind": "function",
-          "line": 181
+          "line": 188
         },
         {
           "name": "handleFocus",
           "kind": "function",
-          "line": 187
+          "line": 194
         },
         {
           "name": "handleBlur",
           "kind": "function",
-          "line": 193
+          "line": 200
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 200
+          "line": 207
         },
         {
           "name": "handleHeadClick",
           "kind": "function",
-          "line": 217
+          "line": 224
         },
         {
           "name": "preventSelect",
           "kind": "function",
-          "line": 226
+          "line": 233
         },
         {
           "name": "rotate",
           "kind": "function",
-          "line": 230
+          "line": 237
         },
         {
           "name": "boostResolution",
           "kind": "function",
-          "line": 246
+          "line": 253
         },
         {
           "name": "reset",
           "kind": "function",
-          "line": 252
+          "line": 259
         }
       ],
       "parseError": null,
@@ -22574,7 +22574,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-          "line": 71,
+          "line": 76,
           "description": "Delay before the zone collapses after the pointer/focus has left, so it does not flicker.",
           "params": [],
           "returns": [],
@@ -22587,7 +22587,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-          "line": 77,
+          "line": 82,
           "description": "",
           "params": [
             {
@@ -22612,7 +22612,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-          "line": 91,
+          "line": 96,
           "description": "A whole percent written the way the language writes it ( 120% , 120 % ).",
           "params": [
             {
@@ -22643,7 +22643,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-          "line": 104,
+          "line": 109,
           "description": "CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state.",
           "params": [],
           "returns": [],
@@ -22657,7 +22657,7 @@
           "specifiers": [
             "COMPARE_TRANSFORM_LIMITS"
           ],
-          "line": 67,
+          "line": 72,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -22666,7 +22666,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 68,
+          "line": 73,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -22681,7 +22681,7 @@
             "useRef",
             "useState"
           ],
-          "line": 64,
+          "line": 69,
           "kind": "static"
         },
         {
@@ -22689,7 +22689,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 65,
+          "line": 70,
           "kind": "static"
         },
         {
@@ -22697,7 +22697,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 66,
+          "line": 71,
           "kind": "static"
         }
       ],
@@ -23421,7 +23421,7 @@
     },
     {
       "path": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "lines": 1429,
+      "lines": 1440,
       "extension": ".jsx",
       "jsdocBlockCount": 43,
       "sourceSummary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
@@ -23437,7 +23437,7 @@
             "useRef",
             "useState"
           ],
-          "line": 41,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -23445,7 +23445,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 42,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -23453,7 +23453,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 43,
+          "line": 46,
           "kind": "static"
         },
         {
@@ -23461,7 +23461,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 44,
+          "line": 47,
           "kind": "static"
         },
         {
@@ -23469,7 +23469,7 @@
           "specifiers": [
             "CompareZoomOverlay"
           ],
-          "line": 45,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -23477,7 +23477,7 @@
           "specifiers": [
             "ImageAdjustPanel"
           ],
-          "line": 46,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -23485,7 +23485,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 47,
+          "line": 50,
           "kind": "static"
         },
         {
@@ -23495,7 +23495,7 @@
             "buildCompareTransformCss",
             "isIdentityCompareTransform"
           ],
-          "line": 48,
+          "line": 51,
           "kind": "static"
         },
         {
@@ -23504,7 +23504,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 49,
+          "line": 52,
           "kind": "static"
         },
         {
@@ -23512,7 +23512,7 @@
           "specifiers": [
             "readPdfResolutionBoostStatus"
           ],
-          "line": 50,
+          "line": 53,
           "kind": "static"
         },
         {
@@ -23520,7 +23520,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 51,
+          "line": 54,
           "kind": "static"
         },
         {
@@ -23529,7 +23529,7 @@
             "hasActiveModalDialog",
             "isEditableTarget"
           ],
-          "line": 52,
+          "line": 55,
           "kind": "static"
         },
         {
@@ -23537,7 +23537,7 @@
           "specifiers": [
             "bundleDocumentHasMetadata"
           ],
-          "line": 53,
+          "line": 56,
           "kind": "static"
         },
         {
@@ -23545,7 +23545,7 @@
           "specifiers": [
             "KeyTips"
           ],
-          "line": 54,
+          "line": 57,
           "kind": "static"
         },
         {
@@ -23553,7 +23553,7 @@
           "specifiers": [
             "ReadAloudContext"
           ],
-          "line": 55,
+          "line": 58,
           "kind": "static"
         },
         {
@@ -23561,7 +23561,7 @@
           "specifiers": [
             "ReadAloudMenuItem"
           ],
-          "line": 56,
+          "line": 59,
           "kind": "static"
         }
       ],
@@ -23569,154 +23569,154 @@
         {
           "name": "DocumentViewerRender",
           "kind": "default",
-          "line": 1428
+          "line": 1439
         }
       ],
       "declarations": [
         {
           "name": "getPageSelectionContext",
           "kind": "function",
-          "line": 78
+          "line": 81
         },
         {
           "name": "isPaneInteractiveTarget",
           "kind": "function",
-          "line": 99
+          "line": 102
         },
         {
           "name": "isPannableViewport",
           "kind": "function",
-          "line": 112
+          "line": 115
         },
         {
           "name": "isPointerOnViewportScrollbar",
           "kind": "function",
-          "line": 123
+          "line": 126
         },
         {
           "name": "getWheelDeltaYPx",
           "kind": "function",
-          "line": 150
+          "line": 153
         },
         {
           "name": "isAtScrollTop",
           "kind": "function",
-          "line": 162
+          "line": 165
         },
         {
           "name": "isAtScrollBottom",
           "kind": "function",
-          "line": 170
+          "line": 173
         },
         {
           "name": "preventDefaultIfCancelable",
           "kind": "function",
-          "line": 181
+          "line": 184
         },
         {
           "name": "DocumentViewerRender",
           "kind": "component",
-          "line": 228
+          "line": 231
         },
         {
           "name": "next",
           "kind": "object",
-          "line": 388
+          "line": 396
         },
         {
           "name": "anchor",
           "kind": "function",
-          "line": 409
+          "line": 419
         },
         {
           "name": "apply",
           "kind": "function",
-          "line": 431
+          "line": 441
         },
         {
           "name": "tick",
           "kind": "function",
-          "line": 451
+          "line": 461
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 575
+          "line": 585
         },
         {
           "name": "listenerOptions",
           "kind": "object",
-          "line": 596
+          "line": 606
         },
         {
           "name": "removeOptions",
           "kind": "object",
-          "line": 597
+          "line": 607
         },
         {
           "name": "listener",
           "kind": "function",
-          "line": 607
+          "line": 617
         },
         {
           "name": "handleResize",
           "kind": "function",
-          "line": 644
+          "line": 654
         },
         {
           "name": "contextMenuItems",
           "kind": "function",
-          "line": 669
+          "line": 679
         },
         {
           "name": "handleContextMenuKeyDown",
           "kind": "function",
-          "line": 677
+          "line": 687
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 809
+          "line": 819
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 815
+          "line": 825
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 886
+          "line": 896
         },
         {
           "name": "renderEdgeScrollIndicator",
           "kind": "component",
-          "line": 977
+          "line": 987
         },
         {
           "name": "toggleImagePanel",
           "kind": "function",
-          "line": 1007
+          "line": 1017
         },
         {
           "name": "closeImagePanel",
           "kind": "function",
-          "line": 1018
+          "line": 1028
         },
         {
           "name": "renderImageButton",
           "kind": "component",
-          "line": 1039
+          "line": 1049
         },
         {
           "name": "paneZoneActions",
           "kind": "function",
-          "line": 1083
+          "line": 1093
         },
         {
           "name": "renderPaneSelector",
           "kind": "component",
-          "line": 1098
+          "line": 1108
         }
       ],
       "parseError": null,
@@ -23732,7 +23732,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 58,
+          "line": 61,
           "description": "",
           "params": [],
           "returns": [],
@@ -23745,7 +23745,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 62,
+          "line": 65,
           "description": "",
           "params": [],
           "returns": [],
@@ -23758,7 +23758,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 78,
+          "line": 81,
           "description": "",
           "params": [
             {
@@ -23789,7 +23789,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 99,
+          "line": 102,
           "description": "",
           "params": [
             {
@@ -23814,7 +23814,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 112,
+          "line": 115,
           "description": "",
           "params": [
             {
@@ -23839,7 +23839,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 123,
+          "line": 126,
           "description": "",
           "params": [
             {
@@ -23870,7 +23870,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 150,
+          "line": 153,
           "description": "",
           "params": [
             {
@@ -23901,7 +23901,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 162,
+          "line": 165,
           "description": "",
           "params": [
             {
@@ -23926,7 +23926,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 170,
+          "line": 173,
           "description": "",
           "params": [
             {
@@ -23951,7 +23951,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 181,
+          "line": 184,
           "description": "",
           "params": [
             {
@@ -23976,7 +23976,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 228,
+          "line": 231,
           "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
           "params": [
             {
@@ -24199,7 +24199,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 409,
+          "line": 419,
           "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
           "params": [
             {
@@ -24236,7 +24236,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 491,
+          "line": 501,
           "description": "",
           "params": [
             {
@@ -24267,7 +24267,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 669,
+          "line": 679,
           "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
           "params": [],
           "returns": [],
@@ -24280,7 +24280,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 677,
+          "line": 687,
           "description": "",
           "params": [
             {
@@ -24300,7 +24300,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 809,
+          "line": 819,
           "description": "",
           "params": [
             {
@@ -24320,7 +24320,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 815,
+          "line": 825,
           "description": "",
           "params": [
             {
@@ -24340,7 +24340,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 843,
+          "line": 853,
           "description": "",
           "params": [
             {
@@ -24377,7 +24377,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 886,
+          "line": 896,
           "description": "",
           "params": [
             {
@@ -24397,7 +24397,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 977,
+          "line": 987,
           "description": "",
           "params": [
             {
@@ -24422,7 +24422,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1007,
+          "line": 1017,
           "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
           "params": [
             {
@@ -24453,7 +24453,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1039,
+          "line": 1049,
           "description": "",
           "params": [
             {
@@ -24478,7 +24478,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-          "line": 1083,
+          "line": 1093,
           "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
           "params": [
             {
@@ -24504,7 +24504,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 44,
+          "line": 47,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
         },
@@ -24513,7 +24513,7 @@
           "specifiers": [
             "CompareZoomOverlay"
           ],
-          "line": 45,
+          "line": 48,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareZoomOverlay.jsx"
         },
@@ -24522,7 +24522,7 @@
           "specifiers": [
             "ImageAdjustPanel"
           ],
-          "line": 46,
+          "line": 49,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ImageAdjustPanel.jsx"
         },
@@ -24531,7 +24531,7 @@
           "specifiers": [
             "ViewerContext"
           ],
-          "line": 47,
+          "line": 50,
           "kind": "static",
           "resolved": "src/contexts/viewerContext.js"
         },
@@ -24542,7 +24542,7 @@
             "buildCompareTransformCss",
             "isIdentityCompareTransform"
           ],
-          "line": 48,
+          "line": 51,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -24552,7 +24552,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 49,
+          "line": 52,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -24561,7 +24561,7 @@
           "specifiers": [
             "readPdfResolutionBoostStatus"
           ],
-          "line": 50,
+          "line": 53,
           "kind": "static",
           "resolved": "src/utils/pdfResolutionBoost.js"
         },
@@ -24570,7 +24570,7 @@
           "specifiers": [
             "isFineTuneEnabled"
           ],
-          "line": 51,
+          "line": 54,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         },
@@ -24580,7 +24580,7 @@
             "hasActiveModalDialog",
             "isEditableTarget"
           ],
-          "line": 52,
+          "line": 55,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useViewerEffects.js"
         },
@@ -24589,7 +24589,7 @@
           "specifiers": [
             "bundleDocumentHasMetadata"
           ],
-          "line": 53,
+          "line": 56,
           "kind": "static",
           "resolved": "src/utils/documentMetadata.js"
         },
@@ -24598,7 +24598,7 @@
           "specifiers": [
             "KeyTips"
           ],
-          "line": 54,
+          "line": 57,
           "kind": "static",
           "resolved": "src/components/KeyTips.jsx"
         },
@@ -24607,7 +24607,7 @@
           "specifiers": [
             "ReadAloudContext"
           ],
-          "line": 55,
+          "line": 58,
           "kind": "static",
           "resolved": "src/contexts/readAloudContext.js"
         },
@@ -24616,7 +24616,7 @@
           "specifiers": [
             "ReadAloudMenuItem"
           ],
-          "line": 56,
+          "line": 59,
           "kind": "static",
           "resolved": "src/components/ReadAloudMenuItem.jsx"
         }
@@ -24633,7 +24633,7 @@
             "useRef",
             "useState"
           ],
-          "line": 41,
+          "line": 44,
           "kind": "static"
         },
         {
@@ -24641,7 +24641,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 42,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -24649,12 +24649,12 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 43,
+          "line": 46,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 48,
+      "importanceScore": 49,
       "summary": "OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane (and optional comparison pane) by delegating all heavy lifting to <DocumentRender />.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -100651,7 +100651,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 498,
+      "line": 499,
       "description": "Apply sticky fit modes before a newly loaded page becomes visible.",
       "params": [
         {
@@ -100676,7 +100676,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 521,
+      "line": 522,
       "description": "",
       "params": [],
       "returns": [
@@ -100694,7 +100694,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 249,
+      "line": 250,
       "description": "",
       "params": [
         {
@@ -100725,7 +100725,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 237,
+      "line": 238,
       "description": "",
       "params": [],
       "returns": [
@@ -100756,7 +100756,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 124,
+      "line": 125,
       "description": "",
       "params": [
         {
@@ -100859,7 +100859,7 @@
           "name": "props.paneScale",
           "type": "number",
           "optional": true,
-          "description": "The page's own zoom in the ordinary viewer (default 1). It multiplies the size the page is laid out at, so the scroll area covers the whole..."
+          "description": "The page's own zoom in compare mode (default 1, which is also what a page shown alone is given: the toolbar's zoom is the only one there)...."
         },
         {
           "name": "props.surfaceTransform",
@@ -100883,7 +100883,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 427,
+      "line": 428,
       "description": "",
       "params": [
         {
@@ -100908,7 +100908,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 743,
+      "line": 744,
       "description": "",
       "params": [
         {
@@ -100939,7 +100939,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 485,
+      "line": 486,
       "description": "",
       "params": [
         {
@@ -100964,7 +100964,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 466,
+      "line": 467,
       "description": "",
       "params": [],
       "returns": [
@@ -100982,7 +100982,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 475,
+      "line": 476,
       "description": "",
       "params": [],
       "returns": [
@@ -101000,7 +101000,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 453,
+      "line": 454,
       "description": "Returns the surface whose intrinsic size should drive fit calculations.",
       "params": [],
       "returns": [
@@ -101049,7 +101049,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 947,
+      "line": 948,
       "description": "",
       "params": [
         {
@@ -101080,7 +101080,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 880,
+      "line": 881,
       "description": "",
       "params": [
         {
@@ -101111,7 +101111,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 544,
+      "line": 545,
       "description": "",
       "params": [
         {
@@ -101136,7 +101136,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 975,
+      "line": 976,
       "description": "",
       "params": [],
       "returns": [
@@ -101154,7 +101154,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 823,
+      "line": 824,
       "description": "",
       "params": [
         {
@@ -101229,7 +101229,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 175,
+      "line": 176,
       "description": "Natural size of the last finalized asset, per page index, for boost zoom compensation.",
       "params": [],
       "returns": [],
@@ -101285,7 +101285,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 906,
+      "line": 907,
       "description": "",
       "params": [
         {
@@ -101322,7 +101322,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 230,
+      "line": 231,
       "description": "Reset the per-page blob-URL retry tracker after a successful load or when the target page changes.",
       "params": [],
       "returns": [
@@ -101340,7 +101340,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 289,
+      "line": 290,
       "description": "",
       "params": [
         {
@@ -106726,7 +106726,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "line": 71,
+      "line": 76,
       "description": "Delay before the zone collapses after the pointer/focus has left, so it does not flicker.",
       "params": [],
       "returns": [],
@@ -106739,7 +106739,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "line": 104,
+      "line": 109,
       "description": "CompareZoomOverlay Parent owns the page's transform and clamping; this component only owns the expanded/collapsed state.",
       "params": [],
       "returns": [],
@@ -106752,7 +106752,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "line": 91,
+      "line": 96,
       "description": "A whole percent written the way the language writes it ( 120% , 120 % ).",
       "params": [
         {
@@ -106783,7 +106783,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareZoomOverlay.jsx",
-      "line": 77,
+      "line": 82,
       "description": "",
       "params": [
         {
@@ -106935,7 +106935,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 409,
+      "line": 419,
       "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
       "params": [
         {
@@ -106972,7 +106972,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 669,
+      "line": 679,
       "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
       "params": [],
       "returns": [],
@@ -106985,7 +106985,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 228,
+      "line": 231,
       "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
       "params": [
         {
@@ -107208,7 +107208,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 78,
+      "line": 81,
       "description": "",
       "params": [
         {
@@ -107239,7 +107239,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 150,
+      "line": 153,
       "description": "",
       "params": [
         {
@@ -107270,7 +107270,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 677,
+      "line": 687,
       "description": "",
       "params": [
         {
@@ -107290,7 +107290,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 815,
+      "line": 825,
       "description": "",
       "params": [
         {
@@ -107310,7 +107310,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 843,
+      "line": 853,
       "description": "",
       "params": [
         {
@@ -107347,7 +107347,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 491,
+      "line": 501,
       "description": "",
       "params": [
         {
@@ -107378,7 +107378,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 809,
+      "line": 819,
       "description": "",
       "params": [
         {
@@ -107398,7 +107398,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 170,
+      "line": 173,
       "description": "",
       "params": [
         {
@@ -107423,7 +107423,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 162,
+      "line": 165,
       "description": "",
       "params": [
         {
@@ -107448,7 +107448,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 99,
+      "line": 102,
       "description": "",
       "params": [
         {
@@ -107473,7 +107473,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 112,
+      "line": 115,
       "description": "",
       "params": [
         {
@@ -107498,7 +107498,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 123,
+      "line": 126,
       "description": "",
       "params": [
         {
@@ -107529,7 +107529,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 886,
+      "line": 896,
       "description": "",
       "params": [
         {
@@ -107549,7 +107549,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1083,
+      "line": 1093,
       "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of that page's zoom, rotation and image.",
       "params": [
         {
@@ -107574,7 +107574,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 181,
+      "line": 184,
       "description": "",
       "params": [
         {
@@ -107599,7 +107599,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 977,
+      "line": 987,
       "description": "",
       "params": [
         {
@@ -107624,7 +107624,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1039,
+      "line": 1049,
       "description": "",
       "params": [
         {
@@ -107649,7 +107649,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 1007,
+      "line": 1017,
       "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
       "params": [
         {
@@ -107680,7 +107680,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 62,
+      "line": 65,
       "description": "",
       "params": [],
       "returns": [],
@@ -107693,7 +107693,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-      "line": 58,
+      "line": 61,
       "description": "",
       "params": [],
       "returns": [],

@@ -53,7 +53,7 @@ describe('CompareZoomOverlay', () => {
     const zone = container.querySelector('.compare-zoom-zone');
     expect(zone.classList.contains('is-standalone')).toBe(true);
     const head = /** @type {HTMLElement} */ (container.querySelector('.odv-pane-tools-head'));
-    expect(head.getAttribute('aria-label')).toBe('Adjust the page: zoom, rotation and image');
+    expect(head.getAttribute('aria-label')).toBe('Adjust the page: rotation and color');
     expect(head.getAttribute('aria-expanded')).toBe('false');
     expect(head.classList.contains('is-adjusted')).toBe(true);
     // It is the zone's first control, the one focus returns to.
@@ -115,6 +115,31 @@ describe('CompareZoomOverlay', () => {
       'Increase PDF page resolution',
       'Reset',
     ]);
+    await cleanup();
+  });
+
+  it('has no zoom when it is given no zoom handlers: one page shown has the toolbar\'s zoom alone', async () => {
+    const extra = createElement('button', { type: 'button', 'data-extra': 'yes' });
+    const { container, control, cleanup } = await renderZone({
+      onInc: undefined, onDec: undefined, value: 1.5,
+      extra, adjusted: true, resolutionBoost: 'available', onBoostResolution: vi.fn(), onReset: vi.fn(),
+    });
+    expect(container.querySelector('.compare-zoom-overlay .factor')).toBeNull();
+    const labels = Array.from(container.querySelectorAll('.compare-zoom-overlay button'))
+      .map((node) => node.getAttribute('aria-label') || (node.getAttribute('data-extra') ? 'extra' : ''));
+    expect(labels).toEqual([
+      'Rotate left 90°', 'Rotate right 90°',
+      'extra',
+      'Increase PDF page resolution',
+      'Reset',
+    ]);
+    // The rotation is the first control then, so it does not stand apart from one above it.
+    expect(control('rotate-left').classList.contains('is-group-start')).toBe(false);
+    // One handler alone is not a zoom.
+    const half = await renderZone({ onDec: undefined });
+    expect(half.container.querySelector('.compare-zoom-overlay .factor')).toBeNull();
+    expect(half.control('rotate-left').classList.contains('is-group-start')).toBe(false);
+    await half.cleanup();
     await cleanup();
   });
 

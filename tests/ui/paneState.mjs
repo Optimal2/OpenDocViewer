@@ -4,7 +4,8 @@
  * The ordinary viewer has no numeric fields for a page's own zoom and rotation: the zone at the
  * pane's top-left corner (src/components/DocumentViewer/CompareZoomOverlay.jsx) changes them and
  * shows the zoom in percent, and the pane's frame says which way its page is turned
- * (`data-odv-page-rotation`, DocumentViewerRender.jsx).
+ * (`data-odv-page-rotation`, DocumentViewerRender.jsx). The zoom is compare mode's: with one
+ * page shown the zone has no zoom, so the zoom helpers are for a pane of compare mode.
  */
 import { expect } from '@playwright/test';
 

@@ -114,7 +114,8 @@ function isBlobAssetUrl(url) {
  * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page frame.
  * @param {Map<number, Object>=} props.pageEdits Session edits by original page number (utils/pageEdits.js);
  *   the pages this pane hands to a multi-page print carry them. Only the primary pane passes it.
- * @param {number=} props.paneScale The page's own zoom in the ordinary viewer (default 1). It
+ * @param {number=} props.paneScale The page's own zoom in compare mode (default 1, which is also
+ *   what a page shown alone is given: the toolbar's zoom is the only one there). It
  *   multiplies the size the page is laid out at, so the scroll area covers the whole zoomed page.
  *   `zoom` stays the shared base zoom, which is what the fit modes and the print surfaces read.
  * @param {string=} props.surfaceTransform CSS transform for the page stage (compare view, see
