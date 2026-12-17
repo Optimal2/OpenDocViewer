@@ -143,18 +143,33 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
     }
   });
 
-  it('the right side has a dashed line, so the side is not told by colour alone', () => {
-    for (const selector of ['.document-pane-frame.is-compare-pane', '.thumbnail-wrapper.selected-compare']) {
-      expect(declarations(layoutCss, selector)['border-style'], selector).toBe('dashed');
-    }
-    for (const selector of ['.document-pane-frame.is-primary-pane', '.thumbnail-wrapper.selected-primary']) {
+  it('neither side has a dashed line, which means the pane that Shift points at', () => {
+    // A dashed frame on the right pane read as that temporary state once the pane was selected.
+    for (const selector of [
+      '.document-pane-frame.is-compare-pane',
+      '.document-pane-frame.is-primary-pane',
+      '.thumbnail-wrapper.selected-compare',
+      '.thumbnail-wrapper.selected-primary',
+      '.thumbnail-wrapper.selected-dual',
+    ]) {
       expect(declarations(layoutCss, selector)['border-style'], selector).toBeUndefined();
     }
-    // A page in both panes carries both selection classes. Its rule stands after the right
-    // side's, with the same specificity, and takes the line back.
-    expect(declarations(layoutCss, '.thumbnail-wrapper.selected-dual')['border-style']).toBe('solid');
-    expect(layoutCss.indexOf('.thumbnail-wrapper.selected-dual {'))
-      .toBeGreaterThan(layoutCss.indexOf('.thumbnail-wrapper.selected-compare {'));
+    // The line they all inherit is the solid one of the two base rules. The selector is matched
+    // whole here, because other rules end with the same class.
+    const baseBorder = (selector) => {
+      const rule = layoutCss.split('}')
+        .find((block) => block.slice(0, block.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').trim() === selector);
+      expect(rule, `Missing CSS rule: ${selector}`).toBeTruthy();
+      return /\bborder\s*:\s*([^;]+);/.exec(rule.slice(rule.indexOf('{')))?.[1].trim();
+    };
+    expect(baseBorder('.document-pane-frame')).toBe('3px solid transparent');
+    expect(baseBorder('.thumbnail-wrapper')).toBe('2px solid var(--thumbnail-border-color)');
+    for (const selector of [
+      '.odv-pane-selector.is-effective:not(.is-active)',
+      '.odv-pane-selector.is-effective:not(.is-active) ~ .compare-zoom-body .compare-zoom-frame',
+    ]) {
+      expect(declarations(layoutCss, selector)['border-style'], selector).toBe('dashed');
+    }
   });
 
   it('the curtain border and its grip are outlined in the opposite of their colour', () => {

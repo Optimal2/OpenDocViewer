@@ -1930,10 +1930,10 @@
   border-color: color-mix(in srgb, var(--thumbnail-primary-color) 72%, transparent 28%);
 }
 
-/* The right pane's frame is dashed: the side is told by the line itself, not by its colour alone.
-   The thumbnail of the right pane's page has the same line (.thumbnail-wrapper.selected-compare). */
+/* Both panes have a solid line. A dashed line has one meaning in the compare view, the pane
+   that Shift points at for the moment (.odv-pane-selector.is-effective), so the side is never
+   told by the line's style. */
 .document-pane-frame.is-compare-pane {
-  border-style: dashed;
   border-color: color-mix(in srgb, var(--thumbnail-compare-color) 72%, transparent 28%);
 }
 
@@ -2886,15 +2886,12 @@ canvas {
 
 .thumbnail-wrapper.selected-compare {
   border-width: 3px;
-  border-style: dashed;
   border-color: var(--thumbnail-compare-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
 }
 
-/* A page in both panes carries both selection classes: its own colour, and a solid line. */
 .thumbnail-wrapper.selected-dual {
   border-width: 3px;
-  border-style: solid;
   border-color: var(--thumbnail-dual-color);
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--thumbnail-primary-color) 24%, transparent 76%),

@@ -1261,14 +1261,14 @@ alone. The two therefore differ in lightness too, and the blue is the darker one
 - The curtain view's border and grip lie on the pages, so they are outlined in
   `--thumbnail-on-color`: white round the dark orange, dark round the dark theme's light yellow,
   which would otherwise be lost on a white page.
-- Colour is not the only sign of the side. The right pane's frame and the thumbnail of its page
-  have a dashed line (`.document-pane-frame.is-compare-pane`,
-  `.thumbnail-wrapper.selected-compare`), the left ones a solid line. A page in both panes keeps
-  its own colour and a solid line. The layers have their numbers and names, the thumbnails their
-  pane badges.
+- Colour is not the only sign of the side: the panes have their places, the layers their
+  numbers and names, the thumbnails their pane badges. The line's style is not one of the signs.
+  Both panes' frames and thumbnails have a solid line, because a dashed line already means the
+  pane that Shift points at for the moment (`.odv-pane-selector.is-effective`), and a dashed
+  frame on the right pane read as that state once the pane was selected.
 - `src/styles/__tests__/themeContrast.test.js` holds all of it: the distance between the two
   (at least 1.75:1, blue the darker), each against the theme's canvas and surface colours
-  (4.5:1), the text on each (4.5:1), and the dashed line.
+  (4.5:1), the text on each (4.5:1), and that the dashed line is kept for the Shift state.
 
 ## Scrollbars
 
