@@ -373,8 +373,16 @@ function Invoke-MsiExec {
         [string[]]$Arguments,
         [string]$Description,
         [hashtable]$Properties = @{},
-        [int[]]$SuccessExitCodes = @(0, 3010)
+        [int[]]$SuccessExitCodes = @(0, 3010),
+        [ValidateRange(1, 86400)]
+        [int]$TimeoutSeconds = 900,
+        [string]$MsiExecPath = 'msiexec.exe'
     )
+
+    # /qb and /qn+ are not accepted: they show a progress window or a final dialog.
+    if (@($Arguments -match '^[/-](q|qn|quiet)$').Count -eq 0) {
+        throw "$Description was not started: msiexec needs a quiet switch (/qn or /quiet)."
+    }
 
     # msiexec expects PROPERTY="value", which ArgumentList would quote as
     # "PROPERTY=value" when the path contains spaces.
@@ -387,14 +395,31 @@ function Invoke-MsiExec {
     }
 
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
-    $startInfo.FileName = 'msiexec.exe'
+    $startInfo.FileName = $MsiExecPath
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
     $startInfo.Arguments = (@($commandLine) + @($propertyArguments) + '/norestart') -join ' '
 
     $process = [System.Diagnostics.Process]::Start($startInfo)
     try {
-        $process.WaitForExit()
+        # msiexec opens a modal help dialog, despite /qn, when it cannot parse its command line.
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            $logPath = '<no log requested>'
+            for ($index = 0; $index -lt $Arguments.Count - 1; $index++) {
+                if ($Arguments[$index] -match '^[/-]l') { $logPath = $Arguments[$index + 1] }
+            }
+            # This ends the processes the call started. The Windows Installer service is not one
+            # of them and may still finish or roll back a transaction that had begun.
+            $stopped = 'Its process tree was stopped.'
+            try {
+                $process.Kill($true)
+                if (-not $process.WaitForExit(10000)) { $stopped = 'It was still running 10 seconds after the stop request.' }
+            }
+            catch {
+                $stopped = "Stopping its process tree failed: $($_.Exception.Message)"
+            }
+            throw "$Description did not finish within $TimeoutSeconds seconds. $stopped Command line: $MsiExecPath $($startInfo.Arguments) Log: $logPath"
+        }
         $exitCode = $process.ExitCode
     }
     finally {

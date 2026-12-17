@@ -233,6 +233,23 @@ jobs:
             throw "Module SQL import test failed with exit code $LASTEXITCODE."
           }
 
+  installer-tests-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # The Vitest suite runs the same Pester file with a stand-in for msiexec. This job adds
+      # the test that gives the real msiexec an invalid command line, which needs Windows and
+      # opens a dialog, so it is not part of the local gate. Nothing is installed.
+      - name: Test the msiexec time limit
+        shell: pwsh
+        timeout-minutes: 10
+        env:
+          ODV_TEST_REAL_MSIEXEC: '1'
+        run: ./scripts/run-standalone-installer-tests.ps1
+
   omp-pwsh-tests:
     runs-on: ubuntu-latest
 
