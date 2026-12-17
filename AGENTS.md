@@ -76,6 +76,18 @@ exit code is non-zero. See
 investigation (2026-10-13/14) for the measurement, the exclusion list
 and the decision.
 
+## Optional local Vitest offload
+
+Set `LOCAL_CI_OFFLOAD` to a trusted Python adapter path to split step 2 of
+`scripts/local-ci.ps1`. The gate passes the repository root and a fresh results
+directory. Exit 0 requires one Vitest JUnit report under `offload/` and
+`offload.json` with a sorted, unique `files` array of relative paths for
+suites with skips or todos. The gate reruns those whole files locally.
+Telemetry adds remote passes to the local test total, so a remote pass in
+a rerun file counts twice. Exit 3 runs everything locally. All other nonzero
+exits fail the gate. Unset the variable for local-only tests. GitHub Actions
+always uses the local suite.
+
 ## Local Paths
 
 Default local development paths:

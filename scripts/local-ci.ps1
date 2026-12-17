@@ -61,7 +61,7 @@ $Validator = Join-Path (Join-Path (Join-Path $RepoRoot 'scripts') 'omp') 'valida
 # --- Local-ci telemetry (best-effort; never changes the gate's exit code) ----
 # One compact JSONL line per run under
 # %APPDATA%\@private\ai-orchestrator\local-ci-telemetry\OpenDocViewer.jsonl.
-# The test count comes from Vitest's JSON reporter (numTotalTests). When that
+# The test count adds remote passes to local JSON numTotalTests. When a local
 # report is missing or unreadable the count stays $null with an explicit
 # reason, never 0. No TRX file is produced here, so the helper's TRX counter
 # path and the 'unreadable-trx' status do not apply.
@@ -142,27 +142,35 @@ try {
     Write-Host ""
 
     # --- Step 2: Unit tests ----------------------------------------------------
-    # Mirrors the CI "Test" step. The JSON reporter runs alongside the default
-    # reporter only to read numTotalTests for telemetry; the verdict is the
-    # process exit code, exactly as in CI.
+    $testTimer = [Diagnostics.Stopwatch]::StartNew()
     $testPassed = $false
-    $testReportPath = Join-Path ([System.IO.Path]::GetTempPath()) ("odv-local-ci-vitest-{0}.json" -f ([guid]::NewGuid().ToString('N')))
+    $scratch = if ($env:AO_JOB_SCRATCH) { $env:AO_JOB_SCRATCH } else { [IO.Path]::GetTempPath() }
+    $results = Join-Path $scratch "odv-local-ci-vitest-$([guid]::NewGuid())"
+    $testReportPath = "$results.json"
     try {
         Write-Host "[2/5] Running unit tests: npx vitest run" -ForegroundColor Cyan
         Push-Location $RepoRoot
         try {
-            $global:LASTEXITCODE = 0
-            & npx vitest run --reporter=default --reporter=json --outputFile="$testReportPath"
-            if ($LASTEXITCODE -eq 0) {
-                $testPassed = $true
+            . (Join-Path $PSScriptRoot 'local-ci-vitest.ps1')
+            if ($env:LOCAL_CI_OFFLOAD -and $null -eq $env:GITHUB_ACTIONS) {
+                $global:LASTEXITCODE = $null
+                & (Join-Path $PSScriptRoot 'test-local-ci-offload.ps1')
+                if ($LASTEXITCODE -ne 0) { throw 'Vitest offload contract test failed.' }
             }
+            $plan = Invoke-VitestRun $RepoRoot $results $testReportPath
+            $testPassed = $LASTEXITCODE -eq 0
         }
         finally {
             Pop-Location
         }
         $telemetryTestStatus = if ($testPassed) { 'passed' } else { 'failed' }
 
-        if (Test-Path -LiteralPath $testReportPath -PathType Leaf) {
+        if ($null -ne $plan) {
+            $telemetryTestCount = $plan.Passed
+            $telemetrySkipReason = ''
+            if ($plan.Files.Count) { $telemetryTestCount += $plan.LocalTotal }
+        }
+        elseif (Test-Path -LiteralPath $testReportPath -PathType Leaf) {
             try {
                 $testReport = Get-Content -LiteralPath $testReportPath -Raw | ConvertFrom-Json
                 $reportedTotal = [int]$testReport.numTotalTests
@@ -189,6 +197,10 @@ try {
         $telemetrySkipReason = "test step threw: $($_.Exception.Message)"
     }
     finally {
+        Write-Host "Vitest step duration: $($testTimer.Elapsed)"
+        if (Test-Path -LiteralPath $results -PathType Container) {
+            Remove-Item -LiteralPath $results -Force -Recurse -ErrorAction SilentlyContinue
+        }
         if (Test-Path -LiteralPath $testReportPath -PathType Leaf) {
             Remove-Item -LiteralPath $testReportPath -Force -ErrorAction SilentlyContinue
         }
