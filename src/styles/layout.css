@@ -1550,7 +1550,7 @@
   height: 22px;
   border-radius: 999px;
   background: var(--odv-transform-accent);
-  color: #fff;
+  color: var(--thumbnail-on-color);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -1809,7 +1809,7 @@
   z-index: 4;
   padding: 2px 8px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--thumbnail-on-color);
   font-size: 0.8rem;
   font-weight: 700;
   pointer-events: none;
@@ -1862,11 +1862,15 @@
   cursor: ns-resize;
 }
 
+/* The border and its grip lie on the two pages, whatever they show. Their outline is the
+   opposite of their own colour (white round the dark orange of the light themes, dark round
+   the light yellow of the dark theme), so one of the two shows on a white page and on a
+   dark one. */
 .compare-curtain-handle::before {
   content: '';
   position: absolute;
   background: var(--thumbnail-compare-color);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--thumbnail-on-color) 80%, transparent 20%);
 }
 
 .compare-curtain-stage.is-vertical .compare-curtain-handle::before {
@@ -1889,7 +1893,9 @@
   position: relative;
   border-radius: 6px;
   background: var(--thumbnail-compare-color);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--thumbnail-on-color) 80%, transparent 20%),
+    0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .compare-curtain-stage.is-vertical .compare-curtain-grip {
@@ -1924,7 +1930,10 @@
   border-color: color-mix(in srgb, var(--thumbnail-primary-color) 72%, transparent 28%);
 }
 
+/* The right pane's frame is dashed: the side is told by the line itself, not by its colour alone.
+   The thumbnail of the right pane's page has the same line (.thumbnail-wrapper.selected-compare). */
 .document-pane-frame.is-compare-pane {
+  border-style: dashed;
   border-color: color-mix(in srgb, var(--thumbnail-compare-color) 72%, transparent 28%);
 }
 
@@ -2877,12 +2886,15 @@ canvas {
 
 .thumbnail-wrapper.selected-compare {
   border-width: 3px;
+  border-style: dashed;
   border-color: var(--thumbnail-compare-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
 }
 
+/* A page in both panes carries both selection classes: its own colour, and a solid line. */
 .thumbnail-wrapper.selected-dual {
   border-width: 3px;
+  border-style: solid;
   border-color: var(--thumbnail-dual-color);
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--thumbnail-primary-color) 24%, transparent 76%),
@@ -2934,7 +2946,7 @@ canvas {
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
-  color: #fff;
+  color: var(--thumbnail-on-color);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 

@@ -113,6 +113,56 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
       expect(contrastRatio(palette.text, palette.surface)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  // The two sides of a comparison: the left pane and layer 1, the right pane and layer 2.
+  for (const [name, selector] of [['light', ':root'], ['normal', "[data-theme='normal']"], ['dark', "[data-theme='dark']"]]) {
+    it(`the two layer colours are told apart by lightness in ${name}`, () => {
+      const css = declarations(themeCss, selector);
+      const primary = css['--thumbnail-primary-color'];
+      const compare = css['--thumbnail-compare-color'];
+      const on = css['--thumbnail-on-color'];
+      // Without hue the two are two greys, and this is the distance between them. They were
+      // within 1.4:1 of each other before (1.11:1 in dark), which a viewer who sees no colour
+      // cannot tell apart. The blue is the darker one in every theme.
+      expect(luminance(primary)).toBeLessThan(luminance(compare));
+      expect(contrastRatio(primary, compare)).toBeGreaterThanOrEqual(1.75);
+      // Each is a text colour and a line on the theme's canvas and surface.
+      for (const surface of [PALETTES[name].canvas, PALETTES[name].surface]) {
+        expect(contrastRatio(primary, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(compare, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      // The text on a solid field of either.
+      expect(contrastRatio(on, primary)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(on, compare)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  it('text on a solid layer colour is the theme\'s, not a fixed white', () => {
+    for (const selector of ['.compare-layer-tag', '.compare-curtain-label', '.thumbnail-selection-badge']) {
+      expect(declarations(layoutCss, selector).color, selector).toBe('var(--thumbnail-on-color)');
+    }
+  });
+
+  it('the right side has a dashed line, so the side is not told by colour alone', () => {
+    for (const selector of ['.document-pane-frame.is-compare-pane', '.thumbnail-wrapper.selected-compare']) {
+      expect(declarations(layoutCss, selector)['border-style'], selector).toBe('dashed');
+    }
+    for (const selector of ['.document-pane-frame.is-primary-pane', '.thumbnail-wrapper.selected-primary']) {
+      expect(declarations(layoutCss, selector)['border-style'], selector).toBeUndefined();
+    }
+    // A page in both panes carries both selection classes. Its rule stands after the right
+    // side's, with the same specificity, and takes the line back.
+    expect(declarations(layoutCss, '.thumbnail-wrapper.selected-dual')['border-style']).toBe('solid');
+    expect(layoutCss.indexOf('.thumbnail-wrapper.selected-dual {'))
+      .toBeGreaterThan(layoutCss.indexOf('.thumbnail-wrapper.selected-compare {'));
+  });
+
+  it('the curtain border and its grip are outlined in the opposite of their colour', () => {
+    // They lie on the pages: a light yellow line needs a dark outline on a white page.
+    for (const selector of ['.compare-curtain-handle::before', '.compare-curtain-grip']) {
+      expect(declarations(layoutCss, selector)['box-shadow'], selector).toContain('var(--thumbnail-on-color)');
+    }
+  });
 });
 
 // Let the CSS engine resolve the real cascade; resolve palette colors below.

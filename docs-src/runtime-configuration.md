@@ -1238,6 +1238,38 @@ overview button (a status badge with a count, outside the groups).
 - `tests/ui/toolbar-density.spec.mjs` asserts the button minimums, equal widths within a group,
   contrast, the visible keyboard focus ring and both toolbar heights.
 
+## The two colours of a comparison
+
+The left pane and layer 1 are blue (`--thumbnail-primary-color`), the right pane and layer 2
+orange (`--thumbnail-compare-color`); both are set per theme in `src/styles/theme.css`. Blue and
+orange are a pair that the common red-green colour deficiencies keep apart, but hue is not all a
+viewer has: someone who sees no colour, a thin line and a grey print are left with lightness
+alone. The two therefore differ in lightness too, and the blue is the darker one in every theme.
+
+| Theme | Blue | Orange | Contrast between them |
+| --- | --- | --- | --- |
+| Light | `#0b3d91` | `#b25d00` | 2.13 |
+| Normal | `#1d3f80` | `#9b5600` | 1.80 |
+| Dark | `#6a9cf0` | `#ffd43b` | 1.93 |
+
+- The light themes cannot go further with the orange alone. It is both a text colour on the
+  canvas and surface colours and the ground under white text, and each needs 4.5:1, which leaves
+  it almost no room (it is at 4.71 on white); the distance comes from the darker blue there.
+- `--thumbnail-on-color` is the text on a solid field of either colour (the layer number, the
+  curtain view's A and B labels, the thumbnail's pane badges): white in the light themes, dark in
+  the dark one, where the two colours are light. Use it, not a fixed white.
+- The curtain view's border and grip lie on the pages, so they are outlined in
+  `--thumbnail-on-color`: white round the dark orange, dark round the dark theme's light yellow,
+  which would otherwise be lost on a white page.
+- Colour is not the only sign of the side. The right pane's frame and the thumbnail of its page
+  have a dashed line (`.document-pane-frame.is-compare-pane`,
+  `.thumbnail-wrapper.selected-compare`), the left ones a solid line. A page in both panes keeps
+  its own colour and a solid line. The layers have their numbers and names, the thumbnails their
+  pane badges.
+- `src/styles/__tests__/themeContrast.test.js` holds all of it: the distance between the two
+  (at least 1.75:1, blue the darker), each against the theme's canvas and surface colours
+  (4.5:1), the text on each (4.5:1), and the dashed line.
+
 ## Scrollbars
 
 Every scrolling surface has the same scrollbar, set once in `src/styles/theme.css`: a slim pill
