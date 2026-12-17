@@ -1,15 +1,17 @@
 # File: scripts/test-standalone-installer.Tests.ps1
 <#
 .SYNOPSIS
-Pester tests for Invoke-MsiExec in test-standalone-installer.ps1.
+Pester tests for Invoke-MsiExec and the cleanup in test-standalone-installer.ps1.
 
 .DESCRIPTION
-test-standalone-installer.ps1 is never run here. Invoke-MsiExec is read from the syntax tree
+test-standalone-installer.ps1 is never run here. Its functions are read from the syntax tree
 and called in a thread job, so an implementation that never returns fails the test instead of
-hanging it. No test installs anything: the MSI path they pass does not exist.
+hanging it. No test installs or uninstalls anything: the MSI path they pass does not exist, and
+the cleanup tests replace both the product list and msiexec.
 
-Most tests use a stand-in for msiexec that starts a child process and never exits. They open
-no window and run on every platform.
+Most tests use a stand-in for msiexec. The one that hangs starts a child process and ends by
+itself after two minutes, so nothing stays behind when this run is stopped from outside. The
+cleanup tests need Windows, because other platforms cut exit codes such as 1618 to 8 bits.
 
 The test tagged RealMsiExec starts the real msiexec with a command line it cannot parse. Windows
 Installer answers with a modal help dialog despite /qn, so that test shows a window until the
@@ -32,17 +34,30 @@ BeforeAll {
   $parseErrors = $null
   $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$parseErrors)
   if ($parseErrors.Count) { throw "test-standalone-installer.ps1 does not parse: $($parseErrors[0].Message)" }
-  $definition = $ast.Find({
-    param($node)
-    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-MsiExec'
-  }, $false)
-  if ($null -eq $definition) { throw 'Invoke-MsiExec was not found in test-standalone-installer.ps1.' }
-  $script:FunctionText = $definition.Extent.Text
+  $script:FunctionText = foreach ($name in 'Invoke-MsiExec', 'Wait-InstallerIdle', 'Remove-AddedProducts') {
+    $definition = $ast.Find({
+      param($node)
+      $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
+    }, $false)
+    if ($null -eq $definition) { throw "$name was not found in test-standalone-installer.ps1." }
+    $definition.Extent.Text
+  }
+  $script:FunctionText = $script:FunctionText -join "`n"
 
-  # Every process a test starts carries the marker of that test in its command line.
+  # Returns the ids of the processes a test started: all carry its marker in the command line.
+  # One query, because Process.CommandLine makes one per process, which took seconds each on a
+  # busy machine.
   function Get-MarkedProcess([string]$Marker) {
-    @(Get-Process -Name 'msiexec*', 'cmd', 'PING', 'sh', 'sleep' -ErrorAction SilentlyContinue |
-      Where-Object { "$($_.CommandLine)".Contains($Marker) })
+    if ($IsWindows) {
+      $names = "Name = 'msiexec.exe' OR Name = 'cmd.exe' OR Name = 'PING.EXE'"
+      Get-CimInstance Win32_Process -Property ProcessId -Filter "($names) AND CommandLine LIKE '%$Marker%'" |
+        ForEach-Object { $_.ProcessId }
+    }
+    else {
+      Get-Process -Name 'msiexec*', 'sh', 'sleep' -ErrorAction SilentlyContinue |
+        Where-Object { "$($_.CommandLine)".Contains($Marker) } |
+        ForEach-Object { $_.Id }
+    }
   }
 
   # Calls Invoke-MsiExec and reports how it ended. GuardSeconds is the limit of the test itself.
@@ -61,6 +76,7 @@ BeforeAll {
         [pscustomobject]@{ Failed = $true; Message = $_.Exception.Message }
       }
     }
+    $left = @()
     try {
       $job | Wait-Job -Timeout $GuardSeconds | Out-Null
       $returned = $job.State -eq 'Completed'
@@ -77,7 +93,7 @@ BeforeAll {
     }
     finally {
       # A failing implementation must not leave its processes, or their dialog, behind.
-      Get-MarkedProcess $Marker | Stop-Process -Force -ErrorAction SilentlyContinue
+      foreach ($id in $left) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
       $job | Wait-Job -Timeout 15 | Out-Null
       $job | Remove-Job -Force
     }
@@ -86,7 +102,8 @@ BeforeAll {
 
 Describe 'Invoke-MsiExec with a stand-in that never exits' {
   BeforeAll {
-    # The number is both the marker and the number of seconds the child process would run.
+    # Passed to the child process where it has no effect: as the reply timeout of ping, and as
+    # decimals of the number of seconds to sleep. The child ends after about 120 seconds.
     $script:Marker = [string](Get-Random -Minimum 100000000 -Maximum 999999999)
     $folder = Join-Path $TestDrive "stand-in $($script:Marker)"
     New-Item -ItemType Directory -Path $folder | Out-Null
@@ -94,12 +111,12 @@ Describe 'Invoke-MsiExec with a stand-in that never exits' {
       $script:StandIn = Join-Path $folder 'msiexec-stub.cmd'
       Set-Content -LiteralPath $script:StandIn -Encoding Ascii -Value @(
         '@echo started>"%~dp0started.txt"'
-        "@ping.exe -n $($script:Marker) 127.0.0.1 >nul"
+        "@ping.exe -n 120 -w $($script:Marker) 127.0.0.1 >nul"
       )
     }
     else {
       $script:StandIn = Join-Path $folder 'msiexec-stub'
-      Set-Content -LiteralPath $script:StandIn -Encoding Ascii -NoNewline -Value "#!/bin/sh`necho started > `"`$(dirname `"`$0`")/started.txt`"`nsleep $($script:Marker) &`nwait`n"
+      Set-Content -LiteralPath $script:StandIn -Encoding Ascii -NoNewline -Value "#!/bin/sh`necho started > `"`$(dirname `"`$0`")/started.txt`"`nsleep 120.0$($script:Marker) &`nwait`n"
       & chmod +x $script:StandIn
     }
     $script:MissingMsi = Join-Path $folder 'missing.msi'
@@ -169,6 +186,142 @@ Describe 'Invoke-MsiExec with a stand-in that never exits' {
   }
 }
 
+Describe 'Invoke-MsiExec with a stand-in that succeeds' {
+  It 'accepts the quiet switch <_>' -ForEach '/qn', '/quiet', '/Q' {
+    $standIn = Join-Path $TestDrive $(if ($IsWindows) { 'success.cmd' } else { 'success' })
+    if ($IsWindows) {
+      Set-Content -LiteralPath $standIn -Encoding Ascii -Value '@exit 0'
+    }
+    else {
+      Set-Content -LiteralPath $standIn -Encoding Ascii -NoNewline -Value "#!/bin/sh`nexit 0`n"
+      & chmod +x $standIn
+    }
+    $marker = [Guid]::NewGuid().ToString('N')
+    $result = Invoke-Guarded -Marker $marker -GuardSeconds 60 -Parameters @{
+      Description = 'Quiet install'
+      Arguments = @('/i', "missing-$marker.msi", $_)
+      MsiExecPath = $standIn
+      TimeoutSeconds = 45
+    }
+
+    $result.Returned | Should -BeTrue -Because $result.Message
+    $result.Failed | Should -BeFalse -Because $result.Message
+  }
+}
+
+Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
+  BeforeAll {
+    $script:Existing = '{11111111-1111-1111-1111-111111111111}'
+    $script:Added = '{22222222-2222-2222-2222-222222222222}'
+
+    # Runs the cleanup against a stand-in that answers each call with the next exit code, and
+    # returns the command lines it received. The product list is replaced, so the real one is
+    # never read, and the codes do not belong to any product.
+    function Invoke-Cleanup([string[]]$Registered, [int[]]$ExitCodes, [int]$MaxAttempts = 3) {
+      $folder = Join-Path $TestDrive ([Guid]::NewGuid().ToString('N'))
+      New-Item -ItemType Directory -Path $folder | Out-Null
+      $standIn = Join-Path $folder 'msiexec-stub.cmd'
+      $lines = @('@echo %*>>"%~dp0calls.txt"')
+      for ($index = 0; $index -lt $ExitCodes.Count; $index++) {
+        $lines += "@if not exist `"%~dp0$index.done`" (echo done>`"%~dp0$index.done`" & exit $($ExitCodes[$index]))"
+      }
+      Set-Content -LiteralPath $standIn -Encoding Ascii -Value ($lines + '@exit 99')
+
+      $job = Start-ThreadJob -ArgumentList $script:FunctionText, $Registered, $script:Existing, $folder, $standIn, $MaxAttempts -ScriptBlock {
+        param($FunctionText, $Registered, $Existing, $Folder, $StandIn, $MaxAttempts)
+        Set-StrictMode -Version Latest
+        $ErrorActionPreference = 'Stop'
+        . ([scriptblock]::Create($FunctionText))
+        function Wait-InstallerIdle { }
+        function Get-RelatedProductCodes { param([string]$UpgradeCode) $Registered }
+        try {
+          $removed = @(Remove-AddedProducts -UpgradeCode 'not used' -ProductsBefore @($Existing) -LogDirectory $Folder -MaxAttempts $MaxAttempts -RetryDelaySeconds 0 -MsiExecPath $StandIn 6>$null)
+          [pscustomobject]@{ Removed = $removed; Message = '' }
+        }
+        catch {
+          [pscustomobject]@{ Removed = @(); Message = $_.Exception.Message }
+        }
+      }
+      try {
+        $job | Wait-Job -Timeout 60 | Out-Null
+        $job.State | Should -Be 'Completed'
+        $outcome = Receive-Job $job
+        $callsFile = Join-Path $folder 'calls.txt'
+        $calls = if (Test-Path -LiteralPath $callsFile) { @(Get-Content -LiteralPath $callsFile) } else { @() }
+        [pscustomobject]@{ Removed = @($outcome.Removed); Message = $outcome.Message; Calls = @($calls) }
+      }
+      finally {
+        $job | Remove-Job -Force
+      }
+    }
+  }
+
+  It 'uninstalls only the product this run added, and tries again while the installer is busy' {
+    $result = Invoke-Cleanup -Registered $script:Existing, $script:Added -ExitCodes 1618, 1618, 0
+
+    $result.Message | Should -BeNullOrEmpty
+    $result.Removed | Should -Be $script:Added
+    $result.Calls.Count | Should -Be 3
+    foreach ($call in $result.Calls) {
+      $call | Should -BeLike "/x $($script:Added) /qn *"
+    }
+  }
+
+  It 'starts nothing when the only registered product was there before' {
+    $result = Invoke-Cleanup -Registered $script:Existing -ExitCodes 0
+
+    $result.Message | Should -BeNullOrEmpty
+    $result.Calls.Count | Should -Be 0
+  }
+
+  It 'gives up when the installer stays busy' {
+    $result = Invoke-Cleanup -Registered $script:Added -ExitCodes 1618, 1618, 1618, 0
+
+    $result.Message | Should -BeLike '*exit code 1618*'
+    $result.Calls.Count | Should -Be 3
+  }
+
+  It 'does not try again after another error' {
+    $result = Invoke-Cleanup -Registered $script:Added -ExitCodes 1603, 0
+
+    $result.Message | Should -BeLike '*exit code 1603*'
+    $result.Calls.Count | Should -Be 1
+  }
+}
+
+Describe 'Wait-InstallerIdle' -Skip:(-not $IsWindows) {
+  BeforeAll {
+    . ([scriptblock]::Create($script:FunctionText))
+  }
+
+  It 'returns when no transaction mutex exists' {
+    { Wait-InstallerIdle -TimeoutSeconds 1 -MutexName "Local\odv-test-$([Guid]::NewGuid().ToString('N'))" } | Should -Not -Throw
+  }
+
+  It 'waits for a held mutex and fails at the limit' {
+    $name = "Local\odv-test-$([Guid]::NewGuid().ToString('N'))"
+    $ready = [System.Threading.ManualResetEventSlim]::new($false)
+    $release = [System.Threading.ManualResetEventSlim]::new($false)
+    $holder = Start-ThreadJob -ArgumentList $name, $ready, $release -ScriptBlock {
+      param($Name, $Ready, $Release)
+      $mutex = [System.Threading.Mutex]::new($true, $Name)
+      $Ready.Set()
+      $Release.Wait(60000) | Out-Null
+      $mutex.ReleaseMutex()
+      $mutex.Dispose()
+    }
+    try {
+      $ready.Wait(30000) | Should -BeTrue
+      { Wait-InstallerIdle -TimeoutSeconds 1 -MutexName $name } | Should -Throw '*still executing a transaction*'
+    }
+    finally {
+      $release.Set()
+      $holder | Wait-Job -Timeout 15 | Out-Null
+      $holder | Remove-Job -Force
+    }
+  }
+}
+
 Describe 'Invoke-MsiExec with the real msiexec' -Tag 'RealMsiExec' -Skip:(-not $script:RunRealMsiExec) {
   It 'returns a failure for an invalid command line and leaves no msiexec behind' {
     $marker = [Guid]::NewGuid().ToString('N')
@@ -182,7 +335,8 @@ Describe 'Invoke-MsiExec with the real msiexec' -Tag 'RealMsiExec' -Skip:(-not $
     Write-Host "Real msiexec: $([Math]::Round($result.Seconds, 1)) s, processes left $($result.Remaining): $($result.Message)"
     $result.Returned | Should -BeTrue -Because $result.Message
     $result.Failed | Should -BeTrue
-    $result.Seconds | Should -BeLessThan 35
+    $result.Seconds | Should -BeGreaterOrEqual 20
+    $result.Message | Should -BeLike '*did not finish within 20 seconds*'
     $result.Remaining | Should -Be 0
   }
 }

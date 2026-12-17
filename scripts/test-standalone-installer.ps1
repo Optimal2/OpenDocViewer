@@ -428,11 +428,80 @@ function Invoke-MsiExec {
 
     Write-Host "$Description exit code: $exitCode"
     if ($exitCode -notin $SuccessExitCodes) {
-        throw "$Description failed with exit code $exitCode."
+        $failure = [System.InvalidOperationException]::new("$Description failed with exit code $exitCode.")
+        $failure.Data['ExitCode'] = $exitCode
+        throw $failure
     }
     if ($exitCode -eq 3010) {
         Write-Host 'The installer requested a restart; no restart was initiated.'
     }
+}
+
+# The Windows Installer service holds this mutex while it executes a transaction.
+function Wait-InstallerIdle {
+    param(
+        [int]$TimeoutSeconds = 600,
+        [string]$MutexName = 'Global\_MSIExecute'
+    )
+
+    $mutex = $null
+    if (-not [System.Threading.Mutex]::TryOpenExisting($MutexName, [ref]$mutex)) {
+        return
+    }
+    try {
+        try {
+            $idle = $mutex.WaitOne($TimeoutSeconds * 1000)
+        }
+        catch [System.Threading.AbandonedMutexException] {
+            $idle = $true
+        }
+        if (-not $idle) {
+            throw "Windows Installer was still executing a transaction after $TimeoutSeconds seconds."
+        }
+        $mutex.ReleaseMutex()
+    }
+    finally {
+        $mutex.Dispose()
+    }
+}
+
+# Uninstalls the related products that are registered now but were not before the run, and
+# returns their product codes. An install that timed out may still complete in the service, so
+# what is registered decides, not which call succeeded.
+function Remove-AddedProducts {
+    param(
+        [string]$UpgradeCode,
+        [string[]]$ProductsBefore = @(),
+        [string]$LogDirectory,
+        [int]$MaxAttempts = 10,
+        [int]$RetryDelaySeconds = 30,
+        [string]$MsiExecPath = 'msiexec.exe'
+    )
+
+    Wait-InstallerIdle
+    $added = @(Get-RelatedProductCodes -UpgradeCode $UpgradeCode | Where-Object { $_ -notin $ProductsBefore })
+    foreach ($productCode in $added) {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                # 1605: the product is no longer installed.
+                Invoke-MsiExec -Description "Cleanup uninstall of $productCode" -MsiExecPath $MsiExecPath -SuccessExitCodes @(0, 1605, 3010) -Arguments @(
+                    '/x', $productCode,
+                    '/qn',
+                    '/l*v', (Join-Path $LogDirectory "cleanup-uninstall-$($productCode.Trim('{}'))-$attempt.log")
+                )
+                break
+            }
+            catch {
+                # 1618: another installation is in progress.
+                if ($_.Exception.Data['ExitCode'] -ne 1618 -or $attempt -ge $MaxAttempts) {
+                    throw
+                }
+                Write-Host "Windows Installer is busy; attempt $attempt of $MaxAttempts."
+                Start-Sleep -Seconds $RetryDelaySeconds
+            }
+        }
+    }
+    return $added
 }
 
 function Add-TestResult {
@@ -706,7 +775,6 @@ if ($Mode -eq 'Extract') {
 
 $results = New-Object 'System.Collections.Generic.List[object]'
 $adminStates = New-Object 'System.Collections.Generic.List[object]'
-$installedMsi = $null
 $testFailed = $false
 $failureMessage = ''
 
@@ -743,7 +811,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'first-install.log')
     ) -Properties @{ INSTALLFOLDER = $manualPayload }
-    $installedMsi = $currentMsi
     $actualManualHash = (Get-FileHash -LiteralPath $manualWebConfig -Algorithm SHA256).Hash
     Assert-Test -Results $results -Name 'First install preserves existing web.config' -Condition ($actualManualHash -eq $manualHash) -Details 'SHA-256 matches the edited manual-deployment file'
     Invoke-MsiExec -Description 'Uninstall after first-install check' -Arguments @(
@@ -751,7 +818,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'first-uninstall.log')
     )
-    $installedMsi = $null
     $manualHashAfterUninstall = (Get-FileHash -LiteralPath $manualWebConfig -Algorithm SHA256).Hash
     Assert-Test -Results $results -Name 'First-install cleanup preserves web.config' -Condition ($manualHashAfterUninstall -eq $manualHash) -Details 'Edited file remains byte-identical after uninstall'
 
@@ -762,7 +828,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'current-install.log')
     ) -Properties @{ INSTALLFOLDER = $installRoot }
-    $installedMsi = $currentMsi
     New-AdministratorFiles -InstallRoot $installRoot -Rules $rules -Token $token -States $adminStates
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Administrator test files created'
 
@@ -771,7 +836,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'next-upgrade.log')
     ) -Properties @{ INSTALLFOLDER = $installRoot }
-    $installedMsi = $nextMsi
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Upgrade preserves administrator files'
     $relatedAfterNext = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
     Assert-Test -Results $results -Name 'Version upgrade leaves exactly one registered product' -Condition ($relatedAfterNext.Count -eq 1 -and $relatedAfterNext[0] -eq $nextProductCode) -Details "count=$($relatedAfterNext.Count); products=$($relatedAfterNext -join ', ')"
@@ -783,7 +847,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'same-version-rebuild-upgrade.log')
     ) -Properties @{ INSTALLFOLDER = $installRoot }
-    $installedMsi = $nextRebuildMsi
     $relatedAfterRebuild = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
     Assert-Test -Results $results -Name 'Same-version rebuild leaves exactly one registered product' -Condition ($relatedAfterRebuild.Count -eq 1 -and $relatedAfterRebuild[0] -eq $nextRebuildProductCode) -Details "count=$($relatedAfterRebuild.Count); products=$($relatedAfterRebuild -join ', '); previous=$nextProductCode; rebuilt=$nextRebuildProductCode"
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Same-version rebuild preserves administrator files'
@@ -811,7 +874,6 @@ try {
         '/qn',
         '/l*v', (Join-Path $runRoot 'next-uninstall.log')
     )
-    $installedMsi = $null
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Uninstall preserves administrator files'
 
     $remainingMap = Get-PayloadMap -PayloadRoot $installRoot
@@ -826,20 +888,18 @@ catch {
     Write-Host "FAIL: $failureMessage"
 }
 finally {
-    if ($null -ne $installedMsi) {
-        try {
-            Invoke-MsiExec -Description 'Finally uninstall' -Arguments @(
-                '/x', $installedMsi,
-                '/qn',
-                '/l*v', (Join-Path $runRoot 'finally-uninstall.log')
-            )
-            Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $true -Details 'Installed test product removed'
+    try {
+        $removedProducts = @(Remove-AddedProducts -UpgradeCode $openDocViewerUpgradeCode -ProductsBefore $relatedBeforeRun -LogDirectory $runRoot)
+        if ($removedProducts.Count -gt 0) {
+            Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $true -Details "Installed test product removed: $($removedProducts -join ', ')"
         }
-        catch {
-            $testFailed = $true
+    }
+    catch {
+        $testFailed = $true
+        if ([string]::IsNullOrEmpty($failureMessage)) {
             $failureMessage = $_.Exception.Message
-            Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $false -Details $failureMessage
         }
+        Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $false -Details $_.Exception.Message
     }
 
     try {
