@@ -385,13 +385,15 @@ function Invoke-MsiExec {
     }
 
     # msiexec expects PROPERTY="value", which ArgumentList would quote as
-    # "PROPERTY=value" when the path contains spaces.
+    # "PROPERTY=value" when the path contains spaces. Trailing backslashes are doubled,
+    # so that the last one cannot escape the closing quote.
+    # The command line is printed when the time limit expires: never pass a secret here.
     $commandLine = foreach ($argument in $Arguments) {
-        if ($argument -match '\s') { '"{0}"' -f $argument }
+        if ($argument -match '\s') { '"{0}"' -f ($argument -replace '(\\+)$', '$1$1') }
         else { $argument }
     }
     $propertyArguments = foreach ($property in $Properties.GetEnumerator()) {
-        '{0}="{1}"' -f $property.Key, $property.Value
+        '{0}="{1}"' -f $property.Key, ($property.Value -replace '(\\+)$', '$1$1')
     }
 
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
@@ -444,42 +446,65 @@ function Wait-InstallerIdle {
         [string]$MutexName = 'Global\_MSIExecute'
     )
 
-    $mutex = $null
-    if (-not [System.Threading.Mutex]::TryOpenExisting($MutexName, [ref]$mutex)) {
-        return
-    }
-    try {
+    $limit = $TimeoutSeconds * 1000
+    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    do {
+        $mutex = $null
         try {
-            $idle = $mutex.WaitOne($TimeoutSeconds * 1000)
+            $mutex = [System.Threading.Mutex]::OpenExisting($MutexName)
         }
-        catch [System.Threading.AbandonedMutexException] {
-            $idle = $true
+        catch [System.Threading.WaitHandleCannotBeOpenedException] {
+            return
         }
-        if (-not $idle) {
-            throw "Windows Installer was still executing a transaction after $TimeoutSeconds seconds."
+        catch [System.UnauthorizedAccessException] {
+            # The mutex exists but cannot be waited for, so look again until it is gone.
+            Start-Sleep -Milliseconds 500
         }
-        $mutex.ReleaseMutex()
-    }
-    finally {
-        $mutex.Dispose()
-    }
+        if ($null -ne $mutex) {
+            try {
+                try {
+                    $idle = $mutex.WaitOne([int][Math]::Max(0, $limit - $watch.ElapsedMilliseconds))
+                }
+                catch [System.Threading.AbandonedMutexException] {
+                    $idle = $true
+                }
+                if ($idle) {
+                    $mutex.ReleaseMutex()
+                    return
+                }
+            }
+            finally {
+                $mutex.Dispose()
+            }
+        }
+    } while ($watch.ElapsedMilliseconds -lt $limit)
+    throw "Windows Installer was still executing a transaction after $TimeoutSeconds seconds."
 }
 
 # Uninstalls the related products that are registered now but were not before the run, and
 # returns their product codes. An install that timed out may still complete in the service, so
-# what is registered decides, not which call succeeded.
+# what is registered decides, not which call succeeded. Set InstallMayBeRunning after a failed
+# run: the product of such an install is perhaps not registered yet. Otherwise an unrelated
+# installation delays the cleanup only when there is something to remove.
 function Remove-AddedProducts {
     param(
         [string]$UpgradeCode,
-        [string[]]$ProductsBefore = @(),
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [string[]]$ProductsBefore,
         [string]$LogDirectory,
+        [switch]$InstallMayBeRunning,
         [int]$MaxAttempts = 10,
         [int]$RetryDelaySeconds = 30,
         [string]$MsiExecPath = 'msiexec.exe'
     )
 
+    $findAdded = { Get-RelatedProductCodes -UpgradeCode $UpgradeCode | Where-Object { $_ -notin $ProductsBefore } }
+    if (-not $InstallMayBeRunning -and @(& $findAdded).Count -eq 0) {
+        return
+    }
     Wait-InstallerIdle
-    $added = @(Get-RelatedProductCodes -UpgradeCode $UpgradeCode | Where-Object { $_ -notin $ProductsBefore })
+    $added = @(& $findAdded)
     foreach ($productCode in $added) {
         for ($attempt = 1; ; $attempt++) {
             try {
@@ -889,7 +914,7 @@ catch {
 }
 finally {
     try {
-        $removedProducts = @(Remove-AddedProducts -UpgradeCode $openDocViewerUpgradeCode -ProductsBefore $relatedBeforeRun -LogDirectory $runRoot)
+        $removedProducts = @(Remove-AddedProducts -UpgradeCode $openDocViewerUpgradeCode -ProductsBefore $relatedBeforeRun -LogDirectory $runRoot -InstallMayBeRunning:$testFailed)
         if ($removedProducts.Count -gt 0) {
             Add-TestResult -Results $results -Name 'Finally uninstall' -Passed $true -Details "Installed test product removed: $($removedProducts -join ', ')"
         }

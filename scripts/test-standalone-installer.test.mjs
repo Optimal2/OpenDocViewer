@@ -19,8 +19,8 @@ const runner = path.join(here, 'run-standalone-installer-tests.ps1');
 // implementation is reported by the test that found it and not by this wrapper.
 const RUNNER_LIMIT_MS = 1_200_000;
 
-// The cleanup tests run on Windows only.
-const EXPECTED_PASSED = process.platform === 'win32' ? 14 : 8;
+// The cleanup and quoting tests run on Windows only.
+const EXPECTED_PASSED = process.platform === 'win32' ? 19 : 8;
 
 test('Invoke-MsiExec passes its Pester tests', async () => {
   const result = await new Promise((resolve) => {

@@ -209,6 +209,24 @@ Describe 'Invoke-MsiExec with a stand-in that succeeds' {
   }
 }
 
+Describe 'Invoke-MsiExec with a value that ends in a backslash' -Skip:(-not $IsWindows) {
+  It 'doubles the backslash, so that it does not escape the closing quote' {
+    $standIn = Join-Path $TestDrive 'arguments.cmd'
+    Set-Content -LiteralPath $standIn -Encoding Ascii -Value '@echo %*>"%~dp0arguments.txt"'
+    $result = Invoke-Guarded -Marker ([Guid]::NewGuid().ToString('N')) -GuardSeconds 60 -Parameters @{
+      Description = 'Trailing backslash'
+      Arguments = @('/a', 'C:\with space\', '/qn')
+      Properties = @{ TARGETDIR = 'C:\target dir\' }
+      MsiExecPath = $standIn
+      TimeoutSeconds = 45
+    }
+
+    $result.Failed | Should -BeFalse -Because $result.Message
+    (Get-Content -LiteralPath (Join-Path $TestDrive 'arguments.txt') -Raw).Trim() |
+      Should -Be '/a "C:\with space\\" /qn TARGETDIR="C:\target dir\\" /norestart'
+  }
+}
+
 Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
   BeforeAll {
     $script:Existing = '{11111111-1111-1111-1111-111111111111}'
@@ -217,7 +235,7 @@ Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
     # Runs the cleanup against a stand-in that answers each call with the next exit code, and
     # returns the command lines it received. The product list is replaced, so the real one is
     # never read, and the codes do not belong to any product.
-    function Invoke-Cleanup([string[]]$Registered, [int[]]$ExitCodes, [int]$MaxAttempts = 3) {
+    function Invoke-Cleanup([string[]]$Registered, [int[]]$ExitCodes, [int]$MaxAttempts = 3, [string[]]$RegisteredAfterWait = $Registered, [switch]$InstallMayBeRunning) {
       $folder = Join-Path $TestDrive ([Guid]::NewGuid().ToString('N'))
       New-Item -ItemType Directory -Path $folder | Out-Null
       $standIn = Join-Path $folder 'msiexec-stub.cmd'
@@ -227,19 +245,23 @@ Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
       }
       Set-Content -LiteralPath $standIn -Encoding Ascii -Value ($lines + '@exit 99')
 
-      $job = Start-ThreadJob -ArgumentList $script:FunctionText, $Registered, $script:Existing, $folder, $standIn, $MaxAttempts -ScriptBlock {
-        param($FunctionText, $Registered, $Existing, $Folder, $StandIn, $MaxAttempts)
+      $job = Start-ThreadJob -ArgumentList $script:FunctionText, $Registered, $script:Existing, $folder, $standIn, $MaxAttempts, $RegisteredAfterWait, $InstallMayBeRunning.IsPresent -ScriptBlock {
+        param($FunctionText, $Registered, $Existing, $Folder, $StandIn, $MaxAttempts, $RegisteredAfterWait, $InstallMayBeRunning)
         Set-StrictMode -Version Latest
         $ErrorActionPreference = 'Stop'
         . ([scriptblock]::Create($FunctionText))
-        function Wait-InstallerIdle { }
-        function Get-RelatedProductCodes { param([string]$UpgradeCode) $Registered }
+        $state = @{ Waits = 0 }
+        function Wait-InstallerIdle { $state.Waits++ }
+        function Get-RelatedProductCodes {
+          param([string]$UpgradeCode)
+          if ($state.Waits) { $RegisteredAfterWait } else { $Registered }
+        }
         try {
-          $removed = @(Remove-AddedProducts -UpgradeCode 'not used' -ProductsBefore @($Existing) -LogDirectory $Folder -MaxAttempts $MaxAttempts -RetryDelaySeconds 0 -MsiExecPath $StandIn 6>$null)
-          [pscustomobject]@{ Removed = $removed; Message = '' }
+          $removed = @(Remove-AddedProducts -UpgradeCode 'not used' -ProductsBefore @($Existing) -LogDirectory $Folder -MaxAttempts $MaxAttempts -RetryDelaySeconds 0 -InstallMayBeRunning:$InstallMayBeRunning -MsiExecPath $StandIn 6>$null)
+          [pscustomobject]@{ Removed = $removed; Message = ''; Waits = $state.Waits }
         }
         catch {
-          [pscustomobject]@{ Removed = @(); Message = $_.Exception.Message }
+          [pscustomobject]@{ Removed = @(); Message = $_.Exception.Message; Waits = $state.Waits }
         }
       }
       try {
@@ -248,7 +270,7 @@ Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
         $outcome = Receive-Job $job
         $callsFile = Join-Path $folder 'calls.txt'
         $calls = if (Test-Path -LiteralPath $callsFile) { @(Get-Content -LiteralPath $callsFile) } else { @() }
-        [pscustomobject]@{ Removed = @($outcome.Removed); Message = $outcome.Message; Calls = @($calls) }
+        [pscustomobject]@{ Removed = @($outcome.Removed); Message = $outcome.Message; Waits = $outcome.Waits; Calls = @($calls) }
       }
       finally {
         $job | Remove-Job -Force
@@ -267,11 +289,28 @@ Describe 'Remove-AddedProducts' -Skip:(-not $IsWindows) {
     }
   }
 
-  It 'starts nothing when the only registered product was there before' {
+  It 'neither waits nor starts anything when the only registered product was there before' {
     $result = Invoke-Cleanup -Registered $script:Existing -ExitCodes 0
 
     $result.Message | Should -BeNullOrEmpty
+    $result.Waits | Should -Be 0
     $result.Calls.Count | Should -Be 0
+  }
+
+  It 'reads the product list again after the wait' {
+    $result = Invoke-Cleanup -Registered $script:Existing, $script:Added -RegisteredAfterWait $script:Existing -ExitCodes 0
+
+    $result.Message | Should -BeNullOrEmpty
+    $result.Waits | Should -Be 1
+    $result.Calls.Count | Should -Be 0
+  }
+
+  It 'removes a product that is registered during the wait after a failed run' {
+    $result = Invoke-Cleanup -Registered $script:Existing -RegisteredAfterWait $script:Existing, $script:Added -InstallMayBeRunning -ExitCodes 0
+
+    $result.Message | Should -BeNullOrEmpty
+    $result.Removed | Should -Be $script:Added
+    $result.Calls.Count | Should -Be 1
   }
 
   It 'gives up when the installer stays busy' {
@@ -296,6 +335,46 @@ Describe 'Wait-InstallerIdle' -Skip:(-not $IsWindows) {
 
   It 'returns when no transaction mutex exists' {
     { Wait-InstallerIdle -TimeoutSeconds 1 -MutexName "Local\odv-test-$([Guid]::NewGuid().ToString('N'))" } | Should -Not -Throw
+  }
+
+  It 'lasts while the mutex is held and ends when it is released' {
+    $name = "Local\odv-test-$([Guid]::NewGuid().ToString('N'))"
+    $ready = [System.Threading.ManualResetEventSlim]::new($false)
+    $released = [System.Threading.ManualResetEventSlim]::new($false)
+    $holder = Start-ThreadJob -ArgumentList $name, $ready, $released -ScriptBlock {
+      param($Name, $Ready, $Released)
+      $mutex = [System.Threading.Mutex]::new($true, $Name)
+      $Ready.Set()
+      Start-Sleep -Seconds 3
+      $Released.Set()
+      $mutex.ReleaseMutex()
+      $mutex.Dispose()
+    }
+    try {
+      $ready.Wait(30000) | Should -BeTrue
+      Wait-InstallerIdle -TimeoutSeconds 60 -MutexName $name
+      $released.IsSet | Should -BeTrue -Because 'the wait must not end while the mutex is held'
+    }
+    finally {
+      $holder | Wait-Job -Timeout 15 | Out-Null
+      $holder | Remove-Job -Force
+    }
+  }
+
+  It 'treats a mutex that it may not open as busy' {
+    $name = "Local\odv-test-$([Guid]::NewGuid().ToString('N'))"
+    $security = [System.Security.AccessControl.MutexSecurity]::new()
+    $security.AddAccessRule([System.Security.AccessControl.MutexAccessRule]::new(
+      [System.Security.Principal.WindowsIdentity]::GetCurrent().User, 'FullControl', 'Deny'))
+    $createdNew = $false
+    $mutex = [System.Threading.MutexAcl]::Create($false, $name, [ref]$createdNew, $security)
+    try {
+      { Wait-InstallerIdle -TimeoutSeconds 1 -MutexName $name } | Should -Throw '*still executing a transaction*'
+    }
+    finally {
+      $mutex.Dispose()
+    }
+    { Wait-InstallerIdle -TimeoutSeconds 1 -MutexName $name } | Should -Not -Throw
   }
 
   It 'waits for a held mutex and fails at the limit' {
