@@ -151,7 +151,15 @@ describe('page-bound fine tuning', () => {
     expect(probe.compareTransform.scale).toBe(1.1);
     expect(probe.postZoomRight).toBe(1.1);
     expect(probe.raw.compare).toEqual({ scale: 1.4, dx: 30, dy: -8, rotation: 0, paneScale: 1.1 });
-    expect(probe.pageTransforms.get(2)).toEqual({ scale: 1.1, dx: 0, dy: 0, rotation: 0 });
+    // The pane zoom is how the pane looks at the page, not an edit of the page: a page that is
+    // only zoomed is not handed to the thumbnails and the multi-page print either.
+    expect(probe.pageTransforms.has(2)).toBe(false);
+    // A turn in the pane is an edit, and the page is handed on with it and without the zoom.
+    await act(() => probe.dispatchCompareTransform({ type: 'rotate', target: 'compare', delta: 90 }));
+    expect(probe.compareTransform).toEqual({ scale: 1.1, dx: 0, dy: 0, rotation: 90 });
+    expect(probe.pageTransforms.get(2)).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90 });
+    await act(() => probe.dispatchCompareTransform({ type: 'rotate', target: 'compare', delta: -90 }));
+    expect(probe.pageTransforms.has(2)).toBe(false);
     // Both parts follow the page away from the screen and back.
     await show(false, 3);
     expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
@@ -260,8 +268,9 @@ describe('page-bound fine tuning', () => {
     expect(probe.primaryImageAdjustments.brightness).toBe(90);
     expect(probe.compareImageAdjustments.brightness).toBe(70);
     // What the thumbnails and a print carry for the page is the left layer's image. The turn
-    // made in the view is the alignment's: the ordinary viewer's surfaces do not carry it.
-    expect(probe.pageTransforms.get(4)).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    // made in the view is the alignment's: the ordinary viewer's surfaces do not carry it. Nor
+    // do they carry the page's own zoom, so the page has no transform there at all.
+    expect(probe.pageTransforms.has(4)).toBe(false);
     expect(probe.pageImageAdjustments.get(4)).toMatchObject({ brightness: 90, invert: true });
     // The view closes: the page is one again, with the left layer's values in both panes.
     await show(false);
@@ -288,7 +297,7 @@ describe('page-bound fine tuning', () => {
     expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
     expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
     expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
-    expect(probe.pageTransforms.get(4)).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
+    expect(probe.pageTransforms.has(4)).toBe(false);
   });
 
   it('detached leaves two different pages as they are: each layer is its own page', async () => {

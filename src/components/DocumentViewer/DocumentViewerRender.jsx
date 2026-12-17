@@ -38,10 +38,11 @@
  *     open panel at that pane, and the same button closes it. The button belongs to the
  *     fine-tuning capability (`isFineTuneEnabled`): with it off there is none.
  *   - The same zone ends with the page's resolution control, on a PDF page only
- *     (utils/pdfResolutionBoost.js), and with the reset of the page's zoom, rotation and image.
+ *     (utils/pdfResolutionBoost.js), and with the reset of the page's rotation and image (and of its
+ *     own zoom in compare mode, where the zone has one).
  */
 
-import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
@@ -963,6 +964,16 @@ const DocumentViewerRender = ({
   // A page's pane zoom is the size it is laid out at (DocumentRender's `paneScale`), so the pane
   // scrolls over all of it. Only a fine angle is left as a CSS transform on the page stage, and
   // no offset is shown here: that belongs to the overlay and curtain views.
+  // What a print of the page on screen carries of the pane's reading: the rotation. The page's
+  // own zoom is how the pane looks at the page, so the page is printed whole whatever it is.
+  const primaryPrintTransform = useMemo(
+    () => ({ ...IDENTITY_COMPARE_TRANSFORM, rotation: Number(primaryTransform.rotation) || 0 }),
+    [primaryTransform.rotation]
+  );
+  const comparePrintTransform = useMemo(
+    () => ({ ...IDENTITY_COMPARE_TRANSFORM, rotation: Number(compareTransform.rotation) || 0 }),
+    [compareTransform.rotation]
+  );
   const primarySurfaceTransform = buildCompareTransformCss({ rotation: primaryTransform.rotation });
   const compareSurfaceTransform = isComparing ? buildCompareTransformCss({ rotation: compareTransform.rotation }) : '';
   const normalizedActivePane = isComparing && activePane === 'compare' ? 'compare' : 'primary';
@@ -1079,14 +1090,18 @@ const DocumentViewerRender = ({
     );
   };
 
-  // A page with any adjustment: its zone's reset has something to take back, and the ring of the
-  // one shown page's zone is filled.
-  const primaryAdjusted = !isIdentityCompareTransform(primaryTransform) || hasImageAdjustment(primaryImageProperties);
+  // A page with anything its zone's reset takes back: the reset is lit, and the ring of the one
+  // shown page's zone is filled. In compare mode that is the page's own zoom, its rotation and
+  // its image. With one page shown the zoom is not on screen, so it does not count there and the
+  // reset leaves it alone (`onResetShown`).
+  const primaryAdjusted = hasImageAdjustment(primaryImageProperties)
+    || (isComparing ? !isIdentityCompareTransform(primaryTransform) : (Number(primaryTransform.rotation) || 0) !== 0);
   const compareAdjusted = !isIdentityCompareTransform(compareTransform) || hasImageAdjustment(compareImageProperties);
 
   /**
    * The last two controls of a pane's zone: the resolution control of the page the pane shows
-   * (a PDF page only) and the reset of that page's zoom, rotation and image.
+   * (a PDF page only) and the reset of what the pane shows of that page: its rotation and image,
+   * and in compare mode its own zoom.
    * @param {ViewerPaneKey} pane
    * @returns {{ adjusted:boolean, resolutionBoost:(string|null), onBoostResolution:function():void, onReset:(function():void|undefined) }}
    */
@@ -1094,7 +1109,7 @@ const DocumentViewerRender = ({
     const originalPageNumber = pane === 'compare' ? comparePageNumber : pageNumber;
     const pageIndex = Math.max(0, Math.floor(Number(originalPageNumber) || 1) - 1);
     const shownPage = Array.isArray(allPages) ? (allPages[pageIndex] || null) : null;
-    const resetPane = compareImageHandlers?.onResetPane;
+    const resetPane = compareImageHandlers?.onResetShown || compareImageHandlers?.onResetPane;
     return {
       adjusted: pane === 'compare' ? compareAdjusted : primaryAdjusted,
       resolutionBoost: typeof enhancePdfPageResolution === 'function'
@@ -1194,7 +1209,7 @@ const DocumentViewerRender = ({
               zoom={zoom}
               paneScale={shownZoomLeft}
               surfaceTransform={primarySurfaceTransform}
-              pageTransform={primaryTransform}
+              pageTransform={primaryPrintTransform}
               pageEdits={pageEdits}
               onRender={handlePrimaryRendered}
               setZoom={setZoom}
@@ -1248,7 +1263,7 @@ const DocumentViewerRender = ({
                 zoom={zoom}
                 paneScale={postZoomRight}
                 surfaceTransform={compareSurfaceTransform}
-                pageTransform={compareTransform}
+                pageTransform={comparePrintTransform}
                 onRender={handleCompareRendered}
                 setZoom={setZoom}
                 imageProperties={compareImageProperties}

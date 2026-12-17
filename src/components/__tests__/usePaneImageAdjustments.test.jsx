@@ -154,8 +154,12 @@ describe('usePaneImageAdjustments', () => {
     const handlers = view.api.compareImageHandlers;
     expect(Object.keys(handlers).sort()).toEqual([
       'onBrightnessChange', 'onContrastChange', 'onGrayscaleChange', 'onInvertChange', 'onResetImage', 'onResetPane',
+      'onResetShown',
     ]);
     expect(handlers.onResetPane).toBe(view.api.resetPane);
+    // The reset of a pane's zone: all of the pane in compare mode, and with one page shown the
+    // rotation and the image only (the page's own zoom is compare mode's and is kept).
+    expect(handlers.onResetShown).toBe(view.api.resetImageProperties);
     expect(handlers.onResetImage).toBe(view.api.clearImageAdjustments);
     await view.cleanup();
   });

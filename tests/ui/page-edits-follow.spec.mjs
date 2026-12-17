@@ -4,12 +4,15 @@
  * a page is turned and the user has moved to another page, its thumbnail is turned and marked,
  * and a print of all pages carries the turn for that page and for no other. The print dialog
  * offers to leave the adjustments out, and only when the pages to print include an adjusted one.
+ * A page's own zoom in a pane of compare mode is not such an edit: the page is not marked, the
+ * dialog asks nothing, and the page is printed whole.
  *
  * The print is read where it ends: the hidden print frame. `window.print` is replaced in every
  * frame, and the replacement reports the sizes of the page images the frame was given.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
+import { expectPaneZoom, stepPaneZoom } from './paneState.mjs';
 
 /**
  * A quarter turn of the shown page. The 90° buttons are in the page's zone, which unfolds when
@@ -22,6 +25,12 @@ async function rotateRight(page) {
   await expect(zone).toHaveClass(/is-expanded/);
   await zone.locator('[data-odv-zone-control="rotate-right"]').click();
 }
+
+// How many colour values of a 48 by 64 grid (12 288 in all) may differ clearly between a printed
+// sheet and the source page. Measured on the fixture's first page: the same page 0, and the
+// page zoomed to 150 % inside its frame, which is what was printed before the zoom stopped
+// being a page edit, 201.
+const ZOOM_PRINT_TOLERANCE = 20;
 
 /** Record what a print frame holds instead of opening the browser's print dialog. */
 async function capturePrintFrames(page) {
@@ -179,6 +188,80 @@ test('with "Adjusted pages" unticked a print of all pages hands out the source p
   await expect(dialog).toBeVisible();
   await dialog.locator('select').first().selectOption('all');
   await expect(choice.locator('input[type="checkbox"]')).toBeChecked();
+});
+
+test('a page zoomed in a pane of compare mode is not an adjusted page: it is unmarked, and printed whole', async ({ page }) => {
+  // The print is read as pixels here: a zoomed page printed inside its page frame has the
+  // sheet's size too, so the size alone would not tell the two apart.
+  await page.addInitScript(() => {
+    /** A page image as a small grid of pixels, drawn from the whole image. */
+    window.__odvPixels = (image) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 48;
+      canvas.height = 64;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, 48, 64);
+      context.drawImage(image, 0, 0, 48, 64);
+      return Array.from(context.getImageData(0, 0, 48, 64).data);
+    };
+    window.print = () => {
+      window.top.__odvPrinted = Array.from(document.images)
+        .filter((image) => image.closest('.odv-print-page, body') && image.naturalWidth > 0)
+        .map((image) => window.__odvPixels(image));
+    };
+  });
+  await loadSession(page);
+  const image = page.locator('.document-pane-frame.is-single-pane img[data-page-number]');
+  await expect(image).toBeVisible();
+  await expect(page.locator('.toolbar .page-navigation-group')).toHaveAttribute('aria-busy', 'false');
+  const source = await image.evaluate((node) => window.__odvPixels(node));
+  /** The number of colour values that differ clearly between a printed sheet and the source page. */
+  const distance = (sheet) => sheet.filter((value, index) => Math.abs(value - source[index]) > 32).length;
+
+  // Compare mode opens with page 1 in both panes; the page is zoomed to 150 % in the left one,
+  // and the right pane, which shows the same page, follows.
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+  await stepPaneZoom(page, 'primary', 100, 150);
+  await expectPaneZoom(page, 150, 'compare');
+
+  // The page is not an adjusted page: no mark on its thumbnail.
+  await expect(page.locator('.thumbnail-selection-badge.edited')).toHaveCount(0);
+  await expect(page.locator('#thumbnail-1')).not.toHaveAttribute('aria-label', /(adjusted|justerad)$/);
+
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  const choice = dialog.locator('[data-odv-print-page-edits]');
+  const printed = () => page.evaluate(() => window.__odvPrinted);
+
+  // The active page: the dialog has nothing to ask, and the sheet is the whole page.
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('active');
+  await expect(choice).toHaveCount(0);
+  await dialog.locator('button[type="submit"]').click();
+  await expect.poll(async () => ((await printed()) || []).length).toBe(1);
+  expect(distance((await printed())[0])).toBeLessThan(ZOOM_PRINT_TOLERANCE);
+
+  // Both compared pages: two sheets, the whole page on each, the right pane's too.
+  await page.evaluate(() => { window.__odvPrinted = null; });
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('active');
+  await dialog.locator('input[name="activeScope"][value="compare-both"]').check();
+  await dialog.locator('button[type="submit"]').click();
+  await expect.poll(async () => ((await printed()) || []).length).toBe(2);
+  (await printed()).forEach((sheet) => expect(distance(sheet)).toBeLessThan(ZOOM_PRINT_TOLERANCE));
+
+  // All pages: nothing to ask either, and page 1 is the whole page there too.
+  await page.evaluate(() => { window.__odvPrinted = null; });
+  await page.locator('.toolbar > button.odv-btn--with-status-led').click();
+  await expect(dialog).toBeVisible();
+  await dialog.locator('select').first().selectOption('all');
+  await expect(choice).toHaveCount(0);
+  await dialog.locator('button[type="submit"]').click();
+  await expect.poll(async () => ((await printed()) || []).length).toBe(4);
+  expect(distance((await printed())[0])).toBeLessThan(ZOOM_PRINT_TOLERANCE);
 });
 
 test('without edits a print of all pages hands out the source pages and no thumbnail is marked', async ({ page }) => {

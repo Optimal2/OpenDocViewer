@@ -30,7 +30,8 @@
  *   on any other page the control is not there at all. It renders the page once more at a higher
  *   resolution; once that is running, done or not possible it says so and does nothing.
  * - The reset is the last control. It needs `onReset` and takes back everything the zone
- *   changes on the page (its zoom, its rotation and its image); with nothing to take back
+ *   changes on the page (its rotation and its image, and its zoom where the zone has one,
+ *   which is compare mode); with nothing to take back
  *   (`adjusted` false) it says so and does nothing.
  * - A control that has nothing to do is marked `aria-disabled` and keeps its place in the Tab
  *   order: a real `disabled` would drop the keyboard focus that holds the zone open.
@@ -62,7 +63,8 @@
  * @param {('available'|'pending'|'done'|'maxed'|null)} [props.resolutionBoost=null]
  *   Where the page's PDF resolution boost stands; null on a page that is not a PDF page.
  * @param {function():void} [props.onBoostResolution]  Render the page at a higher resolution.
- * @param {function():void} [props.onReset]  Take back the page's zoom, rotation and image.
+ * @param {function():void} [props.onReset]  Take back what the zone changes: the page's rotation
+ *   and image, and its zoom where the zone has one (compare mode).
  * @returns {JSX.Element}
  */
 

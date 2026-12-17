@@ -111,7 +111,9 @@ function isBlobAssetUrl(url) {
  * @param {{ widthFactorPercent:number, heightFactorPercent:(number|null), actualSizeFactorPercent:(number|null) }=} props.customFitSizeLimits
  * @param {function(): void=} props.onToggleFitZoomMode
  * @param {function({ requestedPageNumber:number, displayedPageNumber:number, pending:boolean, blockingLoading:boolean, hasError:boolean }): void=} props.onDisplayStateChange
- * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page frame.
+ * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page
+ *   frame: the page's rotation. The page's own zoom (`paneScale`) is not part of it, a zoomed
+ *   page is printed whole.
  * @param {Map<number, Object>=} props.pageEdits Session edits by original page number (utils/pageEdits.js);
  *   the pages this pane hands to a multi-page print carry them. Only the primary pane passes it.
  * @param {number=} props.paneScale The page's own zoom in compare mode (default 1, which is also

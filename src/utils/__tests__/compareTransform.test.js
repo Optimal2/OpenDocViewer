@@ -19,6 +19,7 @@ import {
   parseLocaleNumber,
   resolveTransformKeyAction,
   selectCompareTransform,
+  selectPageEditTransform,
   selectPaneRotation,
   selectPaneScale,
   selectViewTransform,
@@ -301,6 +302,19 @@ describe('the two views of a page', () => {
     // Both pane fields together, in a fixed order.
     expect(normalizeCompareTransform({ paneRotation: 90, paneScale: 1.5 }))
       .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.5, paneRotation: 90 });
+  });
+
+  it('only the pane rotation is an edit of the page: the pane zoom and the alignment are not', () => {
+    // What the thumbnails and the print read of a page (selectPageEditTransform).
+    expect(selectPageEditTransform(null)).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    // A page that is only zoomed in a pane of compare mode is not an edited page.
+    expect(selectPageEditTransform({ paneScale: 1.5 })).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    expect(isIdentityCompareTransform(selectPageEditTransform({ paneScale: 1.5 }))).toBe(true);
+    // Nor is one that is only aligned in the overlay or curtain view.
+    expect(selectPageEditTransform({ scale: 1.4, dx: 30, dy: -8, rotation: 12 })).toEqual(IDENTITY_COMPARE_TRANSFORM);
+    // Turned in a pane it is, by the turn and nothing else.
+    expect(selectPageEditTransform({ scale: 1.4, dx: 30, rotation: 12, paneScale: 1.5, paneRotation: 90.4 }))
+      .toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90.4 });
   });
 
   it('a pane zoom or a pane rotation alone makes the page other than the identity', () => {

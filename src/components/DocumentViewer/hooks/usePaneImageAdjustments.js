@@ -22,10 +22,12 @@
  *                                    overlay and curtain views the alignment with its rotation;
  *                                    the quarter turn included) and image to neutral ("Reset
  *                                    all" in the panel). The other view's rotation is kept.
- * - `resetImageProperties(target)`   the main toolbar reset. In compare mode it is `resetPane`, so
- *                                    toolbar and panel end in the same state; outside compare mode
- *                                    it keeps its earlier scope (rotation 0 and image neutral, a
- *                                    pane zoom or position stays).
+ * - `resetImageProperties(target)`   the main toolbar reset, and the reset of a pane's zone
+ *                                    (`onResetShown`). In compare mode it is `resetPane`, so
+ *                                    toolbar, zone and panel end in the same state; outside
+ *                                    compare mode it is rotation 0 and image neutral, and the
+ *                                    page's own zoom stays: that zoom is compare mode's, and with
+ *                                    one page shown it is not on screen to be taken back.
  * - `restoreImageAdjustments(state)` both panes' stored image fields from a saved
  *                                    `{ primary, compare }` (the overlay view's "reset to compare").
  *
@@ -192,12 +194,14 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
     onInvertChange: handleInvertChange,
     onResetImage: clearImageAdjustments,
     onResetPane: resetPane,
+    onResetShown: resetImageProperties,
   }), [
     clearImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,
     handleInvertChange,
+    resetImageProperties,
     resetPane,
   ]);
 

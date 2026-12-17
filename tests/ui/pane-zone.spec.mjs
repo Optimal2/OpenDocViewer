@@ -10,7 +10,9 @@
  *   its zoom again when it is compared.
  * - The resolution control is there on a PDF page only, and works once per page.
  * - The reset is the last control: it takes back the page's rotation and image (and its zoom
- *   in compare mode), and has nothing to do on an untouched page.
+ *   in compare mode), and has nothing to do on an untouched page. With one page shown a zoom
+ *   from compare mode is not something to take back: it does not fill the ring or light the
+ *   reset, and the reset leaves it alone.
  * - Zoom and rotation write the page's own zoom and its rotation. The zoom is shown as a whole
  *   percent, in Swedish too, and the rotation buttons carry the plain rotation icons.
  * - There is no move control: the ordinary viewer shows no page offset, and a zoomed page is
@@ -177,6 +179,19 @@ test('the pane zoom is compare mode\'s: a page zoomed there is shown at the shar
   await expect.poll(async () => Math.abs(await stageWidth(single) - aloneBefore)).toBeLessThan(0.5);
   await expect(zone(page).locator('.factor')).toHaveCount(0);
   await expect(zone(page).getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
+  // The zoom is not on screen here, so it is nothing to take back: the ring is not filled, the
+  // reset has nothing to do, and the page's thumbnail is not marked as adjusted.
+  await expect(zone(page).locator('.odv-pane-tools-head')).not.toHaveClass(/is-adjusted/);
+  await unfold(page);
+  await expect(control(page, 'reset')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#thumbnail-1 .thumbnail-selection-badge.edited')).toHaveCount(0);
+  // A turn made here is taken back by the reset, which leaves the zoom of compare mode alone.
+  await control(page, 'rotate-right').click();
+  await expectPaneRotation(page, 90);
+  await expect(control(page, 'reset')).not.toHaveAttribute('aria-disabled', /.*/);
+  await control(page, 'reset').click();
+  await expectPaneRotation(page, 0);
+  await expect(control(page, 'reset')).toHaveAttribute('aria-disabled', 'true');
 
   // Compared again, the page has the zoom it was given.
   await page.locator('.toolbar .compare-button').click();
@@ -186,6 +201,12 @@ test('the pane zoom is compare mode\'s: a page zoomed there is shown at the shar
   // The zoom coming back with compare mode is not a zoom step: the pane is not scrolled to keep
   // a middle that belonged to another pane size, it opens at the page's top-left corner.
   expect(await left.locator('.document-render-viewport').evaluate((node) => [node.scrollLeft, node.scrollTop])).toEqual([0, 0]);
+  // In compare mode the zoom is on screen, and the pane's reset takes it back.
+  await unfold(page, 'primary');
+  await expect(control(page, 'reset', 'primary')).not.toHaveAttribute('aria-disabled', /.*/);
+  await control(page, 'reset', 'primary').click();
+  await expectPaneZoom(page, 100, 'primary');
+  await expect(control(page, 'reset', 'primary')).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('compare mode: rotation and zoom act on the page of their own pane', async ({ page }) => {

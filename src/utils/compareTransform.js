@@ -27,6 +27,10 @@
  * plain four fields. A view reads and writes its part through `selectViewTransform` and the
  * reducer's `view` (see `CompareTransformView`).
  *
+ * Of the ordinary viewer's part only the rotation is an edit of the page (`selectPageEditTransform`):
+ * it turns the thumbnail and the print. `paneScale` is how a pane of compare mode looks at the
+ * page, as the toolbar's zoom is: it is never printed and does not mark the page as adjusted.
+ *
  * @typedef {Object} CompareTransform
  * @property {number} scale
  * @property {number} dx
@@ -173,6 +177,19 @@ export function selectViewTransform(transform, view = 'advanced') {
     return { scale: selectPaneScale(normalized), dx: 0, dy: 0, rotation: selectPaneRotation(normalized) };
   }
   return { scale: normalized.scale, dx: normalized.dx, dy: normalized.dy, rotation: normalized.rotation };
+}
+
+/**
+ * What the ordinary viewer's part of a page's transform changes of the page itself, for the
+ * surfaces away from the large view (thumbnails, print): the page's rotation. The page's own
+ * zoom is not in it. It is how a pane of compare mode looks at the page, so a zoomed page is
+ * printed whole and is not an adjusted page.
+ *
+ * @param {(CompareTransform|null|undefined)} transform A page's transform, or a view of it.
+ * @returns {CompareTransform} The plain four fields: scale 1, no offset, the pane rotation.
+ */
+export function selectPageEditTransform(transform) {
+  return { scale: 1, dx: 0, dy: 0, rotation: selectPaneRotation(transform) };
 }
 
 /**

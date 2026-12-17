@@ -31,6 +31,7 @@ import {
   INITIAL_COMPARE_TRANSFORM_STATE,
   isIdentityCompareTransform,
   selectCompareTransform,
+  selectPageEditTransform,
   selectViewTransform,
 } from '../../../utils/compareTransform.js';
 
@@ -133,10 +134,11 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
     [compareViewTransform, primaryViewTransform]
   );
 
-  // Every page of the session whose ordinary view is off the identity transform, the shown pages
-  // included, for the surfaces away from the large view (thumbnails, multi-page print:
-  // utils/pageEdits.js). Those surfaces are the ordinary viewer's, so a page that is only moved
-  // or scaled in the overlay or curtain view is not in the map.
+  // Every page of the session that is turned in the ordinary viewer, the shown pages included,
+  // for the surfaces away from the large view (thumbnails, multi-page print: utils/pageEdits.js).
+  // Those surfaces are the ordinary viewer's, so a page that is only moved or scaled in the
+  // overlay or curtain view is not in the map. Nor is a page that is only zoomed in a pane of
+  // compare mode: that zoom is how the pane looks at the page, not an edit of the page.
   // During the render right after a navigation the pages just left are not in the bank yet (the
   // layout effect below stores them), so they are read from the live state here. The map keeps
   // its identity while its content is the same, so it is safe as a memo dependency.
@@ -150,9 +152,9 @@ export function useCompareTransforms(isComparing, { primaryKey, compareKey: requ
   if (compareKey != null) collected.set(compareKey, compareTransform);
   if (primaryKey != null) collected.set(primaryKey, primaryTransform);
   collected.forEach((transform, key) => {
-    const shown = selectViewTransform(transform, 'standard');
-    if (isIdentityCompareTransform(shown)) collected.delete(key);
-    else collected.set(key, shown);
+    const edit = selectPageEditTransform(transform);
+    if (isIdentityCompareTransform(edit)) collected.delete(key);
+    else collected.set(key, edit);
   });
   const pageTransforms = sameTransformMap(pagesRef.current, collected)
     ? pagesRef.current

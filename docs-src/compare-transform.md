@@ -74,6 +74,12 @@ The zooms, by view (decided 2026-12-17):
   the page is compared.
 - The overlay and curtain views have the alignment's zoom, `scale`.
 
+Only the last is printed. The shared zoom and the page's own zoom are how a pane looks at the
+page: neither is in a print, and neither makes the page an adjusted page. Of the ordinary
+viewer's part of a transform the rotation alone is an edit of the page
+(`selectPageEditTransform`), which is what the thumbnails and the print read. A page zoomed in
+a pane is printed whole, and is scrolled over on screen, never cut.
+
 The alignment exists to lay one page over the other, so it is shown only where the pages lie
 over each other. The ordinary viewer never shows a page moved. Its zoom and its rotation of a
 page are apart from the alignment's: either can be changed without the other following. A page
@@ -163,7 +169,7 @@ The state is plain JSON. A later view reads and writes it through the context:
 - Single-page and compare modes apply the same reading of the page, but for the page's own
   zoom, which is laid out in compare mode only. Both panes share the base zoom, and the fit
   modes fit the page at the base zoom, not at the page's own. A print of the
-  page shows its own zoom inside the page frame, see
+  page does not carry its own zoom, see
   [Where the adjustment travels](#where-the-adjustment-travels); the overlay and curtain
   compositions use the base zoom and the alignment only.
 
@@ -248,9 +254,11 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
   `utils/pdfResolutionBoost.js` (`readPdfResolutionBoostStatus`): available, pending, done or
   maxed; in the last three the control says so and does nothing, and it is filled while pending
   or done;
-- the reset, always the last control: `resetPane` for that pane's page, which takes back the
-  page's adjustments (its own zoom, its rotation and its image). With one page shown that
-  includes a zoom the page was given in compare mode, though it is not shown there. A raised resolution is not an
+- the reset, always the last control: `onResetShown` for that pane's page, which is
+  `resetImageProperties`. In compare mode that is `resetPane`: it takes back the page's own
+  zoom, its rotation and its image. With one page shown it is the rotation and the image
+  only: a zoom the page was given in compare mode is not on screen there, so it does not light
+  the reset or fill the zone, and the reset leaves it alone. A raised resolution is not an
   adjustment and is not taken back. On an untouched page the reset says
   there is nothing to reset and does nothing.
 
@@ -333,8 +341,8 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
   (`tests/ui/compare-overlay.spec.mjs` and `compare-curtain.spec.mjs` compare the canvas pixels).
 - "Copy calibration" in the overlay view includes the image fields (see below).
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
-  the ordinary viewer's reading of the page (its own zoom and its fine angle, never an offset)
-  inside the original page frame (white outside content, clipped at page edges). Quarter turns
+  the page with its fine angle (never an offset, and never the page's own zoom: the whole page
+  is printed) inside the original page frame (white outside content, clipped at page edges). Quarter turns
   and filters are already drawn. Overlay/curtain
   composition continues to read raw `getActiveCanvas()` and applies the alignment once in the
   shared stage frame.
@@ -347,9 +355,9 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
   (`composePagePrintCanvas`), so a page prints the same whichever print scope includes it. An
   unedited page is not touched: it is handed out as its source image, and a session without
   edits takes the code path it took before. A page whose raster fails is printed from its source
-  and a warning is logged. The page-edit map holds the ordinary viewer's reading of each page,
-  so a page that is only aligned in the overlay or curtain view is not an edited page here and
-  prints as its source. No page in the map is moved; `pageEditsSignature` still carries the
+  and a warning is logged. The page-edit map holds the ordinary viewer's rotation of each page,
+  so a page that is only aligned in the overlay or curtain view, or only zoomed in a pane of
+  compare mode, is not an edited page here and prints as its source. No page in the map is moved; `pageEditsSignature` still carries the
   base zoom for a moved page, which is how an offset would have to be rastered, and never
   meets one.
 - The user can leave the edits out. When the pages a multi-page print is set to include an
@@ -368,16 +376,17 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
   is shown, nor when no page of the job is edited; the detail then has no such field.
 - The thumbnails, the tiles of the print selection view and that view's page preview show the
   page's edits: the quarter turn and the image filter are applied to the image with CSS, and a
-  marker says the page is adjusted (`describePageEdit`). The page's own zoom and a fine angle
-  are only marked; an alignment made in the overlay or curtain view does not mark the page.
+  marker says the page is adjusted (`describePageEdit`). A fine angle is only marked; the
+  page's own zoom and an alignment made in the overlay or curtain view do not mark the page.
   The preview turns the whole page box and bounds the image by the preview area's
   sides, swapped for a sideways turn, so a turned page is fitted in the window like any other.
 - An edit made in the right pane is the page's edit like one made in the left: it shows in the
   thumbnails and follows the page into a multi-page print.
 
 `utils/pageEdits.js` is the joined model: `useCompareTransforms` returns the session's
-transformed pages as the ordinary viewer shows them (`pageTransforms`: own zoom as `scale`,
-own rotation as `rotation`, no offset), `usePaneImageAdjustments` its stored image
+turned pages (`pageTransforms`, read through `selectPageEditTransform`: the ordinary viewer's
+rotation as `rotation`, `scale` always 1, no offset; a page that is only zoomed in a pane is
+not in the map), `usePaneImageAdjustments` its stored image
 adjustments (`pageImageAdjustments`), and `useDocumentViewer` joins them into
 `pageEdits`, a map of the edited pages by original page number. The map is the shared
 empty map while nothing is edited and keeps its identity while its content is unchanged.
