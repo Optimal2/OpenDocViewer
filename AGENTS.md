@@ -82,7 +82,10 @@ Set `LOCAL_CI_OFFLOAD` to a trusted Python adapter path to split step 2 of
 `scripts/local-ci.ps1`. The gate passes the repository root and a fresh results
 directory. Exit 0 requires one Vitest JUnit report under `offload/` and
 `offload.json` with a sorted, unique `files` array of relative paths for
-suites with skips or todos. The gate reruns those whole files locally.
+suites with skips or todos. After a successful offload, the gate runs
+`npx vitest list --filesOnly` locally using the repository configuration.
+Every discovered file must have a remote suite with at least one test case,
+including the skipped suites that the gate reruns in full locally.
 Telemetry adds remote passes to the local test total, so a remote pass in
 a rerun file counts twice. Exit 3 runs everything locally. All other nonzero
 exits fail the gate. Unset the variable for local-only tests. GitHub Actions

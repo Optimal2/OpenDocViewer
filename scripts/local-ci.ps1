@@ -152,43 +152,15 @@ try {
         Push-Location $RepoRoot
         try {
             . (Join-Path $PSScriptRoot 'local-ci-vitest.ps1')
-            if ($env:LOCAL_CI_OFFLOAD -and $null -eq $env:GITHUB_ACTIONS) {
-                $global:LASTEXITCODE = $null
-                & (Join-Path $PSScriptRoot 'test-local-ci-offload.ps1')
-                if ($LASTEXITCODE -ne 0) { throw 'Vitest offload contract test failed.' }
-            }
-            $plan = Invoke-VitestRun $RepoRoot $results $testReportPath
-            $testPassed = $LASTEXITCODE -eq 0
+            $step = Invoke-VitestStep $RepoRoot $results $testReportPath
+            $testPassed = $step.Passed
         }
         finally {
             Pop-Location
         }
         $telemetryTestStatus = if ($testPassed) { 'passed' } else { 'failed' }
-
-        if ($null -ne $plan) {
-            $telemetryTestCount = $plan.Passed
-            $telemetrySkipReason = ''
-            if ($plan.Files.Count) { $telemetryTestCount += $plan.LocalTotal }
-        }
-        elseif (Test-Path -LiteralPath $testReportPath -PathType Leaf) {
-            try {
-                $testReport = Get-Content -LiteralPath $testReportPath -Raw | ConvertFrom-Json
-                $reportedTotal = [int]$testReport.numTotalTests
-                if ($reportedTotal -gt 0) {
-                    $telemetryTestCount = $reportedTotal
-                    $telemetrySkipReason = ''
-                }
-                else {
-                    $telemetrySkipReason = 'vitest JSON report contained no tests'
-                }
-            }
-            catch {
-                $telemetrySkipReason = "vitest JSON report unreadable: $($_.Exception.Message)"
-            }
-        }
-        else {
-            $telemetrySkipReason = 'vitest JSON report was not written'
-        }
+        $telemetryTestCount = $step.CountedTests
+        $telemetrySkipReason = $step.SkipReason
     }
     catch {
         Write-Host "Test step threw an exception: $_" -ForegroundColor Red

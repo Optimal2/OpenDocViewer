@@ -1,7 +1,15 @@
 #requires -Version 5.1
+function Invoke-OffloadContract {
+    & (Join-Path $PSScriptRoot 'test-local-ci-offload.ps1')
+}
+
 function Get-VitestPlan {
     param($Root, $Results)
     if (-not $env:LOCAL_CI_OFFLOAD -or $null -ne $env:GITHUB_ACTIONS) { return }
+
+    $global:LASTEXITCODE = $null
+    Invoke-OffloadContract | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Vitest offload contract test failed.' }
 
     $null = New-Item -ItemType Directory -Path $Results
     $PSNativeCommandUseErrorActionPreference = $false
@@ -27,6 +35,20 @@ function Get-VitestPlan {
     if (!$total -or $total -ne [int]$xml.testsuites.tests -or $xml.SelectSingleNode('//failure|//error')) {
         throw 'Empty, incomplete or failed remote Vitest report.'
     }
+    # The remainder must exactly match skipped suites below, so even files
+    # rerun locally must have a nonempty suite in the remote report.
+    $covered = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($suite in $xml.SelectNodes('/testsuites/testsuite[testcase]')) {
+        $null = $covered.Add($suite.GetAttribute('name'))
+    }
+    $inventory = @(& npx vitest list --filesOnly)
+    if ($LASTEXITCODE -ne 0) { throw "Vitest inventory exited with code $LASTEXITCODE." }
+    if (!$inventory.Count) { throw 'Empty Vitest inventory.' }
+    foreach ($path in $inventory) {
+        $relative = $path.Replace('\', '/')
+        if (!$covered.Contains($relative)) { throw "Missing remote Vitest results for $relative." }
+    }
+
     $expected = [Collections.Generic.Dictionary[string,int]]::new([StringComparer]::Ordinal)
     foreach ($suite in $xml.SelectNodes('/testsuites/testsuite[testcase/skipped]')) {
         $expected.Add($suite.GetAttribute('name'), $suite.SelectNodes('testcase').Count)
@@ -35,15 +57,16 @@ function Get-VitestPlan {
     $previous = ''
     foreach ($file in $plan.files) {
         if ($file -isnot [string] -or $file.Contains('\') -or $file -match '^-|[:\x00-\x1f"]|(^|/)\.{0,2}(/|$)' -or
-            $file -notmatch '\.(test|spec)\.[cm]?[jt]sx?$' -or
-            [string]::CompareOrdinal($previous, $file) -ge 0 -or !$expected.ContainsKey($file) -or
-            !(Test-Path -LiteralPath (Join-Path $Root $file) -PathType Leaf)) {
-            throw "Invalid or unknown test file in offload.json: $file"
+            $file -notmatch '\.(test|spec)\.[cm]?[jt]sx?$') {
+            throw "Invalid test path in offload.json: $file"
         }
+        if ([string]::CompareOrdinal($previous, $file) -ge 0) { throw "Unsorted or duplicate test path: $file" }
+        if (!$expected.ContainsKey($file)) { throw "Unknown skipped suite: $file" }
+        if (!(Test-Path -LiteralPath (Join-Path $Root $file) -PathType Leaf)) { throw "Missing test file: $file" }
         $previous = $file
     }
     Write-Host "Remote Vitest passed $($total - $skipped), skipped $skipped. Local files: $($plan.files.Count)."
-    return @{ Files = $plan.files; Expected = $expected; Passed = $total - $skipped }
+    return @{ Files = $plan.files; Expected = $expected; Passed = $total - $skipped; LocalTotal = 0 }
 }
 
 function Invoke-VitestRun {
@@ -72,4 +95,34 @@ function Invoke-VitestRun {
         Write-Host "Local Vitest remainder: $($local.numTotalTests) tests (including whole-file reruns)."
     }
     return $plan
+}
+
+function Invoke-VitestStep {
+    param($Root, $Results, $TestReportPath)
+    $plan = Invoke-VitestRun $Root $Results $TestReportPath
+    $passed = $LASTEXITCODE -eq 0
+    $telemetryTestCount = $null
+    $telemetrySkipReason = ''
+    if ($null -ne $plan) {
+        $telemetryTestCount = $plan.Passed + $plan.LocalTotal
+    }
+    elseif (Test-Path -LiteralPath $testReportPath -PathType Leaf) {
+        try {
+            $testReport = Get-Content -LiteralPath $testReportPath -Raw | ConvertFrom-Json
+            $reportedTotal = [int]$testReport.numTotalTests
+            if ($reportedTotal -gt 0) {
+                $telemetryTestCount = $reportedTotal
+            }
+            else {
+                $telemetrySkipReason = 'vitest JSON report contained no tests'
+            }
+        }
+        catch {
+            $telemetrySkipReason = "vitest JSON report unreadable: $($_.Exception.Message)"
+        }
+    }
+    else {
+        $telemetrySkipReason = 'vitest JSON report was not written'
+    }
+    return @{ Passed = $passed; CountedTests = $telemetryTestCount; SkipReason = $telemetrySkipReason }
 }
