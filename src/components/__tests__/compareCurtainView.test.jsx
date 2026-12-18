@@ -240,7 +240,7 @@ describe('CompareCurtainView', () => {
     const body = container.querySelector('.compare-overlay-body');
     expect([...body.children].map((node) => node.className.split(' ')[0])).toEqual(['compare-side-panel', 'thumbnail-pane-edge', 'compare-curtain-stage']);
 
-    await act(() => card(container, 1).querySelector('[data-odv-layer-row="quarter"] button').click());
+    await act(() => card(container, 1).querySelector('[data-odv-layer-step="rotate-left"]').click());
     expect(onTransformAction).toHaveBeenLastCalledWith({ type: 'rotate', target: 'primary', delta: -90 });
     await cleanup();
   });

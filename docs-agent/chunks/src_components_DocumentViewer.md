@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 24. Line count: 9196. JSDoc symbol count: 180.
+File count: 24. Line count: 9262. JSDoc symbol count: 184.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -32,14 +32,18 @@ Symbols:
 
 One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs.
 
-Exports: `CompareLayerPanel`
+Exports: `LAYER_ZOOM_BUTTON_STEP`, `CompareLayerPanel`
 
 Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/TransformNumberField.jsx`
 
 Symbols:
 
+- `LAYER_ZOOM_BUTTON_STEP` (constant) - One press of a zoom button of a layer row, in percent of the page's size.
 - `clampToSlider` (function) - No description.
 - `CompareLayerPanel` (function) - No description.
+- `CompareLayerPanel~setRotation` (function) - Set the rotation to a signed value.
+- `CompareLayerPanel~stepRotation` (function) - A step from the shown rotation that stops at the ends of the scale, as the slider does.
+- `CompareLayerPanel~stepZoom` (function) - No description.
 - `CompareLayerPanel~setImage` (function) - No description.
 
 ## src/components/DocumentViewer/CompareLayerSidePanel.jsx

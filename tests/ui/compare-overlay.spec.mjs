@@ -13,7 +13,7 @@
  * own zoom and rotation in the ordinary viewer: neither follows the other.
  * The side panel's edge is the thumbnail pane's (tests/ui/thumbnail-pane-edge.spec.mjs), with the
  * panel's own widths (utils/compareOverlay.js COMPARE_SIDE_PANEL_WIDTH): 288 narrowest, 480
- * widest, 320 default, hidden under 144.
+ * widest, 352 default, hidden under 144.
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
@@ -367,9 +367,9 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
     return { y, half: box.width / 2 };
   };
 
-  await expect.poll(panelWidth).toBe(320);
+  await expect.poll(panelWidth).toBe(352);
   await expect(handle).toHaveAttribute('aria-label', 'Layer panel width');
-  await expect(handle).toHaveAttribute('aria-valuenow', '320');
+  await expect(handle).toHaveAttribute('aria-valuenow', '352');
   // Both cards fit in the default width without a horizontal scroll.
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   const stageBefore = await stage.boundingBox();
@@ -377,7 +377,7 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   // Dragged wider, the stage gives up the width; the widest is 480.
   await pressAndMove(80);
   await page.mouse.up();
-  await expect.poll(panelWidth).toBe(400);
+  await expect.poll(panelWidth).toBe(432);
   await expect.poll(async () => Math.round((await stage.boundingBox()).width)).toBe(Math.round(stageBefore.width) - 80);
   await pressAndMove(600);
   await page.mouse.up();
@@ -399,30 +399,30 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   await view.getByRole('button', { name: 'Show the layer panel' }).click();
   await expect.poll(panelWidth).toBe(480);
   await handle.dblclick();
-  await expect.poll(panelWidth).toBe(320);
+  await expect.poll(panelWidth).toBe(352);
 
   // The width outlives the view: to the curtain view and back, and out to the compare view.
   await handle.focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(panelWidth).toBe(336);
+  await expect.poll(panelWidth).toBe(368);
   await view.locator('.compare-overlay-curtain').click();
   const curtain = page.locator('.compare-curtain-view');
   await expect(curtain).toBeVisible();
   // The curtain view shows the same panel at the same width, and a change there comes back.
   const curtainPanelWidth = async () => Math.round((await curtain.locator('.compare-side-panel').boundingBox()).width);
-  await expect.poll(curtainPanelWidth).toBe(336);
+  await expect.poll(curtainPanelWidth).toBe(368);
   await curtain.locator('.thumbnail-pane-edge-handle').focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(curtainPanelWidth).toBe(352);
+  await expect.poll(curtainPanelWidth).toBe(384);
   await curtain.locator('.compare-curtain-overlay').click();
   await expect(view).toBeVisible();
-  await expect.poll(panelWidth).toBe(352);
+  await expect.poll(panelWidth).toBe(384);
   await handle.focus();
   await page.keyboard.press('ArrowLeft');
-  await expect.poll(panelWidth).toBe(336);
+  await expect.poll(panelWidth).toBe(368);
   await view.getByRole('button', { name: LEAVE }).click();
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
-  await expect.poll(panelWidth).toBe(336);
+  await expect.poll(panelWidth).toBe(368);
 });
 
 test('overlay view: copy calibration writes { version, A, B } as JSON', async ({ page, context }) => {

@@ -446,16 +446,23 @@ The view is a toolbar row over a side panel and the stage:
   since those run through the ordinary toolbar's print pipeline.
 - The side panel holds one card per layer (`CompareLayerPanel.jsx`): layer 1 is page A, layer 2
   page B. Both cards are shown at once, and each has its settings on two tabs. **Basic** has the
-  zoom, the rotation with its quarter-turn buttons, and the position (the offset, in pixels).
+  zoom, the rotation, and the position (the offset, in pixels).
   **Color** has brightness, contrast, grayscale and invert. A row has a slider and a field: the
   slider sets the value roughly, over the useful part of the range (`COMPARE_LAYER_SLIDERS`, zoom
-  50-200 %), and the field takes the whole range and sets it exactly. A tab that holds an
+  50-200 %), and the field takes the whole range and sets it exactly. The zoom and rotation rows
+  end with two step buttons each, so a value is reached in three ways: a button for a fixed
+  step (one percent of zoom, `LAYER_ZOOM_BUTTON_STEP`; a quarter turn of rotation, which keeps
+  the fine angle), the slider to drag, the field to type. A zoom button at the end of the range
+  is `aria-disabled`. The rotation is shown signed, and its two ends, -180 and 180, are the same
+  turn: the slider and the field's arrow keys stop at the end they reach, and the half turn is
+  shown on the side it was reached from, so a slider dragged to -180 rests there instead of
+  coming out at 180. The quarter-turn buttons do go round. A tab that holds an
   adjustment is marked, so that the one not shown is not forgotten. The shown tab is framed in
   its layer's colour: the frame is the tab's border on the three sides that do not meet the rows,
   so it keeps one width round the corners.
 - The panel's width follows the thumbnail pane: the same edge (`ThumbnailPaneEdge.jsx`) and the
   same rules (`utils/thumbnailPaneWidth.js`), through `hooks/usePaneWidth.js` with the panel's own
-  limits (`COMPARE_SIDE_PANEL_WIDTH`: 288 to 480 px, 320 by default, hidden when dragged under
+  limits (`COMPARE_SIDE_PANEL_WIDTH`: 288 to 480 px, 352 by default, hidden when dragged under
   144). Dragged narrower than the narrowest it dims, then snaps away; the edge stays with a
   button that shows the panel at the width it had. The width is kept by `DocumentViewer.jsx`, so
   it outlives the view and is the same in the curtain view. `useThumbnailPaneWidth` is the same

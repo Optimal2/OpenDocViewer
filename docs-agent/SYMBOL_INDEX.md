@@ -363,9 +363,13 @@
 | <code>CurtainMode</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:73</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:74</code> |  |
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:102</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
-| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:48</code> |  |
-| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:66</code> |  |
-| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:104</code> |  |
+| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:58</code> |  |
+| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:76</code> |  |
+| <code>LAYER_ZOOM_BUTTON_STEP</code> | constant | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:51</code> | One press of a zoom button of a layer row, in percent of the page&#39;s size. |
+| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:147</code> |  |
+| <code>CompareLayerPanel~setRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:127</code> | Set the rotation to a signed value. |
+| <code>CompareLayerPanel~stepRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:135</code> | A step from the shown rotation that stops at the ends of the scale, as the slider does. |
+| <code>CompareLayerPanel~stepZoom</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:142</code> |  |
 | <code>CompareLayerSidePanel</code> | function | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:49</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:27</code> |  |
 | <code>CompareOverlayView</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:123</code> |  |
@@ -1220,19 +1224,19 @@
 | <code>module:compareCurtain.resolveCurtainKeyAction</code> | function | <code>src/utils/compareCurtain.js:133</code> | Map a key press on the border to a reducer action: Left/Up −1 %, Right/Down +1 %, Shift ×10. |
 | <code>module:compareCurtain.selectCurtainPosition</code> | function | <code>src/utils/compareCurtain.js:75</code> | The border position of the current mode. |
 | <code>module:compareCurtain~withPosition</code> | function | <code>src/utils/compareCurtain.js:153</code> |  |
-| <code>module:compareOverlay.clampOverlayOpacity</code> | function | <code>src/utils/compareOverlay.js:74</code> | Clamp an opacity to whole percents in \[0, 100\]; non-numbers fall back to the default. |
-| <code>module:compareOverlay.COMPARE_CALIBRATION_VERSION</code> | constant | <code>src/utils/compareOverlay.js:183</code> | Version of the calibration JSON. |
-| <code>module:compareOverlay.COMPARE_LAYER_SLIDERS</code> | constant | <code>src/utils/compareOverlay.js:56</code> | Ranges of the sliders on a layer&#39;s Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\). |
+| <code>module:compareOverlay.clampOverlayOpacity</code> | function | <code>src/utils/compareOverlay.js:78</code> | Clamp an opacity to whole percents in \[0, 100\]; non-numbers fall back to the default. |
+| <code>module:compareOverlay.COMPARE_CALIBRATION_VERSION</code> | constant | <code>src/utils/compareOverlay.js:187</code> | Version of the calibration JSON. |
+| <code>module:compareOverlay.COMPARE_LAYER_SLIDERS</code> | constant | <code>src/utils/compareOverlay.js:60</code> | Ranges of the sliders on a layer&#39;s Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\). |
 | <code>module:compareOverlay.COMPARE_OVERLAY_OPACITY</code> | constant | <code>src/utils/compareOverlay.js:28</code> | Opacity range and steps of the overlay slider \(percent\). |
-| <code>module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH</code> | constant | <code>src/utils/compareOverlay.js:41</code> | Width of the overlay view&#39;s side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p... |
+| <code>module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH</code> | constant | <code>src/utils/compareOverlay.js:45</code> | Width of the overlay view&#39;s side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p... |
 | <code>module:compareOverlay</code> | module | <code>src/utils/compareOverlay.js:2</code> | File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent. |
-| <code>module:compareOverlay.compareOverlayReducer</code> | function | <code>src/utils/compareOverlay.js:116</code> | Reducer for the overlay settings. |
+| <code>module:compareOverlay.compareOverlayReducer</code> | function | <code>src/utils/compareOverlay.js:120</code> | Reducer for the overlay settings. |
 | <code>module:compareOverlay~CompareOverlayState</code> | typedef | <code>src/utils/compareOverlay.js:19</code> |  |
-| <code>module:compareOverlay.getOverlayBottomTarget</code> | function | <code>src/utils/compareOverlay.js:88</code> | The page under the top page. |
-| <code>module:compareOverlay.hasCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:99</code> | True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started. |
-| <code>module:compareOverlay.resolveOverlayNudgeKeyAction</code> | function | <code>src/utils/compareOverlay.js:175</code> | The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control. |
-| <code>module:compareOverlay.resolveOverlayOpacityKeyAction</code> | function | <code>src/utils/compareOverlay.js:149</code> | Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %. |
-| <code>module:compareOverlay.serializeCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:197</code> | The calibration as JSON for support cases. |
+| <code>module:compareOverlay.getOverlayBottomTarget</code> | function | <code>src/utils/compareOverlay.js:92</code> | The page under the top page. |
+| <code>module:compareOverlay.hasCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:103</code> | True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started. |
+| <code>module:compareOverlay.resolveOverlayNudgeKeyAction</code> | function | <code>src/utils/compareOverlay.js:179</code> | The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control. |
+| <code>module:compareOverlay.resolveOverlayOpacityKeyAction</code> | function | <code>src/utils/compareOverlay.js:153</code> | Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %. |
+| <code>module:compareOverlay.serializeCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:201</code> | The calibration as JSON for support cases. |
 | <code>module:compareTransform~ARROW_PAN</code> | constant | <code>src/utils/compareTransform.js:448</code> | Arrow key → pan axis and direction. |
 | <code>module:compareTransform.buildCompareTransformCss</code> | function | <code>src/utils/compareTransform.js:272</code> | CSS transform the renderer applies to the page stage \(transform-origin: page centre\). |
 | <code>module:compareTransform.COMPARE_TRANSFORM_LIMITS</code> | constant | <code>src/utils/compareTransform.js:65</code> | Supported range. |

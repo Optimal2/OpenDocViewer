@@ -162,7 +162,7 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   const panelBox = await curtain.locator('.compare-side-panel').boundingBox();
   const laidOut = await curtain.locator('.compare-curtain-stage').boundingBox();
   if (!panelBox || !laidOut) throw new Error('curtain view not laid out');
-  expect(panelBox.width).toBe(320);
+  expect(panelBox.width).toBe(352);
   expect(laidOut.x).toBeGreaterThan(panelBox.x + panelBox.width);
   expect(laidOut.width).toBeGreaterThan(400);
   await expect(curtain.getByRole('button', { name: 'Print the curtain view as one page' })).toBeEnabled();

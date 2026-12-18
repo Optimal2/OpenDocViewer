@@ -8,12 +8,16 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, createElement } from 'react';
+import { act, createElement, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
-import CompareLayerPanel from '../DocumentViewer/CompareLayerPanel.jsx';
+import CompareLayerPanel, { LAYER_ZOOM_BUTTON_STEP } from '../DocumentViewer/CompareLayerPanel.jsx';
 import { usePaneWidth } from '../DocumentViewer/hooks/usePaneWidth.js';
 import { COMPARE_LAYER_SLIDERS, COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
-import { COMPARE_TRANSFORM_LIMITS } from '../../utils/compareTransform.js';
+import {
+  COMPARE_TRANSFORM_LIMITS,
+  INITIAL_COMPARE_TRANSFORM_STATE,
+  compareTransformReducer,
+} from '../../utils/compareTransform.js';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -33,6 +37,41 @@ function imageHandlers() {
     onInvertChange: vi.fn(),
     onResetImage: vi.fn(),
     onResetPane: vi.fn(),
+  };
+}
+
+/**
+ * A card whose actions change its transform, through the viewer's reducer: what the panel shows
+ * after a change is what the user sees.
+ * @returns {Promise<{ row:function(string):HTMLElement, rotation:function():number, cleanup:function():Promise<void> }>}
+ */
+async function renderLiveCard() {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  let current = INITIAL_COMPARE_TRANSFORM_STATE;
+  function Live() {
+    const [state, dispatch] = useReducer(compareTransformReducer, INITIAL_COMPARE_TRANSFORM_STATE);
+    current = state;
+    return createElement(CompareLayerPanel, {
+      target: 'compare',
+      number: 2,
+      pageNumber: 7,
+      selected: false,
+      top: false,
+      onSelect: () => {},
+      transform: state.compare,
+      onAction: dispatch,
+    });
+  }
+  await act(() => root.render(createElement(Live)));
+  return {
+    row: (name) => /** @type {HTMLElement} */ (container.querySelector(`[data-odv-layer-row="${name}"]`)),
+    rotation: () => current.compare.rotation,
+    cleanup: async () => {
+      await act(() => root.unmount());
+      container.remove();
+    },
   };
 }
 
@@ -123,7 +162,7 @@ describe('CompareLayerPanel', () => {
     await first.cleanup();
   });
 
-  it('Basic: zoom and rotation each have a slider and a field, and the position its two fields', async () => {
+  it('Basic: zoom and rotation each have a slider, a field and two step buttons, and the position its two fields', async () => {
     const { row, onAction, cleanup } = await renderCard({ transform: { scale: 1.015, dx: 12, dy: -3.5, rotation: 359.5 } });
     const zoomSlider = /** @type {HTMLInputElement} */ (row('zoom').querySelector('input[type="range"]'));
     const zoomField = /** @type {HTMLInputElement} */ (row('zoom').querySelector('input:not([type="range"])'));
@@ -148,14 +187,97 @@ describe('CompareLayerPanel', () => {
     await slide(rotationSlider, 12.5);
     await commit(zoomField, '87,5');
     await commit(dx, '-40');
-    await act(() => row('quarter').querySelector('[aria-label="Rotate left 90°"]').click());
+    // The quarter turns are the rotation row's own two buttons: there is no row of their own.
+    expect(row('quarter')).toBeNull();
+    const rowButtons = (name) => [...row(name).querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+    expect(rowButtons('zoom')).toEqual(['Zoom out', 'Zoom in']);
+    expect(rowButtons('rotation')).toEqual(['Rotate left 90°', 'Rotate right 90°']);
+    // Each row keeps its leading icon, and the zoom buttons are a plain minus and plus.
+    expect(row('zoom').firstElementChild.textContent).toBe('zoom_in');
+    expect(row('rotation').firstElementChild.textContent).toBe('rotate_right');
+    expect([...row('zoom').querySelectorAll('button')].map((button) => button.textContent)).toEqual(['remove', 'add']);
+    await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
+    await act(() => row('rotation').querySelector('[aria-label="Rotate right 90°"]').click());
+    await act(() => row('zoom').querySelector('[aria-label="Zoom in"]').click());
+    await act(() => row('zoom').querySelector('[aria-label="Zoom out"]').click());
     expect(onAction.mock.calls.map((call) => call[0])).toEqual([
       { type: 'set', target: 'compare', transform: { scale: 0.8 } },
       { type: 'set', target: 'compare', transform: { rotation: 12.5 } },
       { type: 'set', target: 'compare', transform: { scale: 0.875 } },
       { type: 'set', target: 'compare', transform: { dx: -40 } },
       { type: 'rotate', target: 'compare', delta: -90 },
+      { type: 'rotate', target: 'compare', delta: 90 },
+      // One press of a zoom button is one percent of the page's size.
+      { type: 'nudge', target: 'compare', field: 'scale', delta: LAYER_ZOOM_BUTTON_STEP / 100 },
+      { type: 'nudge', target: 'compare', field: 'scale', delta: -LAYER_ZOOM_BUTTON_STEP / 100 },
     ]);
+    expect(LAYER_ZOOM_BUTTON_STEP).toBe(1);
+    await cleanup();
+  });
+
+  it('a zoom button at the end of the range says that it does nothing, and does nothing', async () => {
+    const least = await renderCard({ transform: { ...IDENTITY, scale: COMPARE_TRANSFORM_LIMITS.minScale } });
+    const out = least.row('zoom').querySelector('[aria-label="Zoom out"]');
+    expect(out.getAttribute('aria-disabled')).toBe('true');
+    expect(out.disabled).toBe(false);
+    expect(least.row('zoom').querySelector('[aria-label="Zoom in"]').hasAttribute('aria-disabled')).toBe(false);
+    await act(() => out.click());
+    expect(least.onAction).not.toHaveBeenCalled();
+    await least.cleanup();
+
+    const most = await renderCard({ transform: { ...IDENTITY, scale: COMPARE_TRANSFORM_LIMITS.maxScale } });
+    const zoomIn = most.row('zoom').querySelector('[aria-label="Zoom in"]');
+    expect(zoomIn.getAttribute('aria-disabled')).toBe('true');
+    await act(() => zoomIn.click());
+    expect(most.onAction).not.toHaveBeenCalled();
+    await most.cleanup();
+  });
+
+  it('the rotation slider rests at the end it is dragged to: -180 does not come out as 180', async () => {
+    const { row, rotation, cleanup } = await renderLiveCard();
+    const slider = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input[type="range"]'));
+    const field = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input:not([type="range"])'));
+
+    await slide(slider(), -179.9);
+    expect([slider().value, field().value]).toEqual(['-179.9', '-179.9']);
+    // The left end. The stored rotation is the half turn, 180, and the panel shows it as -180.
+    await slide(slider(), -180);
+    expect(rotation()).toBe(180);
+    expect([slider().value, field().value]).toEqual(['-180', '-180.0']);
+    expect(slider().getAttribute('aria-valuetext')).toBe('-180.0°');
+    // The right end is the same turn, shown where the slider was dragged to.
+    await slide(slider(), 180);
+    expect(rotation()).toBe(180);
+    expect([slider().value, field().value]).toEqual(['180', '180.0']);
+
+    // The field's arrow keys stop at the ends too, and do not come out at the other one.
+    await press(field(), 'ArrowUp');
+    expect([rotation(), slider().value]).toEqual([180, '180']);
+    await press(field(), 'ArrowDown');
+    expect([rotation(), slider().value]).toEqual([179.9, '179.9']);
+    await slide(slider(), -180);
+    await press(field(), 'ArrowDown');
+    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    await press(field(), 'ArrowUp');
+    expect([rotation(), slider().value]).toEqual([180.1, '-179.9']);
+
+    // Typed, the half turn keeps the sign it was typed with; a value past a turn is brought
+    // into the turn, as before.
+    await commit(field(), '-180');
+    expect([slider().value, field().value]).toEqual(['-180', '-180.0']);
+    await commit(field(), '180');
+    expect([slider().value, field().value]).toEqual(['180', '180.0']);
+    await commit(field(), '270');
+    expect([rotation(), slider().value]).toEqual([270, '-90']);
+
+    // Quarter turns go round, which is what they are for, and the half turn they reach is
+    // shown on the side they came from.
+    await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
+    expect([rotation(), slider().value]).toEqual([180, '-180']);
+    await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
+    expect([rotation(), slider().value]).toEqual([90, '90']);
+    await act(() => row('rotation').querySelector('[aria-label="Rotate right 90°"]').click());
+    expect([rotation(), slider().value]).toEqual([180, '180']);
     await cleanup();
   });
 
@@ -213,14 +335,23 @@ describe('CompareLayerPanel', () => {
   });
 
   it('marks the tab that holds an adjustment, so that the one not shown is not forgotten', async () => {
+    // The mark's place is there on every tab, empty while there is nothing to mark, so that a
+    // tab does not change width when its mark comes and goes.
     const neutral = await renderCard();
-    expect(neutral.container.querySelectorAll('.compare-layer-tab-mark')).toHaveLength(0);
+    expect(neutral.container.querySelectorAll('.compare-layer-tab-mark')).toHaveLength(2);
+    expect(neutral.container.querySelectorAll('.compare-layer-tab-mark:not(.is-empty)')).toHaveLength(0);
+    expect(neutral.container.querySelector('.compare-layer-tabs .sr-only')).toBeNull();
+    // Each tab also holds the room for its heavier text.
+    expect([...neutral.container.querySelectorAll('.compare-layer-tab-name')].map((node) => node.getAttribute('data-label')))
+      .toEqual(['Basic', 'Color']);
     await neutral.cleanup();
 
     const moved = await renderCard({ transform: { ...IDENTITY, dy: 2 } });
     expect(moved.tab(0).classList.contains('is-adjusted')).toBe(true);
     expect(moved.tab(0).querySelector('.sr-only').textContent).toBe('adjusted');
+    expect(moved.tab(0).querySelector('.compare-layer-tab-mark').classList.contains('is-empty')).toBe(false);
     expect(moved.tab(1).classList.contains('is-adjusted')).toBe(false);
+    expect(moved.tab(1).querySelector('.compare-layer-tab-mark').classList.contains('is-empty')).toBe(true);
     await moved.cleanup();
 
     const coloured = await renderCard({ imageProperties: { ...IMAGE, invert: true } });
@@ -230,7 +361,7 @@ describe('CompareLayerPanel', () => {
 
     // The page's own zoom in the ordinary viewer is no adjustment of this layer.
     const zoomedElsewhere = await renderCard({ transform: { ...IDENTITY, paneScale: 1.4 } });
-    expect(zoomedElsewhere.container.querySelectorAll('.compare-layer-tab-mark')).toHaveLength(0);
+    expect(zoomedElsewhere.container.querySelectorAll('.compare-layer-tab-mark:not(.is-empty)')).toHaveLength(0);
     await zoomedElsewhere.cleanup();
   });
 
@@ -279,7 +410,8 @@ describe('the side panel\'s width (usePaneWidth with the panel\'s limits)', () =
 
   it('opens at the default width, wide enough for a row with slider and field', async () => {
     const { pane, cleanup } = await renderPane();
-    expect(pane().width).toBe(320);
+    expect(pane().width).toBe(352);
+    expect((COMPARE_SIDE_PANEL_WIDTH.default - COMPARE_SIDE_PANEL_WIDTH.min) % COMPARE_SIDE_PANEL_WIDTH.step).toBe(0);
     expect(COMPARE_SIDE_PANEL_WIDTH.min).toBeGreaterThanOrEqual(280);
     expect(COMPARE_SIDE_PANEL_WIDTH.collapseBelow).toBeLessThan(COMPARE_SIDE_PANEL_WIDTH.min);
     await cleanup();
@@ -288,7 +420,7 @@ describe('the side panel\'s width (usePaneWidth with the panel\'s limits)', () =
   it('follows the thumbnail pane\'s rules: steps, limits, hide and show at the width it had', async () => {
     const { pane, cleanup } = await renderPane();
     await act(() => { pane().edge.onKey('ArrowRight', false); });
-    expect(pane().width).toBe(336);
+    expect(pane().width).toBe(368);
     await act(() => { pane().edge.onKey('End', false); });
     expect(pane().width).toBe(COMPARE_SIDE_PANEL_WIDTH.max);
     await act(() => { pane().edge.onKey('Home', false); });

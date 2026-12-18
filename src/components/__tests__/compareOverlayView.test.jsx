@@ -353,18 +353,18 @@ describe('CompareOverlayView', () => {
     const { container, cleanup } = await renderView();
     const panel = () => /** @type {HTMLElement} */ (container.querySelector('.compare-side-panel'));
     const handle = () => /** @type {HTMLElement} */ (container.querySelector('.thumbnail-pane-edge-handle'));
-    expect(panel().style.width).toBe('320px');
+    expect(panel().style.width).toBe('352px');
     expect(handle().getAttribute('aria-label')).toBe('Layer panel width');
-    expect(handle().getAttribute('aria-valuenow')).toBe('320');
+    expect(handle().getAttribute('aria-valuenow')).toBe('352');
     await press(handle(), 'ArrowRight');
-    expect(panel().style.width).toBe('336px');
+    expect(panel().style.width).toBe('368px');
     await press(handle(), 'Enter');
     expect(panel()).toBeNull();
     expect(handle().getAttribute('aria-valuenow')).toBe('0');
     // The stage and the toolbar stay; the pages are still there to look at.
     expect(container.querySelector('.compare-overlay-stage')).not.toBeNull();
     await act(() => byLabel(container, 'Show the layer panel').click());
-    expect(panel().style.width).toBe('336px');
+    expect(panel().style.width).toBe('368px');
     await cleanup();
   });
 

@@ -7,9 +7,8 @@
  *
  *   [1] Layer 1 · page 3   (top)   (o)   [reset]
  *   [ Basic ] [ Color ]
- *   zoom      ------o------  [ 100,0 ] %
- *   rotation  ------o------  [   0,0 ] °
- *             [-90] [+90]
+ *   zoom      ---o---  [ 100,0 ] %  [-] [+]
+ *   rotation  ---o---  [   0,0 ] °  [-90] [+90]
  *   position  X [ 0,0 ] px  Y [ 0,0 ] px
  *
  * - The header selects the layer: the selected layer is the one the pointer, Ctrl+wheel and the
@@ -18,8 +17,16 @@
  *   Color holds the image adjustments (utils/imageAdjustments.js) and needs `imageHandlers`.
  * - A slider sets a value roughly and the field beside it exactly. The zoom slider covers the
  *   useful part of the range (COMPARE_LAYER_SLIDERS); the field takes the whole of it.
+ * - A row of Basic ends with its two step buttons: one percent of zoom a press, a quarter turn
+ *   of rotation a press (the quarter turn keeps the fine angle). Three ways to one value: the
+ *   button for a fixed step, the slider to drag, the field to type.
+ * - The rotation is shown signed, -180 to 180, and the two ends are the same turn. The slider
+ *   and the field's arrow keys stop at the end they reach and never come out at the other one:
+ *   the half turn is shown on the side it was reached from (`halfTurnSide`).
  * - A tab whose values differ from the neutral ones is marked, so that an adjustment on the tab
- *   that is not shown is not forgotten.
+ *   that is not shown is not forgotten. The mark's place is always there, and so is the room
+ *   for the shown tab's heavier text (`data-label`), so a tab is as wide marked as unmarked and
+ *   shown as not shown: the row of tabs does not move.
  *
  * @component
  */
@@ -39,6 +46,9 @@ import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
 import TransformNumberField, { ResetButton } from './TransformNumberField.jsx';
 
 const TABS = /** @type {Array<'basic'|'color'>} */ (['basic', 'color']);
+
+/** One press of a zoom button of a layer row, in percent of the page's size. */
+export const LAYER_ZOOM_BUTTON_STEP = 1;
 
 /**
  * @param {number} value
@@ -90,6 +100,14 @@ const CompareLayerPanel = ({
 
   const zoomPercent = Math.round(transform.scale * 1000) / 10;
   const signedRotation = toSignedRotation(transform.rotation);
+  // A half turn is one value with two names, 180 and -180. It is shown on the side the rotation
+  // was on before it, so that a slider dragged to its left end rests there. (Adjusting state
+  // while rendering: the side follows every rotation that is not the half turn itself.)
+  const [halfTurnSide, setHalfTurnSide] = useState(signedRotation < 0 ? -1 : 1);
+  if (signedRotation !== 180 && (signedRotation < 0 ? -1 : 1) !== halfTurnSide) {
+    setHalfTurnSide(signedRotation < 0 ? -1 : 1);
+  }
+  const shownRotation = signedRotation === 180 && halfTurnSide < 0 ? -180 : signedRotation;
   const brightness = Number(imageProperties?.brightness ?? 100);
   const contrast = Number(imageProperties?.contrast ?? 100);
   const grayscale = Number(imageProperties?.grayscale ?? 0);
@@ -97,9 +115,34 @@ const CompareLayerPanel = ({
   const imageAdjusted = hasImageAdjustment(imageProperties);
   // The page's own zoom in the ordinary viewer may ride along in the transform: not this panel's.
   const layoutAdjusted = !isIdentityCompareTransform(selectViewTransform(transform, 'advanced'));
+  const zoomSlider = COMPARE_LAYER_SLIDERS.zoom;
+  const rotationSlider = COMPARE_LAYER_SLIDERS.rotation;
 
   const nudge = (field, delta) => onAction({ type: 'nudge', target, field, delta });
   const set = (patch) => onAction({ type: 'set', target, transform: patch });
+  /**
+   * Set the rotation to a signed value. A half turn keeps the sign it was given.
+   * @param {number} value Degrees; the reducer brings a value outside a turn into it.
+   */
+  const setRotation = (value) => {
+    if (Math.abs(value) === 180) setHalfTurnSide(value < 0 ? -1 : 1);
+    set({ rotation: value });
+  };
+  /**
+   * A step from the shown rotation that stops at the ends of the scale, as the slider does.
+   * @param {number} delta Degrees.
+   */
+  const stepRotation = (delta) => {
+    const next = Math.round((shownRotation + delta) * 10) / 10;
+    setRotation(Math.max(rotationSlider.min, Math.min(rotationSlider.max, next)));
+  };
+  const zoomAtMin = transform.scale <= COMPARE_TRANSFORM_LIMITS.minScale;
+  const zoomAtMax = transform.scale >= COMPARE_TRANSFORM_LIMITS.maxScale;
+  /** @param {number} sign -1 or 1: one press of a zoom button. */
+  const stepZoom = (sign) => {
+    if (sign < 0 ? zoomAtMin : zoomAtMax) return;
+    nudge('scale', (sign * LAYER_ZOOM_BUTTON_STEP) / 100);
+  };
   /** @param {('onBrightnessChange'|'onContrastChange'|'onGrayscaleChange')} handler @param {number} value */
   const setImage = (handler, value) => imageHandlers?.[handler]?.({ target: { value } }, target);
   const resetLayer = () => {
@@ -132,8 +175,8 @@ const CompareLayerPanel = ({
   const zoomName = t('compareTransform.zoomGroup', { defaultValue: 'Zoom' });
   const rotationName = t('compareTransform.rotationGroup', { defaultValue: 'Rotation' });
   const positionName = t('compareTransform.moveGroup', { defaultValue: 'Position' });
-  const zoomSlider = COMPARE_LAYER_SLIDERS.zoom;
-  const rotationSlider = COMPARE_LAYER_SLIDERS.rotation;
+  const zoomOutName = t('compareZoom.decrease', { defaultValue: 'Zoom out' });
+  const zoomInName = t('compareZoom.increase', { defaultValue: 'Zoom in' });
 
   const imageRows = [
     {
@@ -222,13 +265,11 @@ const CompareLayerPanel = ({
             tabIndex={shownTab === key ? 0 : -1}
             onClick={() => setTab(key)}
           >
-            <span>{tabName(key)}</span>
-            {tabAdjusted(key) ? (
-              <span className="compare-layer-tab-mark">
-                <span aria-hidden="true">●</span>
-                <span className="sr-only">{adjustedLabel}</span>
-              </span>
-            ) : null}
+            <span className="compare-layer-tab-name" data-label={tabName(key)}>{tabName(key)}</span>
+            <span className={`compare-layer-tab-mark${tabAdjusted(key) ? '' : ' is-empty'}`}>
+              <span aria-hidden="true">●</span>
+              {tabAdjusted(key) ? <span className="sr-only">{adjustedLabel}</span> : null}
+            </span>
           </button>
         ))}
       </div>
@@ -270,6 +311,30 @@ const CompareLayerPanel = ({
                 onCommit={(percent) => set({ scale: percent / 100 })}
                 onStep={(deltaPercent) => nudge('scale', deltaPercent / 100)}
               />
+              <span className="compare-layer-steps" role="group" aria-label={zoomName}>
+                <button
+                  type="button"
+                  className="odv-btn icon compare-layer-step"
+                  title={zoomOutName}
+                  aria-label={zoomOutName}
+                  aria-disabled={zoomAtMin ? 'true' : undefined}
+                  data-odv-layer-step="zoom-out"
+                  onClick={() => stepZoom(-1)}
+                >
+                  <span className="material-icons" aria-hidden="true">remove</span>
+                </button>
+                <button
+                  type="button"
+                  className="odv-btn icon compare-layer-step"
+                  title={zoomInName}
+                  aria-label={zoomInName}
+                  aria-disabled={zoomAtMax ? 'true' : undefined}
+                  data-odv-layer-step="zoom-in"
+                  onClick={() => stepZoom(1)}
+                >
+                  <span className="material-icons" aria-hidden="true">add</span>
+                </button>
+              </span>
             </div>
 
             <div className="image-adjust-row" data-odv-layer-row="rotation">
@@ -281,44 +346,45 @@ const CompareLayerPanel = ({
                 min={rotationSlider.min}
                 max={rotationSlider.max}
                 step={rotationSlider.step}
-                value={signedRotation}
+                value={shownRotation}
                 aria-label={rotationName}
-                aria-valuetext={`${formatTransformNumber(signedRotation, 1, language)}°`}
-                onChange={(event) => set({ rotation: Number(event.target.value) })}
+                aria-valuetext={`${formatTransformNumber(shownRotation, 1, language)}°`}
+                onChange={(event) => setRotation(Number(event.target.value))}
               />
               <TransformNumberField
                 className="is-rotation image-adjust-value"
-                value={signedRotation}
+                value={shownRotation}
                 decimals={1}
                 language={language}
                 unit="°"
                 step={0.1}
                 label={t('compareTransform.rotationField', { defaultValue: 'Rotation in degrees' })}
                 invalidMessage={invalidMessage}
-                onCommit={(rotation) => set({ rotation })}
-                onStep={(delta) => nudge('rotation', delta)}
+                onCommit={(rotation) => setRotation(rotation)}
+                onStep={(delta) => stepRotation(delta)}
               />
-            </div>
-
-            <div className="compare-layer-row-wide" data-odv-layer-row="quarter">
-              <button
-                type="button"
-                className="odv-btn icon compare-transform-quarter"
-                title={t('toolbar.rotateLeft90KeepsFine', { defaultValue: 'Rotates −90° and keeps the fine tuning (4.6° → −85.4°)' })}
-                aria-label={t('toolbar.rotateLeft90', { defaultValue: 'Rotate left 90°' })}
-                onClick={() => onAction({ type: 'rotate', target, delta: -90 })}
-              >
-                <span className="material-icons" aria-hidden="true">rotate_90_degrees_ccw</span>
-              </button>
-              <button
-                type="button"
-                className="odv-btn icon compare-transform-quarter"
-                title={t('toolbar.rotateRight90KeepsFine', { defaultValue: 'Rotates 90° and keeps the fine tuning (4.6° → 94.6°)' })}
-                aria-label={t('toolbar.rotateRight90', { defaultValue: 'Rotate right 90°' })}
-                onClick={() => onAction({ type: 'rotate', target, delta: 90 })}
-              >
-                <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
-              </button>
+              <span className="compare-layer-steps" role="group" aria-label={rotationName}>
+                <button
+                  type="button"
+                  data-odv-layer-step="rotate-left"
+                  className="odv-btn icon compare-layer-step compare-transform-quarter"
+                  title={t('toolbar.rotateLeft90KeepsFine', { defaultValue: 'Rotates −90° and keeps the fine tuning (4.6° → −85.4°)' })}
+                  aria-label={t('toolbar.rotateLeft90', { defaultValue: 'Rotate left 90°' })}
+                  onClick={() => onAction({ type: 'rotate', target, delta: -90 })}
+                >
+                  <span className="material-icons" aria-hidden="true">rotate_90_degrees_ccw</span>
+                </button>
+                <button
+                  type="button"
+                  data-odv-layer-step="rotate-right"
+                  className="odv-btn icon compare-layer-step compare-transform-quarter"
+                  title={t('toolbar.rotateRight90KeepsFine', { defaultValue: 'Rotates 90° and keeps the fine tuning (4.6° → 94.6°)' })}
+                  aria-label={t('toolbar.rotateRight90', { defaultValue: 'Rotate right 90°' })}
+                  onClick={() => onAction({ type: 'rotate', target, delta: 90 })}
+                >
+                  <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
+                </button>
+              </span>
             </div>
 
             <div className="image-adjust-row" data-odv-layer-row="position">

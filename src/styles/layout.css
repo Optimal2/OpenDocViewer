@@ -1674,12 +1674,34 @@
   line-height: 1;
 }
 
-/* The rows of a tab share the image panel's grid: icon, name, slider, value. */
+/* The mark keeps its place while there is nothing to mark, and the name keeps room for its
+   heavier text (data-label, laid out at no height below the text): a tab has one width. */
+.compare-layer-tab-mark.is-empty {
+  visibility: hidden;
+}
+
+.compare-layer-tab-name {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.compare-layer-tab-name::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+/* The rows of a tab share the image panel's grid: icon, name, slider, value. They stand 8px
+   apart, twice the image panel's distance: the rows of Basic end with buttons, and a press
+   meant for one row must not land on the row above or below it. */
 .compare-layer-rows {
   display: grid;
   grid-template-columns: auto auto minmax(72px, 1fr) auto;
   align-items: center;
-  gap: 4px 8px;
+  gap: 8px 8px;
   padding: 8px 10px 10px 12px;
 }
 
@@ -1690,6 +1712,36 @@
   grid-column: 3 / -1;
   align-items: center;
   gap: 4px 6px;
+}
+
+/* Basic (CompareLayerPanel.jsx): the image panel's four columns and one more, the row's two
+   step buttons. The buttons are small and close so that the slider keeps a length to drag:
+   about 90px at the panel's default width, and it still fits at the panel's narrowest. */
+.compare-layer-rows[data-odv-layer-tab="basic"] {
+  grid-template-columns: auto auto minmax(28px, 1fr) auto auto;
+}
+
+.compare-layer-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.compare-layer-steps .compare-layer-step {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.compare-layer-steps .compare-layer-step .material-icons {
+  font-size: 18px;
+}
+
+/* A step button at the end of its scale stays focusable and says that it does nothing. */
+.compare-layer-step[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .compare-layer-card .compare-transform-field.is-zoom input,

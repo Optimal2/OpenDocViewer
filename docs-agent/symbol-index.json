@@ -9884,7 +9884,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 48,
+    "line": 58,
     "description": "",
     "params": [
       {
@@ -9915,7 +9915,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 66,
+    "line": 76,
     "description": "",
     "params": [
       {
@@ -9994,13 +9994,26 @@
     "examples": 0
   },
   {
+    "id": "LAYER_ZOOM_BUTTON_STEP",
+    "name": "LAYER_ZOOM_BUTTON_STEP",
+    "longname": "LAYER_ZOOM_BUTTON_STEP",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 51,
+    "description": "One press of a zoom button of a layer row, in percent of the page's size.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "CompareLayerPanel~setImage",
     "name": "setImage",
     "longname": "CompareLayerPanel~setImage",
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 104,
+    "line": 147,
     "description": "",
     "params": [
       {
@@ -10008,6 +10021,66 @@
         "type": "'onBrightnessChange'|'onContrastChange'|'onGrayscaleChange'",
         "optional": false,
         "description": "@param {number} value"
+      }
+    ],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel~setRotation",
+    "name": "setRotation",
+    "longname": "CompareLayerPanel~setRotation",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 127,
+    "description": "Set the rotation to a signed value.",
+    "params": [
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "description": "Degrees; the reducer brings a value outside a turn into it."
+      }
+    ],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel~stepRotation",
+    "name": "stepRotation",
+    "longname": "CompareLayerPanel~stepRotation",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 135,
+    "description": "A step from the shown rotation that stops at the ends of the scale, as the slider does.",
+    "params": [
+      {
+        "name": "delta",
+        "type": "number",
+        "optional": false,
+        "description": "Degrees."
+      }
+    ],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel~stepZoom",
+    "name": "stepZoom",
+    "longname": "CompareLayerPanel~stepZoom",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 142,
+    "description": "",
+    "params": [
+      {
+        "name": "sign",
+        "type": "number",
+        "optional": false,
+        "description": "1 or 1: one press of a zoom button."
       }
     ],
     "returns": [],
@@ -30259,7 +30332,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 74,
+    "line": 78,
     "description": "Clamp an opacity to whole percents in [0, 100]; non-numbers fall back to the default.",
     "params": [
       {
@@ -30284,7 +30357,7 @@
     "kind": "constant",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 183,
+    "line": 187,
     "description": "Version of the calibration JSON.",
     "params": [],
     "returns": [],
@@ -30297,7 +30370,7 @@
     "kind": "constant",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 56,
+    "line": 60,
     "description": "Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).",
     "params": [],
     "returns": [],
@@ -30323,7 +30396,7 @@
     "kind": "constant",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 41,
+    "line": 45,
     "description": "Width of the overlay view's side panel, with the same rules as the thumbnail pane (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than min it stays at min until the drag p...",
     "params": [],
     "returns": [],
@@ -30349,7 +30422,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 116,
+    "line": 120,
     "description": "Reducer for the overlay settings.",
     "params": [
       {
@@ -30393,7 +30466,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 88,
+    "line": 92,
     "description": "The page under the top page.",
     "params": [
       {
@@ -30418,7 +30491,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 99,
+    "line": 103,
     "description": "True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.",
     "params": [
       {
@@ -30443,7 +30516,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 175,
+    "line": 179,
     "description": "The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.",
     "params": [
       {
@@ -30474,7 +30547,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 149,
+    "line": 153,
     "description": "Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %.",
     "params": [
       {
@@ -30499,7 +30572,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 197,
+    "line": 201,
     "description": "The calibration as JSON for support cases.",
     "params": [
       {
