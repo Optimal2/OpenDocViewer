@@ -4,6 +4,18 @@
 
 set -e
 
+# Git sends one local-ref/local-sha/remote-ref/remote-sha record per line.
+# Consume stdin once. Only a nonempty set of deletions can skip the gate.
+# Keep awk in the conditional so read errors also fall through under set -e.
+if LC_ALL=C awk '
+    { gsub(/[[:space:]]+/, " ") }
+    NF != 4 || $2 !~ /^0+$/ || (length($2) != 40 && length($2) != 64) { invalid = 1 }
+    END { if (!NR || invalid) exit 1 }
+'; then
+    echo "pre-push: push deletes remote refs only; skipping the local CI gate."
+    exit 0
+fi
+
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 ci_script_unix="$repo_root/scripts/local-ci.ps1"
 
@@ -63,7 +75,7 @@ fi
 echo ""
 echo "============================================================"
 echo "PRE-PUSH GATE PASSED (local)"
-echo "⚠ This does NOT guarantee CI will pass -- environment may differ."
+echo "WARNING: This does NOT guarantee CI will pass -- environment may differ."
 echo "For PUBLIC repos: verify auto-CI on HEAD after push:"
 echo "  gh run list --branch main"
 echo "============================================================"
