@@ -19,7 +19,7 @@ import { renderSingleDocument, renderMultiDocument } from './printDom.js';
 import { makeBaseTokenContext } from './printTemplate.js';
 import { isSafeImageSrc } from './printSanitize.js';
 import { normalizeCompareTransform, selectCompareTransform, splitTransformRotation } from './compareTransform.js';
-import { clampOverlayOpacity, getOverlayBottomTarget } from './compareOverlay.js';
+import { clampOverlayOpacity } from './compareOverlay.js';
 import { clampCurtainPosition } from './compareCurtain.js';
 
 // Hidden print-iframe cleanup timing (milliseconds). Kept near the top so maintainers can tune print cleanup without hunting for call-site literals.
@@ -435,8 +435,7 @@ const MAX_COMPOSED_PAGE_DIMENSION = 8192;
 /**
  * View state of the overlay view needed to print it (utils/compareOverlay.js).
  * @typedef {Object} CompareOverlayPrintView
- * @property {number} opacity                                  Opacity of the top page in percent, 0–100.
- * @property {('primary'|'compare')} top                        The page drawn on top.
+ * @property {number} opacity                                  Opacity of the top page (page B) in percent, 0–100.
  * @property {{ primary:Object, compare:Object }} transforms    Per-page compare transforms (utils/compareTransform.js).
  * @property {number} [zoom=1]                                  Shared base zoom (CSS px per page pixel).
  * @property {{ width:number, height:number }} [stage]          Visible stage in CSS px; when given, the composed page is that window.
@@ -643,12 +642,11 @@ function beginComposedPage(primaryNode, compareNode, view) {
 export function composeCompareOverlayCanvas(primaryNode, compareNode, view) {
   const page = beginComposedPage(primaryNode, compareNode, view);
   if (!page) return null;
-  const top = view?.top === 'primary' ? 'primary' : 'compare';
   const { ctx, frame, k } = page;
   ctx.globalAlpha = 1;
-  drawComposedPage(ctx, page[getOverlayBottomTarget(top)], frame, k);
+  drawComposedPage(ctx, page.primary, frame, k);
   ctx.globalAlpha = clampOverlayOpacity(view?.opacity) / 100;
-  drawComposedPage(ctx, page[top], frame, k);
+  drawComposedPage(ctx, page.compare, frame, k);
   ctx.globalAlpha = 1;
   return page.canvas;
 }
@@ -746,7 +744,7 @@ function printComposedComparison(name, compose, primaryRenderRef, compareRenderR
 }
 
 /**
- * Print the overlay view as ONE page: page B over page A (or the other way round after a swap) at
+ * Print the overlay view as ONE page: page B over page A at
  * the current opacity, each page with its own compare transform.
  *
  * @param {{ current: (DocumentRenderHandle|null) }} primaryRenderRef Page A (left) render handle.

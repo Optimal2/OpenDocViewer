@@ -252,11 +252,11 @@ describe('provider compare transform (selector + setter)', () => {
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });
 
-  it('keeps the overlay view settings (top page, opacity) next to the transforms', () => {
+  it('keeps the overlay view settings (opacity, calibrated) next to the transforms', () => {
     const api = ViewerProvider({ children: null }).props.value;
-    expect(api.compareOverlay).toEqual({ opacity: 50, top: 'compare', calibrated: false });
+    expect(api.compareOverlay).toEqual({ opacity: 50, calibrated: false });
     api.dispatchCompareOverlay({ type: 'setOpacity', value: 140 });
-    api.dispatchCompareOverlay({ type: 'swap' });
-    expect(harness.states.find((state) => typeof state === 'object' && state !== null && 'opacity' in state && 'top' in state)).toEqual({ opacity: 100, top: 'primary', calibrated: false });
+    api.dispatchCompareOverlay({ type: 'markCalibrated' });
+    expect(harness.states.find((state) => typeof state === 'object' && state !== null && 'opacity' in state && 'calibrated' in state)).toEqual({ opacity: 100, calibrated: true });
   });
 });

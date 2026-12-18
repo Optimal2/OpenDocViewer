@@ -4,7 +4,7 @@
  *
  * Open/close state of the compare overlay view (CompareOverlayView.jsx). The calibration itself
  * stays in the viewer context: the per-page transforms (`compareTransforms`) and the overlay
- * settings (`compareOverlay`: top page and its opacity). Opening and closing the view therefore
+ * settings (`compareOverlay`: the opacity of the page above). Opening and closing the view therefore
  * never touches them. A snapshot is saved when the view opens: the transforms of both pages and,
  * when the caller passes them, both panes' stored image adjustment (brightness, contrast,
  * grayscale, invert). `resetCompareOverlayCalibration` restores it; the image rotation is not

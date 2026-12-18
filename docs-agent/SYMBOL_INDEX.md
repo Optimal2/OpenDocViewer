@@ -358,23 +358,25 @@
 | <code>usePrintRangeController~validateUserFields</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:312</code> |  |
 | <code>parsePercentInput</code> | function | <code>src/components/DocumentToolbar/ZoomButtons.jsx:54</code> | Parse a percent-like string safely. |
 | <code>CompareCurtainButton</code> | function | <code>src/components/DocumentViewer/CompareCurtainButton.jsx:25</code> |  |
-| <code>applyCurtainStyles</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:87</code> | Write the clip and the grab bar position straight to the DOM \(drag path, no React render\). |
-| <code>CompareCurtainView</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:135</code> |  |
-| <code>CurtainMode</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:73</code> |  |
-| <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:74</code> |  |
-| <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:102</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
-| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:58</code> |  |
-| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:76</code> |  |
-| <code>LAYER_ZOOM_BUTTON_STEP</code> | constant | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:51</code> | One press of a zoom button of a layer row, in percent of the page&#39;s size. |
-| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:147</code> |  |
-| <code>CompareLayerPanel~setRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:127</code> | Set the rotation to a signed value. |
-| <code>CompareLayerPanel~stepRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:135</code> | A step from the shown rotation that stops at the ends of the scale, as the slider does. |
-| <code>CompareLayerPanel~stepZoom</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:142</code> |  |
-| <code>CompareLayerSidePanel</code> | function | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:49</code> |  |
-| <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:27</code> |  |
+| <code>applyCurtainStyles</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:91</code> | Write the clip and the grab bar position straight to the DOM \(drag path, no React render\). |
+| <code>CompareCurtainView</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:139</code> |  |
+| <code>CurtainMode</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:77</code> |  |
+| <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:78</code> |  |
+| <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:106</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
+| <code>clampToSlider</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:62</code> |  |
+| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:79</code> |  |
+| <code>LAYER_ZOOM_BUTTON_STEP</code> | constant | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:55</code> | One press of a zoom button of a layer row, in percent of the page&#39;s size. |
+| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:153</code> |  |
+| <code>CompareLayerPanel~setRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:132</code> | Set the rotation to a signed value. |
+| <code>CompareLayerPanel~stepRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:141</code> | A step from the shown rotation that stops at the ends of the scale, as the slider does. |
+| <code>CompareLayerPanel~stepZoom</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:148</code> |  |
+| <code>CompareLayerSidePanel</code> | function | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:72</code> |  |
+| <code>CompareSurfaceView</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:46</code> |  |
+| <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:45</code> |  |
 | <code>CompareOverlayView</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:123</code> |  |
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareOverlayView.jsx:87</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
-| <code>OverlayTarget</code> | typedef | <code>src/components/DocumentViewer/CompareOverlayView.jsx:76</code> |  |
+| <code>OverlayTarget</code> | typedef | <code>src/components/DocumentViewer/CompareOverlayView.jsx:75</code> |  |
+| <code>TOP</code> | constant | <code>src/components/DocumentViewer/CompareOverlayView.jsx:79</code> | The layer drawn above the other one, and the one the opacity is set for. |
 | <code>module:compareViewKeys</code> | module | <code>src/components/DocumentViewer/compareViewKeys.js:2</code> | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
 | <code>module:compareViewKeys.hasActiveModalDialog</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:44</code> |  |
 | <code>module:compareViewKeys.isOwnKeyTarget</code> | function | <code>src/components/DocumentViewer/compareViewKeys.js:20</code> | Keys typed into fields \(and controls that handle their own arrows\) must not reach the view. |
@@ -663,7 +665,7 @@
 | <code>ThemeProvider~toggleTheme</code> | constant | <code>src/contexts/ThemeProvider.jsx:191</code> | Toggle between the two highest-contrast explicit themes. |
 | <code>CompareOverlayState</code> | typedef | <code>src/contexts/viewerContext.js:256</code> |  |
 | <code>CompareTransform</code> | typedef | <code>src/contexts/viewerContext.js:241</code> | Per-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 = 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\). |
-| <code>CompareTransformState</code> | typedef | <code>src/contexts/viewerContext.js:263</code> |  |
+| <code>CompareTransformState</code> | typedef | <code>src/contexts/viewerContext.js:262</code> |  |
 | <code>DisposeDocumentSessionOptions</code> | typedef | <code>src/contexts/viewerContext.js:40</code> |  |
 | <code>DocumentSessionInitOptions</code> | typedef | <code>src/contexts/viewerContext.js:32</code> |  |
 | <code>EnsurePageAssetOptions</code> | typedef | <code>src/contexts/viewerContext.js:55</code> |  |
@@ -1224,19 +1226,16 @@
 | <code>module:compareCurtain.resolveCurtainKeyAction</code> | function | <code>src/utils/compareCurtain.js:133</code> | Map a key press on the border to a reducer action: Left/Up −1 %, Right/Down +1 %, Shift ×10. |
 | <code>module:compareCurtain.selectCurtainPosition</code> | function | <code>src/utils/compareCurtain.js:75</code> | The border position of the current mode. |
 | <code>module:compareCurtain~withPosition</code> | function | <code>src/utils/compareCurtain.js:153</code> |  |
-| <code>module:compareOverlay.clampOverlayOpacity</code> | function | <code>src/utils/compareOverlay.js:78</code> | Clamp an opacity to whole percents in \[0, 100\]; non-numbers fall back to the default. |
-| <code>module:compareOverlay.COMPARE_CALIBRATION_VERSION</code> | constant | <code>src/utils/compareOverlay.js:187</code> | Version of the calibration JSON. |
-| <code>module:compareOverlay.COMPARE_LAYER_SLIDERS</code> | constant | <code>src/utils/compareOverlay.js:60</code> | Ranges of the sliders on a layer&#39;s Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\). |
-| <code>module:compareOverlay.COMPARE_OVERLAY_OPACITY</code> | constant | <code>src/utils/compareOverlay.js:28</code> | Opacity range and steps of the overlay slider \(percent\). |
-| <code>module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH</code> | constant | <code>src/utils/compareOverlay.js:45</code> | Width of the overlay view&#39;s side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p... |
+| <code>module:compareOverlay.clampOverlayOpacity</code> | function | <code>src/utils/compareOverlay.js:75</code> | Clamp an opacity to whole percents in \[0, 100\]; non-numbers fall back to the default. |
+| <code>module:compareOverlay.COMPARE_LAYER_SLIDERS</code> | constant | <code>src/utils/compareOverlay.js:58</code> | Ranges of the sliders on a layer&#39;s Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\). |
+| <code>module:compareOverlay.COMPARE_OVERLAY_OPACITY</code> | constant | <code>src/utils/compareOverlay.js:26</code> | Opacity range and steps of the overlay slider \(percent\). |
+| <code>module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH</code> | constant | <code>src/utils/compareOverlay.js:43</code> | Width of the overlay view&#39;s side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p... |
 | <code>module:compareOverlay</code> | module | <code>src/utils/compareOverlay.js:2</code> | File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent. |
-| <code>module:compareOverlay.compareOverlayReducer</code> | function | <code>src/utils/compareOverlay.js:120</code> | Reducer for the overlay settings. |
-| <code>module:compareOverlay~CompareOverlayState</code> | typedef | <code>src/utils/compareOverlay.js:19</code> |  |
-| <code>module:compareOverlay.getOverlayBottomTarget</code> | function | <code>src/utils/compareOverlay.js:92</code> | The page under the top page. |
-| <code>module:compareOverlay.hasCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:103</code> | True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started. |
-| <code>module:compareOverlay.resolveOverlayNudgeKeyAction</code> | function | <code>src/utils/compareOverlay.js:179</code> | The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control. |
-| <code>module:compareOverlay.resolveOverlayOpacityKeyAction</code> | function | <code>src/utils/compareOverlay.js:153</code> | Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %. |
-| <code>module:compareOverlay.serializeCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:201</code> | The calibration as JSON for support cases. |
+| <code>module:compareOverlay.compareOverlayReducer</code> | function | <code>src/utils/compareOverlay.js:106</code> | Reducer for the overlay settings. |
+| <code>module:compareOverlay~CompareOverlayState</code> | typedef | <code>src/utils/compareOverlay.js:18</code> |  |
+| <code>module:compareOverlay.hasCompareCalibration</code> | function | <code>src/utils/compareOverlay.js:90</code> | True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started. |
+| <code>module:compareOverlay.resolveOverlayNudgeKeyAction</code> | function | <code>src/utils/compareOverlay.js:163</code> | The arrow keys move the selected layer only \(1 px, Shift 10 px\), as on the move control. |
+| <code>module:compareOverlay.resolveOverlayOpacityKeyAction</code> | function | <code>src/utils/compareOverlay.js:137</code> | Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %. |
 | <code>module:compareTransform~ARROW_PAN</code> | constant | <code>src/utils/compareTransform.js:448</code> | Arrow key → pan axis and direction. |
 | <code>module:compareTransform.buildCompareTransformCss</code> | function | <code>src/utils/compareTransform.js:272</code> | CSS transform the renderer applies to the page stage \(transform-origin: page centre\). |
 | <code>module:compareTransform.COMPARE_TRANSFORM_LIMITS</code> | constant | <code>src/utils/compareTransform.js:65</code> | Supported range. |
@@ -1781,45 +1780,45 @@
 | <code>PERF_OVERLAY_COLLAPSED_STORAGE_KEY</code> | constant | <code>src/utils/perfOverlayCollapsedPreference.js:2</code> | Browser-local preference for the optional performance overlay. |
 | <code>readPerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:8</code> | Read the saved preference, defaulting to expanded if storage is unavailable. |
 | <code>storePerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:21</code> | Save the preference and return the collapsed state to use. |
-| <code>beginComposedPage</code> | function | <code>src/utils/printCore.js:614</code> | Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet. |
-| <code>collectAllPrintableDataUrlsFromDom</code> | function | <code>src/utils/printCore.js:787</code> | Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list. |
-| <code>CompareCurtainPrintView</code> | typedef | <code>src/utils/printCore.js:445</code> | View state of the curtain view needed to print it \(utils/compareCurtain.js\). |
+| <code>beginComposedPage</code> | function | <code>src/utils/printCore.js:613</code> | Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet. |
+| <code>collectAllPrintableDataUrlsFromDom</code> | function | <code>src/utils/printCore.js:785</code> | Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list. |
+| <code>CompareCurtainPrintView</code> | typedef | <code>src/utils/printCore.js:444</code> | View state of the curtain view needed to print it \(utils/compareCurtain.js\). |
 | <code>CompareOverlayPrintView</code> | typedef | <code>src/utils/printCore.js:435</code> | View state of the overlay view needed to print it \(utils/compareOverlay.js\). |
-| <code>composeCompareCurtainCanvas</code> | function | <code>src/utils/printCore.js:666</code> | Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border \(below a horizontal border, right of a vertical one\), each page with its own compa... |
-| <code>composeCompareOverlayCanvas</code> | function | <code>src/utils/printCore.js:643</code> | Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view&#39;s opacity, each page with its own compare transform. |
-| <code>ComposedPagePlacement</code> | typedef | <code>src/utils/printCore.js:455</code> | One page placed in the shared page-pixel space of a composed compare page. |
-| <code>composePagePrintCanvas</code> | function | <code>src/utils/printCore.js:583</code> | Active page output uses the untransformed page frame as its sheet. |
+| <code>composeCompareCurtainCanvas</code> | function | <code>src/utils/printCore.js:664</code> | Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border \(below a horizontal border, right of a vertical one\), each page with its own compa... |
+| <code>composeCompareOverlayCanvas</code> | function | <code>src/utils/printCore.js:642</code> | Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view&#39;s opacity, each page with its own compare transform. |
+| <code>ComposedPagePlacement</code> | typedef | <code>src/utils/printCore.js:454</code> | One page placed in the shared page-pixel space of a composed compare page. |
+| <code>composePagePrintCanvas</code> | function | <code>src/utils/printCore.js:582</code> | Active page output uses the untransformed page frame as its sheet. |
 | <code>createHiddenIframe</code> | function | <code>src/utils/printCore.js:241</code> | Create the temporary hidden iframe used as the print document host. |
-| <code>drawComposedPage</code> | function | <code>src/utils/printCore.js:561</code> | Draw one placed page onto the composed canvas. |
+| <code>drawComposedPage</code> | function | <code>src/utils/printCore.js:560</code> | Draw one placed page onto the composed canvas. |
 | <code>getODVConfig</code> | function | <code>src/utils/printCore.js:197</code> | Read runtime configuration from the globals populated by public/odv.config.js . |
 | <code>getPrintableDataUrl</code> | function | <code>src/utils/printCore.js:148</code> | Safely derive a printable data URL from an element that is either a or an . |
 | <code>handlePrint</code> | function | <code>src/utils/printCore.js:277</code> | Handles the print functionality for the CURRENT page/image. |
-| <code>handlePrintAll</code> | function | <code>src/utils/printCore.js:896</code> | Print all available pages in viewer order. |
-| <code>handlePrintCompareCurtain</code> | function | <code>src/utils/printCore.js:774</code> | Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform. |
-| <code>handlePrintCompareOverlay</code> | function | <code>src/utils/printCore.js:758</code> | Print the overlay view as ONE page: page B over page A \(or the other way round after a swap\) at the current opacity, each page with its own compare transform. |
+| <code>handlePrintAll</code> | function | <code>src/utils/printCore.js:894</code> | Print all available pages in viewer order. |
+| <code>handlePrintCompareCurtain</code> | function | <code>src/utils/printCore.js:772</code> | Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform. |
+| <code>handlePrintCompareOverlay</code> | function | <code>src/utils/printCore.js:756</code> | Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform. |
 | <code>handlePrintCurrentComparison</code> | function | <code>src/utils/printCore.js:362</code> | Print both currently visible compare panes as a two-page print job. |
-| <code>handlePrintRange</code> | function | <code>src/utils/printCore.js:1058</code> | Print an inclusive page range. |
-| <code>handlePrintSequence</code> | function | <code>src/utils/printCore.js:978</code> | Print an explicit page sequence such as 3,1,2 . |
+| <code>handlePrintRange</code> | function | <code>src/utils/printCore.js:1056</code> | Print an inclusive page range. |
+| <code>handlePrintSequence</code> | function | <code>src/utils/printCore.js:976</code> | Print an explicit page sequence such as 3,1,2 . |
 | <code>HiddenIframe</code> | typedef | <code>src/utils/printCore.js:92</code> | Return type for the hidden-iframe factory. |
-| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printCore.js:806</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
+| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printCore.js:804</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
 | <code>isVisiblyMeasurable</code> | function | <code>src/utils/printCore.js:106</code> | Check whether a candidate element is both present in layout and not hidden by basic CSS visibility. |
-| <code>leaseSurfaceBlobUrl</code> | function | <code>src/utils/printCore.js:819</code> | Lease a live surface blob URL for the duration of a print flow so a supersession \(resolution boost, force-refresh\) cannot revoke it mid-print. |
+| <code>leaseSurfaceBlobUrl</code> | function | <code>src/utils/printCore.js:817</code> | Lease a live surface blob URL for the duration of a print flow so a supersession \(resolution boost, force-refresh\) cannot revoke it mid-print. |
 | <code>PageRange</code> | typedef | <code>src/utils/printCore.js:53</code> | A 1-based inclusive page range. |
 | <code>pickLargestVisibleElement</code> | function | <code>src/utils/printCore.js:123</code> | Best-effort: pick the largest visible or inside a container \(or document\). |
-| <code>placeComposedPage</code> | function | <code>src/utils/printCore.js:492</code> | Placement of one page in the shared page-pixel space. |
-| <code>placedPageBounds</code> | function | <code>src/utils/printCore.js:512</code> |  |
+| <code>placeComposedPage</code> | function | <code>src/utils/printCore.js:491</code> | Placement of one page in the shared page-pixel space. |
+| <code>placedPageBounds</code> | function | <code>src/utils/printCore.js:511</code> |  |
 | <code>PrintAllOptions</code> | typedef | <code>src/utils/printCore.js:60</code> | Options for printing multiple pages \(all/range/sequence\). |
 | <code>PrintCandidate</code> | typedef | <code>src/utils/printCore.js:73</code> | Internal: candidate node for &amp;quot;largest visible&amp;quot; heuristics. |
-| <code>printComposedComparison</code> | function | <code>src/utils/printCore.js:701</code> | Shared body of the overlay and curtain print \(after their invoked log line\): one composed page through the single-page print document, with the same config and base token context... |
+| <code>printComposedComparison</code> | function | <code>src/utils/printCore.js:699</code> | Shared body of the overlay and curtain print \(after their invoked log line\): one composed page through the single-page print document, with the same config and base token context... |
 | <code>PrintHeaderCfg</code> | typedef | <code>src/utils/printCore.js:80</code> | Print header config \(runtime\) consumed by the print overlay logic. |
 | <code>PrintOptions</code> | typedef | <code>src/utils/printCore.js:40</code> | Options for single-page printing. |
-| <code>releasePrintableDataUrls</code> | function | <code>src/utils/printCore.js:841</code> | Release print URL leases held through the document renderer. |
+| <code>releasePrintableDataUrls</code> | function | <code>src/utils/printCore.js:839</code> | Release print URL leases held through the document renderer. |
 | <code>resolveActiveNode</code> | function | <code>src/utils/printCore.js:220</code> | Attempt to resolve the currently active visual node to print. |
-| <code>resolveAllPageDataUrls</code> | function | <code>src/utils/printCore.js:861</code> | Resolve all printable page URLs, preferring the renderer&#39;s imperative API and falling back to DOM inspection. |
-| <code>resolveComposeFrame</code> | function | <code>src/utils/printCore.js:535</code> | The area of the composed page in page pixels: the visible stage when its size is known \(both pages share the stage&#39;s top-left as origin\), otherwise the union of both transformed p... |
+| <code>resolveAllPageDataUrls</code> | function | <code>src/utils/printCore.js:859</code> | Resolve all printable page URLs, preferring the renderer&#39;s imperative API and falling back to DOM inspection. |
+| <code>resolveComposeFrame</code> | function | <code>src/utils/printCore.js:534</code> | The area of the composed page in page pixels: the visible stage when its size is known \(both pages share the stage&#39;s top-left as origin\), otherwise the union of both transformed p... |
 | <code>resolveOrientation</code> | function | <code>src/utils/printCore.js:183</code> | Compute page orientation from dimensions when options.orientation === &#39;auto&#39;. |
-| <code>resolvePrintableSurface</code> | function | <code>src/utils/printCore.js:599</code> | Active print/export preserves fine geometry; composed views explicitly use raw surfaces. |
-| <code>surfaceSize</code> | function | <code>src/utils/printCore.js:474</code> | Intrinsic pixel size of a rendered page surface \(the canvas already carries the quarter turn\). |
+| <code>resolvePrintableSurface</code> | function | <code>src/utils/printCore.js:598</code> | Active print/export preserves fine geometry; composed views explicitly use raw surfaces. |
+| <code>surfaceSize</code> | function | <code>src/utils/printCore.js:473</code> | Intrinsic pixel size of a rendered page surface \(the canvas already carries the quarter turn\). |
 | <code>buildOverlayElement</code> | function | <code>src/utils/printDom.js:227</code> | Build a header/footer DIV element for a page using config + tokens. |
 | <code>buildPrintCss</code> | function | <code>src/utils/printDom.js:134</code> | Build the print-only CSS string \(inlined within the print iframe\). |
 | <code>buildPrintFormatElements</code> | function | <code>src/utils/printDom.js:275</code> | Build configured print-format header/watermark elements for a page. |

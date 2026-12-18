@@ -382,7 +382,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   // Free per-page transform of the compare view (utils/compareTransform.js). Plain data, so later
   // compare views can read and write it here instead of owning their own alignment state.
   const [compareTransforms, setCompareTransforms] = useState(INITIAL_COMPARE_TRANSFORM_STATE);
-  // Overlay view settings (utils/compareOverlay.js): top page and its opacity. Kept here, next to
+  // Overlay view settings (utils/compareOverlay.js): the opacity of the page above. Kept here, next to
   // the transforms, so closing and reopening the view keeps the whole calibration.
   const [compareOverlay, setCompareOverlay] = useState(INITIAL_COMPARE_OVERLAY_STATE);
   const [runtimeDiagnostics, setRuntimeDiagnostics] = useState({

@@ -3,9 +3,9 @@
  * File: src/utils/compareOverlay.js
  *
  * Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the
- * top page drawn semi-transparent. Each page keeps its own free transform from the viewer context
- * (utils/compareTransform.js); this module only holds the view settings that are not part of the
- * transform: the top page's opacity and which page lies on top.
+ * top page drawn semi-transparent. Page B always lies above page A. Each page keeps its own free
+ * transform from the viewer context (utils/compareTransform.js); this module only holds the view
+ * setting that is not part of the transform: the top page's opacity.
  *
  * The settings are plain, serialisable data kept in the viewer context, so closing and reopening
  * the view keeps them. Design note: docs-src/compare-transform.md (section "Overlay view").
@@ -13,13 +13,11 @@
  * @module compareOverlay
  */
 
-import { resolveTransformKeyAction, selectViewTransform } from './compareTransform.js';
-import { pickStoredImageAdjustments } from './imageAdjustments.js';
+import { resolveTransformKeyAction } from './compareTransform.js';
 
 /**
  * @typedef {Object} CompareOverlayState
- * @property {number} opacity Opacity of the top page in percent, 0–100 (0 = invisible).
- * @property {('primary'|'compare')} top The page drawn on top (`compare` = page B by default).
+ * @property {number} opacity Opacity of the top page (page B) in percent, 0–100 (0 = invisible).
  * @property {boolean} calibrated True once the overlay view has been opened in this compare session,
  *   i.e. a calibration exists that the curtain view can show (utils/compareCurtain.js).
  */
@@ -65,7 +63,6 @@ export const COMPARE_LAYER_SLIDERS = Object.freeze({
 /** @type {CompareOverlayState} */
 export const INITIAL_COMPARE_OVERLAY_STATE = Object.freeze({
   opacity: COMPARE_OVERLAY_OPACITY.defaultValue,
-  top: 'compare',
   calibrated: false,
 });
 
@@ -84,16 +81,6 @@ export function clampOverlayOpacity(value) {
 }
 
 /**
- * The page under the top page.
- *
- * @param {('primary'|'compare')} top
- * @returns {('primary'|'compare')}
- */
-export function getOverlayBottomTarget(top) {
-  return top === 'primary' ? 'compare' : 'primary';
-}
-
-/**
  * True when a calibration exists in the viewer context: the overlay view has been opened since
  * compare mode started. Enables the curtain view from the compare toolbar.
  *
@@ -108,10 +95,9 @@ export function hasCompareCalibration(state) {
  * Reducer for the overlay settings. Actions:
  * - `{ type: 'setOpacity', value }` absolute opacity in percent.
  * - `{ type: 'stepOpacity', delta }` relative change in percent.
- * - `{ type: 'swap' }` exchange which page lies on top.
  * - `{ type: 'markCalibrated' }` the overlay view was opened: a calibration exists.
  * - `{ type: 'clearCalibrated' }` compare mode ended: the calibration no longer applies.
- * - `{ type: 'reset' }` back to the defaults (50 %, page B on top, not calibrated).
+ * - `{ type: 'reset' }` back to the defaults (50 %, not calibrated).
  *
  * @param {CompareOverlayState} state
  * @param {Object} action
@@ -130,8 +116,6 @@ export function compareOverlayReducer(state, action) {
       const opacity = clampOverlayOpacity(current.opacity + delta);
       return opacity === current.opacity ? current : { ...current, opacity };
     }
-    case 'swap':
-      return { ...current, top: getOverlayBottomTarget(current.top) };
     case 'markCalibrated':
       return current.calibrated ? current : { ...current, calibrated: true };
     case 'clearCalibrated':
@@ -178,34 +162,4 @@ export function resolveOverlayOpacityKeyAction(event) {
  */
 export function resolveOverlayNudgeKeyAction(event, selected) {
   return resolveTransformKeyAction(event, selected);
-}
-
-/**
- * Version of the calibration JSON. Version 1 (2026-10-11) had no `version` field and held the
- * transform only; version 2 adds the stored image adjustment to each page.
- */
-export const COMPARE_CALIBRATION_VERSION = 2;
-
-/**
- * The calibration as JSON for support cases. Nothing reads it back; the text is for a person:
- * `{ "version": 2, "A": page, "B": page }`, where A is the primary (left) page and B the compare
- * (right) page. Each page holds the transform fields where version 1 had them (scale, dx, dy,
- * rotation) followed by its image adjustment (brightness, contrast, grayscale, invert). The
- * transform is the alignment of the overlay and curtain views, with their rotation; a page's
- * pane zoom and pane rotation in the ordinary viewer are not part of it.
- *
- * @param {({ primary:Object, compare:Object }|null|undefined)} transforms
- * @param {({ primary:Object, compare:Object }|null|undefined)=} imageAdjustments Missing pages read as neutral.
- * @returns {string}
- */
-export function serializeCompareCalibration(transforms, imageAdjustments) {
-  const page = (target) => ({
-    ...selectViewTransform(transforms?.[target], 'advanced'),
-    ...pickStoredImageAdjustments(imageAdjustments?.[target]),
-  });
-  return JSON.stringify({
-    version: COMPARE_CALIBRATION_VERSION,
-    A: page('primary'),
-    B: page('compare'),
-  }, null, 2);
 }

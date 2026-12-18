@@ -5,16 +5,19 @@
  * One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx):
  * everything one of the two pages can be adjusted with there, on two tabs.
  *
- *   [1] Layer 1 · page 3   (top)   (o)   [reset]
+ *   [1] Layer 1 · page 3           (o)   [reset]
  *   [ Basic ] [ Color ]
  *   zoom      ---o---  [ 100,0 ] %  [-] [+]
  *   rotation  ---o---  [   0,0 ] °  [-90] [+90]
- *   position  X [ 0,0 ] px  Y [ 0,0 ] px
+ *   position  X [ 0,0 ] px | Y [ 0,0 ] px
  *
  * - The header selects the layer: the selected layer is the one the pointer, Ctrl+wheel and the
  *   arrow keys move on the stage. Its reset clears the layer's alignment, rotation and color.
  * - Basic holds the alignment (zoom and position, utils/compareTransform.js) and the rotation.
  *   Color holds the image adjustments (utils/imageAdjustments.js) and needs `imageHandlers`.
+ * - The position has no slider: its row holds the two axes, each a letter with its field close
+ *   beside it, and a divider between the two, so that it is seen at once which value is X's
+ *   and which is Y's. The unit is written small after each field.
  * - A slider sets a value roughly and the field beside it exactly. The zoom slider covers the
  *   useful part of the range (COMPARE_LAYER_SLIDERS); the field takes the whole of it.
  * - A row of Basic ends with its two step buttons: one percent of zoom a press, a quarter turn
@@ -24,9 +27,10 @@
  *   and the field's arrow keys stop at the end they reach and never come out at the other one:
  *   the half turn is shown on the side it was reached from (`halfTurnSide`).
  * - A tab whose values differ from the neutral ones is marked, so that an adjustment on the tab
- *   that is not shown is not forgotten. The mark's place is always there, and so is the room
- *   for the shown tab's heavier text (`data-label`), so a tab is as wide marked as unmarked and
- *   shown as not shown: the row of tabs does not move.
+ *   that is not shown is not forgotten. The mark stands in the tab's right margin, outside the
+ *   flow, and the name keeps room for the shown tab's heavier text (`data-label`): a tab is as
+ *   wide marked as unmarked and shown as not shown, its name stays in the middle of it, and the
+ *   row of tabs does not move.
  *
  * @component
  */
@@ -65,7 +69,6 @@ function clampToSlider(value, range) {
  * @param {number} props.number 1 or 2: the layer's number in the panel.
  * @param {number} props.pageNumber The page's number in the session.
  * @param {boolean} props.selected The layer the pointer and the arrow keys move.
- * @param {boolean} props.top The layer lies on top (the opacity slider is its).
  * @param {function(('primary'|'compare')): void} props.onSelect
  * @param {{ scale:number, dx:number, dy:number, rotation:number }} props.transform
  * @param {{ brightness:number, contrast:number, grayscale:number, invert:boolean }=} props.imageProperties
@@ -74,7 +77,7 @@ function clampToSlider(value, range) {
  * @returns {React.ReactElement}
  */
 const CompareLayerPanel = ({
-  target, number, pageNumber, selected, top, onSelect, transform, imageProperties, imageHandlers, onAction,
+  target, number, pageNumber, selected, onSelect, transform, imageProperties, imageHandlers, onAction,
 }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
@@ -121,11 +124,14 @@ const CompareLayerPanel = ({
   const nudge = (field, delta) => onAction({ type: 'nudge', target, field, delta });
   const set = (patch) => onAction({ type: 'set', target, transform: patch });
   /**
-   * Set the rotation to a signed value. A half turn keeps the sign it was given.
+   * Set the rotation to a signed value. A half turn keeps the sign it was given: also one that
+   * is a half turn only once the reducer has rounded it to a tenth and brought it into a turn
+   * (180.04, -540).
    * @param {number} value Degrees; the reducer brings a value outside a turn into it.
    */
   const setRotation = (value) => {
-    if (Math.abs(value) === 180) setHalfTurnSide(value < 0 ? -1 : 1);
+    const tenths = ((Math.round(value * 10) % 3600) + 3600) % 3600;
+    if (tenths === 1800) setHalfTurnSide(value < 0 ? -1 : 1);
     set({ rotation: value });
   };
   /**
@@ -216,7 +222,6 @@ const CompareLayerPanel = ({
         'compare-layer-card',
         target === 'compare' ? 'is-compare' : 'is-primary',
         selected ? 'is-selected' : '',
-        top ? 'is-top' : '',
       ].filter(Boolean).join(' ')}
       aria-label={layerName}
       data-odv-layer={number}
@@ -233,9 +238,6 @@ const CompareLayerPanel = ({
           <span className="compare-layer-tag" aria-hidden="true">{number}</span>
           <span className="compare-layer-name">{layerName}</span>
           <span className="compare-layer-page">{pageText}</span>
-          {top ? (
-            <span className="compare-layer-top">{t('compareOverlay.layerOnTop', { defaultValue: 'on top' })}</span>
-          ) : null}
           <span className="compare-layer-ring" aria-hidden="true" />
         </button>
         <ResetButton
@@ -391,32 +393,37 @@ const CompareLayerPanel = ({
               <span className="material-icons" aria-hidden="true">open_with</span>
               <span className="image-adjust-name" aria-hidden="true">{positionName}</span>
               <span className="compare-layer-offset" role="group" aria-label={positionName}>
-                <span className="compare-transform-axis" aria-hidden="true">X</span>
-                <TransformNumberField
-                  className="is-offset image-adjust-value"
-                  value={transform.dx}
-                  decimals={1}
-                  language={language}
-                  unit="px"
-                  step={1}
-                  label={t('compareTransform.dxField', { defaultValue: 'Horizontal offset in pixels' })}
-                  invalidMessage={invalidMessage}
-                  onCommit={(dx) => set({ dx })}
-                  onStep={(delta) => nudge('dx', delta)}
-                />
-                <span className="compare-transform-axis" aria-hidden="true">Y</span>
-                <TransformNumberField
-                  className="is-offset image-adjust-value"
-                  value={transform.dy}
-                  decimals={1}
-                  language={language}
-                  unit="px"
-                  step={1}
-                  label={t('compareTransform.dyField', { defaultValue: 'Vertical offset in pixels' })}
-                  invalidMessage={invalidMessage}
-                  onCommit={(dy) => set({ dy })}
-                  onStep={(delta) => nudge('dy', delta)}
-                />
+                <span className="compare-layer-axis" data-odv-layer-axis="x">
+                  <span className="compare-transform-axis" aria-hidden="true">X</span>
+                  <TransformNumberField
+                    className="is-offset image-adjust-value"
+                    value={transform.dx}
+                    decimals={1}
+                    language={language}
+                    unit="px"
+                    step={1}
+                    label={t('compareTransform.dxField', { defaultValue: 'Horizontal offset in pixels' })}
+                    invalidMessage={invalidMessage}
+                    onCommit={(dx) => set({ dx })}
+                    onStep={(delta) => nudge('dx', delta)}
+                  />
+                </span>
+                <span className="compare-layer-axis-divider" aria-hidden="true" />
+                <span className="compare-layer-axis" data-odv-layer-axis="y">
+                  <span className="compare-transform-axis" aria-hidden="true">Y</span>
+                  <TransformNumberField
+                    className="is-offset image-adjust-value"
+                    value={transform.dy}
+                    decimals={1}
+                    language={language}
+                    unit="px"
+                    step={1}
+                    label={t('compareTransform.dyField', { defaultValue: 'Vertical offset in pixels' })}
+                    invalidMessage={invalidMessage}
+                    onCommit={(dy) => set({ dy })}
+                    onStep={(delta) => nudge('dy', delta)}
+                  />
+                </span>
               </span>
             </div>
           </>
@@ -480,7 +487,6 @@ CompareLayerPanel.propTypes = {
   number: PropTypes.oneOf([1, 2]).isRequired,
   pageNumber: PropTypes.number.isRequired,
   selected: PropTypes.bool.isRequired,
-  top: PropTypes.bool.isRequired,
   onSelect: PropTypes.func.isRequired,
   transform: PropTypes.shape({
     scale: PropTypes.number.isRequired,

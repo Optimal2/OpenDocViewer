@@ -2511,7 +2511,7 @@ async function pdfComposedComparison(viewName, compose, primaryRenderRef, compar
  * `handlePrintCompareOverlay` (printCore.js).
  * @param {{ current: * }} primaryRenderRef Page A (left) render handle.
  * @param {{ current: * }} compareRenderRef Page B (right) render handle.
- * @param {Object} view `{ opacity, top, transforms, zoom?, stage? }` (see CompareOverlayPrintView).
+ * @param {Object} view `{ opacity, transforms, zoom?, stage? }` (see CompareOverlayPrintView).
  * @param {Object=} options
  * @returns {Promise<Blob|void>}
  */

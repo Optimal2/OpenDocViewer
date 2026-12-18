@@ -57,10 +57,10 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentToolbar/usePrintRangeDialog.js</code> | 734 | 1 | 16 | high | Hook + helpers for PrintRangeDialog. |
 | <code>src/components/DocumentToolbar/ZoomButtons.jsx</code> | 301 | 1 | 1 | high | Zoom control cluster: \[ - \] \[ % editable \] \[ + \] \| \[ 1:1 \] \[ Fit Page \] \[ Fit Width \] \[ Custom Fit \] The limits of the custom fit and the default zoom mode are settings of the viewer and are edited in the settings dialog |
 | <code>src/components/DocumentViewer/CompareCurtainButton.jsx</code> | 53 | 1 | 1 | high | Entry to the curtain view \(CompareCurtainView.jsx\), shown in the compare toolbar. |
-| <code>src/components/DocumentViewer/CompareCurtainView.jsx</code> | 566 | 1 | 5 | high | Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, page B clipped to one side of a draggable border. |
-| <code>src/components/DocumentViewer/CompareLayerPanel.jsx</code> | 509 | 1 | 7 | high | One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs. |
-| <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx</code> | 140 | 2 | 2 | high | The side panel of a full-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, and the panel&#39;s edge. |
-| <code>src/components/DocumentViewer/CompareOverlayView.jsx</code> | 516 | 1 | 3 | high | Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through. |
+| <code>src/components/DocumentViewer/CompareCurtainView.jsx</code> | 537 | 1 | 5 | high | Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, page B clipped to one side of a draggable border. |
+| <code>src/components/DocumentViewer/CompareLayerPanel.jsx</code> | 515 | 1 | 7 | high | One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs. |
+| <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx</code> | 222 | 2 | 3 | high | The side panel of a full-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): the view&#39;s own controls first, then one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, a |
+| <code>src/components/DocumentViewer/CompareOverlayView.jsx</code> | 422 | 1 | 4 | high | Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above, so differences show through. |
 | <code>src/components/DocumentViewer/compareViewKeys.js</code> | 48 | 1 | 4 | high | File: src/components/DocumentViewer/compareViewKeys.js Keyboard targets shared by the full-surface compare views \(CompareOverlayView.jsx, CompareCurtainView.jsx\): which focused el... |
 | <code>src/components/DocumentViewer/CompareZoomOverlay.jsx</code> | 424 | 1 | 4 | high | The pane&#39;s quick adjustments, tucked behind a ring at the top-left of the pane. |
 | <code>src/components/DocumentViewer/DocumentViewer.jsx</code> | 857 | 1 | 6 | high | OpenDocViewer — Document Viewer \(Container\) Tie together: • Toolbar \(actions, zoom, adjustments\) • Thumbnails \(navigation + selection reset\) • Main renderer \(canvas/img\) This component wires ViewerContext state into the |
@@ -101,7 +101,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/contexts/readAloudContext.js</code> | 41 | 4 | 1 | high | The read-aloud state shared by the page&#39;s context menu \(&quot;Read the selection aloud&quot; / &quot;Stop reading aloud&quot;, components/ReadAloudMenuItem.jsx\) and the settings dialog \(the &quot;Reading language&quot; row, DocumentToolbar/SettingsOv |
 | <code>src/contexts/themeContext.js</code> | 41 | 4 | 3 | high | Create the Theme context with a safe default to avoid undefined access if a consumer is mounted outside the provider by mistake. |
 | <code>src/contexts/ThemeProvider.jsx</code> | 343 | 2 | 14 | high | src/contexts/ThemeProvider.jsx OpenDocViewer — Theme state context \(React\) Centralize theme handling with: - explicit themes: normal / light / dark - an implicit system-following startup mode when the user has not chosen |
-| <code>src/contexts/viewerContext.js</code> | 272 | 13 | 12 | medium | Per-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 = 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\). |
+| <code>src/contexts/viewerContext.js</code> | 271 | 13 | 12 | medium | Per-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 = 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\). |
 | <code>src/contexts/ViewerProvider.jsx</code> | 2992 | 1 | 72 | high | OpenDocViewer — Viewer state provider. |
 | <code>src/ErrorBoundary.jsx</code> | 297 | 1 | 12 | high | OpenDocViewer — React Error Boundary - Catch unexpected render/runtime errors in descendant components. |
 | <code>src/generated/standard-manual/manual.en.js</code> | 2 | 1 | 0 | low | Default export for manual.en. |
@@ -161,13 +161,13 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/types/jsdoc-types.js</code> | 103 | 0 | 13 | high | Centralized JSDoc-only type and callback definitions. |
 | <code>src/utils/canvasBitmapSize.js</code> | 31 | 1 | 1 | high | Resize the bitmap of a canvas only when the requested size differs from its current size. |
 | <code>src/utils/compareCurtain.js</code> | 187 | 2 | 13 | high | File: src/utils/compareCurtain.js Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A \(left/primary\) below and page B \(right/compare\) above,... |
-| <code>src/utils/compareOverlay.js</code> | 212 | 9 | 13 | high | File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent. |
+| <code>src/utils/compareOverlay.js</code> | 166 | 9 | 10 | high | File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent. |
 | <code>src/utils/compareTransform.js</code> | 473 | 18 | 31 | high | File: src/utils/compareTransform.js Free per-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary = lef... |
 | <code>src/utils/documentLoadingConfig.js</code> | 1100 | 14 | 34 | high | OpenDocViewer — runtime helpers for fetch/render/memory policies. |
 | <code>src/utils/documentMetadata.js</code> | 404 | 3 | 18 | high | Helpers for resolving document-level metadata from the normalized portable bundle. |
 | <code>src/utils/i18nVersion.js</code> | 69 | 1 | 4 | high | Cache-busting version token for the locale files \( locales/&amp;lt;lng&amp;gt;/common.json?v=&amp;lt;token&amp;gt; \). |
 | <code>src/utils/idUtils.js</code> | 64 | 1 | 4 | high | OpenDocViewer — small opaque identifier helpers. |
-| <code>src/utils/imageAdjustments.js</code> | 109 | 11 | 9 | high | File: src/utils/imageAdjustments.js Per-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws. |
+| <code>src/utils/imageAdjustments.js</code> | 109 | 10 | 9 | high | File: src/utils/imageAdjustments.js Per-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws. |
 | <code>src/utils/jxlDecode.js</code> | 72 | 2 | 2 | high | Decode frame 1 in our Rust/WASM codec. |
 | <code>src/utils/keyTipLayout.js</code> | 65 | 1 | 6 | high | Where the key tips go \(components/KeyTips.jsx\): one label under each toolbar button, centred on the button, packed into rows so that the labels of neighbouring buttons do not cover each other. |
 | <code>src/utils/localizedValue.js</code> | 113 | 8 | 6 | high | Localized string resolver for admin-supplied config values. |
@@ -212,7 +212,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/pdfWorkerDispatcher.js</code> | 453 | 2 | 18 | high | OpenDocViewer - generated PDF worker dispatcher. |
 | <code>src/utils/performanceOverlayFlag.js</code> | 86 | 2 | 3 | high | Shared runtime toggle helpers for optional diagnostics UI. |
 | <code>src/utils/perfOverlayCollapsedPreference.js</code> | 29 | 1 | 3 | high | Browser-local preference for the optional performance overlay. |
-| <code>src/utils/printCore.js</code> | 1061 | 4 | 39 | high | Core print coordinator for the frontend. |
+| <code>src/utils/printCore.js</code> | 1059 | 4 | 39 | high | Core print coordinator for the frontend. |
 | <code>src/utils/printDom.js</code> | 473 | 1 | 19 | high | OpenDocViewer — Print DOM Builder Safely construct the print iframe’s DOM using DOM APIs \(no doc.write\), wait until images reach a terminal state, then trigger window.print\(\). |
 | <code>src/utils/printParse.js</code> | 103 | 1 | 3 | high | OpenDocViewer — Print Sequence Parser Parse a user-entered &quot;Custom pages&quot; string into a sequence of page indices. |
 | <code>src/utils/printPdf.js</code> | 2535 | 3 | 101 | high | OpenDocViewer — Generated PDF print backend. |

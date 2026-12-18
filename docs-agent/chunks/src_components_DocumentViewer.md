@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 24. Line count: 9262. JSDoc symbol count: 184.
+File count: 24. Line count: 9227. JSDoc symbol count: 186.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -48,7 +48,7 @@ Symbols:
 
 ## src/components/DocumentViewer/CompareLayerSidePanel.jsx
 
-The side panel of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, and the panel's edge.
+The side panel of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\): the view's own controls first, then one card per layer \(CompareLayerPanel.jsx\), layer 1 for page A and layer 2 for page B, a
 
 Exports: `CompareLayerSidePanel`
 
@@ -57,6 +57,7 @@ Local imports: `src/components/DocumentViewer/CompareLayerPanel.jsx`, `src/compo
 Symbols:
 
 - `LayerTarget` (typedef) - No description.
+- `CompareSurfaceView` (typedef) - No description.
 - `CompareLayerSidePanel` (function) - No description.
 
 ## src/components/DocumentViewer/CompareOverlayView.jsx
@@ -70,6 +71,7 @@ Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentView
 Symbols:
 
 - `OverlayTarget` (typedef) - No description.
+- `TOP` (constant) - The layer drawn above the other one, and the one the opacity is set for.
 - `measureStage` (function) - The stage's visible size in CSS px, so the printed page shows the same window as the screen.
 - `CompareOverlayView` (function) - No description.
 

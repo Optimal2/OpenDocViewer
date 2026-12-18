@@ -4,8 +4,9 @@
  * Curtain view of the compare mode (CompareCurtainView): both calibrated pages in one coordinate
  * space, page B clipped to one side of a draggable border; one Horizontal/Vertical toggle, the
  * border (drag, arrow keys 1 %/Shift 10 %), side labels and Leave/Escape; and the overlay view's
- * shell: the toolbar with Leave first and the mode switch, the side panel with one card per
- * layer, the selected layer that the arrow keys, Ctrl+wheel and a drag of the stage move, and the
+ * shell: the toolbar with Leave first, the side panel with the view's own controls (the mode
+ * switch and the direction of the border) and one card per layer, the selected layer that the
+ * arrow keys, Ctrl+wheel and a drag of the stage move, and the
  * reset of both layers. Also: Escape from the overlay view's opacity slider, the compare-toolbar
  * entry button, and every string in both locales.
  */
@@ -24,6 +25,7 @@ import en from '../../../public/locales/en/common.json';
 import sv from '../../../public/locales/sv/common.json';
 import curtainSource from '../DocumentViewer/CompareCurtainView.jsx?raw';
 import overlaySource from '../DocumentViewer/CompareOverlayView.jsx?raw';
+import sidePanelSource from '../DocumentViewer/CompareLayerSidePanel.jsx?raw';
 import toolbarSource from '../DocumentToolbar/DocumentToolbar.jsx?raw';
 
 vi.mock('react-i18next', () => ({
@@ -111,7 +113,7 @@ const card = (container, number) => /** @type {HTMLElement} */ (
   container.querySelector(`.compare-side-panel .compare-layer-card[data-odv-layer="${number}"]`)
 );
 const modeButton = (container, label) => /** @type {HTMLButtonElement} */ (
-  [...container.querySelectorAll('.compare-curtain-mode button')].find((button) => button.getAttribute('aria-label') === label)
+  [...container.querySelectorAll('.compare-curtain-mode button')].find((button) => button.textContent === label)
 );
 
 describe('CompareCurtainView', () => {
@@ -154,25 +156,40 @@ describe('CompareCurtainView', () => {
     await cleanup();
   });
 
-  it('has the overlay view\'s toolbar: Leave first, reset, then the direction of the border', async () => {
+  it('has the overlay view\'s toolbar: Leave first, then reset; the direction of the border stands in the side panel', async () => {
     const { container, cleanup } = await renderCurtain();
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
     // Icons alone, each with its name as tooltip and accessible name.
-    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt', 'border_horizontal', 'border_vertical']);
+    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt']);
     expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
       'Leave the curtain view and return to the compare view',
       'Reset both layers: zoom, rotation, position and color',
-      'Horizontal',
-      'Vertical',
     ]);
     for (const control of controls) expect(control.getAttribute('title')).toBe(control.getAttribute('aria-label'));
     // Leave is the red one, as in the overlay view.
     expect(controls[0].classList.contains('compare-view-leave')).toBe(true);
+
+    // The direction is a switch written out, as the mode switch is: its text is its name.
+    const direction = container.querySelector('.compare-mode-card .compare-curtain-mode');
+    expect(direction.getAttribute('role')).toBe('group');
+    expect(direction.getAttribute('aria-label')).toBe('Direction of the border');
+    expect(direction.classList.contains('compare-switch')).toBe(true);
+    const options = [...direction.querySelectorAll('button')];
+    expect(options.map((option) => option.textContent)).toEqual(['Horizontal', 'Vertical']);
+    expect(options.every((option) => option.classList.contains('compare-switch-option'))).toBe(true);
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([null, null]);
+    expect(options.map((option) => option.getAttribute('data-label'))).toEqual(['Horizontal', 'Vertical']);
     expect(modeButton(container, 'Vertical').getAttribute('aria-pressed')).toBe('true');
     expect(modeButton(container, 'Horizontal').getAttribute('aria-pressed')).toBe('false');
-    // No mode switch without an overlay view to switch to.
-    expect(toolbar.querySelector('.compare-view-mode')).toBeNull();
+    // Its row is the switch alone, with neither icon nor name: the two options say what it is.
+    const row = direction.closest('.compare-mode-row');
+    expect([...row.children]).toEqual([direction]);
+    expect(row.textContent).toBe('HorizontalVertical');
+    expect(row.querySelector('.material-icons')).toBeNull();
+    // No mode switch without an overlay view to switch to: the card holds the direction alone.
+    expect(container.querySelector('.compare-view-mode')).toBeNull();
+    expect([...container.querySelector('.compare-mode-card').children]).toEqual([row]);
     await cleanup();
   });
 
@@ -183,23 +200,33 @@ describe('CompareCurtainView', () => {
     expect(options.map((option) => option.textContent)).toEqual(['Transparency', 'Curtain']);
     expect(options.map((option) => option.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     expect(options[0].getAttribute('aria-label')).toBe('Overlay the two pages (transparency)');
+    expect(options[0].classList.contains('compare-curtain-overlay')).toBe(true);
+    // The switch is the first thing in the side panel, not a part of the toolbar.
+    expect(options[0].closest('.compare-mode-card')).toBe(container.querySelector('.compare-side-panel').firstElementChild);
+    expect(container.querySelector('.compare-curtain-toolbar .compare-view-mode')).toBeNull();
+    await act(() => options[1].click());
+    expect(onOpenOverlay).not.toHaveBeenCalled();
     await act(() => options[0].click());
     expect(onOpenOverlay).toHaveBeenCalledTimes(1);
     await cleanup();
   });
 
-  it('the toolbar has its buttons first, then the mode switch, then the direction of the border', async () => {
+  it('the toolbar holds leave, reset and print; the switch and the direction stand first in the side panel', async () => {
     const NAMES = ['compare-view-leave', 'compare-curtain-reset', 'compare-curtain-print', 'separator', 'compare-view-mode',
       'compare-curtain-mode'];
     const kindsOf = (root) => [...root.querySelector('.compare-curtain-toolbar').children]
       .map((child) => NAMES.find((name) => child.classList.contains(name))).filter(Boolean);
+    const firstClasses = (node) => [...node.children].map((child) => child.className.split(' ')[0]);
     const { container, cleanup } = await renderCurtain({ onOpenOverlay: () => {}, onPrint: () => {} });
-    expect(kindsOf(container)).toEqual([
-      'compare-view-leave', 'compare-curtain-reset', 'compare-curtain-print',
-      'separator', 'compare-view-mode', 'separator', 'compare-curtain-mode',
-    ]);
+    expect(kindsOf(container)).toEqual(['compare-view-leave', 'compare-curtain-reset', 'compare-curtain-print']);
+    expect(firstClasses(container.querySelector('.compare-side-panel'))).toEqual(['compare-mode-card', 'compare-layer-card', 'compare-layer-card']);
+    const modeCard = container.querySelector('.compare-mode-card');
+    expect(modeCard.getAttribute('data-odv-compare-view')).toBe('curtain');
+    // The switch first, then the view's own control: the same two places as in the overlay view.
+    expect(firstClasses(modeCard)).toEqual(['compare-switch', 'compare-mode-row']);
+    expect(modeCard.querySelector('.compare-mode-row .compare-curtain-mode')).not.toBeNull();
     // Each option reserves the width of its own text written heavier.
-    for (const option of container.querySelectorAll('.compare-view-mode-option')) {
+    for (const option of container.querySelectorAll('.compare-switch-option')) {
       expect(option.getAttribute('data-label')).toBe(option.textContent);
     }
     await cleanup();
@@ -210,6 +237,8 @@ describe('CompareCurtainView', () => {
     const { container, cleanup } = await renderCurtain({ onOpenOverlay: () => {} });
     expect(container.querySelector('.compare-curtain-view')).not.toBeNull();
     expect(container.querySelector('.compare-view-mode')).toBeNull();
+    // The direction of the border is still there.
+    expect(container.querySelectorAll('.compare-mode-card .compare-curtain-mode button')).toHaveLength(2);
     await cleanup();
   });
 
@@ -535,14 +564,17 @@ describe('CompareCurtainButton (entry from the compare toolbar)', () => {
     // "Curtain" option of the mode switch, a plain button with the opener as its click
     // (read from the syntax tree; its behaviour is in compareOverlayView.test.jsx).
     expect(overlaySource).not.toMatch(/CompareCurtainButton/);
-    const option = overlaySource.match(/<button(?:(?!<button)[\s\S])*?compare-overlay-curtain[\s\S]*?>/)?.[0] ?? '';
-    expect(option).toMatch(/onClick=\{onOpenCurtain\}/);
+    // The switch stands in the side panel, which gets the opener from the overlay view.
+    const panel = elementAttributeBlock(overlaySource, 'CompareLayerSidePanel', { selfClosing: false });
+    expect(panel).toMatch(/onSwitchView=\{showModeSwitch \? onOpenCurtain : undefined\}/);
+    const option = sidePanelSource.match(/<button(?:(?!<button)[\s\S])*?compare-overlay-curtain[\s\S]*?>/)?.[0] ?? '';
+    expect(option).toMatch(/onClick=\{onSwitchView\}/);
     expect(option).not.toMatch(/disabled/);
   });
 });
 
 describe('curtain view strings', () => {
-  const source = curtainSource + overlaySource + toolbarSource + buttonSource;
+  const source = curtainSource + overlaySource + sidePanelSource + toolbarSource + buttonSource;
   const keys = [...new Set([...source.matchAll(/t\('((?:compareCurtain|toolbar\.compareCurtain)\.[\w.]+)'/g)].map((m) => m[1]))];
 
   /** @param {Object} resources @param {string} key */
@@ -585,11 +617,11 @@ describe('CompareCurtainView print button', () => {
     vi.unstubAllGlobals();
   });
 
-  it('with a print handler Print stands after the reset, before the direction toggle', async () => {
+  it('with a print handler Print stands after the reset, last of the view\'s buttons', async () => {
     const { container, cleanup } = await renderCurtain({ onPrint: () => {} });
     const toolbar = container.querySelector('.compare-curtain-toolbar');
     const controls = [...toolbar.querySelectorAll('button, input, select, textarea')];
-    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt', 'print', 'border_horizontal', 'border_vertical']);
+    expect(controls.map((control) => control.textContent)).toEqual(['exit_to_app', 'restart_alt', 'print']);
     await cleanup();
   });
 

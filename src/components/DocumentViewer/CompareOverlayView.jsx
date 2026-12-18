@@ -5,51 +5,51 @@
  * Overlay view of the compare mode: the two compared pages stacked in one coordinate space,
  * page A (left/primary) below and page B (right/compare) above, so differences show through.
  *
- *   [leave] [reset] [print] [swap] [copy] | [Transparency|Curtain] | Opacity [——●——] 50 %   [gear] [help]
- *   ┌ side panel ─────┐ ║ ┌ stage ───────────────────────────────────────────────────────┐
- *   │ Layer 1 (page A)│ ║ │ page A with its transform, below; page B with its transform,  │
- *   │ Layer 2 (page B)│ ║ │ above at 50 % opacity                                         │
- *   └─────────────────┘ ║ └───────────────────────────────────────────────────────────────┘
+ *   [leave] [reset] [print]                                                    [gear] [help]
+ *   ┌ side panel ───────────────────────────┐ ║ ┌ stage ────────────────────────────────────────────────┐
+ *   │ [Transparency | Curtain]  │ ║ │ page A with its transform, below; page B with   │
+ *   │ Opacity [——●——]   50 %    │ ║ │ its transform, above at 50 % opacity            │
+ *   │ Layer 1 (page A)          │ ║ │                                                 │
+ *   │ Layer 2 (page B)          │ ║ │                                                 │
+ *   └───────────────────────────┘ ║ └─────────────────────────────────────────────────┘
  *
  * - Each page is drawn with its own transform from the viewer context (utils/compareTransform.js).
- * - The side panel (CompareLayerSidePanel.jsx, shared with the curtain view) holds one card per
- *   layer (CompareLayerPanel.jsx): layer 1 is page A, layer 2 page B. Both cards are shown at
- *   once, each with its settings on tabs. The panel's edge is the thumbnail pane's edge: it is
- *   dragged for the width, snaps away when dragged far to the left, and shows the panel again
- *   from its button.
+ * - The side panel (CompareLayerSidePanel.jsx, shared with the curtain view) starts with the
+ *   view's own controls and then holds one card per layer (CompareLayerPanel.jsx): layer 1 is
+ *   page A, layer 2 page B. Both cards are shown at once, each with its settings on tabs. The
+ *   panel's edge is the thumbnail pane's edge: it is dragged for the width, snaps away when
+ *   dragged far to the left, and shows the panel again from its button.
+ * - The view's own controls are the mode switch and the opacity. The switch shows which of the
+ *   two views this is; "Curtain" opens the curtain view (CompareCurtainView.jsx) with this
+ *   calibration, and its "Transparency" returns here. The slider sets the opacity of layer 2
+ *   (0 = invisible, 100 = opaque); Left/Right step 1 %, Shift 10 %, Home/End go to the bounds.
+ * - Layer 2 always lies above layer 1: the order is fixed, as in the curtain view.
  * - A card's header selects its layer. The selected layer is the one that dragging the stage
  *   moves, that Ctrl+wheel zooms 1 % per notch and that the arrow keys move (1 px, Shift 10 px).
  *   The arrow keys always do so, except from a control that uses them itself (a field, a slider,
- *   the tabs, the panel's edge): there is no separate nudge mode. Which layer is selected and
- *   which lies on top are separate: the layer that opens on top is selected at first.
- * - The slider sets the opacity of the layer on top (0 = invisible, 100 = opaque); Left/Right step
- *   1 %, Shift 10 %, Home/End go to the bounds. Swap exchanges which layer lies on top.
+ *   the tabs, the panel's edge): there is no separate nudge mode. Layer 2 is selected when the
+ *   view opens.
  * - "Reset" clears both layers: alignment, rotation and color, as the reset of each card does for
- *   its own layer. "Copy calibration" writes `{ A, B }` as JSON to the clipboard for support cases.
+ *   its own layer.
  * - Escape or Leave returns to the compare view (Escape also from a slider; text fields keep
- *   Escape for themselves). The calibration (transforms, top page, opacity) lives in the viewer
- *   context, so it survives closing and reopening the view.
- * - The mode switch shows which of the two views this is; "Curtain" opens the curtain view
- *   (CompareCurtainView.jsx) with this calibration, and its "Transparency" returns here.
- * - The order of the toolbar is: leave, reset, print, swap, copy, the mode switch, the slider.
- *   The curtain view has the same order with what it has: leave, reset, print, the mode switch,
- *   the direction of the border. In both the buttons come first, then the switch, then the
- *   control that is the view's own.
- * - The buttons of the toolbar are icons alone, with the name as tooltip and accessible name; the
- *   mode switch is the exception and is written out. Leave has a red fill.
+ *   Escape for themselves). The calibration (transforms, opacity) lives in the viewer context,
+ *   so it survives closing and reopening the view.
+ * - The toolbar holds what acts on the whole view: leave, reset, print. The curtain view has
+ *   the same three. The buttons are icons alone, with the name as tooltip and accessible name.
+ *   Leave has a red fill.
  * - The toolbar ends where the ordinary one does: with the settings button and the help menu
  *   (`toolbarEnd`, DocumentToolbar/ToolbarEndActions.jsx), so the manual and the settings are
  *   reached from here too.
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
- *   and prints both pages composed onto ONE page with the current opacity, top page, transforms,
- *   zoom and stage size. Hidden when compare.overlay.print.enabled is false.
+ *   and prints both pages composed onto ONE page with the current opacity, transforms, zoom and
+ *   stage size. Hidden when compare.overlay.print.enabled is false.
  *
  * Design note: docs-src/compare-transform.md (section "Overlay view").
  *
  * @component
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
@@ -69,14 +69,14 @@ import {
   COMPARE_SIDE_PANEL_WIDTH,
   clampOverlayOpacity,
   resolveOverlayOpacityKeyAction,
-  serializeCompareCalibration,
 } from '../../utils/compareOverlay.js';
 import { isCompareCurtainEnabled, isCompareOverlayEnabled, isCompareOverlayPrintEnabled } from '../../utils/runtimeConfig.js';
 
 /** @typedef {'primary'|'compare'} OverlayTarget */
 
 const TARGETS = /** @type {Array<OverlayTarget>} */ (['primary', 'compare']);
-const COPY_STATUS_MS = 4000;
+/** The layer drawn above the other one, and the one the opacity is set for. */
+const TOP = /** @type {OverlayTarget} */ ('compare');
 
 /**
  * The stage's visible size in CSS px, so the printed page shows the same window as the screen.
@@ -106,7 +106,7 @@ function measureStage(stage) {
  * @param {function(Object): void} props.onTransformAction compareTransformReducer action dispatcher.
  * @param {Object=} props.imageHandlers Image adjustment handlers for the layers' Color tabs
  *   (hooks/usePaneImageAdjustments.js `compareImageHandlers`).
- * @param {{ opacity:number, top:OverlayTarget }} props.overlay Overlay settings (viewer context).
+ * @param {{ opacity:number }} props.overlay Overlay settings (viewer context).
  * @param {function(Object): void} props.onOverlayAction compareOverlayReducer action dispatcher.
  * @param {{ width:number, collapseHint:boolean, edge:Object }=} props.sidePanel The side panel's
  *   width state (hooks/usePaneWidth.js) when the caller keeps it, so that the width outlives the
@@ -144,26 +144,23 @@ const CompareOverlayView = ({
   toolbarEnd = null,
 }) => {
   const { t } = useTranslation('common');
-  const top = overlay?.top === 'primary' ? 'primary' : 'compare';
   const opacity = clampOverlayOpacity(overlay?.opacity);
   const transformA = selectCompareTransform(transforms, 'primary');
   const transformB = selectCompareTransform(transforms, 'compare');
 
   const ownSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
   const panel = sidePanel || ownSidePanel;
-  // The layer the pointer, Ctrl+wheel and the arrow keys move. The layer on top is selected when
-  // the view opens; swapping the layers afterwards leaves the selection where it is.
-  const [selected, setSelected] = useState(/** @type {OverlayTarget} */ (top));
-  const [copyStatus, setCopyStatus] = useState(/** @type {(''|'copied'|'failed')} */ (''));
+  // The layer the pointer, Ctrl+wheel and the arrow keys move. Layer 2 lies above layer 1 and
+  // is the one selected when the view opens.
+  const [selected, setSelected] = useState(/** @type {OverlayTarget} */ (TOP));
 
   const stageRef = useRef(/** @type {(HTMLDivElement|null)} */ (null));
   const layerRefs = useRef(/** @type {Record<OverlayTarget, (HTMLDivElement|null)>} */ ({ primary: null, compare: null }));
   const renderRefA = useRef(/** @type {any} */ (null));
   const renderRefB = useRef(/** @type {any} */ (null));
-  const copyTimerRef = useRef(0);
   // The shared pipeline reads the view state when the print dialog is submitted, not when it opens.
-  const latestRef = useRef({ top, opacity, zoom, transforms });
-  latestRef.current = { top, opacity, zoom, transforms };
+  const latestRef = useRef({ opacity, zoom, transforms });
+  latestRef.current = { opacity, zoom, transforms };
 
   // Dragging, Ctrl+wheel and the arrow keys act on the selected layer; Escape leaves the view.
   const { dragging, stageHandlers } = useCompareLayerGestures({
@@ -176,37 +173,12 @@ const CompareOverlayView = ({
     onClose,
   });
 
-  useEffect(() => () => {
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-  }, []);
-
   const handleOpacityKeyDown = (event) => {
     const action = resolveOverlayOpacityKeyAction(event);
     if (!action) return;
     event.preventDefault();
     event.stopPropagation();
     onOverlayAction(action);
-  };
-
-  const showCopyStatus = useCallback((status) => {
-    setCopyStatus(status);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => {
-      copyTimerRef.current = 0;
-      setCopyStatus('');
-    }, COPY_STATUS_MS);
-  }, []);
-
-  const handleCopy = async () => {
-    const json = serializeCompareCalibration(transforms, { primary: imagePropertiesA, compare: imagePropertiesB });
-    try {
-      const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
-      if (!clipboard || typeof clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');
-      await clipboard.writeText(json);
-      showCopyStatus('copied');
-    } catch {
-      showCopyStatus('failed');
-    }
   };
 
   const handlePrint = () => {
@@ -218,7 +190,6 @@ const CompareOverlayView = ({
         const latest = latestRef.current;
         return {
           opacity: latest.opacity,
-          top: latest.top,
           transforms: latest.transforms,
           zoom: latest.zoom,
           stage: measureStage(stageRef.current),
@@ -239,19 +210,15 @@ const CompareOverlayView = ({
     : t('compareOverlay.layer2', { defaultValue: 'Layer 2' }));
 
   const opacityLabel = t('compareOverlay.opacity', {
-    layer: layerLabel(top),
-    defaultValue: `Opacity of the layer on top: ${layerLabel(top)}`,
+    layer: layerLabel(TOP),
+    defaultValue: `Opacity of the layer on top: ${layerLabel(TOP)}`,
   });
-  const swapLabel = t('compareOverlay.swap', { defaultValue: 'Swap which layer is on top' });
   const resetLabel = t('compareOverlay.resetLayers', { defaultValue: 'Reset both layers: zoom, rotation, position and color' });
-  const copyLabel = t('compareOverlay.copy', { defaultValue: 'Copy the calibration as JSON (for support)' });
   const closeLabel = t('compareOverlay.close', { defaultValue: 'Leave the overlay view and return to the compare view' });
   const printLabel = t('compareOverlay.print', { defaultValue: 'Print the overlay view as one page' });
-  const curtainLabel = t('compareCurtain.open', { defaultValue: 'Curtain: show the calibrated pages with a draggable border' });
   const showPrint = typeof onPrint === 'function' && isCompareOverlayPrintEnabled();
+  // The curtain option is hidden when compare.curtain.enabled is false, and with it the switch.
   const showModeSwitch = typeof onOpenCurtain === 'function' && isCompareCurtainEnabled();
-  const overlayModeText = t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' });
-  const curtainModeText = t('compareCurtain.title', { defaultValue: 'Curtain' });
 
   // What the reset of both layers has to clear. The page's own zoom in the ordinary viewer may
   // ride along in a transform: it is not this view's.
@@ -267,7 +234,7 @@ const CompareOverlayView = ({
   };
 
   const renderLayer = (target) => {
-    const isTop = target === top;
+    const isTop = target === TOP;
     const isA = target === 'primary';
     const imageProperties = isA ? imagePropertiesA : imagePropertiesB;
     return (
@@ -343,88 +310,6 @@ const CompareOverlayView = ({
           </button>
         ) : null}
 
-        <button
-          type="button"
-          className="odv-btn compare-overlay-swap"
-          title={swapLabel}
-          aria-label={swapLabel}
-          onClick={() => onOverlayAction({ type: 'swap' })}
-        >
-          <span className="material-icons" aria-hidden="true">swap_vert</span>
-        </button>
-
-        <button
-          type="button"
-          className="odv-btn compare-overlay-copy"
-          title={copyLabel}
-          aria-label={copyLabel}
-          onClick={handleCopy}
-        >
-          <span className="material-icons" aria-hidden="true">content_copy</span>
-        </button>
-
-        {/* The two full-surface compare views as one switch. The curtain option is hidden when
-            compare.curtain.enabled is false, and with it the switch. It stands after the
-            view's buttons and before the slider.
-            data-label reserves the width of the pressed option's heavier text. */}
-        {showModeSwitch ? (
-          <>
-            <div className="separator" />
-            <div
-              className="compare-view-mode"
-              role="group"
-              aria-label={t('compareOverlay.mode', { defaultValue: 'Compare view' })}
-            >
-              <button
-                type="button"
-                className="odv-btn compare-view-mode-option is-active"
-                aria-pressed="true"
-                data-label={overlayModeText}
-              >
-                {overlayModeText}
-              </button>
-              <button
-                type="button"
-                className="odv-btn compare-view-mode-option compare-overlay-curtain"
-                aria-pressed="false"
-                aria-label={curtainLabel}
-                title={curtainLabel}
-                data-label={curtainModeText}
-                onClick={onOpenCurtain}
-              >
-                {curtainModeText}
-              </button>
-            </div>
-          </>
-        ) : null}
-
-        {/* The slider acts on the layer on top, the one swap chooses. */}
-        <div className="separator" />
-
-        <label className={`compare-overlay-opacity-group is-${top}`} title={opacityLabel}>
-          <span className="compare-overlay-opacity-label">
-            {t('compareOverlay.opacityShort', { defaultValue: 'Opacity' })}
-          </span>
-          <input
-            type="range"
-            className="compare-overlay-opacity"
-            min={COMPARE_OVERLAY_OPACITY.min}
-            max={COMPARE_OVERLAY_OPACITY.max}
-            step={COMPARE_OVERLAY_OPACITY.step}
-            value={opacity}
-            aria-label={opacityLabel}
-            aria-valuetext={`${opacity} %`}
-            onKeyDown={handleOpacityKeyDown}
-            onChange={(event) => onOverlayAction({ type: 'setOpacity', value: Number(event.target.value) })}
-          />
-          <output className="compare-overlay-opacity-value" aria-hidden="true">{`${opacity} %`}</output>
-        </label>
-
-        <span className="compare-overlay-status" role="status" aria-live="polite">
-          {copyStatus === 'copied' ? t('compareOverlay.copied', { defaultValue: 'Calibration copied' }) : null}
-          {copyStatus === 'failed' ? t('compareOverlay.copyFailed', { defaultValue: 'Could not copy the calibration' }) : null}
-        </span>
-
         {/* Settings and help stand last, pushed to the end as in the ordinary toolbar. */}
         {toolbarEnd ? <div className="toolbar-spacer" /> : null}
         {toolbarEnd}
@@ -435,9 +320,10 @@ const CompareOverlayView = ({
       <div className="compare-overlay-body">
         <CompareLayerSidePanel
           panel={panel}
+          view="overlay"
+          onSwitchView={showModeSwitch ? onOpenCurtain : undefined}
           selected={selected}
           onSelect={setSelected}
-          top={top}
           pageNumberA={pageNumberA}
           pageNumberB={pageNumberB}
           transformA={transformA}
@@ -446,7 +332,28 @@ const CompareOverlayView = ({
           imagePropertiesB={imagePropertiesB}
           imageHandlers={imageHandlers}
           onAction={onTransformAction}
-        />
+        >
+          {/* The view's own control: the opacity of layer 2, the layer that lies above. */}
+          <label className="compare-mode-row compare-overlay-opacity-group" title={opacityLabel}>
+            <span className="material-icons" aria-hidden="true">opacity</span>
+            <span className="compare-mode-row-name compare-overlay-opacity-label">
+              {t('compareOverlay.opacityShort', { defaultValue: 'Opacity' })}
+            </span>
+            <input
+              type="range"
+              className="compare-overlay-opacity"
+              min={COMPARE_OVERLAY_OPACITY.min}
+              max={COMPARE_OVERLAY_OPACITY.max}
+              step={COMPARE_OVERLAY_OPACITY.step}
+              value={opacity}
+              aria-label={opacityLabel}
+              aria-valuetext={`${opacity} %`}
+              onKeyDown={handleOpacityKeyDown}
+              onChange={(event) => onOverlayAction({ type: 'setOpacity', value: Number(event.target.value) })}
+            />
+            <output className="compare-overlay-opacity-value" aria-hidden="true">{`${opacity} %`}</output>
+          </label>
+        </CompareLayerSidePanel>
 
         <div
           ref={stageRef}
@@ -496,7 +403,6 @@ CompareOverlayView.propTypes = {
   imageHandlers: PropTypes.object,
   overlay: PropTypes.shape({
     opacity: PropTypes.number.isRequired,
-    top: PropTypes.oneOf(['primary', 'compare']).isRequired,
   }).isRequired,
   onOverlayAction: PropTypes.func.isRequired,
   sidePanel: PropTypes.shape({

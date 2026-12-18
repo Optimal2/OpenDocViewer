@@ -6,11 +6,13 @@
  * (left/primary) below and page B (right/compare) above, page B clipped to one side of a
  * draggable border.
  *
- *   [leave] [reset] [print] | [Transparency|Curtain] | [horizontal|vertical]          [gear] [help]
- *   ┌ side panel ─────┐ ║ ┌ stage ──────────────────┬───────────────────────────────────┐
- *   │ Layer 1 (page A)│ ║ │ A · page 3              ┃                        B · page 7 │
- *   │ Layer 2 (page B)│ ║ │ page A                  ┃ page B (clip-path: inset(0 0 0 p%))│
- *   └─────────────────┘ ║ └─────────────────────────┴───────────────────────────────────┘
+ *   [leave] [reset] [print]                                                    [gear] [help]
+ *   ┌ side panel ────────────────────────────┐ ║ ┌ stage ────────────┬──────────────────────────────────────┐
+ *   │ [Transparency | Curtain]   │ ║ │ A · page 3   ┃                           B · page 7 │
+ *   │ [Horizontal | Vertical]    │ ║ │ page A       ┃ page B (clip-path: inset(0 0 0 p%))   │
+ *   │ Layer 1 (page A)           │ ║ │              ┃                                       │
+ *   │ Layer 2 (page B)           │ ║ │              ┃                                       │
+ *   └────────────────────────────┘ ║ └──────────────┴──────────────────────────────────────┘
  *
  * The view has the overlay view's shell (CompareOverlayView.jsx): the same toolbar row, the same
  * side panel and the same way of moving a layer. What is its own is the border.
@@ -22,15 +24,17 @@
  *   the view state on release, so the pages are never re-rendered by a drag.
  * - The border is a slider: arrow keys move it 1 %, Shift 10 %. Each mode keeps its own position
  *   while the view is open. It has focus when the view opens, and takes it when it is pressed.
- * - The side panel (CompareLayerSidePanel.jsx) holds one card per layer: zoom, rotation, position
+ * - The side panel (CompareLayerSidePanel.jsx) starts with the view's own controls: the mode
+ *   switch, where "Transparency" shows the overlay view, and the direction of the border, a
+ *   switch of the same kind and as wide. They stand where the overlay view has its switch and
+ *   its opacity. The direction has neither icon nor name: its two options say what it is.
+ * - Below them the panel holds one card per layer: zoom, rotation, position
  *   and color of each page, written to the shared calibration. A card's header selects its
  *   layer. The selected layer is the one that dragging the stage moves, that Ctrl+wheel zooms
  *   and that the arrow keys move when the border does not have focus
  *   (hooks/useCompareLayerGestures.js). Layer 2 is selected when the view opens.
  * - "Reset" clears both layers, as the reset of each card does for its own.
- * - The mode switch shows which of the two views this is; "Transparency" shows the overlay view.
- *   It stands after the view's buttons (leave, reset, print) and before the direction of the
- *   border, as it stands before the slider in the overlay view.
+ * - The toolbar holds what acts on the whole view: leave, reset, print.
  * - Escape or Leave returns to the compare view (hooks/useCompareOverlay.js). Leave has a red
  *   fill, and the toolbar ends with the settings button and the help menu (`toolbarEnd`).
  * - "Print" opens the viewer's one print dialog (DocumentToolbar/usePrintPipeline.js) for this view
@@ -302,10 +306,8 @@ const CompareCurtainView = ({
   const sideLabelB = t('compareCurtain.sideB', { page: pageNumberB, defaultValue: 'B · page {page}' });
   const closeLabel = t('compareCurtain.close', { defaultValue: 'Leave the curtain view and return to the compare view' });
   const resetLabel = t('compareOverlay.resetLayers', { defaultValue: 'Reset both layers: zoom, rotation, position and color' });
-  const overlayLabel = t('toolbar.compareOverlay.open', { defaultValue: 'Overlay the two pages (transparency)' });
+  // The transparency option is hidden when compare.overlay.enabled is false, and with it the switch.
   const showModeSwitch = typeof onOpenOverlay === 'function' && isCompareOverlayEnabled();
-  const overlayModeText = t('compareOverlay.modeOverlay', { defaultValue: 'Transparency' });
-  const curtainModeText = t('compareCurtain.title', { defaultValue: 'Curtain' });
   const printLabel = t('compareCurtain.print', { defaultValue: 'Print the curtain view as one page' });
   const showPrint = typeof onPrint === 'function' && isCompareCurtainPrintEnabled();
   const borderLabel = mode === 'horizontal'
@@ -329,17 +331,18 @@ const CompareCurtainView = ({
     }
   };
 
-  // Icons alone, like the toolbar's other buttons: the name is the tooltip and the accessible name.
-  const renderModeButton = (value, label, icon) => (
+  // Written out, as the mode switch above it is: the pressed option is the direction shown.
+  // data-label reserves the width of the pressed option's heavier text.
+  const renderModeButton = (value, label) => (
     <button
       type="button"
-      className={`odv-btn ${mode === value ? 'is-active' : ''}`}
+      className={`odv-btn compare-switch-option${mode === value ? ' is-active' : ''}`}
       aria-pressed={mode === value}
-      title={label}
-      aria-label={label}
+      data-label={label}
+      data-odv-curtain-mode={value}
       onClick={() => dispatchCurtain({ type: 'setMode', mode: value })}
     >
-      <span className="material-icons" aria-hidden="true">{icon}</span>
+      {label}
     </button>
   );
 
@@ -391,53 +394,6 @@ const CompareCurtainView = ({
           </button>
         ) : null}
 
-        {/* The two full-surface compare views as one switch. The transparency option is hidden
-            when compare.overlay.enabled is false, and with it the switch. data-label reserves
-            the width of the pressed option's heavier text. */}
-        {showModeSwitch ? (
-          <>
-            <div className="separator" />
-            <div
-              className="compare-view-mode"
-              role="group"
-              aria-label={t('compareOverlay.mode', { defaultValue: 'Compare view' })}
-            >
-              <button
-                type="button"
-                className="odv-btn compare-view-mode-option compare-curtain-overlay"
-                aria-pressed="false"
-                aria-label={overlayLabel}
-                title={overlayLabel}
-                data-label={overlayModeText}
-                onClick={onOpenOverlay}
-              >
-                {overlayModeText}
-              </button>
-              <button
-                type="button"
-                className="odv-btn compare-view-mode-option is-active"
-                aria-pressed="true"
-                data-label={curtainModeText}
-              >
-                {curtainModeText}
-              </button>
-            </div>
-          </>
-        ) : null}
-
-        {/* The direction of the border is this view's own control, as the slider is the overlay
-            view's: it stands after the switch. */}
-        <div className="separator" />
-
-        <div
-          className="compare-curtain-mode"
-          role="group"
-          aria-label={t('compareCurtain.mode', { defaultValue: 'Direction of the border' })}
-        >
-          {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }), 'border_horizontal')}
-          {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }), 'border_vertical')}
-        </div>
-
         {/* Settings and help stand last, pushed to the end as in the ordinary toolbar. */}
         {toolbarEnd ? <div className="toolbar-spacer" /> : null}
         {toolbarEnd}
@@ -448,6 +404,8 @@ const CompareCurtainView = ({
       <div className="compare-overlay-body">
         <CompareLayerSidePanel
           panel={panel}
+          view="curtain"
+          onSwitchView={showModeSwitch ? onOpenOverlay : undefined}
           selected={selected}
           onSelect={setSelected}
           pageNumberA={pageNumberA}
@@ -458,7 +416,20 @@ const CompareCurtainView = ({
           imagePropertiesB={imagePropertiesB}
           imageHandlers={imageHandlers}
           onAction={onTransformAction}
-        />
+        >
+          {/* The view's own control: the direction of the border, where the overlay view has
+              its opacity. */}
+          <div className="compare-mode-row">
+            <div
+              className="compare-switch compare-curtain-mode"
+              role="group"
+              aria-label={t('compareCurtain.mode', { defaultValue: 'Direction of the border' })}
+            >
+              {renderModeButton('horizontal', t('compareCurtain.horizontal', { defaultValue: 'Horizontal' }))}
+              {renderModeButton('vertical', t('compareCurtain.vertical', { defaultValue: 'Vertical' }))}
+            </div>
+          </div>
+        </CompareLayerSidePanel>
 
         <div
           ref={stageRef}

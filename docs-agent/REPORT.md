@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 235
-- Source lines: 78782
-- JSDoc symbols: 2303
+- Source lines: 78698
+- JSDoc symbols: 2302
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -16,7 +16,7 @@
 - `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
-- `src/utils/imageAdjustments.js`: 11 incoming local imports
+- `src/utils/imageAdjustments.js`: 10 incoming local imports
 - `src/utils/compareOverlay.js`: 9 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
@@ -43,7 +43,7 @@
 - `src/components/DocumentRender.jsx`: 1223 lines
 - `src/utils/renderDecodeBenchmark.js`: 1212 lines
 - `src/utils/documentLoadingConfig.js`: 1100 lines
-- `src/utils/printCore.js`: 1061 lines
+- `src/utils/printCore.js`: 1059 lines
 
 ## Next Iteration Signals
 

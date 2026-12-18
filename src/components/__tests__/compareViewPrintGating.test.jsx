@@ -151,7 +151,7 @@ function Viewer({ expose }) {
     shown.overlay ? createElement('div', { className: 'harness-overlay' }, createElement(CompareOverlayView, {
       ...viewProps,
       onTransformAction: noop,
-      overlay: { opacity: 50, top: 'compare' },
+      overlay: { opacity: 50, calibrated: true },
       onOverlayAction: noop,
       onPrint: pipeline.openComposedPrintDialog,
     })) : null,

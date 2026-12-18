@@ -4,7 +4,8 @@
  * the compare toolbar stays disabled until the overlay view has calibrated the pages; opened from
  * the overlay view or the compare view it shows both calibrated pages with page B clipped to one
  * side of a draggable border. It has the overlay view's shell: a red Leave first in the toolbar,
- * the mode switch, settings and help last, and a side panel with a card per layer; the selected
+ * settings and help last, and a side panel that starts with the view's own controls (the mode
+ * switch and the direction of the border) and then has a card per layer; the selected
  * layer is moved by dragging the stage and with the arrow keys. Leave and Escape return to the
  * compare view, and the mode switch shows the overlay view. Both pages keep their image
  * adjustments: the curtain draws the same colour as side by side.
@@ -62,14 +63,16 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(overlay).toBeVisible();
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
-  /** The mode switch and its two options: left edge and width of each, to a tenth. */
+  /** The mode switch and its two options: left edge, top and width of each, to a tenth. */
   const switchPlace = (view) => view.locator('.compare-view-mode, .compare-view-mode-option').evaluateAll((nodes) => nodes
     .map((node) => node.getBoundingClientRect())
-    .map((box) => [Math.round(box.left * 10) / 10, Math.round(box.width * 10) / 10]));
-  const widths = (place) => place.map(([, width]) => width);
-  // Print is in the toolbar once every page has loaded, and it stands before the switch: the
-  // places are measured with it there.
-  await expect(overlay.locator('.compare-overlay-print')).toBeVisible();
+    .map((box) => [Math.round(box.left * 10) / 10, Math.round(box.top * 10) / 10, Math.round(box.width * 10) / 10]));
+  /** A box as whole pixels. */
+  const boxOf = async (locator) => {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error('not laid out');
+    return { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+  };
   const switchInOverlay = await switchPlace(overlay);
   expect(switchInOverlay).toHaveLength(3);
   // Each option keeps room for its own text written as heavy as the pressed option's, which is
@@ -83,25 +86,29 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
     { content: '"Transparency"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
     { content: '"Curtain"', weight: pressedWeight, visibility: 'hidden', height: '0px' },
   ]);
-  // The order: the buttons, with swap and copy last of them, then the switch, then the slider.
-  const copyBox = await overlay.locator('.compare-overlay-copy').boundingBox();
-  const sliderBox = await overlay.locator('.compare-overlay-opacity-group').boundingBox();
-  expect(copyBox.x + copyBox.width).toBeLessThanOrEqual(switchInOverlay[0][0]);
-  expect(sliderBox.x).toBeGreaterThan(switchInOverlay[0][0] + switchInOverlay[0][1]);
+  // The switch is the first thing in the side panel, with the slider below it.
+  const cardInOverlay = await boxOf(overlay.locator('.compare-mode-card'));
+  const switchBoxInOverlay = await boxOf(overlay.locator('.compare-view-mode'));
+  const sliderBox = await boxOf(overlay.locator('.compare-overlay-opacity-group'));
+  expect(sliderBox.y).toBeGreaterThanOrEqual(switchBoxInOverlay.y + switchBoxInOverlay.height);
+  const layerCardsInOverlay = await boxOf(overlay.locator('.compare-layer-card').first());
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
 
   const curtain = page.locator('.compare-curtain-view');
   await expect(curtain).toBeVisible();
   await expect(overlay).toHaveCount(0);
-  // The switch and its options are as wide here, with the other option pressed. It stands after
-  // the buttons (Print is the last of them here) and before the direction of the border.
+  // The switch and its options are in the same place here, with the other option pressed, and
+  // the view's card is as large: the layer cards below it have not moved. The direction of the
+  // border stands where the slider did.
+  expect(await switchPlace(curtain)).toEqual(switchInOverlay);
+  expect(await boxOf(curtain.locator('.compare-mode-card'))).toEqual(cardInOverlay);
+  expect(await boxOf(curtain.locator('.compare-layer-card').first())).toEqual(layerCardsInOverlay);
+  // It is a switch as wide as the one above it, with neither icon nor name before it.
+  const directionBox = await boxOf(curtain.locator('.compare-curtain-mode'));
+  expect(directionBox.y).toBeGreaterThanOrEqual(switchBoxInOverlay.y + switchBoxInOverlay.height);
+  expect([directionBox.x, directionBox.width]).toEqual([switchBoxInOverlay.x, switchBoxInOverlay.width]);
+  await expect(curtain.locator('.compare-mode-card .material-icons')).toHaveCount(0);
   await expect(curtain.locator('.compare-curtain-print')).toBeVisible();
-  const switchInCurtain = await switchPlace(curtain);
-  expect(widths(switchInCurtain)).toEqual(widths(switchInOverlay));
-  const printBox = await curtain.locator('.compare-curtain-print').boundingBox();
-  const directionBox = await curtain.locator('.compare-curtain-mode').boundingBox();
-  expect(printBox.x + printBox.width).toBeLessThanOrEqual(switchInCurtain[0][0]);
-  expect(directionBox.x).toBeGreaterThan(switchInCurtain[0][0] + switchInCurtain[0][1]);
   await expect(page.locator('.document-pane-frame')).toHaveCount(0);
   await expect(page.locator('.compare-curtain-layer.is-primary img, .compare-curtain-layer.is-primary canvas').first()).toBeVisible();
   await expect(page.locator('.compare-curtain-layer.is-compare img, .compare-curtain-layer.is-compare canvas').first()).toBeVisible();
@@ -110,11 +117,11 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(curtain.locator('.compare-curtain-label.is-primary')).toHaveText('A · page 1');
   await expect(curtain.locator('.compare-curtain-label.is-compare')).toHaveText('B · page 2');
 
-  // The toolbar is the overlay view's: Leave first and red, then reset and Print, the mode
-  // switch, the direction of the border, and settings and help at the end.
+  // The toolbar is the overlay view's: Leave first and red, then reset and Print, and settings
+  // and help at the end.
   const toolbar = curtain.locator('.compare-curtain-toolbar');
-  const ownButtons = toolbar.locator(':scope > button, .compare-curtain-mode button');
-  await expect(ownButtons).toHaveCount(5);
+  const ownButtons = toolbar.locator(':scope > button');
+  await expect(ownButtons).toHaveCount(3);
   // Each of them is an icon alone, with its name as tooltip and accessible name.
   const toolbarButtons = await ownButtons.evaluateAll((buttons) => buttons.map((button) => ({
     icons: button.querySelectorAll('.material-icons').length,
@@ -123,13 +130,32 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
     named: !!button.getAttribute('aria-label') && button.getAttribute('title') === button.getAttribute('aria-label'),
   })));
   for (const button of toolbarButtons) expect(button).toEqual({ icons: 1, text: '', named: true });
-  const leave = toolbar.locator(':scope > button').first();
+  const leave = ownButtons.first();
   await expect(leave).toHaveAttribute('aria-label', LEAVE);
   await expect(leave).toHaveCSS('background-color', 'rgb(220, 38, 38)');
-  const modes = toolbar.locator('.compare-view-mode .compare-view-mode-option');
+  await expect(toolbar.locator('.compare-view-mode, .compare-curtain-mode')).toHaveCount(0);
+  // The view's own controls are the first thing in the side panel: the mode switch, written
+  // out, and below it the direction of the border, a switch of the same kind.
+  const modeCard = curtain.locator('.compare-side-panel > :first-child');
+  await expect(modeCard).toHaveClass(/compare-mode-card/);
+  const modes = modeCard.locator('.compare-view-mode .compare-view-mode-option');
   await expect(modes).toHaveText(['Transparency', 'Curtain']);
   await expect(modes.nth(0)).toHaveAttribute('aria-pressed', 'false');
   await expect(modes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  const directions = modeCard.locator('.compare-curtain-mode button');
+  await expect(directions).toHaveText(['Horizontal', 'Vertical']);
+  await expect(directions.nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(directions.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // The two switches look the same: the pressed option of one has the fill, the text colour and
+  // the weight of the pressed option of the other, and so have the two that are not pressed.
+  const look = (locator) => locator.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.color, style.fontWeight, style.height];
+  });
+  expect(await look(directions.nth(1))).toEqual(await look(modes.nth(1)));
+  expect(await look(directions.nth(0))).toEqual(await look(modes.nth(0)));
+  expect(await look(directions.nth(1))).not.toEqual(await look(directions.nth(0)));
+  expect(await curtain.locator('.compare-side-panel').evaluate((panel) => panel.scrollWidth - panel.clientWidth)).toBe(0);
   // Settings and help: the last two buttons, at the right end of the row.
   const viewport = page.viewportSize();
   const helpBox = await toolbar.locator('.help-button').boundingBox();
@@ -192,6 +218,7 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
 
   // Horizontal mode: own position (50 %), page B below the line.
   await curtain.getByRole('button', { name: 'Horizontal' }).click();
+  await expect(directions.nth(0)).toHaveAttribute('aria-pressed', 'true');
   // Chromium serializes inset(50% 0% 0% 0%) in its shortest form.
   expect(await clipOfB(page)).toBe('inset(50% 0% 0%)');
   await curtain.getByRole('button', { name: 'Vertical' }).click();

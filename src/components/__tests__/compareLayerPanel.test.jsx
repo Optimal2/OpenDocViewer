@@ -58,7 +58,6 @@ async function renderLiveCard() {
       number: 2,
       pageNumber: 7,
       selected: false,
-      top: false,
       onSelect: () => {},
       transform: state.compare,
       onAction: dispatch,
@@ -88,7 +87,6 @@ async function renderCard(props = {}) {
     number: 2,
     pageNumber: 7,
     selected: false,
-    top: false,
     onSelect,
     transform: IDENTITY,
     imageProperties: IMAGE,
@@ -139,7 +137,7 @@ describe('CompareLayerPanel', () => {
     vi.unstubAllGlobals();
   });
 
-  it('names the layer and its page; the header selects the layer and says whether it is selected and on top', async () => {
+  it('names the layer and its page; the header selects the layer and says whether it is selected', async () => {
     const plain = await renderCard();
     const select = plain.container.querySelector('.compare-layer-select');
     expect(plain.container.querySelector('.compare-layer-card').getAttribute('aria-label')).toBe('Layer 2');
@@ -148,16 +146,17 @@ describe('CompareLayerPanel', () => {
     expect(select.querySelector('.compare-layer-page').textContent).toBe('page 7');
     expect(select.getAttribute('aria-pressed')).toBe('false');
     expect(select.getAttribute('aria-label')).toBe('Layer 2, page 7: select it to move it with the pointer and the arrow keys');
-    expect(select.querySelector('.compare-layer-top')).toBeNull();
     expect(plain.container.querySelector('.compare-layer-card').className).toBe('compare-layer-card is-compare');
     await act(() => select.click());
     expect(plain.onSelect).toHaveBeenCalledWith('compare');
     await plain.cleanup();
 
-    const first = await renderCard({ target: 'primary', number: 1, selected: true, top: true });
-    expect(first.container.querySelector('.compare-layer-card').className).toBe('compare-layer-card is-primary is-selected is-top');
+    const first = await renderCard({ target: 'primary', number: 1, selected: true });
+    expect(first.container.querySelector('.compare-layer-card').className).toBe('compare-layer-card is-primary is-selected');
     expect(first.container.querySelector('.compare-layer-select').getAttribute('aria-pressed')).toBe('true');
-    expect(first.container.querySelector('.compare-layer-top').textContent).toBe('on top');
+    // The order of the layers is fixed, so a card has nothing to say about it.
+    expect(first.container.querySelector('.compare-layer-top')).toBeNull();
+    expect(first.container.querySelector('.compare-layer-select').textContent).toBe('1Layer 1page 7');
     expect(first.container.querySelector('.compare-layer-name').textContent).toBe('Layer 1');
     await first.cleanup();
   });
@@ -182,6 +181,15 @@ describe('CompareLayerPanel', () => {
     expect([dx.value, dy.value]).toEqual(['12.0', '-3.5']);
     expect(dx.getAttribute('aria-label')).toBe('Horizontal offset in pixels');
     expect(dy.getAttribute('aria-label')).toBe('Vertical offset in pixels');
+    // Each axis is a group of its own, its letter first, and a divider stands between the two.
+    const offset = row('position').querySelector('.compare-layer-offset');
+    expect([...offset.children].map((child) => child.className)).toEqual([
+      'compare-layer-axis', 'compare-layer-axis-divider', 'compare-layer-axis',
+    ]);
+    expect([...offset.querySelectorAll('.compare-layer-axis')].map((axis) => axis.textContent)).toEqual(['Xpx', 'Ypx']);
+    expect(offset.querySelector('[data-odv-layer-axis="x"]').contains(dx)).toBe(true);
+    expect(offset.querySelector('[data-odv-layer-axis="y"]').contains(dy)).toBe(true);
+    expect(offset.querySelector('.compare-layer-axis-divider').getAttribute('aria-hidden')).toBe('true');
 
     await slide(zoomSlider, 80);
     await slide(rotationSlider, 12.5);
@@ -267,6 +275,15 @@ describe('CompareLayerPanel', () => {
     expect([slider().value, field().value]).toEqual(['-180', '-180.0']);
     await commit(field(), '180');
     expect([slider().value, field().value]).toEqual(['180', '180.0']);
+    // So does a value that is a half turn only once it is rounded and brought into a turn.
+    await commit(field(), '-180,04');
+    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    await commit(field(), '180,04');
+    expect([rotation(), slider().value, field().value]).toEqual([180, '180', '180.0']);
+    await commit(field(), '-540');
+    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    await commit(field(), '540');
+    expect([rotation(), slider().value, field().value]).toEqual([180, '180', '180.0']);
     await commit(field(), '270');
     expect([rotation(), slider().value]).toEqual([270, '-90']);
 

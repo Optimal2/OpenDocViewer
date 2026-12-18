@@ -339,7 +339,6 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
 
 - The overlay and curtain views draw each page with the same image adjustment as side by side
   (`tests/ui/compare-overlay.spec.mjs` and `compare-curtain.spec.mjs` compare the canvas pixels).
-- "Copy calibration" in the overlay view includes the image fields (see below).
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
   the page with its fine angle (never an offset, and never the page's own zoom: the whole page
   is printed) inside the original page frame (white outside content, clipped at page edges). Quarter turns
@@ -413,32 +412,44 @@ Leave or Escape returns to the compare view (Escape also while a slider or a tab
 fields keep Escape to undo their typed value); leaving compare mode closes it.
 
 The overlay view and the curtain view are two modes of one surface. They have the same shell: a
-toolbar row with Leave first, the mode switch, and the settings and help last; the side panel
-(`CompareLayerSidePanel.jsx`); and the same way of moving the selected layer
+toolbar row with Leave first and the settings and help last; the side panel
+(`CompareLayerSidePanel.jsx`), which starts with the mode switch and the view's own control; and
+the same way of moving the selected layer
 (`hooks/useCompareLayerGestures.js`). What follows about the shell holds for both.
 
 The view is a toolbar row over a side panel and the stage:
 
 ```
-[leave] [reset] [print] [swap] [copy] | [Transparency|Curtain] | Opacity [--o--] 50 %   [gear] [help]
-+ side panel -----+ : + stage ------------------------------------------------+
-| Layer 1, page A | : | page A below, page B above at the slider's opacity    |
-| Layer 2, page B | : |                                                       |
-+-----------------+ : +-------------------------------------------------------+
+[leave] [reset] [print]                                                        [gear] [help]
++ side panel ---------------+ : + stage --------------------------------------+
+| [Transparency | Curtain]  | : | page A below, page B above at the slider's  |
+| Opacity [--o--]     50 %  | : | opacity                                     |
+| Layer 1, page A           | : |                                             |
+| Layer 2, page B           | : |                                             |
++---------------------------+ : +---------------------------------------------+
 ```
 
-- The toolbar's buttons are icons alone, with the name as tooltip and accessible name. Leave is
-  first and has a red fill (`.compare-view-leave`), so that the way out is found at once. The
-  mode switch is written out: it shows which of the two full-surface views this is,
-  and its Curtain option opens the curtain view. The switch is left out with
-  `compare.curtain.enabled: false`. In the curtain view the same switch has Curtain pressed and
-  Transparency shows the overlay view; there it is left out with `compare.overlay.enabled: false`.
-- The order of the row is the same in both views: the buttons first (Leave, Reset, Print, and
-  here swap and copy), then the mode switch, then the control that is the view's own (the
-  opacity slider here, the direction of the border in the curtain view). The switch thus stands
-  two buttons further in here than in the curtain view. Each option of the switch keeps room for
-  its own text written heavier (`data-label` and a hidden `::after` in `layout.css`), so the
-  switch is as wide with one option pressed as with the other.
+- The toolbar holds what acts on the whole view: Leave, Reset and Print. Its buttons are icons
+  alone, with the name as tooltip and accessible name. Leave is first and has a red fill
+  (`.compare-view-leave`), so that the way out is found at once.
+- The side panel starts with the **view card** (`.compare-mode-card`, rendered by
+  `CompareLayerSidePanel.jsx`): what belongs to the view and not to one layer. First the mode
+  switch, written out: it shows which of the two full-surface views this is, and its Curtain
+  option opens the curtain view. The switch is left out with `compare.curtain.enabled: false`.
+  In the curtain view the same switch has Curtain pressed and Transparency shows the overlay
+  view; there it is left out with `compare.overlay.enabled: false`. Below the switch stands the
+  control that is the view's own, which the view passes to the panel as its child: the opacity
+  slider here, the direction of the border in the curtain view.
+- The card is as large in one view as in the other and the switch stands in the same place, so
+  nothing in the panel moves when the view is switched. Each option of a switch keeps room for
+  its own text written heavier (`data-label` and a hidden `::after` in `layout.css`), so a switch
+  is as wide with one option pressed as with the other. The two switches of the curtain view
+  (the mode and the direction of the border) share one look (`.compare-switch`): the fill of a
+  toolbar button, and the pressed option in the fill the toolbar gives a pressed button.
+- With the panel hidden (its edge dragged far to the left) the view card is hidden with it. The
+  edge's button shows the panel again.
+- Layer 2 always lies above layer 1. The order is fixed in both views: nothing swaps the layers,
+  and no card says which one is on top.
 - The toolbar ends as the ordinary one does, with the settings button and the help menu
   (`DocumentToolbar/ToolbarEndActions.jsx`, the same component in both toolbars and in the same
   place), so the settings and the manual are reached without leaving the view. Their dialogs are
@@ -456,8 +467,14 @@ The view is a toolbar row over a side panel and the stage:
   is `aria-disabled`. The rotation is shown signed, and its two ends, -180 and 180, are the same
   turn: the slider and the field's arrow keys stop at the end they reach, and the half turn is
   shown on the side it was reached from, so a slider dragged to -180 rests there instead of
-  coming out at 180. The quarter-turn buttons do go round. A tab that holds an
-  adjustment is marked, so that the one not shown is not forgotten. The shown tab is framed in
+  coming out at 180. The quarter-turn buttons do go round. The position has no slider: its row
+  holds the two axes, each a letter with its field close beside it and the unit small after the
+  field, and a divider between the two. Its fields always show as fields, since no slider
+  beside them says that the value can be changed; the fields of the other rows read as plain
+  text until they are pointed at. A tab that holds an
+  adjustment is marked, so that the one not shown is not forgotten. The mark stands in the
+  tab's right margin, outside the flow, and the name keeps room for its heavier text, so a tab
+  has one width and its name stays in the middle of it. The shown tab is framed in
   its layer's colour: the frame is the tab's border on the three sides that do not meet the rows,
   so it keeps one width round the corners.
 - The panel's width follows the thumbnail pane: the same edge (`ThumbnailPaneEdge.jsx`) and the
@@ -470,15 +487,14 @@ The view is a toolbar row over a side panel and the stage:
 - A card's header selects its layer. The **selected layer** is the one that dragging the stage
   moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
   nudge mode: the arrow keys always move the selected layer, except from a control that uses
-  them itself (a field, a slider, the tabs, the panel's edge). Which layer is selected and which
-  lies on top are separate: the layer on top is selected when the view opens, and swapping the
-  layers leaves the selection where it is. The card of the layer on top says so.
+  them itself (a field, a slider, the tabs, the panel's edge). Layer 2, the one above, is
+  selected when the view opens.
 
 - Availability: `compare.overlay.enabled: false` hides the entry button, refuses the open action
   in `useCompareOverlay` and prevents rendering through `resolveShownCompareViews`, even with a
   stale open flag. It does not clear calibration or disable ordinary compare mode.
 - **Print** opens the shared print dialog for one composed page of the visible stage, with the
-  current top page, opacity and both pages' transforms. It uses the same options, direct/PDF
+  current opacity and both pages' transforms. It uses the same options, direct/PDF
   choice and user print log (`pageCount: 1`) as the toolbar. Setting
   `compare.overlay.print.enabled: false` hides only this Print button.
 - Each layer is a `DocumentRender` with the page's alignment and rotation
@@ -487,10 +503,11 @@ The view is a toolbar row over a side panel and the stage:
   go through the transforms, so both pages stay in the same coordinate space. In fit modes page
   A fits the overlay surface.
 - The overlay settings are a second piece of context state, `compareOverlay`
-  (`src/utils/compareOverlay.js`): `{ opacity: 0–100 (default 50), top: 'compare' | 'primary' }`,
-  changed through `dispatchCompareOverlay` (`setOpacity`, `stepOpacity`, `swap`, `markCalibrated`,
+  (`src/utils/compareOverlay.js`): `{ opacity: 0–100 (default 50), calibrated }`,
+  changed through `dispatchCompareOverlay` (`setOpacity`, `stepOpacity`, `markCalibrated`,
   `clearCalibrated`, `reset`). The
-  slider sets the opacity of the page on top; swap changes which page that is.
+  slider sets the opacity of page B, the page on top. The state had a `top` field and a `swap`
+  action until 2026-12-18; an action the reducer does not know changes nothing.
 - Calibration writes the per-page transforms and image adjustments of the viewer context, through
   the cards' fields and sliders and through the stage (see the selected layer above). Opacity
   slider keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
@@ -507,11 +524,6 @@ The view is a toolbar row over a side panel and the stage:
   `{ transforms, imageAdjustments: { primary, compare } }`, with `resetCompareOverlayCalibration`
   to restore it. No control calls that at present: the toolbar's reset clears to the neutral
   values instead, on trial, and the snapshot is kept until that is settled.
-- "Copy calibration" writes `serializeCompareCalibration(transforms, imageAdjustments)` to the
-  clipboard: `{ "version": 2, "A": {...transform, ...image}, "B": {...} }` with normalized values,
-  for support cases. The transform part is the alignment with its rotation; the page's own zoom
-  and rotation from the ordinary viewer are not in it. `COMPARE_CALIBRATION_VERSION` is 2; text without `version` is the older
-  transform-only form (implicitly version 1). Nothing parses it back.
 - While the view is open, the viewer's keyboard navigation is suspended (`interactionSuspended`)
   so arrow keys never change pages behind it.
 
@@ -526,18 +538,22 @@ overlay's coordinate space (same `DocumentRender` layers and transforms), page A
 above, page B clipped to one side of the border. It has the overlay view's shell:
 
 ```
-[leave] [reset] [print] | [Transparency|Curtain] | [horizontal|vertical]             [gear] [help]
-+ side panel -----+ : + stage --------------------+-----------------------------+
-| Layer 1, page A | : | A · page 3                |                  B · page 7 |
-| Layer 2, page B | : | page A                    | page B, clipped             |
-+-----------------+ : +---------------------------+-----------------------------+
+[leave] [reset] [print]                                                        [gear] [help]
++ side panel ---------------+ : + stage ----------------+-----------------------+
+| [Transparency | Curtain]  | : | A · page 3            |            B · page 7 |
+| [Horizontal | Vertical]   | : | page A                | page B, clipped       |
+| Layer 1, page A           | : |                       |                       |
+| Layer 2, page B           | : |                       |                       |
++---------------------------+ : +-----------------------+-----------------------+
 ```
 
 - The toolbar, the side panel and the selected layer are the overlay view's (see there): Leave is
   first and red, Reset clears both layers, the settings and the help menu are last, and each
   layer has its card with zoom, rotation, position and color. There is no panel above the stage.
-  Layer 2 (page B, the one above) is selected when the view opens, and no card is marked as the
-  one on top: the order is fixed here.
+  Layer 2 (page B, the one above) is selected when the view opens.
+- The view card of the side panel holds the mode switch and, where the overlay view has its
+  opacity, the direction of the border: a switch of the same kind and as wide, Horizontal and
+  Vertical written out. The row has neither icon nor name: its two options say what it is.
 - The stage moves the selected layer as in the overlay view: a drag, Ctrl+wheel, and the arrow
   keys. The border is the exception. A press on it drags the border and not the layer
   (`data-odv-layer-drag="off"`), and while it has focus the arrow keys are its own. It has focus
@@ -568,7 +584,8 @@ above, page B clipped to one side of the border. It has the overlay view's shell
   `inset(0% 0% 0% p%)` in vertical mode (vertical line, page B right); 0 % shows page B on the
   whole stage, 100 % hides it. The layers fill the non-scrolling stage, so percent of the layer is
   percent of the stage.
-- The border: one Horizontal/Vertical toggle and the border itself, a `role="slider"` grab bar.
+- The border: the Horizontal/Vertical switch of the view card and the border itself, a
+  `role="slider"` grab bar.
   Arrow keys 1 %, Shift 10 % (`resolveCurtainKeyAction`); the reducer keeps one position per
   mode (`{ mode, positions: { horizontal, vertical } }`) in local state for as long as the view is
   shown, so it starts over when the view is shown again. A drag writes `clip-path` and the bar

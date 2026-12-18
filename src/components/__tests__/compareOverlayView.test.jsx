@@ -2,10 +2,10 @@
 // File: src/components/__tests__/compareOverlayView.test.jsx
 /**
  * Overlay view of the compare mode (CompareOverlayView): both pages stacked with their own
- * transforms, the top layer's opacity slider (bounds, keyboard), swap, the side panel with one
- * card per layer and its width, the selected layer that the arrow keys and Ctrl+wheel move, the
- * reset of both layers, copy calibration, the mode switch, leave; and every UI string present in
- * both locales.
+ * transforms, the side panel with the view's own controls first (the mode switch and the opacity
+ * slider of layer 2: bounds, keyboard) and then one card per layer, the panel's width, the
+ * selected layer that the arrow keys and Ctrl+wheel move, the reset of both layers, leave; and
+ * every UI string present in both locales.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -47,7 +47,7 @@ const IDENTITY = { scale: 1, dx: 0, dy: 0, rotation: 0 };
 const IMAGE = { rotation: 0, brightness: 100, contrast: 100 };
 
 /**
- * Render the view with a live overlay state, so slider/swap changes re-render like in the viewer.
+ * Render the view with a live overlay state, so slider changes re-render like in the viewer.
  * @param {Object} props
  */
 async function renderView(props = {}) {
@@ -127,7 +127,6 @@ async function slide(input, value) {
 
 const RESET_LAYERS = 'Reset both layers: zoom, rotation, position and color';
 const LEAVE = 'Leave the overlay view and return to the compare view';
-const SWAP = 'Swap which layer is on top';
 
 /** Image handlers as the viewer gives them (hooks/usePaneImageAdjustments.js). */
 function imageHandlers(overrides = {}) {
@@ -195,31 +194,29 @@ describe('CompareOverlayView', () => {
     await cleanup();
   });
 
-  it('swap puts layer 1 on top and the slider then sets layer 1', async () => {
-    const { container, getOverlay, cleanup } = await renderView();
-    const marked = () => [1, 2].map((number) => !!card(container, number).querySelector('.compare-layer-top'));
-    const opacityGroup = container.querySelector('.compare-overlay-opacity-group');
-    expect(marked()).toEqual([false, true]);
-    expect(opacityGroup.classList.contains('is-compare')).toBe(true);
-    await act(() => byLabel(container, SWAP).click());
-    expect(getOverlay().top).toBe('primary');
-    expect(marked()).toEqual([true, false]);
-    expect(opacityGroup.classList.contains('is-primary')).toBe(true);
+  it('layer 2 always lies above layer 1: no swap, no copy and no "on top" mark', async () => {
+    // A `top` left in the state by an older build is not read.
+    const { container, getOverlay, cleanup } = await renderView({ overlay: { ...INITIAL_COMPARE_OVERLAY_STATE, top: 'primary' } });
+    expect(container.querySelector('.compare-overlay-swap')).toBeNull();
+    expect(container.querySelector('.compare-overlay-copy')).toBeNull();
+    expect(container.querySelector('.compare-overlay-status')).toBeNull();
+    expect(container.querySelector('.compare-layer-top')).toBeNull();
     const layerA = container.querySelector('.compare-overlay-layer.is-primary');
     const layerB = container.querySelector('.compare-overlay-layer.is-compare');
-    expect(layerA.classList.contains('is-top')).toBe(true);
-    expect(layerA.style.opacity).toBe('0.5');
-    expect(layerB.style.opacity).toBe('1');
-    expect(Number(layerA.style.zIndex)).toBeGreaterThan(Number(layerB.style.zIndex));
-    // The slider is now layer 1's: a step changes that layer and leaves layer 2 opaque.
-    await press(container.querySelector('input.compare-overlay-opacity'), 'ArrowRight');
+    expect(layerB.classList.contains('is-top')).toBe(true);
+    expect(layerA.classList.contains('is-top')).toBe(false);
+    expect(Number(layerB.style.zIndex)).toBeGreaterThan(Number(layerA.style.zIndex));
+    // The slider is layer 2's, and says so: a step changes that layer and leaves layer 1 opaque.
+    const slider = container.querySelector('input.compare-overlay-opacity');
+    expect(slider.getAttribute('aria-label')).toBe('Opacity of the layer on top: Layer 2');
+    await press(slider, 'ArrowRight');
     expect(getOverlay().opacity).toBe(51);
-    expect(layerA.style.opacity).toBe('0.51');
-    expect(layerB.style.opacity).toBe('1');
+    expect(layerB.style.opacity).toBe('0.51');
+    expect(layerA.style.opacity).toBe('1');
     await cleanup();
   });
 
-  it('the arrow keys move the selected layer: the one on top at first, then the one picked in the panel', async () => {
+  it('the arrow keys move the selected layer: layer 2 at first, then the one picked in the panel', async () => {
     const { container, onTransformAction, cleanup } = await renderView();
     const stage = container.querySelector('.compare-overlay-stage');
     const select = (number) => card(container, number).querySelector('.compare-layer-select');
@@ -238,10 +235,6 @@ describe('CompareOverlayView', () => {
     expect(stage.getAttribute('data-odv-selected-layer')).toBe('1');
     await press(stage, 'ArrowUp', { shiftKey: true });
 
-    // Which layer lies on top is another matter: swapping leaves the selection where it is.
-    await act(() => byLabel(container, SWAP).click());
-    await act(() => byLabel(container, SWAP).click());
-    expect(stage.getAttribute('data-odv-selected-layer')).toBe('1');
     await press(stage, 'ArrowLeft');
     expect(onTransformAction.mock.calls.map((call) => call[0])).toEqual([
       { type: 'nudge', target: 'compare', field: 'dx', delta: 1 },
@@ -386,31 +379,6 @@ describe('CompareOverlayView', () => {
     await hidden.cleanup();
   });
 
-  it('copy calibration writes { version, A, B } JSON with each page\'s image adjustment and reports it', async () => {
-    const writeText = vi.fn(async () => {});
-    vi.stubGlobal('navigator', { ...window.navigator, clipboard: { writeText } });
-    const { container, cleanup } = await renderView({
-      transforms: { primary: { scale: 1.25, dx: 3, dy: -2, rotation: 0.5 }, compare: IDENTITY },
-      imagePropertiesB: { rotation: 0, brightness: 130, contrast: 70, grayscale: 40, invert: true },
-    });
-    await act(async () => { byLabel(container, 'Copy the calibration as JSON (for support)').click(); });
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(writeText.mock.calls[0][0])).toEqual({
-      version: 2,
-      A: { scale: 1.25, dx: 3, dy: -2, rotation: 0.5, brightness: 100, contrast: 100, grayscale: 0, invert: false },
-      B: { ...IDENTITY, brightness: 130, contrast: 70, grayscale: 40, invert: true },
-    });
-    expect(container.querySelector('.compare-overlay-status').textContent).toBe('Calibration copied');
-    await cleanup();
-  });
-
-  it('copy calibration reports a failure when the clipboard is unavailable', async () => {
-    vi.stubGlobal('navigator', { ...window.navigator, clipboard: undefined });
-    const { container, cleanup } = await renderView();
-    await act(async () => { byLabel(container, 'Copy the calibration as JSON (for support)').click(); });
-    expect(container.querySelector('.compare-overlay-status').textContent).toBe('Could not copy the calibration');
-    await cleanup();
-  });
 });
 
 describe('CompareOverlayView availability gating', () => {
@@ -433,6 +401,9 @@ describe('CompareOverlayView availability gating', () => {
     ]);
     const curtain = container.querySelector('.compare-overlay-curtain');
     expect(curtain).toBe(options[1]);
+    // The switch is the first thing in the side panel, not a part of the toolbar.
+    expect(options[0].closest('.compare-mode-card')).toBe(container.querySelector('.compare-side-panel').firstElementChild);
+    expect(container.querySelector('.compare-overlay-toolbar .compare-view-mode')).toBeNull();
     expect(curtain.getAttribute('aria-label')).toBe('Curtain: show the calibrated pages with a draggable border');
     await act(() => options[0].click());
     expect(onOpenCurtain).not.toHaveBeenCalled();
@@ -441,22 +412,26 @@ describe('CompareOverlayView availability gating', () => {
     await cleanup();
   });
 
-  it('the toolbar has its buttons first, then the mode switch, then the slider', async () => {
+  it('the toolbar holds leave, reset and print; the switch and the slider stand first in the side panel', async () => {
     const NAMES = ['compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print', 'separator', 'compare-view-mode',
-      'compare-overlay-swap', 'compare-overlay-copy', 'compare-overlay-opacity-group'];
+      'compare-overlay-opacity-group'];
     const kindsOf = (root) => [...root.querySelector('.compare-overlay-toolbar').children]
       .map((child) => NAMES.find((name) => child.classList.contains(name))).filter(Boolean);
+    const firstClasses = (node) => [...node.children].map((child) => child.className.split(' ')[0]);
     const { container, cleanup } = await renderView({ onOpenCurtain: () => {}, onPrint: () => {} });
-    expect(kindsOf(container)).toEqual([
-      'compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print', 'compare-overlay-swap', 'compare-overlay-copy',
-      'separator', 'compare-view-mode', 'separator', 'compare-overlay-opacity-group',
-    ]);
-    // Without the curtain view there is no switch, and one separator before the slider.
+    expect(kindsOf(container)).toEqual(['compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print']);
+    expect(firstClasses(container.querySelector('.compare-side-panel'))).toEqual(['compare-mode-card', 'compare-layer-card', 'compare-layer-card']);
+    const modeCard = container.querySelector('.compare-mode-card');
+    expect(modeCard.getAttribute('aria-label')).toBe('View');
+    expect(modeCard.getAttribute('data-odv-compare-view')).toBe('overlay');
+    expect(firstClasses(modeCard)).toEqual(['compare-switch', 'compare-mode-row']);
+    expect(modeCard.querySelector('.compare-mode-row').classList.contains('compare-overlay-opacity-group')).toBe(true);
+    // The row starts with its icon and its name, as a row of a layer card does.
+    expect(modeCard.querySelector('.compare-mode-row').textContent).toBe('opacityOpacity50 %');
+    // Without the curtain view there is no switch: the card holds the slider alone.
     const alone = await renderView({ onPrint: () => {} });
-    expect(kindsOf(alone.container)).toEqual([
-      'compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print', 'compare-overlay-swap', 'compare-overlay-copy',
-      'separator', 'compare-overlay-opacity-group',
-    ]);
+    expect(kindsOf(alone.container)).toEqual(['compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print']);
+    expect(firstClasses(alone.container.querySelector('.compare-mode-card'))).toEqual(['compare-mode-row']);
     await alone.cleanup();
     // Each option reserves the width of its own text written heavier.
     for (const option of container.querySelectorAll('.compare-view-mode-option')) {
@@ -562,7 +537,7 @@ describe('CompareOverlayView print button', () => {
     expect(target.view).toBe('overlay');
     expect(target.primaryRenderRef.current.getAttribute('data-page')).toBe('1');
     expect(target.compareRenderRef.current.getAttribute('data-page')).toBe('2');
-    expect(target.getView()).toEqual({ opacity: 40, top: 'compare', transforms, zoom: 1.5, stage: { width: 640, height: 480 } });
+    expect(target.getView()).toEqual({ opacity: 40, transforms, zoom: 1.5, stage: { width: 640, height: 480 } });
     await cleanup();
   });
 

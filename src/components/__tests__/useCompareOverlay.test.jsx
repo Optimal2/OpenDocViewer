@@ -73,11 +73,10 @@ describe('useCompareOverlay', () => {
     expect(probe.hook.compareOverlayOpen).toBe(true);
     expect(probe.hook.compareOverlaySnapshot.transforms).toEqual(compareViewState);
 
-    // Calibrate inside the view: move B, scale A, change opacity and swap.
+    // Calibrate inside the view: move B, scale A and change the opacity.
     await run(() => probe.context.dispatchCompareTransform({ type: 'nudge', target: 'compare', field: 'dx', delta: 12 }));
     await run(() => probe.context.dispatchCompareTransform({ type: 'nudge', target: 'primary', field: 'scale', delta: 0.05 }));
     await run(() => probe.context.dispatchCompareOverlay({ type: 'setOpacity', value: 30 }));
-    await run(() => probe.context.dispatchCompareOverlay({ type: 'swap' }));
     const calibrated = probe.context.compareTransforms;
 
     await run(() => probe.hook.closeCompareOverlay());
@@ -90,7 +89,7 @@ describe('useCompareOverlay', () => {
 
     await run(() => probe.hook.openCompareOverlay());
     expect(probe.context.compareTransforms).toEqual(calibrated);
-    expect(probe.context.compareOverlay).toEqual({ opacity: 30, top: 'primary', calibrated: true });
+    expect(probe.context.compareOverlay).toEqual({ opacity: 30, calibrated: true });
     expect(probe.hook.compareOverlaySnapshot.transforms).toEqual(calibrated);
     await view.unmount();
   });

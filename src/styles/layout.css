@@ -1391,54 +1391,93 @@
   background-color: #991b1b;
 }
 
-.compare-overlay-opacity-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* The view's own controls, first in the side panel (CompareLayerSidePanel.jsx): the switch
+   between the two views, and below it what only this view has. The card has the frame of a
+   layer card. */
+.compare-mode-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--odv-border-strong, var(--thumbnail-border-color));
+  border-radius: 8px;
+  background: var(--canvas-background-color);
+  color: var(--text-color);
+  font-size: 0.85rem;
 }
 
-/* The slider takes the colour of the layer it acts on: the one on top. */
+.compare-mode-card .material-icons {
+  flex: none;
+  font-size: 18px;
+  color: currentColor;
+}
+
+/* One row of the card: icon, name, control. It is as high as a switch, so the card is as high
+   in one view as in the other and the layer cards stay where they are when the view changes. */
+.compare-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.compare-mode-row-name {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The slider takes the colour of the layer it acts on: layer 2, the one that lies above. */
 .compare-overlay-opacity {
-  width: 180px;
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 28px;
   accent-color: var(--thumbnail-compare-color);
 }
 
-.compare-overlay-opacity-group.is-primary .compare-overlay-opacity {
-  accent-color: var(--thumbnail-primary-color);
-}
-
 .compare-overlay-opacity-value {
+  flex: none;
   min-width: 3.5em;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.compare-overlay-status {
-  min-width: 0;
-  font-size: 0.85rem;
-}
-
-/* The two full-surface compare views as one switch: two written-out options in one frame. */
-.compare-view-mode {
-  display: inline-flex;
+/* A switch of the card: two written-out options in one frame, the pressed one in the colour
+   the toolbar gives a pressed button. The switch between the two views fills the card's
+   width; the direction of the border fills what its row has left. */
+.compare-switch {
+  display: flex;
+  flex: 1 1 auto;
   align-items: stretch;
+  min-width: 0;
 }
 
 /* The pressed option is written heavier. Each option keeps room for its heavier text
-   (data-label, laid out at no height below the text), so the switch is as wide in one view
-   as in the other. */
-.toolbar .compare-view-mode-option {
+   (data-label, laid out at no height below the text), so a switch does not move when the
+   other option is pressed. */
+.compare-switch-option {
   display: inline-flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding-inline: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: none;
   border-radius: 0;
+  background-color: var(--primary-color);
+  color: #fff;
+  font: inherit;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.toolbar .compare-view-mode-option::after {
+.compare-switch-option::after {
   content: attr(data-label);
   height: 0;
   overflow: hidden;
@@ -1446,16 +1485,28 @@
   font-weight: 600;
 }
 
-.toolbar .compare-view-mode-option:first-child {
+.compare-switch-option:first-child {
   border-radius: var(--border-radius) 0 0 var(--border-radius);
 }
 
-.toolbar .compare-view-mode-option:last-child {
+.compare-switch-option:last-child {
   border-radius: 0 var(--border-radius) var(--border-radius) 0;
 }
 
-.toolbar .compare-view-mode-option.is-active {
+.compare-switch-option:hover {
+  background-color: var(--primary-color-hover);
+}
+
+.compare-switch-option:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 1px;
+}
+
+.compare-switch-option.is-active,
+.compare-switch-option.is-active:hover {
+  background-color: var(--warning-color);
   font-weight: 600;
+  cursor: default;
 }
 
 /* Side panel, its edge and the stage side by side. The edge is the thumbnail pane's. */
@@ -1569,15 +1620,6 @@
   white-space: nowrap;
 }
 
-.compare-layer-top {
-  flex: none;
-  padding: 0 6px;
-  border: 1px solid color-mix(in srgb, var(--text-color) 45%, transparent 55%);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
 /* The ring that says which layer is selected: empty, or filled in the layer's colour. */
 .compare-layer-ring {
   flex: none;
@@ -1639,13 +1681,14 @@
 }
 
 .compare-layer-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   box-sizing: border-box;
   min-height: 28px;
   margin-bottom: -1px;
-  padding: 2px 12px;
+  padding: 2px 14px;
   border: 1px solid transparent;
   border-bottom: none;
   border-radius: 6px 6px 0 0;
@@ -1668,17 +1711,24 @@
   font-weight: 600;
 }
 
+/* The mark stands in the tab's right margin, outside the flow: the name is in the middle of
+   the tab with the mark as without it, and nothing moves when the mark comes or goes. */
 .compare-layer-tab-mark {
+  position: absolute;
+  top: 50%;
+  right: 3px;
   color: var(--odv-transform-accent);
   font-size: 0.6rem;
   line-height: 1;
+  transform: translateY(-50%);
 }
 
-/* The mark keeps its place while there is nothing to mark, and the name keeps room for its
-   heavier text (data-label, laid out at no height below the text): a tab has one width. */
 .compare-layer-tab-mark.is-empty {
   visibility: hidden;
 }
+
+/* The name keeps room for its heavier text (data-label, laid out at no height below the
+   text), so a tab is as wide shown as not shown. */
 
 .compare-layer-tab-name {
   display: inline-flex;
@@ -1705,20 +1755,59 @@
   padding: 8px 10px 10px 12px;
 }
 
-.compare-layer-row-wide,
+/* The position row: the two axes on one line, a divider between them. An axis is its letter
+   with its field close beside it and the unit small after the field. */
 .compare-layer-offset {
   display: flex;
-  flex-wrap: wrap;
   grid-column: 3 / -1;
   align-items: center;
-  gap: 4px 6px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.compare-layer-axis {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.compare-layer-axis .compare-transform-axis {
+  flex: none;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.compare-layer-axis .compare-transform-field {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.compare-layer-axis .compare-transform-unit {
+  flex: none;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.compare-layer-axis-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin-block: 4px;
+  background: var(--odv-border-strong, var(--thumbnail-border-color));
 }
 
 /* Basic (CompareLayerPanel.jsx): the image panel's four columns and one more, the row's two
    step buttons. The buttons are small and close so that the slider keeps a length to drag:
    about 90px at the panel's default width, and it still fits at the panel's narrowest. */
 .compare-layer-rows[data-odv-layer-tab="basic"] {
-  grid-template-columns: auto auto minmax(28px, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(24px, 1fr) auto auto;
+}
+
+/* A value and its unit stay on one line, also at the panel's narrowest. */
+.compare-layer-card .compare-transform-field {
+  flex-wrap: nowrap;
 }
 
 .compare-layer-steps {
@@ -1747,10 +1836,6 @@
 .compare-layer-card .compare-transform-field.is-zoom input,
 .compare-layer-card .compare-transform-field.is-rotation input {
   width: 4.4em;
-}
-
-.compare-layer-card .compare-transform-field.is-offset input {
-  width: 4.8em;
 }
 
 /* The stage of the overlay view (CompareOverlayView.jsx). */
@@ -1816,12 +1901,6 @@
 .compare-curtain-toolbar {
   flex: none;
   flex-wrap: wrap;
-}
-
-.compare-curtain-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* Dragging the stage moves the selected layer, as in the overlay view; the border has a cursor
@@ -2601,6 +2680,17 @@ canvas {
   background: var(--background-color);
 }
 
+/* A position field has no slider beside it to say that the value can be changed, so it always
+   shows as the field it is. It holds a longer number than the others (-1234,5). */
+.compare-layer-card .compare-layer-axis .compare-transform-field.image-adjust-value input {
+  width: 4.4em;
+  min-width: 2.6em;
+  border-color: var(--odv-border-strong, var(--thumbnail-border-color));
+  background: var(--background-color);
+}
+
+/* Last of the field's rules: a value that could not be read is marked whatever frame the
+   field has otherwise. */
 .image-adjust-panel .compare-transform-field.image-adjust-value input.is-invalid,
 .compare-layer-card .compare-transform-field.image-adjust-value input.is-invalid {
   border-color: #c62828;

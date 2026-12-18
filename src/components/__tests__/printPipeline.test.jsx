@@ -143,7 +143,6 @@ const overlayTarget = () => ({
   compareRenderRef: { current: { id: 'overlay-B' } },
   getView: vi.fn(() => ({
     opacity: 40,
-    top: 'compare',
     transforms: { primary: { scale: 1, dx: 0, dy: 0, rotation: 0 }, compare: { scale: 1.2, dx: 4, dy: -2, rotation: 0.5 } },
     zoom: 1.25,
     stage: { width: 800, height: 600 },
@@ -285,7 +284,6 @@ describe('usePrintPipeline: overlay and curtain views through the same pipeline'
     expect(refB).toBe(target.compareRenderRef);
     expect(view).toEqual({
       opacity: 40,
-      top: 'compare',
       transforms: { primary: { scale: 1, dx: 0, dy: 0, rotation: 0 }, compare: { scale: 1.2, dx: 4, dy: -2, rotation: 0.5 } },
       zoom: 1.25,
       stage: { width: 800, height: 600 },

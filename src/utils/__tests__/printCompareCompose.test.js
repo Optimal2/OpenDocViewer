@@ -1,5 +1,5 @@
 // Overlay and curtain printing: what the user sees in the two compare views is composed onto ONE
-// offscreen canvas and printed as ONE page. Page B over page A at the current opacity and top page
+// offscreen canvas and printed as ONE page. Page B over page A at the current opacity
 // (overlay), page B clipped at the current border (curtain), each page with its own compare
 // transform. The canvas is a recording fake: every 2D call is logged with the globalAlpha in force.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -148,7 +148,7 @@ afterEach(() => {
 
 describe('handlePrintCompareOverlay', () => {
   it.each([0, 50, 100])('draws the top page at %i %% opacity over an opaque bottom page', (opacity) => {
-    handlePrintCompareOverlay(renderRef(A), renderRef(B), { opacity, top: 'compare', transforms: IDENTITY_TRANSFORMS });
+    handlePrintCompareOverlay(renderRef(A), renderRef(B), { opacity, transforms: IDENTITY_TRANSFORMS });
 
     const [bottom, top] = draws(created[0]);
     expect(bottom.args[0]).toBe(A);
@@ -157,13 +157,13 @@ describe('handlePrintCompareOverlay', () => {
     expect(top.alpha).toBeCloseTo(opacity / 100, 10);
   });
 
-  it('puts the page chosen as top on top (swap)', () => {
+  it('always draws page B above page A: the order is not part of the view state', () => {
     handlePrintCompareOverlay(renderRef(A), renderRef(B), { opacity: 30, top: 'primary', transforms: IDENTITY_TRANSFORMS });
 
     const [bottom, top] = draws(created[0]);
-    expect(bottom.args[0]).toBe(B);
+    expect(bottom.args[0]).toBe(A);
     expect(bottom.alpha).toBe(1);
-    expect(top.args[0]).toBe(A);
+    expect(top.args[0]).toBe(B);
     expect(top.alpha).toBeCloseTo(0.3, 10);
   });
 
@@ -176,7 +176,7 @@ describe('handlePrintCompareOverlay', () => {
     };
     const pageA = sourceCanvas('A', 100, 50);
     const pageB = sourceCanvas('B', 80, 40);
-    handlePrintCompareOverlay(renderRef(pageA), renderRef(pageB), { opacity: 50, top: 'compare', transforms, zoom: 2 });
+    handlePrintCompareOverlay(renderRef(pageA), renderRef(pageB), { opacity: 50, transforms, zoom: 2 });
 
     const canvas = created[0];
     const toRad = (deg) => (deg * Math.PI) / 180;
@@ -196,7 +196,7 @@ describe('handlePrintCompareOverlay', () => {
     const pageA = sourceCanvas('A', 100, 100);
     const pageB = sourceCanvas('B', 100, 100);
     const transforms = { primary: IDENTITY, compare: { ...IDENTITY, dx: 50, dy: -20 } };
-    handlePrintCompareOverlay(renderRef(pageA), renderRef(pageB), { opacity: 50, top: 'compare', transforms });
+    handlePrintCompareOverlay(renderRef(pageA), renderRef(pageB), { opacity: 50, transforms });
 
     const canvas = created[0];
     expect([canvas.width, canvas.height]).toEqual([150, 120]);
@@ -206,7 +206,7 @@ describe('handlePrintCompareOverlay', () => {
 
   it('uses the visible stage as the composed page when the stage size is given', () => {
     handlePrintCompareOverlay(renderRef(A), renderRef(B), {
-      opacity: 50, top: 'compare', transforms: IDENTITY_TRANSFORMS, zoom: 2, stage: { width: 300, height: 120 },
+      opacity: 50, transforms: IDENTITY_TRANSFORMS, zoom: 2, stage: { width: 300, height: 120 },
     });
     expect([created[0].width, created[0].height]).toEqual([150, 60]);
   });
@@ -223,7 +223,7 @@ describe('handlePrintCompareOverlay', () => {
       pageContexts: [{ page: 1 }, { page: 2 }],
     };
     const primaryRef = renderRef(A);
-    handlePrintCompareOverlay(primaryRef, renderRef(B), { opacity: 50, top: 'compare', transforms: IDENTITY_TRANSFORMS }, options);
+    handlePrintCompareOverlay(primaryRef, renderRef(B), { opacity: 50, transforms: IDENTITY_TRANSFORMS }, options);
 
     expect(logger.info.mock.calls[0][0]).toBe('handlePrintCompareOverlay invoked');
     expect(makeBaseTokenContext).toHaveBeenCalledWith(primaryRef.current, 'Audit', 'Clinic', 'Copy', {
@@ -249,7 +249,7 @@ describe('handlePrintCompareOverlay', () => {
     ['primary', null, B],
     ['compare', A, null],
   ])('refuses safely when the %s canvas is missing', (_side, nodeA, nodeB) => {
-    handlePrintCompareOverlay(renderRef(nodeA), renderRef(nodeB), { opacity: 50, top: 'compare', transforms: IDENTITY_TRANSFORMS });
+    handlePrintCompareOverlay(renderRef(nodeA), renderRef(nodeB), { opacity: 50, transforms: IDENTITY_TRANSFORMS });
 
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(created).toHaveLength(0);
@@ -334,19 +334,19 @@ describe('generated-PDF siblings', () => {
   }
 
   it.each([
-    ['overlay', handlePdfCompareOverlay, { opacity: 40, top: 'primary', transforms: IDENTITY_TRANSFORMS }],
+    ['overlay', handlePdfCompareOverlay, { opacity: 40, transforms: IDENTITY_TRANSFORMS }],
     ['curtain', handlePdfCompareCurtain, { mode: 'horizontal', position: 30, transforms: IDENTITY_TRANSFORMS }],
   ])('composes the %s view into a ONE-page PDF', async (_name, handler, view) => {
     const { events, options } = stopAfterFirstProgress();
     await expect(handler(renderRef(A), renderRef(B), view, options)).rejects.toThrow();
 
     expect(created).toHaveLength(1);
-    expect(draws(created[0]).map((entry) => entry.args[0])).toEqual(_name === 'overlay' ? [B, A] : [A, B]);
+    expect(draws(created[0]).map((entry) => entry.args[0])).toEqual([A, B]);
     expect(events[0]).toMatchObject({ total: 1 });
   });
 
   it.each([
-    ['overlay', handlePdfCompareOverlay, { opacity: 40, top: 'compare', transforms: IDENTITY_TRANSFORMS }],
+    ['overlay', handlePdfCompareOverlay, { opacity: 40, transforms: IDENTITY_TRANSFORMS }],
     ['curtain', handlePdfCompareCurtain, { mode: 'vertical', position: 50, transforms: IDENTITY_TRANSFORMS }],
   ])('rejects the %s PDF when a canvas is missing', async (_name, handler, view) => {
     await expect(handler(renderRef(A), renderRef(null), view, {})).rejects.toThrow(/compare/);
@@ -385,7 +385,7 @@ describe('grayscale and invert reach all three print paths through the filtered 
   });
 
   it.each([
-    ['overlay', handlePrintCompareOverlay, { opacity: 50, top: 'compare', transforms: IDENTITY_TRANSFORMS }],
+    ['overlay', handlePrintCompareOverlay, { opacity: 50, transforms: IDENTITY_TRANSFORMS }],
     ['curtain', handlePrintCompareCurtain, { mode: 'vertical', position: 50, transforms: IDENTITY_TRANSFORMS }],
   ])('%s: composes the filtered canvases and never sets a filter on the composed page', (_name, handler, view) => {
     handler(filteredRenderRef(FILTERED_A), filteredRenderRef(FILTERED_B), view, {});

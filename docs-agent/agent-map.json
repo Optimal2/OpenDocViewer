@@ -94,14 +94,14 @@
   },
   "stats": {
     "fileCount": 235,
-    "sourceLineCount": 78782,
-    "docletCount": 2303,
+    "sourceLineCount": 78698,
+    "docletCount": 2302,
     "documentedFileCount": 229,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8334
+    "estimatedSourceTokens": 8338
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -596,9 +596,9 @@
     {
       "path": "src/utils/compareOverlay.js",
       "score": 115,
-      "lines": 212,
+      "lines": 166,
       "incomingLocalImports": 9,
-      "doclets": 13,
+      "doclets": 10,
       "summary": "File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent.",
       "summaryConfidence": "high"
     },
@@ -606,7 +606,7 @@
       "path": "src/utils/imageAdjustments.js",
       "score": 114,
       "lines": 109,
-      "incomingLocalImports": 11,
+      "incomingLocalImports": 10,
       "doclets": 9,
       "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
       "summaryConfidence": "high"
@@ -677,7 +677,7 @@
     {
       "path": "src/utils/printCore.js",
       "score": 94,
-      "lines": 1061,
+      "lines": 1059,
       "incomingLocalImports": 4,
       "doclets": 39,
       "summary": "Core print coordinator for the frontend.",
@@ -686,7 +686,7 @@
     {
       "path": "src/contexts/viewerContext.js",
       "score": 91,
-      "lines": 272,
+      "lines": 271,
       "incomingLocalImports": 13,
       "doclets": 12,
       "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360).",
@@ -737,7 +737,7 @@
           {
             "path": "src/contexts/viewerContext.js",
             "score": 91,
-            "lines": 272,
+            "lines": 271,
             "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360)."
           },
           {
@@ -1402,8 +1402,8 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 24,
-      "lineCount": 9262,
-      "docletCount": 184,
+      "lineCount": 9227,
+      "docletCount": 186,
       "importantFiles": [
         {
           "path": "src/components/DocumentViewer/hooks/useViewerEffects.js",
@@ -1444,7 +1444,7 @@
         {
           "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
           "score": 43,
-          "lines": 509,
+          "lines": 515,
           "incomingLocalImports": 1,
           "doclets": 7,
           "summary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -1526,13 +1526,13 @@
     {
       "name": "src/contexts",
       "fileCount": 5,
-      "lineCount": 3689,
+      "lineCount": 3688,
       "docletCount": 102,
       "importantFiles": [
         {
           "path": "src/contexts/viewerContext.js",
           "score": 91,
-          "lines": 272,
+          "lines": 271,
           "incomingLocalImports": 13,
           "doclets": 12,
           "summary": "Per-page transform (utils/compareTransform.js): scale multiplies the base zoom (1 = 100 %), dx / dy are CSS px at transform scale 1, rotation is degrees in [0, 360).",
@@ -2008,8 +2008,8 @@
     {
       "name": "src/utils",
       "fileCount": 76,
-      "lineCount": 25922,
-      "docletCount": 1091,
+      "lineCount": 25874,
+      "docletCount": 1088,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -2050,9 +2050,9 @@
         {
           "path": "src/utils/compareOverlay.js",
           "score": 115,
-          "lines": 212,
+          "lines": 166,
           "incomingLocalImports": 9,
-          "doclets": 13,
+          "doclets": 10,
           "summary": "File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent.",
           "summaryConfidence": "high"
         },
@@ -2060,7 +2060,7 @@
           "path": "src/utils/imageAdjustments.js",
           "score": 114,
           "lines": 109,
-          "incomingLocalImports": 11,
+          "incomingLocalImports": 10,
           "doclets": 9,
           "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
           "summaryConfidence": "high"
@@ -20650,7 +20650,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "lines": 566,
+      "lines": 537,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "Curtain view of the compare mode: the two calibrated pages in one coordinate space, page A (left/primary) below and page B (right/compare) above, page B clipped to one side of a draggable border.",
@@ -20666,7 +20666,7 @@
             "useRef",
             "useState"
           ],
-          "line": 45,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -20674,7 +20674,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 46,
+          "line": 50,
           "kind": "static"
         },
         {
@@ -20682,7 +20682,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 47,
+          "line": 51,
           "kind": "static"
         },
         {
@@ -20690,7 +20690,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 48,
+          "line": 52,
           "kind": "static"
         },
         {
@@ -20698,7 +20698,7 @@
           "specifiers": [
             "CompareLayerSidePanel"
           ],
-          "line": 49,
+          "line": 53,
           "kind": "static"
         },
         {
@@ -20706,7 +20706,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 50,
+          "line": 54,
           "kind": "static"
         },
         {
@@ -20714,7 +20714,7 @@
           "specifiers": [
             "useCompareLayerGestures"
           ],
-          "line": 51,
+          "line": 55,
           "kind": "static"
         },
         {
@@ -20726,7 +20726,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 52,
+          "line": 56,
           "kind": "static"
         },
         {
@@ -20735,7 +20735,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 59,
+          "line": 63,
           "kind": "static"
         },
         {
@@ -20743,7 +20743,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 60,
+          "line": 64,
           "kind": "static"
         },
         {
@@ -20758,7 +20758,7 @@
             "resolveCurtainKeyAction",
             "selectCurtainPosition"
           ],
-          "line": 61,
+          "line": 65,
           "kind": "static"
         },
         {
@@ -20768,7 +20768,7 @@
             "isCompareCurtainPrintEnabled",
             "isCompareOverlayEnabled"
           ],
-          "line": 71,
+          "line": 75,
           "kind": "static"
         }
       ],
@@ -20776,64 +20776,64 @@
         {
           "name": "CompareCurtainView",
           "kind": "default",
-          "line": 565
+          "line": 536
         }
       ],
       "declarations": [
         {
           "name": "applyCurtainStyles",
           "kind": "function",
-          "line": 87
+          "line": 91
         },
         {
           "name": "measureStage",
           "kind": "function",
-          "line": 102
+          "line": 106
         },
         {
           "name": "CompareCurtainView",
           "kind": "component",
-          "line": 135
+          "line": 139
         },
         {
           "name": "positionFromEvent",
           "kind": "function",
-          "line": 198
+          "line": 202
         },
         {
           "name": "handlePointerDown",
           "kind": "function",
-          "line": 204
+          "line": 208
         },
         {
           "name": "handlePointerMove",
           "kind": "function",
-          "line": 216
+          "line": 220
         },
         {
           "name": "finishDrag",
           "kind": "function",
-          "line": 224
+          "line": 228
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 236
+          "line": 240
         },
         {
           "name": "handlePrint",
           "kind": "function",
-          "line": 244
+          "line": 248
         },
         {
           "name": "handleResetLayers",
           "kind": "function",
-          "line": 325
+          "line": 327
         },
         {
           "name": "renderModeButton",
           "kind": "component",
-          "line": 333
+          "line": 336
         }
       ],
       "parseError": null,
@@ -20849,7 +20849,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-          "line": 73,
+          "line": 77,
           "description": "",
           "params": [],
           "returns": [],
@@ -20862,7 +20862,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-          "line": 74,
+          "line": 78,
           "description": "",
           "params": [],
           "returns": [],
@@ -20875,7 +20875,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-          "line": 87,
+          "line": 91,
           "description": "Write the clip and the grab bar position straight to the DOM (drag path, no React render).",
           "params": [
             {
@@ -20918,7 +20918,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-          "line": 102,
+          "line": 106,
           "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
           "params": [
             {
@@ -20943,7 +20943,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-          "line": 135,
+          "line": 139,
           "description": "",
           "params": [
             {
@@ -21083,7 +21083,7 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 48,
+          "line": 52,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
         },
@@ -21092,7 +21092,7 @@
           "specifiers": [
             "CompareLayerSidePanel"
           ],
-          "line": 49,
+          "line": 53,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareLayerSidePanel.jsx"
         },
@@ -21101,7 +21101,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 50,
+          "line": 54,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/usePaneWidth.js"
         },
@@ -21110,7 +21110,7 @@
           "specifiers": [
             "useCompareLayerGestures"
           ],
-          "line": 51,
+          "line": 55,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js"
         },
@@ -21123,7 +21123,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 52,
+          "line": 56,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -21133,7 +21133,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 59,
+          "line": 63,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -21142,7 +21142,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 60,
+          "line": 64,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -21158,7 +21158,7 @@
             "resolveCurtainKeyAction",
             "selectCurtainPosition"
           ],
-          "line": 61,
+          "line": 65,
           "kind": "static",
           "resolved": "src/utils/compareCurtain.js"
         },
@@ -21169,7 +21169,7 @@
             "isCompareCurtainPrintEnabled",
             "isCompareOverlayEnabled"
           ],
-          "line": 71,
+          "line": 75,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -21186,7 +21186,7 @@
             "useRef",
             "useState"
           ],
-          "line": 45,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -21194,7 +21194,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 46,
+          "line": 50,
           "kind": "static"
         },
         {
@@ -21202,7 +21202,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 47,
+          "line": 51,
           "kind": "static"
         }
       ],
@@ -21214,7 +21214,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "lines": 509,
+      "lines": 515,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -21227,7 +21227,7 @@
             "useRef",
             "useState"
           ],
-          "line": 34,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21235,7 +21235,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 35,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21243,7 +21243,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 36,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -21255,7 +21255,7 @@
             "selectViewTransform",
             "toSignedRotation"
           ],
-          "line": 37,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -21263,7 +21263,7 @@
           "specifiers": [
             "COMPARE_LAYER_SLIDERS"
           ],
-          "line": 44,
+          "line": 48,
           "kind": "static"
         },
         {
@@ -21271,7 +21271,7 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 45,
+          "line": 49,
           "kind": "static"
         },
         {
@@ -21280,7 +21280,7 @@
             "TransformNumberField",
             "ResetButton"
           ],
-          "line": 46,
+          "line": 50,
           "kind": "static"
         }
       ],
@@ -21288,74 +21288,74 @@
         {
           "name": "LAYER_ZOOM_BUTTON_STEP",
           "kind": "variable",
-          "line": 51
+          "line": 55
         },
         {
           "name": "CompareLayerPanel",
           "kind": "default",
-          "line": 508
+          "line": 514
         }
       ],
       "declarations": [
         {
           "name": "clampToSlider",
           "kind": "function",
-          "line": 58
+          "line": 62
         },
         {
           "name": "CompareLayerPanel",
           "kind": "component",
-          "line": 76
+          "line": 79
         },
         {
           "name": "nudge",
           "kind": "function",
-          "line": 121
+          "line": 124
         },
         {
           "name": "set",
           "kind": "function",
-          "line": 122
+          "line": 125
         },
         {
           "name": "setRotation",
           "kind": "function",
-          "line": 127
+          "line": 132
         },
         {
           "name": "stepRotation",
           "kind": "function",
-          "line": 135
+          "line": 141
         },
         {
           "name": "stepZoom",
           "kind": "function",
-          "line": 142
+          "line": 148
         },
         {
           "name": "setImage",
           "kind": "function",
-          "line": 147
+          "line": 153
         },
         {
           "name": "resetLayer",
           "kind": "function",
-          "line": 148
+          "line": 154
         },
         {
           "name": "tabName",
           "kind": "function",
-          "line": 154
+          "line": 160
         },
         {
           "name": "tabAdjusted",
           "kind": "function",
-          "line": 157
+          "line": 163
         },
         {
           "name": "handleTabKeyDown",
           "kind": "function",
-          "line": 160
+          "line": 166
         }
       ],
       "parseError": null,
@@ -21371,7 +21371,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 51,
+          "line": 55,
           "description": "One press of a zoom button of a layer row, in percent of the page's size.",
           "params": [],
           "returns": [],
@@ -21384,7 +21384,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 58,
+          "line": 62,
           "description": "",
           "params": [
             {
@@ -21415,7 +21415,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 76,
+          "line": 79,
           "description": "",
           "params": [
             {
@@ -21447,12 +21447,6 @@
               "type": "boolean",
               "optional": false,
               "description": "The layer the pointer and the arrow keys move."
-            },
-            {
-              "name": "props.top",
-              "type": "boolean",
-              "optional": false,
-              "description": "The layer lies on top (the opacity slider is its)."
             },
             {
               "name": "props.onSelect",
@@ -21500,7 +21494,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 127,
+          "line": 132,
           "description": "Set the rotation to a signed value.",
           "params": [
             {
@@ -21520,7 +21514,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 135,
+          "line": 141,
           "description": "A step from the shown rotation that stops at the ends of the scale, as the slider does.",
           "params": [
             {
@@ -21540,7 +21534,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 142,
+          "line": 148,
           "description": "",
           "params": [
             {
@@ -21560,7 +21554,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 147,
+          "line": 153,
           "description": "",
           "params": [
             {
@@ -21585,7 +21579,7 @@
             "selectViewTransform",
             "toSignedRotation"
           ],
-          "line": 37,
+          "line": 41,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -21594,7 +21588,7 @@
           "specifiers": [
             "COMPARE_LAYER_SLIDERS"
           ],
-          "line": 44,
+          "line": 48,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -21603,7 +21597,7 @@
           "specifiers": [
             "hasImageAdjustment"
           ],
-          "line": 45,
+          "line": 49,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -21613,7 +21607,7 @@
             "TransformNumberField",
             "ResetButton"
           ],
-          "line": 46,
+          "line": 50,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/TransformNumberField.jsx"
         }
@@ -21627,7 +21621,7 @@
             "useRef",
             "useState"
           ],
-          "line": 34,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21635,7 +21629,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 35,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21643,7 +21637,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 36,
+          "line": 40,
           "kind": "static"
         }
       ],
@@ -21655,17 +21649,17 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "lines": 140,
+      "lines": 222,
       "extension": ".jsx",
-      "jsdocBlockCount": 4,
-      "sourceSummary": "The side panel of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx): one card per layer (CompareLayerPanel.jsx), layer 1 for page A and layer 2 for page B, and the panel's edge.",
+      "jsdocBlockCount": 6,
+      "sourceSummary": "The side panel of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx): the view's own controls first, then one card per layer (CompareLayerPanel.jsx), layer 1 for page A and layer 2 for page B, a",
       "imports": [
         {
           "source": "react",
           "specifiers": [
             "React"
           ],
-          "line": 20,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21673,7 +21667,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 21,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21681,7 +21675,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 22,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -21689,7 +21683,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 23,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -21697,7 +21691,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 24,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -21705,7 +21699,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 25,
+          "line": 43,
           "kind": "static"
         }
       ],
@@ -21713,19 +21707,34 @@
         {
           "name": "CompareLayerSidePanel",
           "kind": "default",
-          "line": 139
+          "line": 221
         }
       ],
       "declarations": [
         {
           "name": "CompareLayerSidePanel",
           "kind": "component",
-          "line": 49
+          "line": 72
         },
         {
           "name": "edgeLabels",
           "kind": "object",
-          "line": 64
+          "line": 89
+        },
+        {
+          "name": "viewText",
+          "kind": "object",
+          "line": 98
+        },
+        {
+          "name": "openLabel",
+          "kind": "object",
+          "line": 103
+        },
+        {
+          "name": "renderViewOption",
+          "kind": "component",
+          "line": 111
         }
       ],
       "parseError": null,
@@ -21741,7 +21750,20 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-          "line": 27,
+          "line": 45,
+          "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "CompareSurfaceView",
+          "name": "CompareSurfaceView",
+          "longname": "CompareSurfaceView",
+          "kind": "typedef",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
+          "line": 46,
           "description": "",
           "params": [],
           "returns": [],
@@ -21754,7 +21776,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-          "line": 49,
+          "line": 72,
           "description": "",
           "params": [
             {
@@ -21770,6 +21792,24 @@
               "description": "The panel's width state (hooks/usePaneWidth.js)."
             },
             {
+              "name": "props.view",
+              "type": "CompareSurfaceView",
+              "optional": false,
+              "description": "The view the panel stands in: the pressed option of the switch."
+            },
+            {
+              "name": "props.onSwitchView",
+              "type": "function",
+              "optional": false,
+              "description": "Opens the other view. Without it the switch is left out."
+            },
+            {
+              "name": "props.children",
+              "type": "React.ReactNode",
+              "optional": true,
+              "description": "The view's own control, shown below the switch."
+            },
+            {
               "name": "props.selected",
               "type": "LayerTarget",
               "optional": false,
@@ -21780,12 +21820,6 @@
               "type": "function",
               "optional": false,
               "description": ""
-            },
-            {
-              "name": "props.top",
-              "type": "LayerTarget|null",
-              "optional": true,
-              "description": "The layer that lies on top, where the view has a say in it (the overlay view); its card says so. Null where the order is fixed (the curtain..."
             },
             {
               "name": "props.pageNumberA",
@@ -21852,7 +21886,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 23,
+          "line": 41,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareLayerPanel.jsx"
         },
@@ -21861,7 +21895,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 24,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx"
         },
@@ -21870,7 +21904,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 25,
+          "line": 43,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         }
@@ -21881,7 +21915,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 20,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -21889,7 +21923,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 21,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21897,21 +21931,21 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 22,
+          "line": 40,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 2,
-      "importanceScore": 28,
-      "summary": "The side panel of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx): one card per layer (CompareLayerPanel.jsx), layer 1 for page A and layer 2 for page B, and the panel's edge.",
+      "importanceScore": 31,
+      "summary": "The side panel of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx): the view's own controls first, then one card per layer (CompareLayerPanel.jsx), layer 1 for page A and layer 2 for page B, a",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
     {
       "path": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "lines": 516,
+      "lines": 422,
       "extension": ".jsx",
-      "jsdocBlockCount": 11,
+      "jsdocBlockCount": 12,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
       "imports": [
         {
@@ -21919,7 +21953,6 @@
           "specifiers": [
             "React",
             "useCallback",
-            "useEffect",
             "useRef",
             "useState"
           ],
@@ -22001,8 +22034,7 @@
             "COMPARE_OVERLAY_OPACITY",
             "COMPARE_SIDE_PANEL_WIDTH",
             "clampOverlayOpacity",
-            "resolveOverlayOpacityKeyAction",
-            "serializeCompareCalibration"
+            "resolveOverlayOpacityKeyAction"
           ],
           "line": 67,
           "kind": "static"
@@ -22014,7 +22046,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 74,
+          "line": 73,
           "kind": "static"
         }
       ],
@@ -22022,7 +22054,7 @@
         {
           "name": "CompareOverlayView",
           "kind": "default",
-          "line": 515
+          "line": 421
         }
       ],
       "declarations": [
@@ -22039,32 +22071,27 @@
         {
           "name": "handleOpacityKeyDown",
           "kind": "function",
-          "line": 183
-        },
-        {
-          "name": "handleCopy",
-          "kind": "function",
-          "line": 200
+          "line": 176
         },
         {
           "name": "handlePrint",
           "kind": "function",
-          "line": 212
+          "line": 184
         },
         {
           "name": "layerLabel",
           "kind": "function",
-          "line": 237
+          "line": 208
         },
         {
           "name": "handleResetLayers",
           "kind": "function",
-          "line": 262
+          "line": 229
         },
         {
           "name": "renderLayer",
           "kind": "component",
-          "line": 269
+          "line": 236
         }
       ],
       "parseError": null,
@@ -22080,8 +22107,21 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 76,
+          "line": 75,
           "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "TOP",
+          "name": "TOP",
+          "longname": "TOP",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
+          "line": 79,
+          "description": "The layer drawn above the other one, and the one the opacity is set for.",
           "params": [],
           "returns": [],
           "examples": 0
@@ -22330,8 +22370,7 @@
             "COMPARE_OVERLAY_OPACITY",
             "COMPARE_SIDE_PANEL_WIDTH",
             "clampOverlayOpacity",
-            "resolveOverlayOpacityKeyAction",
-            "serializeCompareCalibration"
+            "resolveOverlayOpacityKeyAction"
           ],
           "line": 67,
           "kind": "static",
@@ -22344,7 +22383,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 74,
+          "line": 73,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -22355,7 +22394,6 @@
           "specifiers": [
             "React",
             "useCallback",
-            "useEffect",
             "useRef",
             "useState"
           ],
@@ -22380,7 +22418,7 @@
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 26,
+      "importanceScore": 28,
       "summary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -36502,7 +36540,7 @@
     },
     {
       "path": "src/contexts/viewerContext.js",
-      "lines": 272,
+      "lines": 271,
       "extension": ".js",
       "jsdocBlockCount": 13,
       "sourceSummary": null,
@@ -36520,7 +36558,7 @@
         {
           "name": "ViewerContext",
           "kind": "default",
-          "line": 271
+          "line": 270
         }
       ],
       "declarations": [],
@@ -36682,7 +36720,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/contexts/viewerContext.js",
-          "line": 263,
+          "line": 262,
           "description": "",
           "params": [],
           "returns": [],
@@ -57197,26 +57235,17 @@
     },
     {
       "path": "src/utils/compareOverlay.js",
-      "lines": 212,
+      "lines": 166,
       "extension": ".js",
-      "jsdocBlockCount": 14,
+      "jsdocBlockCount": 11,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi-transparent.",
       "imports": [
         {
           "source": "./compareTransform.js",
           "specifiers": [
-            "resolveTransformKeyAction",
-            "selectViewTransform"
+            "resolveTransformKeyAction"
           ],
           "line": 16,
-          "kind": "static"
-        },
-        {
-          "source": "./imageAdjustments.js",
-          "specifiers": [
-            "pickStoredImageAdjustments"
-          ],
-          "line": 17,
           "kind": "static"
         }
       ],
@@ -57224,104 +57253,74 @@
         {
           "name": "COMPARE_OVERLAY_OPACITY",
           "kind": "variable",
-          "line": 28
+          "line": 26
         },
         {
           "name": "COMPARE_SIDE_PANEL_WIDTH",
           "kind": "variable",
-          "line": 45
+          "line": 43
         },
         {
           "name": "COMPARE_LAYER_SLIDERS",
           "kind": "variable",
-          "line": 60
+          "line": 58
         },
         {
           "name": "INITIAL_COMPARE_OVERLAY_STATE",
           "kind": "variable",
-          "line": 66
+          "line": 64
         },
         {
           "name": "clampOverlayOpacity",
           "kind": "function",
-          "line": 78
-        },
-        {
-          "name": "getOverlayBottomTarget",
-          "kind": "function",
-          "line": 92
+          "line": 75
         },
         {
           "name": "hasCompareCalibration",
           "kind": "function",
-          "line": 103
+          "line": 90
         },
         {
           "name": "compareOverlayReducer",
           "kind": "function",
-          "line": 120
+          "line": 106
         },
         {
           "name": "resolveOverlayOpacityKeyAction",
           "kind": "function",
-          "line": 153
+          "line": 137
         },
         {
           "name": "resolveOverlayNudgeKeyAction",
           "kind": "function",
-          "line": 179
-        },
-        {
-          "name": "COMPARE_CALIBRATION_VERSION",
-          "kind": "variable",
-          "line": 187
-        },
-        {
-          "name": "serializeCompareCalibration",
-          "kind": "function",
-          "line": 201
+          "line": 163
         }
       ],
       "declarations": [
         {
           "name": "clampOverlayOpacity",
           "kind": "function",
-          "line": 78
-        },
-        {
-          "name": "getOverlayBottomTarget",
-          "kind": "function",
-          "line": 92
+          "line": 75
         },
         {
           "name": "hasCompareCalibration",
           "kind": "function",
-          "line": 103
+          "line": 90
         },
         {
           "name": "compareOverlayReducer",
           "kind": "function",
-          "line": 120
+          "line": 106
         },
         {
           "name": "resolveOverlayOpacityKeyAction",
           "kind": "function",
-          "line": 153
+          "line": 137
         },
         {
           "name": "resolveOverlayNudgeKeyAction",
           "kind": "function",
-          "line": 179
-        },
-        {
-          "name": "serializeCompareCalibration",
-          "kind": "function",
-          "line": 201
-        },
-        {
-          "name": "page",
-          "kind": "function",
-          "line": 202
+          "line": 163
         }
       ],
       "parseError": null,
@@ -57350,7 +57349,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/utils/compareOverlay.js",
-          "line": 19,
+          "line": 18,
           "description": "",
           "params": [],
           "returns": [],
@@ -57363,7 +57362,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 28,
+          "line": 26,
           "description": "Opacity range and steps of the overlay slider (percent).",
           "params": [],
           "returns": [],
@@ -57376,7 +57375,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 45,
+          "line": 43,
           "description": "Width of the overlay view's side panel, with the same rules as the thumbnail pane (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than min it stays at min until the drag p...",
           "params": [],
           "returns": [],
@@ -57389,7 +57388,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 60,
+          "line": 58,
           "description": "Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).",
           "params": [],
           "returns": [],
@@ -57402,7 +57401,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 78,
+          "line": 75,
           "description": "Clamp an opacity to whole percents in [0, 100]; non-numbers fall back to the default.",
           "params": [
             {
@@ -57421,38 +57420,13 @@
           "examples": 0
         },
         {
-          "id": "module:compareOverlay.getOverlayBottomTarget",
-          "name": "getOverlayBottomTarget",
-          "longname": "module:compareOverlay.getOverlayBottomTarget",
-          "kind": "function",
-          "scope": "static",
-          "file": "src/utils/compareOverlay.js",
-          "line": 92,
-          "description": "The page under the top page.",
-          "params": [
-            {
-              "name": "top",
-              "type": "'primary'|'compare'",
-              "optional": false,
-              "description": ""
-            }
-          ],
-          "returns": [
-            {
-              "type": "'primary'|'compare'",
-              "description": ""
-            }
-          ],
-          "examples": 0
-        },
-        {
           "id": "module:compareOverlay.hasCompareCalibration",
           "name": "hasCompareCalibration",
           "longname": "module:compareOverlay.hasCompareCalibration",
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 103,
+          "line": 90,
           "description": "True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.",
           "params": [
             {
@@ -57477,7 +57451,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 120,
+          "line": 106,
           "description": "Reducer for the overlay settings.",
           "params": [
             {
@@ -57508,7 +57482,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 153,
+          "line": 137,
           "description": "Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %.",
           "params": [
             {
@@ -57533,7 +57507,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/utils/compareOverlay.js",
-          "line": 179,
+          "line": 163,
           "description": "The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.",
           "params": [
             {
@@ -57556,50 +57530,6 @@
             }
           ],
           "examples": 0
-        },
-        {
-          "id": "module:compareOverlay.COMPARE_CALIBRATION_VERSION",
-          "name": "COMPARE_CALIBRATION_VERSION",
-          "longname": "module:compareOverlay.COMPARE_CALIBRATION_VERSION",
-          "kind": "constant",
-          "scope": "static",
-          "file": "src/utils/compareOverlay.js",
-          "line": 187,
-          "description": "Version of the calibration JSON.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
-          "id": "module:compareOverlay.serializeCompareCalibration",
-          "name": "serializeCompareCalibration",
-          "longname": "module:compareOverlay.serializeCompareCalibration",
-          "kind": "function",
-          "scope": "static",
-          "file": "src/utils/compareOverlay.js",
-          "line": 201,
-          "description": "The calibration as JSON for support cases.",
-          "params": [
-            {
-              "name": "transforms",
-              "type": "Object|null|undefined",
-              "optional": false,
-              "description": ""
-            },
-            {
-              "name": "imageAdjustments",
-              "type": "Object|null|undefined",
-              "optional": true,
-              "description": "Missing pages read as neutral."
-            }
-          ],
-          "returns": [
-            {
-              "type": "string",
-              "description": ""
-            }
-          ],
-          "examples": 0
         }
       ],
       "moduleKey": "src/utils",
@@ -57607,21 +57537,11 @@
         {
           "source": "./compareTransform.js",
           "specifiers": [
-            "resolveTransformKeyAction",
-            "selectViewTransform"
+            "resolveTransformKeyAction"
           ],
           "line": 16,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
-        },
-        {
-          "source": "./imageAdjustments.js",
-          "specifiers": [
-            "pickStoredImageAdjustments"
-          ],
-          "line": 17,
-          "kind": "static",
-          "resolved": "src/utils/imageAdjustments.js"
         }
       ],
       "packageImports": [],
@@ -60957,7 +60877,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 11,
+      "incomingLocalImports": 10,
       "importanceScore": 114,
       "summary": "File: src/utils/imageAdjustments.js Per-pane pixel adjustments (brightness, contrast, grayscale, invert) and the quarter turn the canvas draws.",
       "summaryConfidence": "high",
@@ -76860,7 +76780,7 @@
     },
     {
       "path": "src/utils/printCore.js",
-      "lines": 1061,
+      "lines": 1059,
       "extension": ".js",
       "jsdocBlockCount": 61,
       "sourceSummary": "Core print coordinator for the frontend.",
@@ -76911,8 +76831,7 @@
         {
           "source": "./compareOverlay.js",
           "specifiers": [
-            "clampOverlayOpacity",
-            "getOverlayBottomTarget"
+            "clampOverlayOpacity"
           ],
           "line": 22,
           "kind": "static"
@@ -76940,47 +76859,47 @@
         {
           "name": "composePagePrintCanvas",
           "kind": "function",
-          "line": 583
+          "line": 582
         },
         {
           "name": "resolvePrintableSurface",
           "kind": "function",
-          "line": 599
+          "line": 598
         },
         {
           "name": "composeCompareOverlayCanvas",
           "kind": "function",
-          "line": 643
+          "line": 642
         },
         {
           "name": "composeCompareCurtainCanvas",
           "kind": "function",
-          "line": 666
+          "line": 664
         },
         {
           "name": "handlePrintCompareOverlay",
           "kind": "function",
-          "line": 758
+          "line": 756
         },
         {
           "name": "handlePrintCompareCurtain",
           "kind": "function",
-          "line": 774
+          "line": 772
         },
         {
           "name": "handlePrintAll",
           "kind": "function",
-          "line": 896
+          "line": 894
         },
         {
           "name": "handlePrintSequence",
           "kind": "function",
-          "line": 978
+          "line": 976
         },
         {
           "name": "handlePrintRange",
           "kind": "function",
-          "line": 1058
+          "line": 1056
         }
       ],
       "declarations": [
@@ -77047,107 +76966,107 @@
         {
           "name": "surfaceSize",
           "kind": "function",
-          "line": 474
+          "line": 473
         },
         {
           "name": "placeComposedPage",
           "kind": "function",
-          "line": 492
+          "line": 491
         },
         {
           "name": "placedPageBounds",
           "kind": "function",
-          "line": 512
+          "line": 511
         },
         {
           "name": "resolveComposeFrame",
           "kind": "function",
-          "line": 535
+          "line": 534
         },
         {
           "name": "drawComposedPage",
           "kind": "function",
-          "line": 561
+          "line": 560
         },
         {
           "name": "composePagePrintCanvas",
           "kind": "function",
-          "line": 583
+          "line": 582
         },
         {
           "name": "resolvePrintableSurface",
           "kind": "function",
-          "line": 599
+          "line": 598
         },
         {
           "name": "beginComposedPage",
           "kind": "function",
-          "line": 614
+          "line": 613
         },
         {
           "name": "composeCompareOverlayCanvas",
           "kind": "function",
-          "line": 643
+          "line": 642
         },
         {
           "name": "composeCompareCurtainCanvas",
           "kind": "function",
-          "line": 666
+          "line": 664
         },
         {
           "name": "printComposedComparison",
           "kind": "function",
-          "line": 701
+          "line": 699
         },
         {
           "name": "handlePrintCompareOverlay",
           "kind": "function",
-          "line": 758
+          "line": 756
         },
         {
           "name": "handlePrintCompareCurtain",
           "kind": "function",
-          "line": 774
+          "line": 772
         },
         {
           "name": "collectAllPrintableDataUrlsFromDom",
           "kind": "function",
-          "line": 787
+          "line": 785
         },
         {
           "name": "isLeasableSurfaceUrl",
           "kind": "function",
-          "line": 806
+          "line": 804
         },
         {
           "name": "leaseSurfaceBlobUrl",
           "kind": "function",
-          "line": 819
+          "line": 817
         },
         {
           "name": "releasePrintableDataUrls",
           "kind": "function",
-          "line": 841
+          "line": 839
         },
         {
           "name": "resolveAllPageDataUrls",
           "kind": "function",
-          "line": 861
+          "line": 859
         },
         {
           "name": "handlePrintAll",
           "kind": "function",
-          "line": 896
+          "line": 894
         },
         {
           "name": "handlePrintSequence",
           "kind": "function",
-          "line": 978
+          "line": 976
         },
         {
           "name": "handlePrintRange",
           "kind": "function",
-          "line": 1058
+          "line": 1056
         }
       ],
       "parseError": null,
@@ -77514,7 +77433,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 445,
+          "line": 444,
           "description": "View state of the curtain view needed to print it (utils/compareCurtain.js).",
           "params": [],
           "returns": [],
@@ -77527,7 +77446,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 455,
+          "line": 454,
           "description": "One page placed in the shared page-pixel space of a composed compare page.",
           "params": [],
           "returns": [],
@@ -77540,7 +77459,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 474,
+          "line": 473,
           "description": "Intrinsic pixel size of a rendered page surface (the canvas already carries the quarter turn).",
           "params": [
             {
@@ -77565,7 +77484,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 492,
+          "line": 491,
           "description": "Placement of one page in the shared page-pixel space.",
           "params": [
             {
@@ -77602,7 +77521,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 512,
+          "line": 511,
           "description": "",
           "params": [
             {
@@ -77627,7 +77546,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 535,
+          "line": 534,
           "description": "The area of the composed page in page pixels: the visible stage when its size is known (both pages share the stage's top-left as origin), otherwise the union of both transformed p...",
           "params": [
             {
@@ -77664,7 +77583,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 561,
+          "line": 560,
           "description": "Draw one placed page onto the composed canvas.",
           "params": [
             {
@@ -77707,7 +77626,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 583,
+          "line": 582,
           "description": "Active page output uses the untransformed page frame as its sheet.",
           "params": [
             {
@@ -77744,7 +77663,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 599,
+          "line": 598,
           "description": "Active print/export preserves fine geometry; composed views explicitly use raw surfaces.",
           "params": [],
           "returns": [],
@@ -77757,7 +77676,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 614,
+          "line": 613,
           "description": "Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet.",
           "params": [
             {
@@ -77794,7 +77713,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 643,
+          "line": 642,
           "description": "Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view's opacity, each page with its own compare transform.",
           "params": [
             {
@@ -77831,7 +77750,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 666,
+          "line": 664,
           "description": "Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border (below a horizontal border, right of a vertical one), each page with its own compa...",
           "params": [
             {
@@ -77868,7 +77787,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 701,
+          "line": 699,
           "description": "Shared body of the overlay and curtain print (after their invoked log line): one composed page through the single-page print document, with the same config and base token context...",
           "params": [
             {
@@ -77923,8 +77842,8 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 758,
-          "description": "Print the overlay view as ONE page: page B over page A (or the other way round after a swap) at the current opacity, each page with its own compare transform.",
+          "line": 756,
+          "description": "Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform.",
           "params": [
             {
               "name": "primaryRenderRef",
@@ -77966,7 +77885,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 774,
+          "line": 772,
           "description": "Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform.",
           "params": [
             {
@@ -78009,7 +77928,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 787,
+          "line": 785,
           "description": "Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list.",
           "params": [
             {
@@ -78034,7 +77953,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 806,
+          "line": 804,
           "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
           "params": [
             {
@@ -78059,7 +77978,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 819,
+          "line": 817,
           "description": "Lease a live surface blob URL for the duration of a print flow so a supersession (resolution boost, force-refresh) cannot revoke it mid-print.",
           "params": [
             {
@@ -78090,7 +78009,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 841,
+          "line": 839,
           "description": "Release print URL leases held through the document renderer.",
           "params": [
             {
@@ -78121,7 +78040,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 861,
+          "line": 859,
           "description": "Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.",
           "params": [
             {
@@ -78158,7 +78077,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 896,
+          "line": 894,
           "description": "Print all available pages in viewer order.",
           "params": [
             {
@@ -78189,7 +78108,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 978,
+          "line": 976,
           "description": "Print an explicit page sequence such as 3,1,2 .",
           "params": [
             {
@@ -78226,7 +78145,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printCore.js",
-          "line": 1058,
+          "line": 1056,
           "description": "Print an inclusive page range.",
           "params": [
             {
@@ -78316,8 +78235,7 @@
         {
           "source": "./compareOverlay.js",
           "specifiers": [
-            "clampOverlayOpacity",
-            "getOverlayBottomTarget"
+            "clampOverlayOpacity"
           ],
           "line": 22,
           "kind": "static",
@@ -83186,7 +83104,7 @@
               "name": "view",
               "type": "Object",
               "optional": false,
-              "description": "{ opacity, top, transforms, zoom?, stage? } (see CompareOverlayPrintView)."
+              "description": "{ opacity, transforms, zoom?, stage? } (see CompareOverlayPrintView)."
             },
             {
               "name": "options",
@@ -106109,7 +106027,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "line": 87,
+      "line": 91,
       "description": "Write the clip and the grab bar position straight to the DOM (drag path, no React render).",
       "params": [
         {
@@ -106152,7 +106070,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "line": 135,
+      "line": 139,
       "description": "",
       "params": [
         {
@@ -106291,7 +106209,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "line": 73,
+      "line": 77,
       "description": "",
       "params": [],
       "returns": [],
@@ -106304,7 +106222,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "line": 74,
+      "line": 78,
       "description": "",
       "params": [],
       "returns": [],
@@ -106317,7 +106235,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareCurtainView.jsx",
-      "line": 102,
+      "line": 106,
       "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
       "params": [
         {
@@ -106342,7 +106260,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 58,
+      "line": 62,
       "description": "",
       "params": [
         {
@@ -106373,7 +106291,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 76,
+      "line": 79,
       "description": "",
       "params": [
         {
@@ -106405,12 +106323,6 @@
           "type": "boolean",
           "optional": false,
           "description": "The layer the pointer and the arrow keys move."
-        },
-        {
-          "name": "props.top",
-          "type": "boolean",
-          "optional": false,
-          "description": "The layer lies on top (the opacity slider is its)."
         },
         {
           "name": "props.onSelect",
@@ -106458,7 +106370,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 51,
+      "line": 55,
       "description": "One press of a zoom button of a layer row, in percent of the page's size.",
       "params": [],
       "returns": [],
@@ -106471,7 +106383,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 147,
+      "line": 153,
       "description": "",
       "params": [
         {
@@ -106491,7 +106403,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 127,
+      "line": 132,
       "description": "Set the rotation to a signed value.",
       "params": [
         {
@@ -106511,7 +106423,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 135,
+      "line": 141,
       "description": "A step from the shown rotation that stops at the ends of the scale, as the slider does.",
       "params": [
         {
@@ -106531,7 +106443,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 142,
+      "line": 148,
       "description": "",
       "params": [
         {
@@ -106551,7 +106463,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "line": 49,
+      "line": 72,
       "description": "",
       "params": [
         {
@@ -106567,6 +106479,24 @@
           "description": "The panel's width state (hooks/usePaneWidth.js)."
         },
         {
+          "name": "props.view",
+          "type": "CompareSurfaceView",
+          "optional": false,
+          "description": "The view the panel stands in: the pressed option of the switch."
+        },
+        {
+          "name": "props.onSwitchView",
+          "type": "function",
+          "optional": false,
+          "description": "Opens the other view. Without it the switch is left out."
+        },
+        {
+          "name": "props.children",
+          "type": "React.ReactNode",
+          "optional": true,
+          "description": "The view's own control, shown below the switch."
+        },
+        {
           "name": "props.selected",
           "type": "LayerTarget",
           "optional": false,
@@ -106577,12 +106507,6 @@
           "type": "function",
           "optional": false,
           "description": ""
-        },
-        {
-          "name": "props.top",
-          "type": "LayerTarget|null",
-          "optional": true,
-          "description": "The layer that lies on top, where the view has a say in it (the overlay view); its card says so. Null where the order is fixed (the curtain..."
         },
         {
           "name": "props.pageNumberA",
@@ -106642,13 +106566,26 @@
       "examples": 0
     },
     {
+      "id": "CompareSurfaceView",
+      "name": "CompareSurfaceView",
+      "longname": "CompareSurfaceView",
+      "kind": "typedef",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
+      "line": 46,
+      "description": "",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
       "id": "LayerTarget",
       "name": "LayerTarget",
       "longname": "LayerTarget",
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "line": 27,
+      "line": 45,
       "description": "",
       "params": [],
       "returns": [],
@@ -106837,8 +106774,21 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 76,
+      "line": 75,
       "description": "",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "TOP",
+      "name": "TOP",
+      "longname": "TOP",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
+      "line": 79,
+      "description": "The layer drawn above the other one, and the one the opacity is set for.",
       "params": [],
       "returns": [],
       "examples": 0
@@ -114320,7 +114270,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/contexts/viewerContext.js",
-      "line": 263,
+      "line": 262,
       "description": "",
       "params": [],
       "returns": [],
@@ -126790,7 +126740,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 78,
+      "line": 75,
       "description": "Clamp an opacity to whole percents in [0, 100]; non-numbers fall back to the default.",
       "params": [
         {
@@ -126809,26 +126759,13 @@
       "examples": 0
     },
     {
-      "id": "module:compareOverlay.COMPARE_CALIBRATION_VERSION",
-      "name": "COMPARE_CALIBRATION_VERSION",
-      "longname": "module:compareOverlay.COMPARE_CALIBRATION_VERSION",
-      "kind": "constant",
-      "scope": "static",
-      "file": "src/utils/compareOverlay.js",
-      "line": 187,
-      "description": "Version of the calibration JSON.",
-      "params": [],
-      "returns": [],
-      "examples": 0
-    },
-    {
       "id": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
       "name": "COMPARE_LAYER_SLIDERS",
       "longname": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
       "kind": "constant",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 60,
+      "line": 58,
       "description": "Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).",
       "params": [],
       "returns": [],
@@ -126841,7 +126778,7 @@
       "kind": "constant",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 28,
+      "line": 26,
       "description": "Opacity range and steps of the overlay slider (percent).",
       "params": [],
       "returns": [],
@@ -126854,7 +126791,7 @@
       "kind": "constant",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 45,
+      "line": 43,
       "description": "Width of the overlay view's side panel, with the same rules as the thumbnail pane (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than min it stays at min until the drag p...",
       "params": [],
       "returns": [],
@@ -126880,7 +126817,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 120,
+      "line": 106,
       "description": "Reducer for the overlay settings.",
       "params": [
         {
@@ -126911,35 +126848,10 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/utils/compareOverlay.js",
-      "line": 19,
+      "line": 18,
       "description": "",
       "params": [],
       "returns": [],
-      "examples": 0
-    },
-    {
-      "id": "module:compareOverlay.getOverlayBottomTarget",
-      "name": "getOverlayBottomTarget",
-      "longname": "module:compareOverlay.getOverlayBottomTarget",
-      "kind": "function",
-      "scope": "static",
-      "file": "src/utils/compareOverlay.js",
-      "line": 92,
-      "description": "The page under the top page.",
-      "params": [
-        {
-          "name": "top",
-          "type": "'primary'|'compare'",
-          "optional": false,
-          "description": ""
-        }
-      ],
-      "returns": [
-        {
-          "type": "'primary'|'compare'",
-          "description": ""
-        }
-      ],
       "examples": 0
     },
     {
@@ -126949,7 +126861,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 103,
+      "line": 90,
       "description": "True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.",
       "params": [
         {
@@ -126974,7 +126886,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 179,
+      "line": 163,
       "description": "The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.",
       "params": [
         {
@@ -127005,7 +126917,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/utils/compareOverlay.js",
-      "line": 153,
+      "line": 137,
       "description": "Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %.",
       "params": [
         {
@@ -127018,37 +126930,6 @@
       "returns": [
         {
           "type": "Object|null",
-          "description": ""
-        }
-      ],
-      "examples": 0
-    },
-    {
-      "id": "module:compareOverlay.serializeCompareCalibration",
-      "name": "serializeCompareCalibration",
-      "longname": "module:compareOverlay.serializeCompareCalibration",
-      "kind": "function",
-      "scope": "static",
-      "file": "src/utils/compareOverlay.js",
-      "line": 201,
-      "description": "The calibration as JSON for support cases.",
-      "params": [
-        {
-          "name": "transforms",
-          "type": "Object|null|undefined",
-          "optional": false,
-          "description": ""
-        },
-        {
-          "name": "imageAdjustments",
-          "type": "Object|null|undefined",
-          "optional": true,
-          "description": "Missing pages read as neutral."
-        }
-      ],
-      "returns": [
-        {
-          "type": "string",
           "description": ""
         }
       ],
@@ -139658,7 +139539,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 614,
+      "line": 613,
       "description": "Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet.",
       "params": [
         {
@@ -139695,7 +139576,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 787,
+      "line": 785,
       "description": "Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list.",
       "params": [
         {
@@ -139720,7 +139601,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 445,
+      "line": 444,
       "description": "View state of the curtain view needed to print it (utils/compareCurtain.js).",
       "params": [],
       "returns": [],
@@ -139746,7 +139627,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 666,
+      "line": 664,
       "description": "Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border (below a horizontal border, right of a vertical one), each page with its own compa...",
       "params": [
         {
@@ -139783,7 +139664,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 643,
+      "line": 642,
       "description": "Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view's opacity, each page with its own compare transform.",
       "params": [
         {
@@ -139820,7 +139701,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 455,
+      "line": 454,
       "description": "One page placed in the shared page-pixel space of a composed compare page.",
       "params": [],
       "returns": [],
@@ -139833,7 +139714,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 583,
+      "line": 582,
       "description": "Active page output uses the untransformed page frame as its sheet.",
       "params": [
         {
@@ -139901,7 +139782,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 561,
+      "line": 560,
       "description": "Draw one placed page onto the composed canvas.",
       "params": [
         {
@@ -140018,7 +139899,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 896,
+      "line": 894,
       "description": "Print all available pages in viewer order.",
       "params": [
         {
@@ -140049,7 +139930,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 774,
+      "line": 772,
       "description": "Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform.",
       "params": [
         {
@@ -140092,8 +139973,8 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 758,
-      "description": "Print the overlay view as ONE page: page B over page A (or the other way round after a swap) at the current opacity, each page with its own compare transform.",
+      "line": 756,
+      "description": "Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform.",
       "params": [
         {
           "name": "primaryRenderRef",
@@ -140172,7 +140053,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 1058,
+      "line": 1056,
       "description": "Print an inclusive page range.",
       "params": [
         {
@@ -140215,7 +140096,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 978,
+      "line": 976,
       "description": "Print an explicit page sequence such as 3,1,2 .",
       "params": [
         {
@@ -140265,7 +140146,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 806,
+      "line": 804,
       "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
       "params": [
         {
@@ -140315,7 +140196,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 819,
+      "line": 817,
       "description": "Lease a live surface blob URL for the duration of a print flow so a supersession (resolution boost, force-refresh) cannot revoke it mid-print.",
       "params": [
         {
@@ -140384,7 +140265,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 492,
+      "line": 491,
       "description": "Placement of one page in the shared page-pixel space.",
       "params": [
         {
@@ -140421,7 +140302,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 512,
+      "line": 511,
       "description": "",
       "params": [
         {
@@ -140472,7 +140353,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 701,
+      "line": 699,
       "description": "Shared body of the overlay and curtain print (after their invoked log line): one composed page through the single-page print document, with the same config and base token context...",
       "params": [
         {
@@ -140553,7 +140434,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 841,
+      "line": 839,
       "description": "Release print URL leases held through the document renderer.",
       "params": [
         {
@@ -140615,7 +140496,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 861,
+      "line": 859,
       "description": "Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.",
       "params": [
         {
@@ -140652,7 +140533,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 535,
+      "line": 534,
       "description": "The area of the composed page in page pixels: the visible stage when its size is known (both pages share the stage's top-left as origin), otherwise the union of both transformed p...",
       "params": [
         {
@@ -140726,7 +140607,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 599,
+      "line": 598,
       "description": "Active print/export preserves fine geometry; composed views explicitly use raw surfaces.",
       "params": [],
       "returns": [],
@@ -140739,7 +140620,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printCore.js",
-      "line": 474,
+      "line": 473,
       "description": "Intrinsic pixel size of a rendered page surface (the canvas already carries the quarter turn).",
       "params": [
         {
@@ -142859,7 +142740,7 @@
           "name": "view",
           "type": "Object",
           "optional": false,
-          "description": "{ opacity, top, transforms, zoom?, stage? } (see CompareOverlayPrintView)."
+          "description": "{ opacity, transforms, zoom?, stage? } (see CompareOverlayPrintView)."
         },
         {
           "name": "options",
