@@ -5,7 +5,8 @@
  * the lane is 12px wide, the part of it the thumb does not cover shows the list's own ground, and
  * the thumb keeps 3:1 against that ground in the light and the dark theme. The pill spans the
  * list's content: it starts level with the first row and, at the end of the list, ends level
- * with the last.
+ * with the last. A press in the lane beside the pill's end, where the lane is shortened, does
+ * not scroll the list a page the wrong way.
  *
  * Headless Chromium hides scrollbars by default, so this file launches its browser with them shown.
  */
@@ -149,6 +150,62 @@ for (const [name, session, grouped, pages] of [
     expect(Math.abs(ends.contentBottom - air - ends.pillBottom), `pill to ${ends.pillBottom}, content to ${ends.contentBottom}`).toBeLessThanOrEqual(1);
   });
 }
+
+test('a press in the lane above the pill at the list\'s top leaves the list there; the lane\'s two ends step towards their own end', async ({ page }) => {
+  await loadSession(page, { session: ONE_DOCUMENT_SESSION });
+  const list = page.locator('.thumbnails-container');
+  await expect(list.locator('.thumbnail-row-shell').first()).toBeVisible();
+  await expect(page.locator('.toolbar input.page-number-input').first()).toHaveValue(new RegExp(`/ ${2 * ALL_FILES.length}$`));
+  const lane = await list.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return {
+      x: box.right - (node.offsetWidth - node.clientWidth) / 2,
+      top: box.top, bottom: box.bottom, page: node.clientHeight, max: node.scrollHeight - node.clientHeight,
+    };
+  });
+  expect(lane.max, 'the list scrolls well over a page').toBeGreaterThan(1.5 * lane.page);
+  const scrollTop = () => list.evaluate((node) => Math.round(node.scrollTop));
+  /** Press in the lane at `y` with the list at `from`, and give where the list comes to rest. */
+  const pressAt = async (from, y) => {
+    await list.evaluate((node, value) => { node.scrollTop = value; }, from);
+    await expect.poll(scrollTop).toBe(Math.round(from));
+    await page.mouse.move(lane.x, y);
+    await page.mouse.down();
+    await page.mouse.up();
+    // A step or a page is scrolled smoothly: wait until the list is still.
+    let last = -1;
+    await expect.poll(async () => {
+      const now = await scrollTop();
+      const still = now === last;
+      last = now;
+      return still;
+    }, { intervals: [250] }).toBe(true);
+    return last;
+  };
+
+  // The reported fault: at the top, a press in the first pixels of the lane, above the pill,
+  // scrolled a page down.
+  for (const into of [1, 3, 6]) {
+    expect(await pressAt(0, lane.top + into), `${into}px into the lane`).toBe(0);
+  }
+  // On the pill itself nothing moves either.
+  expect(await pressAt(0, lane.top + 12)).toBe(0);
+  // At the list's end the lane's last pixels leave it there.
+  for (const up of [1, 5, 10]) {
+    expect(await pressAt(lane.max, lane.bottom - up), `${up}px up from the lane's end`).toBe(Math.round(lane.max));
+  }
+  // From the middle each end steps towards itself, and by less than a page.
+  const middle = Math.round(lane.max / 2);
+  const up = await pressAt(middle, lane.top + 3);
+  expect(up).toBeLessThan(middle);
+  expect(middle - up).toBeLessThan(lane.page / 2);
+  const down = await pressAt(middle, lane.bottom - 5);
+  expect(down).toBeGreaterThan(middle);
+  expect(down - middle).toBeLessThan(lane.page / 2);
+  // The lane itself still scrolls a page towards the press.
+  expect(await pressAt(0, lane.top + lane.page * 0.7)).toBeGreaterThan(lane.page / 2);
+  expect(await pressAt(lane.max, lane.top + lane.page * 0.2)).toBeLessThan(lane.max - lane.page / 2);
+});
 
 test('the scrollbar is a slim pill on the surface it belongs to, readable in the light and the dark theme', async ({ page }) => {
   await loadSession(page);

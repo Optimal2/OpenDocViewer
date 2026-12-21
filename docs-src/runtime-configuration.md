@@ -1292,7 +1292,11 @@ and Chromium drops the pill there.
 A surface whose content starts and ends inside a padding can tell the pill so, with
 `--odv-scrollbar-content-start` and `--odv-scrollbar-content-end` (how far in the content
 starts and ends). The lane is then shortened by that, less the pill's own 3 px of air, and the
-pill's ends meet the content's instead of the surface's edges. The thumbnail list does this
+pill's ends meet the content's instead of the surface's edges. What shortens the lane is an
+unpainted scrollbar button at each end (`::-webkit-scrollbar-button`), never a margin on the
+lane: Chromium takes a press in a lane's margin as a press in the lane below the pill, at
+either end, so a press just above the pill with the list at its top scrolled a page down. A
+press on a button scrolls a step towards the button's own end. The thumbnail list does this
 (10 px and 14 px: its own padding plus the row's), so the pill starts level with the first
 row's content, which is its page (or, a pixel further down, the document heading over it), and
 ends level with the last row's. With documents shown as groups the list ends with the End

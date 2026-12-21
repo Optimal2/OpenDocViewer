@@ -121,10 +121,21 @@ describe('scrollbars', () => {
     // The lane is shortened by what the surface says, less the pill's own 3px of air.
     const air = themeCss.match(/::-webkit-scrollbar-thumb \{\s*border: (\d+)px solid transparent;/);
     expect(air, 'the pill\'s air').toBeTruthy();
-    const track = themeCss.match(/::-webkit-scrollbar-track:vertical \{([^}]*)\}/);
-    expect(track, 'the vertical lane\'s rule').toBeTruthy();
-    expect(track[1]).toContain(`margin-top: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - ${air[1]}px));`);
-    expect(track[1]).toContain(`margin-bottom: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - ${air[1]}px));`);
+    // An unpainted button at each end shortens it. A margin on the lane must not: a press in a
+    // lane's margin scrolls a page down, also above the pill with the list at its top.
+    expect(themeCss).not.toMatch(/::-webkit-scrollbar-track[^{]*\{[^}]*margin/);
+    const start = themeCss.match(/::-webkit-scrollbar-button:vertical:start:decrement \{([^}]*)\}/);
+    const end = themeCss.match(/::-webkit-scrollbar-button:vertical:end:increment \{([^}]*)\}/);
+    expect(start, 'the button before the lane').toBeTruthy();
+    expect(end, 'the button after the lane').toBeTruthy();
+    expect(start[1]).toContain(`height: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - ${air[1]}px));`);
+    expect(end[1]).toContain(`height: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - ${air[1]}px));`);
+    for (const rule of [start[1], end[1]]) {
+      expect(rule).toContain('display: block;');
+      expect(rule).toContain('background: transparent;');
+    }
+    // Every other button stays away: the bar has no arrows.
+    expect(themeCss).toMatch(/::-webkit-scrollbar-button \{\s*display: none;\s*\}/);
     // The figures are the list's own padding plus the row's.
     const layout = sheets['styles/layout.css'];
     const list = layout.match(/\.thumbnails-container \{\s*position: relative;([^}]*)\}/);

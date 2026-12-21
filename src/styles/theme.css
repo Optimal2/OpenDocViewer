@@ -202,10 +202,21 @@ button * {
 
     /* A surface whose content starts and ends inside a padding says how far in
        (--odv-scrollbar-content-start, --odv-scrollbar-content-end). The lane is shortened by
-       that, less the 3px of air the pill has of its own, so the pill's ends meet the content's. */
-    ::-webkit-scrollbar-track:vertical {
-      margin-top: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - 3px));
-      margin-bottom: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - 3px));
+       that, less the 3px of air the pill has of its own, so the pill's ends meet the content's.
+       What shortens it is an unpainted button at each end, not a margin on the lane: a press
+       in a lane's margin is taken as a press in the lane below the pill, whichever end it is
+       at, and scrolls a page down from the list's top. A press on a button scrolls a step
+       towards its own end, which at that end is no step at all. */
+    ::-webkit-scrollbar-button:vertical:start:decrement {
+      display: block;
+      height: max(0px, calc(var(--odv-scrollbar-content-start, 0px) - 3px));
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-button:vertical:end:increment {
+      display: block;
+      height: max(0px, calc(var(--odv-scrollbar-content-end, 0px) - 3px));
+      background: transparent;
     }
 
     /* The transparent border is the air around the pill; the whole lane still takes the pointer. */
