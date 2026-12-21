@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 23. Line count: 8699. JSDoc symbol count: 125.
+File count: 23. Line count: 8740. JSDoc symbol count: 125.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -143,7 +143,7 @@ The toolbar's OCR group: the search in the text layers \(OcrSearchBar.jsx\), beh
 
 Exports: `OcrToolbarActions`
 
-Local imports: `src/components/DocumentToolbar/OcrSearchBar.jsx`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentToolbar/OcrSearchBar.jsx`, `src/components/common/StatusLed.jsx`, `src/utils/runtimeConfig.js`
 
 Symbols:
 

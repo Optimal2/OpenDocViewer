@@ -427,7 +427,9 @@
       "pageOnlyShort": "This page",
       "previous": "Previous match",
       "next": "Next match",
-      "close": "Close the search"
+      "close": "Close the search",
+      "offWhileComparing": "Not available while two pages are compared",
+      "textOffWhileComparing": "The pages’ text is off while two pages are compared"
     },
     "read": {
       "speak": "Read the selected text aloud",
@@ -601,6 +603,9 @@
     "moveGroup": "Position",
     "dxField": "Horizontal offset in pixels",
     "dyField": "Vertical offset in pixels",
+    "mouseMove": "Move with the mouse",
+    "mouseMoveField": "Move this layer by dragging with the mouse",
+    "mouseMoveTitle": "On: dragging on the pages moves this layer while it is selected. Off: dragging leaves it where it is; the arrow keys and the fields still move it.",
     "rotationGroup": "Rotation",
     "rotationField": "Rotation in degrees",
     "brightnessField": "Brightness in percent (100 = unchanged)",

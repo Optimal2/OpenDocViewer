@@ -1,9 +1,9 @@
 // File: tests/ui/ocr-compare.spec.mjs
 /**
  * The pages' text is off in every compare mode, end to end in a real browser: with two pages
- * side by side, and in the overlay and curtain views, no page has a text layer, the toolbar
- * offers no search (an open search closes), and the page's context menu lists no read-aloud
- * entry. Leaving the compare mode brings all of it back as it was before.
+ * side by side, and in the overlay and curtain views, no page has a text layer, the toolbar's
+ * search is a greyed button in the same place (an open search closes), and the page's context
+ * menu lists no read-aloud entry. Leaving the compare mode brings all of it back as it was before.
  *
  * Run with `pdfTextLayer.enabled` (a PDF page's own text, no engine), which goes through the
  * same text layer, toolbar group and read-aloud wiring as OCR and needs no recognition time.
@@ -66,6 +66,13 @@ test('the pages\' text is off while two pages are compared, in all three compare
   await expect(readEntry).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(contextMenu).toHaveCount(0);
+  const placeOf = async (locator) => {
+    const box = await locator.boundingBox();
+    return { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+  };
+  const settings = page.locator('.toolbar').getByRole('button', { name: 'Settings' });
+  const searchPlace = await placeOf(status);
+  const settingsPlace = await placeOf(settings);
 
   // A search is open with a match marked when the compare mode is entered.
   await status.click();
@@ -73,16 +80,27 @@ test('the pages\' text is off while two pages are compared, in all three compare
   await searchField.fill('registration');
   await expect(layer.locator('.ocr-text-layer-word--match-current')).toHaveCount(1);
 
-  // Side by side: no text layer in either pane, no search in the toolbar, no read-aloud entry.
+  // Side by side: no text layer in either pane, no read-aloud entry, and the search greyed in
+  // its place: the same button box, so the toolbar's end does not move.
   await page.locator('.toolbar .compare-button').click();
   const comparePane = page.locator('.document-pane-frame.is-compare-pane');
   await expect(comparePane).toBeVisible();
   await expect(page.locator('.compare-zoom-zone')).toHaveCount(2);
   await expect(comparePane.locator('.document-render-container img, .document-render-container canvas').first()).toBeVisible();
   await expect(layer).toHaveCount(0);
-  await expect(group).toHaveCount(0);
+  await expect(group).toHaveCount(1);
+  await expect(group).toHaveAttribute('data-ocr-search', 'suspended');
   await expect(searchField).toHaveCount(0);
-  await expect(page.locator('.toolbar [data-odv-ocr]')).toHaveCount(0);
+  await expect(status).toBeDisabled();
+  await expect(status).toHaveAttribute('data-ocr-state', 'suspended');
+  await expect(status).toHaveAttribute('title', 'Search in the document’s text · Not available while two pages are compared');
+  await expect(page.locator('.toolbar [data-odv-ocr="details"], .toolbar [data-odv-ocr="status-text"], .toolbar .toolbar-ocr-search-panel')).toHaveCount(0);
+  expect(await placeOf(status)).toEqual(searchPlace);
+  expect(await placeOf(settings)).toEqual(settingsPlace);
+  // Greyed like every disabled toolbar button, and a press does nothing.
+  expect(await status.evaluate((button) => getComputedStyle(button).cursor)).toBe('not-allowed');
+  await status.click({ force: true });
+  await expect(searchField).toHaveCount(0);
   await comparePane.locator('.document-render-container').click({ button: 'right' });
   await expect(contextMenu).toBeVisible();
   await expect(readEntry).toHaveCount(0);
@@ -110,13 +128,15 @@ test('the pages\' text is off while two pages are compared, in all three compare
   await expect(curtain).toHaveCount(0);
   await expect(comparePane).toBeVisible();
   await expect(layer).toHaveCount(0);
-  await expect(group).toHaveCount(0);
+  await expect(status).toHaveAttribute('data-ocr-state', 'suspended');
 
   // One page again: the text layer, the search (closed, nothing marked) and read-aloud return.
   await page.locator('.toolbar .compare-button').click();
   await expect(comparePane).toHaveCount(0);
-  await expect(group).toHaveCount(1);
+  await expect(group).toHaveAttribute('data-ocr-search', 'on');
   await expect(status).toHaveAttribute('data-ocr-state', 'pdfText', { timeout: 30000 });
+  await expect(status).toBeEnabled();
+  expect(await placeOf(status)).toEqual(searchPlace);
   await expect(layer).toHaveCount(1);
   await expect(layer).toContainText('registration');
   await expect(layer.locator('.ocr-text-layer-word--match, .ocr-text-layer-word--match-current')).toHaveCount(0);

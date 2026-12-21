@@ -59,5 +59,5 @@
 - `src/utils/pdfSignatureDocuments.js`: 5 incoming local imports
 - `src/utils/printSanitize.js`: 5 incoming local imports
 - `src/utils/supportDiagnostics.js`: 5 incoming local imports
+- `src/components/common/StatusLed.jsx`: 4 incoming local imports
 - `src/components/DocumentViewer/hooks/usePaneWidth.js`: 4 incoming local imports
-- `src/components/DocumentViewer/hooks/useViewerEffects.js`: 4 incoming local imports

@@ -53,6 +53,7 @@ import DocumentRender from '../DocumentRender.jsx';
 import CompareLayerSidePanel from './CompareLayerSidePanel.jsx';
 import { usePaneWidth } from './hooks/usePaneWidth.js';
 import { useCompareLayerGestures } from './hooks/useCompareLayerGestures.js';
+import { useLayerMouseMove } from './hooks/useLayerMouseMove.js';
 import {
   INITIAL_COMPARE_TRANSFORM_STATE,
   buildCompareTransformCss,
@@ -127,6 +128,9 @@ function measureStage(stage) {
  * @param {{ width:number, collapseHint:boolean, edge:Object }=} props.sidePanel The side panel's
  *   width state (hooks/usePaneWidth.js) when the caller keeps it, so that the width is the one
  *   the overlay view has. Without it the view keeps its own.
+ * @param {{ enabled: { primary:boolean, compare:boolean }, set: function(string, boolean): void }=} props.mouseMove
+ *   Whether dragging the stage moves each layer (hooks/useLayerMouseMove.js) when the caller
+ *   keeps it, so that the choice is the one the overlay view has. Without it the view keeps its own.
  * @param {function(): void} props.onClose Leaves the view for the compare view.
  * @param {function(): void=} props.onOpenOverlay Shows the overlay view in this view's place.
  * @param {function(Object): *=} props.onPrint Opens the shared print dialog for this view (usePrintPipeline).
@@ -150,6 +154,7 @@ const CompareCurtainView = ({
   onTransformAction,
   imageHandlers,
   sidePanel,
+  mouseMove,
   onClose,
   onOpenOverlay,
   onPrint,
@@ -160,6 +165,8 @@ const CompareCurtainView = ({
   const { t } = useTranslation('common');
   const ownSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
   const panel = sidePanel || ownSidePanel;
+  const ownMouseMove = useLayerMouseMove();
+  const layerMouseMove = mouseMove || ownMouseMove;
   // The layer the pointer, Ctrl+wheel and the arrow keys move. Page B lies above page A here, so
   // layer 2 is the one selected when the view opens.
   const [selected, setSelected] = useState(/** @type {LayerTarget} */ ('compare'));
@@ -192,6 +199,7 @@ const CompareCurtainView = ({
     transforms,
     onTransformAction,
     onClose,
+    dragEnabled: layerMouseMove.enabled[selected] !== false,
   });
 
   // The border has focus on open, so the arrow keys work at once.
@@ -416,6 +424,8 @@ const CompareCurtainView = ({
           imagePropertiesB={imagePropertiesB}
           imageHandlers={imageHandlers}
           onAction={onTransformAction}
+          mouseMove={layerMouseMove.enabled}
+          onMouseMoveChange={layerMouseMove.set}
         >
           {/* The view's own control: the direction of the border, where the overlay view has
               its opacity. */}
@@ -433,7 +443,7 @@ const CompareCurtainView = ({
 
         <div
           ref={stageRef}
-          className={['compare-curtain-stage', `is-${mode}`, dragging ? 'is-dragging' : ''].filter(Boolean).join(' ')}
+          className={['compare-curtain-stage', `is-${mode}`, dragging ? 'is-dragging' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
           role="group"
           tabIndex={0}
           aria-label={t('compareCurtain.stage', {
@@ -514,6 +524,10 @@ CompareCurtainView.propTypes = {
     width: PropTypes.number.isRequired,
     collapseHint: PropTypes.bool.isRequired,
     edge: PropTypes.object.isRequired,
+  }),
+  mouseMove: PropTypes.shape({
+    enabled: PropTypes.shape({ primary: PropTypes.bool, compare: PropTypes.bool }).isRequired,
+    set: PropTypes.func.isRequired,
   }),
   onOpenOverlay: PropTypes.func,
   toolbarEnd: PropTypes.node,

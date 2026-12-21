@@ -706,8 +706,10 @@ Which pages are recognised, and when:
   hard memory pressure; the pages in flight finish, nothing new starts until the pause ends.
 - **Compare modes.** The pages' text is off while two pages are compared: side by side, and in
   the overlay and curtain views. No page has a text layer there, the queue pauses as above, the
-  toolbar has no search button (an open search closes, and Ctrl+F is the browser's own again),
-  and the page's context menu has no read-aloud entry (a reading in progress stops). The
+  toolbar's search button is greyed out where it stands (disabled, named with the reason, its
+  light off; an open search closes, and Ctrl+F is the browser's own again), and the page's
+  context menu has no read-aloud entry (a reading in progress stops). The button keeps its
+  place and its size so that the toolbar's end does not move when a second page is shown. The
   reading-language choice stays in the settings dialog. Leaving the compare mode brings the
   text layer, the search and read-aloud back, and the queue goes on from the shown page; what
   was recognised before is kept. There is no key for this. The opt-in benchmarks of the About

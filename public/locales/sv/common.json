@@ -427,7 +427,9 @@
       "pageOnlyShort": "Denna sida",
       "previous": "Föregående träff",
       "next": "Nästa träff",
-      "close": "Stäng sökningen"
+      "close": "Stäng sökningen",
+      "offWhileComparing": "Inte tillgänglig när två sidor jämförs",
+      "textOffWhileComparing": "Sidornas text är av när två sidor jämförs"
     },
     "read": {
       "speak": "Läs upp markerad text",
@@ -601,6 +603,9 @@
     "moveGroup": "Läge",
     "dxField": "Vågrät förskjutning i pixlar",
     "dyField": "Lodrät förskjutning i pixlar",
+    "mouseMove": "Flytta med musen",
+    "mouseMoveField": "Flytta lagret genom att dra med musen",
+    "mouseMoveTitle": "På: lagret flyttas när du drar på sidorna medan det är valt. Av: lagret ligger kvar när du drar; piltangenterna och fälten flyttar det fortfarande.",
     "rotationGroup": "Rotation",
     "rotationField": "Rotation i grader",
     "brightnessField": "Ljusstyrka i procent (100 = oförändrad)",

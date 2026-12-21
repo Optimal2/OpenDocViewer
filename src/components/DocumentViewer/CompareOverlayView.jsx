@@ -28,7 +28,8 @@
  *   moves, that Ctrl+wheel zooms 1 % per notch and that the arrow keys move (1 px, Shift 10 px).
  *   The arrow keys always do so, except from a control that uses them itself (a field, a slider,
  *   the tabs, the panel's edge): there is no separate nudge mode. Layer 2 is selected when the
- *   view opens.
+ *   view opens. Dragging can be switched off per layer ("Move with the mouse" below the
+ *   position row of its card): the layer then stays where it is when the stage is dragged.
  * - "Reset" clears both layers: alignment, rotation and color, as the reset of each card does for
  *   its own layer.
  * - Escape or Leave returns to the compare view (Escape also from a slider; text fields keep
@@ -56,6 +57,7 @@ import DocumentRender from '../DocumentRender.jsx';
 import CompareLayerSidePanel from './CompareLayerSidePanel.jsx';
 import { usePaneWidth } from './hooks/usePaneWidth.js';
 import { useCompareLayerGestures } from './hooks/useCompareLayerGestures.js';
+import { useLayerMouseMove } from './hooks/useLayerMouseMove.js';
 import {
   INITIAL_COMPARE_TRANSFORM_STATE,
   buildCompareTransformCss,
@@ -111,6 +113,9 @@ function measureStage(stage) {
  * @param {{ width:number, collapseHint:boolean, edge:Object }=} props.sidePanel The side panel's
  *   width state (hooks/usePaneWidth.js) when the caller keeps it, so that the width outlives the
  *   view. Without it the view keeps its own.
+ * @param {{ enabled: { primary:boolean, compare:boolean }, set: function(string, boolean): void }=} props.mouseMove
+ *   Whether dragging the stage moves each layer (hooks/useLayerMouseMove.js) when the caller
+ *   keeps it, so that the choice outlives the view. Without it the view keeps its own.
  * @param {function(): void} props.onClose
  * @param {function(): void=} props.onOpenCurtain Opens the curtain view with this calibration.
  * @param {function(Object): *=} props.onPrint Opens the shared print dialog for this view (usePrintPipeline).
@@ -136,6 +141,7 @@ const CompareOverlayView = ({
   overlay,
   onOverlayAction,
   sidePanel,
+  mouseMove,
   onClose,
   onOpenCurtain,
   onPrint,
@@ -150,6 +156,8 @@ const CompareOverlayView = ({
 
   const ownSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
   const panel = sidePanel || ownSidePanel;
+  const ownMouseMove = useLayerMouseMove();
+  const layerMouseMove = mouseMove || ownMouseMove;
   // The layer the pointer, Ctrl+wheel and the arrow keys move. Layer 2 lies above layer 1 and
   // is the one selected when the view opens.
   const [selected, setSelected] = useState(/** @type {OverlayTarget} */ (TOP));
@@ -171,6 +179,7 @@ const CompareOverlayView = ({
     transforms,
     onTransformAction,
     onClose,
+    dragEnabled: layerMouseMove.enabled[selected] !== false,
   });
 
   const handleOpacityKeyDown = (event) => {
@@ -332,6 +341,8 @@ const CompareOverlayView = ({
           imagePropertiesB={imagePropertiesB}
           imageHandlers={imageHandlers}
           onAction={onTransformAction}
+          mouseMove={layerMouseMove.enabled}
+          onMouseMoveChange={layerMouseMove.set}
         >
           {/* The view's own control: the opacity of layer 2, the layer that lies above. */}
           <label className="compare-mode-row compare-overlay-opacity-group" title={opacityLabel}>
@@ -357,7 +368,7 @@ const CompareOverlayView = ({
 
         <div
           ref={stageRef}
-          className={['compare-overlay-stage', dragging ? 'is-dragging' : ''].filter(Boolean).join(' ')}
+          className={['compare-overlay-stage', dragging ? 'is-dragging' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
           role="group"
           tabIndex={0}
           aria-label={t('compareOverlay.stage', {
@@ -409,6 +420,10 @@ CompareOverlayView.propTypes = {
     width: PropTypes.number.isRequired,
     collapseHint: PropTypes.bool.isRequired,
     edge: PropTypes.object.isRequired,
+  }),
+  mouseMove: PropTypes.shape({
+    enabled: PropTypes.shape({ primary: PropTypes.bool, compare: PropTypes.bool }).isRequired,
+    set: PropTypes.func.isRequired,
   }),
   onClose: PropTypes.func.isRequired,
   onOpenCurtain: PropTypes.func,

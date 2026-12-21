@@ -37,6 +37,7 @@ import ViewerContext from '../../contexts/viewerContext.js';
 import { useDocumentViewer } from './useDocumentViewer.js';
 import { resolveShownCompareViews } from './hooks/useCompareOverlay.js';
 import { usePaneWidth } from './hooks/usePaneWidth.js';
+import { useLayerMouseMove } from './hooks/useLayerMouseMove.js';
 import { COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
 import { selectCompareTransform, splitTransformRotation } from '../../utils/compareTransform.js';
 import useNavigationModifierState from '../../hooks/useNavigationModifierState.js';
@@ -198,6 +199,9 @@ const DocumentViewer = () => {
   // The width of the overlay view's side panel is kept here: the view is unmounted while the
   // curtain view is shown and whenever it is left, and comes back at the width it had.
   const compareSidePanel = usePaneWidth(COMPARE_SIDE_PANEL_WIDTH);
+  // Whether dragging moves each layer in those views is kept here for the same reason: a choice
+  // made in one view holds in the other and when the views are opened again.
+  const compareMouseMove = useLayerMouseMove();
   // The overlay and curtain views have a rotation of their own (the alignment's, read from the
   // context as it is). Their canvases draw that quarter turn, not the ordinary viewer's, so a
   // page turned in one kind of view is never turned in the other (utils/compareTransform.js).
@@ -588,6 +592,7 @@ const DocumentViewer = () => {
           overlay={compareOverlay}
           onOverlayAction={dispatchCompareOverlay}
           sidePanel={compareSidePanel}
+          mouseMove={compareMouseMove}
           onClose={closeCompareOverlay}
           onOpenCurtain={openCompareCurtain}
           onPrint={printEnabled ? openComposedPrintDialog : undefined}
@@ -610,6 +615,7 @@ const DocumentViewer = () => {
           imagePropertiesB={alignedImagePropertiesB}
           transforms={compareTransforms}
           sidePanel={compareSidePanel}
+          mouseMove={compareMouseMove}
           onClose={leaveCompareViews}
           onOpenOverlay={switchCompareCurtainToOverlay}
           onTransformAction={dispatchCompareTransform}

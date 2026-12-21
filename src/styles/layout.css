@@ -1798,6 +1798,24 @@
   background: var(--odv-border-strong, var(--thumbnail-border-color));
 }
 
+/* "Move with the mouse", below the position row: the name runs over the slider's and the
+   value's columns, so that it does not widen the column of the short names, and the checkbox
+   stands at the row's end, under the step buttons. */
+.compare-layer-mouse-move-name {
+  grid-column: 2 / span 3;
+  cursor: pointer;
+}
+
+.compare-layer-mouse-move-check {
+  justify-self: end;
+}
+
+/* With it off for the selected layer, dragging the stage moves nothing: no move cursor. */
+.compare-overlay-stage.is-move-off,
+.compare-curtain-stage.is-move-off {
+  cursor: default;
+}
+
 /* Basic (CompareLayerPanel.jsx): the image panel's four columns and one more, the row's two
    step buttons. The buttons are small and close so that the slider keeps a length to drag:
    about 90px at the panel's default width, and it still fits at the panel's narrowest. */

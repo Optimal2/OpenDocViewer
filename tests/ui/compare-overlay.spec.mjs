@@ -352,6 +352,104 @@ test('overlay view: the layer selected in the side panel is the one the pointer 
   await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('7.0');
 });
 
+test('overlay view: with "Move with the mouse" off a drag leaves the layer where it is; the keys and the fields still move it, and the choice holds in the curtain view', async ({ page }) => {
+  await openCompare(page);
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  const stage = view.locator('.compare-overlay-stage');
+  const cardA = layerCard(view, 1);
+  const cardB = layerCard(view, 2);
+  await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
+  const mouseMove = (card) => card.getByRole('checkbox', { name: 'Move this layer by dragging with the mouse' });
+  const dragStage = async (target, dx, dy) => {
+    const box = await target.boundingBox();
+    const x = Math.round(box.x + box.width / 2);
+    const y = Math.round(box.y + box.height / 2);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+
+  // Each card has the switch below its position row, on from the start.
+  await expect(mouseMove(cardA)).toBeChecked();
+  await expect(mouseMove(cardB)).toBeChecked();
+  const rowsB = await cardB.locator('[data-odv-layer-row]').evaluateAll((rows) => rows.map((row) => row.getAttribute('data-odv-layer-row')));
+  expect(rowsB).toEqual(['zoom', 'rotation', 'position', 'mouse-move']);
+  const positionBox = await cardB.locator('[data-odv-layer-row="position"] .compare-layer-offset').boundingBox();
+  const switchBox = await mouseMove(cardB).boundingBox();
+  expect(switchBox.y).toBeGreaterThanOrEqual(positionBox.y + positionBox.height);
+  // The checkbox ends the row where the step buttons end theirs.
+  const stepsBox = await cardB.locator('[data-odv-layer-row="zoom"] .compare-layer-steps').boundingBox();
+  expect(Math.abs((switchBox.x + switchBox.width) - (stepsBox.x + stepsBox.width))).toBeLessThanOrEqual(1);
+  // The long name does not widen the column of the short names: the sliders start where they did.
+  const zoomSlider = await cardB.getByRole('slider', { name: 'Zoom' }).boundingBox();
+  const rotationSlider = await cardB.getByRole('slider', { name: 'Rotation' }).boundingBox();
+  expect(Math.round(zoomSlider.x)).toBe(Math.round(rotationSlider.x));
+  expect(zoomSlider.width).toBeGreaterThan(60);
+
+  // On: a drag moves layer 2, the selected layer.
+  expect(await stage.evaluate((node) => getComputedStyle(node).cursor)).toBe('move');
+  await dragStage(stage, 40, 20);
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('40.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('20.0');
+
+  // Off for layer 2: the drag leaves it, the stage has no move cursor, and nothing is dragging.
+  await mouseMove(cardB).uncheck();
+  await expect(stage).toHaveClass(/is-move-off/);
+  expect(await stage.evaluate((node) => getComputedStyle(node).cursor)).toBe('default');
+  await dragStage(stage, 70, 50);
+  await expect(stage).not.toHaveClass(/is-dragging/);
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('40.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('20.0');
+  expect(await layerTransform(page, 'compare')).toMatch(/translate\(40px, 20px\)/);
+  // The arrow keys, the field and Ctrl+wheel still act on it.
+  await stage.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('41.0');
+  await field(cardB, 'Vertical offset in pixels').fill('25');
+  await field(cardB, 'Vertical offset in pixels').press('Enter');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('25.0');
+  // It is no adjustment: the switch alone would not have marked the layer, and a reset keeps it.
+  await cardB.getByRole('button', { name: 'Reset Layer 2: zoom, rotation, position and color' }).click();
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect(mouseMove(cardB)).not.toBeChecked();
+
+  // The switch is the layer's own: layer 1 still moves when it is the selected one.
+  await cardA.locator('.compare-layer-select').click();
+  await expect(stage).not.toHaveClass(/is-move-off/);
+  await dragStage(stage, 30, 10);
+  await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('30.0');
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+
+  // The choice holds in the curtain view, where layer 2 is the selected one again.
+  await view.getByRole('button', { name: 'Curtain: show the calibrated pages with a draggable border' }).click();
+  const curtain = page.locator('.compare-curtain-view');
+  await expect(curtain).toBeVisible();
+  const curtainStage = curtain.locator('.compare-curtain-stage');
+  const curtainB = layerCard(curtain, 2);
+  await expect(mouseMove(curtainB)).not.toBeChecked();
+  await expect(mouseMove(layerCard(curtain, 1))).toBeChecked();
+  await expect(curtainStage).toHaveClass(/is-move-off/);
+  // Away from the border, which keeps its own drag.
+  const stageBox = await curtainStage.boundingBox();
+  await page.mouse.move(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(stageBox.x + stageBox.width * 0.8 + 50, stageBox.y + stageBox.height * 0.8 + 30, { steps: 6 });
+  await page.mouse.up();
+  await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  await expect(field(curtainB, 'Vertical offset in pixels')).toHaveValue('0.0');
+  // On again: the same drag moves it.
+  await mouseMove(curtainB).check();
+  await expect(curtainStage).not.toHaveClass(/is-move-off/);
+  await page.mouse.move(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(stageBox.x + stageBox.width * 0.8 + 50, stageBox.y + stageBox.height * 0.8 + 30, { steps: 6 });
+  await page.mouse.up();
+  await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('50.0');
+  await expect(field(curtainB, 'Vertical offset in pixels')).toHaveValue('30.0');
+});
+
 test('overlay view: the side panel is dragged, hidden and shown like the thumbnail pane', async ({ page }) => {
   await openCompare(page);
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();

@@ -16,8 +16,8 @@ and curtain views, which exist to align two pages: both have them on the layer c
 side panel.
 
 The pages' text (OCR, or a PDF page's own text) is off in every compare mode: side by side, and
-in the overlay and curtain views. No page has a text layer, the toolbar offers no search, nothing
-is read aloud and the recognition queue pauses until the mode is left
+in the overlay and curtain views. No page has a text layer, the toolbar's search button is greyed
+out in its place, nothing is read aloud and the recognition queue pauses until the mode is left
 (`docs-src/runtime-configuration.md`, "Compare modes" under OCR).
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
@@ -219,6 +219,11 @@ A card holds what the page can be adjusted with there:
   residual.
 - Position: numeric X/Y fields in pixels; the page is also dragged on the stage and moved with
   the arrow keys (1 px, Shift 10 px).
+- Move with the mouse: a checkbox below the position, on from the start. Off, a drag of the
+  stage leaves this layer where it is; the fields, the arrow keys and Ctrl+wheel act on it as
+  before. It is a switch for the mouse and no adjustment of the page: it is not printed, does
+  not mark the layer as adjusted and is not cleared by a reset
+  (`hooks/useLayerMouseMove.js`).
 - Color: brightness and contrast in percent (0–200, 100 = unchanged), grayscale in percent
   (0–100, 0 = in colour), and an Invert checkbox.
 - One reset, an icon button (`restart_alt`) named by its tooltip and accessible name:
@@ -405,7 +410,9 @@ menu of the toolbar is open, too (`compareViewKeys.js`: `isOwnKeyTarget`). In th
 the pane, and Ctrl+wheel changes the shared zoom. In the overlay and curtain views a drag of
 the stage moves the selected layer (`hooks/useCompareLayerGestures.js`): the stage style is
 updated directly and the offset is committed to the context on release, so a drag does not
-re-render the viewer for every pointer move.
+re-render the viewer for every pointer move. With the selected layer's "Move with the mouse"
+off, a press on the stage starts no drag (`dragEnabled`), and the stage has the default cursor
+(`is-move-off`) in place of the move cursor.
 
 ## Overlay view
 
@@ -494,6 +501,11 @@ The view is a toolbar row over a side panel and the stage:
   nudge mode: the arrow keys always move the selected layer, except from a control that uses
   them itself (a field, a slider, the tabs, the panel's edge). Layer 2, the one above, is
   selected when the view opens.
+- Each card has "Move with the mouse" below its position row (see
+  [The layer cards](#the-layer-cards)). The choice is kept per layer by the viewer
+  (`DocumentViewer.jsx`, `useLayerMouseMove`), like the panel's width: it is the same in the
+  curtain view and when the views are opened again, and it starts on with every new viewer. It
+  is not stored.
 
 - Availability: `compare.overlay.enabled: false` hides the entry button, refuses the open action
   in `useCompareOverlay` and prevents rendering through `resolveShownCompareViews`, even with a
@@ -559,8 +571,9 @@ above, page B clipped to one side of the border. It has the overlay view's shell
 - The view card of the side panel holds the mode switch and, where the overlay view has its
   opacity, the direction of the border: a switch of the same kind and as wide, Horizontal and
   Vertical written out. The row has neither icon nor name: its two options say what it is.
-- The stage moves the selected layer as in the overlay view: a drag, Ctrl+wheel, and the arrow
-  keys. The border is the exception. A press on it drags the border and not the layer
+- The stage moves the selected layer as in the overlay view: a drag (unless the layer's "Move
+  with the mouse" is off), Ctrl+wheel, and the arrow keys. The border is the exception, and it
+  is dragged whatever that switch says. A press on it drags the border and not the layer
   (`data-odv-layer-drag="off"`), and while it has focus the arrow keys are its own. It has focus
   when the view opens and takes it when it is pressed; a press on the stage gives the keys to
   the layer.

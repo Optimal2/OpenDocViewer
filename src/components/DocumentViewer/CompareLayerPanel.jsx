@@ -74,10 +74,14 @@ function clampToSlider(value, range) {
  * @param {{ brightness:number, contrast:number, grayscale:number, invert:boolean }=} props.imageProperties
  * @param {Object=} props.imageHandlers The viewer's image handlers (hooks/usePaneImageAdjustments.js).
  * @param {function(Object): void} props.onAction compareTransformReducer action dispatcher.
+ * @param {boolean} [props.mouseMove=true] Whether dragging the stage moves this layer.
+ * @param {function(('primary'|'compare'), boolean): void=} props.onMouseMoveChange Without it
+ *   the "Move with the mouse" row is left out.
  * @returns {React.ReactElement}
  */
 const CompareLayerPanel = ({
   target, number, pageNumber, selected, onSelect, transform, imageProperties, imageHandlers, onAction,
+  mouseMove = true, onMouseMoveChange,
 }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
@@ -214,6 +218,10 @@ const CompareLayerPanel = ({
     },
   ];
   const invertId = `${baseId}-invert`;
+  const mouseMoveId = `${baseId}-mouse-move`;
+  const mouseMoveTitle = t('compareTransform.mouseMoveTitle', {
+    defaultValue: 'On: dragging on the pages moves this layer while it is selected. Off: dragging leaves it where it is; the arrow keys and the fields still move it.',
+  });
   const panelId = `${baseId}-panel`;
 
   return (
@@ -426,6 +434,26 @@ const CompareLayerPanel = ({
                 </span>
               </span>
             </div>
+
+            {/* Below the position: whether dragging the stage moves this layer. A switch for
+                the mouse alone, not an adjustment of the page. */}
+            {typeof onMouseMoveChange === 'function' ? (
+              <div className="image-adjust-row compare-layer-mouse-move" data-odv-layer-row="mouse-move" title={mouseMoveTitle}>
+                <span className="material-icons" aria-hidden="true">mouse</span>
+                <label className="image-adjust-name compare-layer-mouse-move-name" htmlFor={mouseMoveId}>
+                  {t('compareTransform.mouseMove', { defaultValue: 'Move with the mouse' })}
+                </label>
+                <span className="image-adjust-check compare-layer-mouse-move-check">
+                  <input
+                    id={mouseMoveId}
+                    type="checkbox"
+                    checked={mouseMove}
+                    aria-label={t('compareTransform.mouseMoveField', { defaultValue: 'Move this layer by dragging with the mouse' })}
+                    onChange={(event) => onMouseMoveChange(target, event.target.checked)}
+                  />
+                </span>
+              </div>
+            ) : null}
           </>
         ) : (
           <>
@@ -483,6 +511,8 @@ const CompareLayerPanel = ({
 };
 
 CompareLayerPanel.propTypes = {
+  mouseMove: PropTypes.bool,
+  onMouseMoveChange: PropTypes.func,
   target: PropTypes.oneOf(['primary', 'compare']).isRequired,
   number: PropTypes.oneOf([1, 2]).isRequired,
   pageNumber: PropTypes.number.isRequired,

@@ -384,7 +384,7 @@ export default function OcrSearchBar({ pageNumber, setPageNumber, allPages, sear
 
   // Publish the term, the current match and (limited to one page) the page for the text layers
   // (marks and scrolling): another page's layer then marks nothing. Cleared on unmount, which
-  // is also how the search ends when two pages are compared (DocumentToolbar unmounts the group).
+  // is also how the search ends when two pages are compared (OcrToolbarActions unmounts it).
   useEffect(() => {
     if (typeof setOcrSearch !== 'function') return undefined;
     if (!open || !normalizedTerm) {

@@ -5,11 +5,16 @@
  * search with `searchEnabled` from `ocr.search.enabled` and `ctrlFOverride` from
  * `ocr.search.overridesCtrlF`, each switch on its own. Read-aloud is no toolbar button any more
  * (it lives in the page's context menu and the settings dialog). The search is a stub here; its
- * own behaviour has its own tests.
+ * own behaviour has its own tests. While two pages are compared (`suspended`) the group keeps
+ * its place with a greyed button and the search is not mounted.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key, options) => (options && options.defaultValue) || key }),
+}));
 
 const config = { current: {} };
 vi.mock('../../utils/runtimeConfig.js', async (importOriginal) => {
@@ -17,6 +22,7 @@ vi.mock('../../utils/runtimeConfig.js', async (importOriginal) => {
   const withConfig = (name) => (cfg) => actual[name](cfg === undefined ? config.current : cfg);
   return {
     ...actual,
+    isOcrEnabled: withConfig('isOcrEnabled'),
     isOcrSearchEnabled: withConfig('isOcrSearchEnabled'),
     isOcrSearchCtrlFOverrideEnabled: withConfig('isOcrSearchCtrlFOverrideEnabled'),
   };
@@ -71,6 +77,48 @@ describe('OcrToolbarActions', () => {
     expect(search().getAttribute('data-page')).toBe('3');
     expect(group().getAttribute('data-ocr-placement')).toBe('toolbar');
     expect(group().classList.contains('toolbar-ocr-actions--end')).toBe(false);
+  });
+
+  it('while two pages are compared the group keeps its place with a greyed button and no search', () => {
+    config.current = { ocr: { enabled: true, search: { overridesCtrlF: true } } };
+    render({ placement: 'end', suspended: true });
+    expect(group().getAttribute('data-ocr-placement')).toBe('end');
+    expect(group().getAttribute('data-ocr-search')).toBe('suspended');
+    expect(group().getAttribute('data-ocr-search-ctrl-f')).toBe('off');
+    // The search itself (the stub) is not mounted: its field, its Ctrl+F and its state are gone.
+    expect(container.querySelector('[data-search-enabled]')).toBeNull();
+    const button = container.querySelector('[data-odv-ocr="status"]');
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('data-ocr-state')).toBe('suspended');
+    expect(button.classList.contains('toolbar-ocr-search-toggle')).toBe(true);
+    expect(button.querySelector('.material-icons').textContent).toBe('search');
+    expect(button.title).toBe('Search in the recognised text · Not available while two pages are compared');
+    expect(button.getAttribute('aria-label')).toBe(button.title);
+    // The same nesting as the search, so the toolbar's spacing rules apply unchanged.
+    expect(button.parentElement.classList.contains('toolbar-ocr-search')).toBe(true);
+    expect(button.parentElement.parentElement).toBe(group());
+
+    // Back to one page: the search is mounted again.
+    render({ placement: 'end', suspended: false });
+    expect(group().getAttribute('data-ocr-search')).toBe('on');
+    expect(container.querySelector('[data-search-enabled]')).not.toBeNull();
+    expect(container.querySelector('[data-ocr-state="suspended"]')).toBeNull();
+  });
+
+  it('the greyed button follows the mode: the document\'s own text without OCR, the indicator with the search off', () => {
+    config.current = { pdfTextLayer: { enabled: true } };
+    render({ suspended: true });
+    expect(container.querySelector('[data-odv-ocr="status"]').title)
+      .toBe('Search in the document’s text · Not available while two pages are compared');
+    // In the toolbar's own row the separator still comes first.
+    expect(group().firstElementChild.classList.contains('separator')).toBe(true);
+
+    config.current = { ocr: { enabled: true, search: { enabled: false } } };
+    render({ suspended: true });
+    const indicator = container.querySelector('[data-odv-ocr="status"]');
+    expect(indicator.disabled).toBe(true);
+    expect(indicator.querySelector('.material-icons').textContent).toBe('text_fields');
+    expect(indicator.title).toBe('The pages’ text is off while two pages are compared');
   });
 
   it('at the toolbar\'s end it is the search alone, marked for the mirrored layout', () => {

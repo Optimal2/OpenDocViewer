@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 24. Line count: 9249. JSDoc symbol count: 186.
+File count: 25. Line count: 9374. JSDoc symbol count: 190.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -18,7 +18,7 @@ Curtain view of the compare mode: the two calibrated pages in one coordinate spa
 
 Exports: `CompareCurtainView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/components/DocumentViewer/hooks/useLayerMouseMove.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
@@ -66,7 +66,7 @@ Overlay view of the compare mode: the two compared pages stacked in one coordina
 
 Exports: `CompareOverlayView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/components/DocumentViewer/hooks/useLayerMouseMove.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
@@ -219,6 +219,19 @@ Symbols:
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomLeft` (constant) - No description.
 - `module:useCompareTransforms.useCompareTransforms~bumpPostZoomRight` (constant) - No description.
 - `module:useCompareTransforms.useCompareTransforms~resetPostZoom` (constant) - Pane zoom 1 on both pages \(fit and actual\-size presets\).
+
+## src/components/DocumentViewer/hooks/useLayerMouseMove.js
+
+File: src/components/DocumentViewer/hooks/useLayerMouseMove.js Whether dragging the stage of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\) moves a l...
+
+Exports: `useLayerMouseMove`, `useLayerMouseMove`
+
+Symbols:
+
+- `module:useLayerMouseMove` (module) - File: src/components/DocumentViewer/hooks/useLayerMouseMove.js Whether dragging the stage of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\) moves a l...
+- `module:useLayerMouseMove~LayerTarget` (typedef) - No description.
+- `module:useLayerMouseMove~LayerMouseMove` (typedef) - No description.
+- `module:useLayerMouseMove.useLayerMouseMove` (function) - No description.
 
 ## src/components/DocumentViewer/hooks/usePaneImageAdjustments.js
 

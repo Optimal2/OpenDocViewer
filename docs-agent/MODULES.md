@@ -55,7 +55,7 @@ File count: 8. Line count: 4135. JSDoc symbol count: 106.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 8699. JSDoc symbol count: 125.
+File count: 23. Line count: 8740. JSDoc symbol count: 125.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -68,16 +68,16 @@ File count: 23. Line count: 8699. JSDoc symbol count: 125.
 
 ## src/components/DocumentViewer
 
-File count: 24. Line count: 9249. JSDoc symbol count: 186.
+File count: 25. Line count: 9374. JSDoc symbol count: 190.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
 - `src/components/DocumentViewer/DocumentViewerRender.jsx` - OpenDocViewer — Main Viewer Rendering Wrapper Render the primary document pane \(and optional comparison pane\) by delegating all heavy lifting to &lt;DocumentRender /&gt;.
+- `src/components/DocumentViewer/hooks/useLayerMouseMove.js` - File: src/components/DocumentViewer/hooks/useLayerMouseMove.js Whether dragging the stage of a full\-surface compare view \(CompareOverlayView.jsx, CompareCurtainView.jsx\) moves a l...
 - `src/components/DocumentViewer/hooks/usePaneWidth.js` - State of a side pane's width and the actions of its edge \(ThumbnailPaneEdge.jsx\).
 - `src/components/DocumentViewer/CompareLayerPanel.jsx` - One layer of the side panel of the overlay and curtain views \(CompareLayerSidePanel.jsx\): everything one of the two pages can be adjusted with there, on two tabs.
 - `src/components/DocumentViewer/hooks/usePaneImageAdjustments.js` - File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per\-page image adjustments \(brightness, contrast, grayscale, invert\) and the resets that combine them with the...
 - `src/components/DocumentViewer/hooks/useCompareLayerGestures.js` - File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full\-surface compare view does with the selected layer, shared by the overlay view and the...
-- `src/components/DocumentViewer/hooks/useCompareTransforms.js` - File: src/components/DocumentViewer/hooks/useCompareTransforms.js Viewer\-side access to the free per\-page compare transform kept in the viewer context \(utils/compareTransform.js,...
 
 ## src/components/Manual
 

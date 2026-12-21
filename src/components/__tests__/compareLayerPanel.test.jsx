@@ -4,7 +4,8 @@
  * One layer of the overlay view's side panel (CompareLayerPanel): the header that selects the
  * layer, the layer's reset, the two tabs with their keys and their mark, and the rows, where a
  * slider sets a value roughly and the field beside it exactly. The width of the panel the cards
- * stand in is hooks/usePaneWidth.js with the panel's own limits.
+ * stand in is hooks/usePaneWidth.js with the panel's own limits. Below the position stands
+ * "Move with the mouse", the layer's switch for dragging (hooks/useLayerMouseMove.js).
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -12,6 +13,7 @@ import { act, createElement, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import CompareLayerPanel, { LAYER_ZOOM_BUTTON_STEP } from '../DocumentViewer/CompareLayerPanel.jsx';
 import { usePaneWidth } from '../DocumentViewer/hooks/usePaneWidth.js';
+import { useLayerMouseMove } from '../DocumentViewer/hooks/useLayerMouseMove.js';
 import { COMPARE_LAYER_SLIDERS, COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
 import {
   COMPARE_TRANSFORM_LIMITS,
@@ -395,12 +397,89 @@ describe('CompareLayerPanel', () => {
     await coloured.cleanup();
   });
 
+  it('"Move with the mouse" stands below the position: a labelled checkbox that reports the layer and the choice', async () => {
+    const onMouseMoveChange = vi.fn();
+    const { container, row, onAction, cleanup } = await renderCard({ onMouseMoveChange });
+    const rows = [...container.querySelectorAll('[data-odv-layer-row]')].map((node) => node.getAttribute('data-odv-layer-row'));
+    expect(rows).toEqual(['zoom', 'rotation', 'position', 'mouse-move']);
+    const box = row('mouse-move').querySelector('input[type="checkbox"]');
+    // On unless the caller says otherwise.
+    expect(box.checked).toBe(true);
+    expect(box.getAttribute('aria-label')).toBe('Move this layer by dragging with the mouse');
+    const label = row('mouse-move').querySelector('label');
+    expect(label.textContent).toBe('Move with the mouse');
+    expect(label.htmlFor).toBe(box.id);
+    expect(row('mouse-move').title).toMatch(/^On: dragging on the pages moves this layer/);
+    await act(() => box.click());
+    expect(onMouseMoveChange).toHaveBeenCalledWith('compare', false);
+    // It is no adjustment of the page: nothing is written to the transform.
+    expect(onAction).not.toHaveBeenCalled();
+    await cleanup();
+
+    const off = await renderCard({ onMouseMoveChange, mouseMove: false, target: 'primary', number: 1 });
+    const offBox = off.row('mouse-move').querySelector('input[type="checkbox"]');
+    expect(offBox.checked).toBe(false);
+    await act(() => offBox.click());
+    expect(onMouseMoveChange).toHaveBeenLastCalledWith('primary', true);
+    // Off is not an adjustment either: the tab carries no mark and the reset stays disabled.
+    expect(off.container.querySelector('[aria-label="Reset Layer 1: zoom, rotation, position and color"]').disabled).toBe(true);
+    await off.cleanup();
+  });
+
+  it('has no "Move with the mouse" row without a handler for it, and none on the Color tab', async () => {
+    const plain = await renderCard();
+    expect(plain.row('mouse-move')).toBeNull();
+    await plain.cleanup();
+
+    const card = await renderCard({ onMouseMoveChange: vi.fn() });
+    await act(() => card.tab(1).click());
+    expect(card.row('mouse-move')).toBeNull();
+    await card.cleanup();
+  });
+
   it('without image handlers there is the Basic tab alone, and the reset clears the layout', async () => {
     const { container, onAction, cleanup } = await renderCard({ imageHandlers: undefined, transform: { ...IDENTITY, dx: 5 } });
     expect(container.querySelectorAll('[role="tab"]')).toHaveLength(1);
     await act(() => container.querySelector('[aria-label="Reset Layer 2: zoom, rotation, position and color"]').click());
     expect(onAction).toHaveBeenCalledWith({ type: 'reset', target: 'compare' });
     await cleanup();
+  });
+});
+
+describe('whether dragging moves a layer (useLayerMouseMove)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('both layers start on; each is switched on its own, and an unchanged choice keeps the state', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    let state = null;
+    function Probe() {
+      state = useLayerMouseMove();
+      return null;
+    }
+    await act(() => root.render(createElement(Probe)));
+    expect(state.enabled).toEqual({ primary: true, compare: true });
+    const first = state;
+    await act(() => state.set('compare', true));
+    expect(state).toBe(first);
+    await act(() => state.set('compare', false));
+    expect(state.enabled).toEqual({ primary: true, compare: false });
+    await act(() => state.set('primary', false));
+    expect(state.enabled).toEqual({ primary: false, compare: false });
+    await act(() => state.set('compare', true));
+    expect(state.enabled).toEqual({ primary: false, compare: true });
+    // A target that is no layer changes nothing.
+    const before = state;
+    await act(() => state.set('other', false));
+    expect(state).toBe(before);
+    await act(() => root.unmount());
+    container.remove();
   });
 });
 

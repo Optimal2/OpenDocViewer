@@ -8,7 +8,9 @@
  * - Dragging the stage moves the selected layer. While dragging, the layer's stage style is
  *   written directly and the offset is committed to the viewer context on release, so the pages
  *   are not re-rendered by a drag. A press on an element marked `data-odv-layer-drag="off"`
- *   (the curtain's border) is left to that element.
+ *   (the curtain's border) is left to that element. With `dragEnabled` false (the selected
+ *   layer's "Move with the mouse" is off, hooks/useLayerMouseMove.js) a drag moves nothing; the
+ *   wheel and the keys below are not affected.
  * - Ctrl/Cmd+wheel over the stage zooms the selected layer 1 % a notch.
  * - The arrow keys move the selected layer (1 px, Shift 10 px), except from a control that uses
  *   them itself (compareViewKeys.js).
@@ -37,10 +39,12 @@ const DRAG_THRESHOLD_PX = 3;
  * @param {{ primary:Object, compare:Object }} options.transforms Per-page transforms (viewer context).
  * @param {function(Object): void} options.onTransformAction compareTransformReducer dispatcher.
  * @param {function(): void} options.onClose Leaves the view.
+ * @param {boolean} [options.dragEnabled=true] False: dragging the stage does not move the
+ *   selected layer.
  * @returns {{ dragging: boolean, stageHandlers: Object }} `stageHandlers` are the pointer
  *   handlers to spread on the stage element.
  */
-export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, selected, transforms, onTransformAction, onClose }) {
+export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, selected, transforms, onTransformAction, onClose, dragEnabled = true }) {
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef(/** @type {(null|{
     pointerId: number,
@@ -55,8 +59,8 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
   })} */ (null));
 
   // Window listeners read the latest props without re-subscribing on every transform change.
-  const latestRef = useRef({ isEnabled, selected, transforms, onTransformAction, onClose });
-  latestRef.current = { isEnabled, selected, transforms, onTransformAction, onClose };
+  const latestRef = useRef({ isEnabled, selected, transforms, onTransformAction, onClose, dragEnabled });
+  latestRef.current = { isEnabled, selected, transforms, onTransformAction, onClose, dragEnabled };
 
   // Escape leaves the view; the arrow keys move the selected layer.
   useEffect(() => {
@@ -105,6 +109,7 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
     if (event.button !== 0 || event.isPrimary === false) return;
     if (event.target instanceof Element && event.target.closest('[data-odv-layer-drag="off"]')) return;
     const latest = latestRef.current;
+    if (latest.dragEnabled === false) return;
     const layer = layerRefs.current[latest.selected];
     const pageStage = layer?.querySelector?.('.document-render-container');
     if (!(pageStage instanceof HTMLElement)) return;

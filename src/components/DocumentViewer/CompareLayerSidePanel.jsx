@@ -67,6 +67,10 @@ const VIEWS = /** @type {Array<CompareSurfaceView>} */ (['overlay', 'curtain']);
  * @param {Object} props.imagePropertiesB
  * @param {Object=} props.imageHandlers Image adjustment handlers for the cards' Color tabs.
  * @param {function(Object): void} props.onAction compareTransformReducer action dispatcher.
+ * @param {{ primary:boolean, compare:boolean }=} props.mouseMove Whether dragging the stage
+ *   moves each layer (hooks/useLayerMouseMove.js).
+ * @param {function(LayerTarget, boolean): void=} props.onMouseMoveChange Without it the cards
+ *   have no "Move with the mouse" row.
  * @returns {React.ReactElement}
  */
 const CompareLayerSidePanel = ({
@@ -84,6 +88,8 @@ const CompareLayerSidePanel = ({
   imagePropertiesB,
   imageHandlers,
   onAction,
+  mouseMove,
+  onMouseMoveChange,
 }) => {
   const { t } = useTranslation('common');
   const edgeLabels = {
@@ -171,6 +177,8 @@ const CompareLayerSidePanel = ({
               imageProperties={target === 'primary' ? imagePropertiesA : imagePropertiesB}
               imageHandlers={imageHandlers}
               onAction={onAction}
+              mouseMove={mouseMove?.[target] !== false}
+              onMouseMoveChange={onMouseMoveChange}
             />
           ))}
         </aside>
@@ -216,6 +224,8 @@ CompareLayerSidePanel.propTypes = {
   imagePropertiesB: PropTypes.object.isRequired,
   imageHandlers: PropTypes.object,
   onAction: PropTypes.func.isRequired,
+  mouseMove: PropTypes.shape({ primary: PropTypes.bool, compare: PropTypes.bool }),
+  onMouseMoveChange: PropTypes.func,
 };
 
 export default CompareLayerSidePanel;
