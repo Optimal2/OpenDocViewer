@@ -17,7 +17,7 @@ side panel.
 
 The pages' text (OCR, or a PDF page's own text) is off in every compare mode: side by side, and
 in the overlay and curtain views. No page has a text layer, the toolbar offers no search, nothing
-is read aloud and recognition pauses until the mode is left
+is read aloud and the recognition queue pauses until the mode is left
 (`docs-src/runtime-configuration.md`, "Compare modes" under OCR).
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a

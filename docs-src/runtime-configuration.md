@@ -710,7 +710,9 @@ Which pages are recognised, and when:
   and the page's context menu has no read-aloud entry (a reading in progress stops). The
   reading-language choice stays in the settings dialog. Leaving the compare mode brings the
   text layer, the search and read-aloud back, and the queue goes on from the shown page; what
-  was recognised before is kept. There is no key for this.
+  was recognised before is kept. There is no key for this. The opt-in benchmarks of the About
+  dialog (below) are measuring tools and stand outside the rule: where the About dialog is
+  reachable, which side by side it is, they still run when their button is pressed.
 - Outcomes (text, word boxes, a skip or a failure) are cached per page for the session, at most
   200 pages, least recently used first. A page that failed is not retried in the same session.
   Each step is bounded (30 s for the text-layer probe and the page image, 180 s for recognition),
