@@ -631,7 +631,9 @@ PDF text and OCR are separate opt-in paths. `pdfTextLayer.enabled` reads a PDF p
 without loading the OCR engine. `ocr.enabled` lazily loads the self-hosted Tesseract engine for scanned
 pages, while PDF pages with usable text still use their own text first. The resulting text layer supports
 selection, browser find, toolbar search, screen readers and local-voice read-aloud. Recognition waits for
-the document load, remains session-local, and pauses for PDF printing and hard memory pressure. The full
+the document load, remains session-local, and pauses for PDF printing and hard memory pressure. In every
+compare mode (side by side, overlay, curtain) the pages' text is off: no text layer, no search, no
+read-aloud, and recognition pauses until the mode is left. The full
 configuration and operational limits are in `docs-src/runtime-configuration.md`.
 
 PDF signature inspection uses the source bytes already held by the loader. It starts after the first page

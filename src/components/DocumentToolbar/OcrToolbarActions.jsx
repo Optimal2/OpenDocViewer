@@ -26,7 +26,8 @@
  * Mounted by DocumentToolbar only while pages can have a text layer: `ocr.enabled` is the
  * literal true, or `pdfTextLayer.enabled` is (a PDF page's own text, nothing recognised; the
  * search bar is then told so and words its status accordingly). With both off this module's
- * switches are never read and the group does not exist.
+ * switches are never read and the group does not exist. Nor does it while two pages are
+ * compared: the pages' text is off there, and unmounting the group closes an open search.
  */
 import React from 'react';
 import PropTypes from 'prop-types';

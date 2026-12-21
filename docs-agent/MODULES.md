@@ -23,7 +23,7 @@ File count: 3. Line count: 832. JSDoc symbol count: 21.
 
 ## src/components
 
-File count: 21. Line count: 8655. JSDoc symbol count: 113.
+File count: 21. Line count: 8669. JSDoc symbol count: 113.
 
 - `src/components/DocumentRender.jsx` - OpenDocViewer — Active page renderer.
 - `src/components/DocumentThumbnailList.jsx` - OpenDocViewer — Deterministic thumbnail strip.
@@ -55,7 +55,7 @@ File count: 8. Line count: 4135. JSDoc symbol count: 106.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 8695. JSDoc symbol count: 125.
+File count: 23. Line count: 8699. JSDoc symbol count: 125.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -68,7 +68,7 @@ File count: 23. Line count: 8695. JSDoc symbol count: 125.
 
 ## src/components/DocumentViewer
 
-File count: 24. Line count: 9227. JSDoc symbol count: 186.
+File count: 24. Line count: 9249. JSDoc symbol count: 186.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
@@ -90,7 +90,7 @@ File count: 4. Line count: 1790. JSDoc symbol count: 52.
 
 ## src/contexts
 
-File count: 5. Line count: 3688. JSDoc symbol count: 102.
+File count: 5. Line count: 3716. JSDoc symbol count: 103.
 
 - `src/contexts/viewerContext.js` - Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
 - `src/contexts/ViewerProvider.jsx` - OpenDocViewer — Viewer state provider.

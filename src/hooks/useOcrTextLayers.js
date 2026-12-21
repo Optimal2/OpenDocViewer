@@ -19,7 +19,7 @@
  * pending and the pool allows), one in-memory result cache, one PDF
  * text prober and one page queue for the session; feeds the queue the window around the focus
  * pages (src/ocr/window.js) every time the pages or the focus change; pauses it while the viewer
- * says so (print PDF preparation, hard memory pressure); drops a document's outcomes when the
+ * says so (print PDF preparation, hard memory pressure, two pages being compared); drops a document's outcomes when the
  * document leaves; and terminates the worker after a minute without work so its WebAssembly
  * memory is released (the next page starts it again). Recognition input is the page image the
  * viewer already rendered (`ensurePageAsset`), so no page is rasterised twice; the module's

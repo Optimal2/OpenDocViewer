@@ -31,6 +31,9 @@
  * @property {string} currentLabel  Its label.
  * @property {function(string): void} chooseLanguage  Keep a choice ('' automatic, or an
  *   ISO 639-1 language) in the viewer preferences.
+ * @property {boolean} suspended  True while the viewer compares two pages: the pages' text is
+ *   off there, so the context menu lists no read-aloud entry and nothing is read. The
+ *   reading-language choice stays available.
  */
 import { createContext } from 'react';
 

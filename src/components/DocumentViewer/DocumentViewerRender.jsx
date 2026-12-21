@@ -861,8 +861,9 @@ const DocumentViewerRender = ({
     const hasMetadataAction = typeof onOpenDocumentMetadata === 'function'
       && bundleDocumentHasMetadata(bundle, Array.isArray(allPages) ? allPages[Math.max(0, (Number(originalPageNumber) || 1) - 1)]?.documentId : undefined);
     // Read-aloud (OCR on, read-aloud on): the entry is always listed, greyed when nothing can
-    // be read, so the feature is found even before anything is selected.
-    const hasReadAloudAction = !!readAloud;
+    // be read, so the feature is found even before anything is selected. Not while two pages
+    // are compared: the pages' text is off there.
+    const hasReadAloudAction = !!readAloud && !readAloud.suspended;
 
     if (!hasSelectionActions && !hasCompareCloseAction && !hasMetadataAction && !hasReadAloudAction) {
       closeContextMenu();

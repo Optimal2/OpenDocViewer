@@ -2,7 +2,7 @@
 // File: src/components/__tests__/readAloudMenuItem.test.jsx
 /**
  * The page context menu's read-aloud entry (components/ReadAloudMenuItem.jsx): nothing without
- * the read-aloud state; "Read the selection aloud", greyed with the reason while nothing can be
+ * the read-aloud state, and nothing while the viewer compares two pages; "Read the selection aloud", greyed with the reason while nothing can be
  * read; "Stop reading aloud" while a reading runs; a choice closes the menu; the selection
  * survives the click.
  */
@@ -47,6 +47,15 @@ describe('ReadAloudMenuItem', () => {
   it('renders nothing without the read-aloud state', () => {
     render(null);
     expect(item()).toBeNull();
+  });
+
+  it('renders nothing while the viewer compares two pages, even during a reading', () => {
+    render({ ...base, suspended: true });
+    expect(item()).toBeNull();
+    render({ ...base, speaking: true, suspended: true });
+    expect(item()).toBeNull();
+    render({ ...base, suspended: false });
+    expect(item()).not.toBeNull();
   });
 
   it('reads the selection and closes the menu; its mousedown keeps the selection', () => {

@@ -15,6 +15,11 @@ viewing, simple comparison and printing remain available. The fine steps live on
 and curtain views, which exist to align two pages: both have them on the layer cards of their
 side panel.
 
+The pages' text (OCR, or a PDF page's own text) is off in every compare mode: side by side, and
+in the overlay and curtain views. No page has a text layer, the toolbar offers no search, nothing
+is read aloud and recognition pauses until the mode is left
+(`docs-src/runtime-configuration.md`, "Compare modes" under OCR).
+
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
 semi-transparent overlay or with a draggable "curtain" border — the two pages must first be aligned.
 This note describes the transform model that makes that possible, and the overlay view built on it.

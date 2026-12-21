@@ -395,8 +395,9 @@ pdfTextLayer: {
 - **Which pages.** The whole document, in reading order from the shown page, whatever
   `ocr.recognizeWholeDocument` says: reading a page's text takes milliseconds, and a search over
   a handful of pages is of little use. Two pages are read at a time. As with OCR, nothing is
-  read until the document's load is settled, and reading pauses while a print PDF is prepared
-  and under hard memory pressure. The outcomes live in memory for the session only.
+  read until the document's load is settled, and reading pauses while a print PDF is prepared,
+  under hard memory pressure and while two pages are compared (see "Compare modes" under OCR
+  below; the rule is the same here). The outcomes live in memory for the session only.
 - **The toolbar.** The search button appears as with OCR, behind `ocr.search.enabled` and
   `ocr.search.overridesCtrlF`, and read-aloud behind `ocr.speech.enabled` and
   `ocr.speech.autoDetectLanguage`; those keys keep their names and defaults in this mode. The
@@ -703,6 +704,13 @@ Which pages are recognised, and when:
   holding those pages are dropped).
 - The queue pauses while a print flow holds page images or a print PDF is assembled, and under
   hard memory pressure; the pages in flight finish, nothing new starts until the pause ends.
+- **Compare modes.** The pages' text is off while two pages are compared: side by side, and in
+  the overlay and curtain views. No page has a text layer there, the queue pauses as above, the
+  toolbar has no search button (an open search closes, and Ctrl+F is the browser's own again),
+  and the page's context menu has no read-aloud entry (a reading in progress stops). The
+  reading-language choice stays in the settings dialog. Leaving the compare mode brings the
+  text layer, the search and read-aloud back, and the queue goes on from the shown page; what
+  was recognised before is kept. There is no key for this.
 - Outcomes (text, word boxes, a skip or a failure) are cached per page for the session, at most
   200 pages, least recently used first. A page that failed is not retried in the same session.
   Each step is bounded (30 s for the text-layer probe and the page image, 180 s for recognition),

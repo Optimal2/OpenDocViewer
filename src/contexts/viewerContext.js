@@ -227,6 +227,13 @@ import { createContext } from 'react';
  *   and a fixed number of neighbours. A no-op while OCR is off.
  * @property {(Object|null)} ocrSearch  The toolbar's OCR search: `{ term, current: ({ pageKey, ordinal }|null), onlyPageKey: (string|null) }` (the page the search is limited to, or null for every page), or null when closed.
  * @property {function((Object|null)): void} setOcrSearch
+ * @property {boolean} ocrSuspended
+ *   True while the viewer compares two pages (side by side, or in the overlay or curtain view):
+ *   the pages' text is off there. No text layer is shown, the queue starts nothing new (pages in
+ *   flight finish), and the search and read-aloud are not offered. Always false while pages
+ *   have no text layer.
+ * @property {function(boolean): void} setOcrSuspended
+ *   Set by the viewer when a compare mode is entered or left. A no-op while OCR is off.
  * @property {function(number, number): void} scheduleSourceWarmup
  * @property {CompareTransformState} compareTransforms
  *   Free per-page transform of the compare view (docs-src/compare-transform.md).

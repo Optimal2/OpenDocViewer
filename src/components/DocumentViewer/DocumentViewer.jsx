@@ -19,7 +19,7 @@
  *
  * @returns {React.ReactElement}
  */
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DocumentViewerToolbar from './DocumentViewerToolbar.jsx';
 import ToolbarEndActions from '../DocumentToolbar/ToolbarEndActions.jsx';
@@ -75,6 +75,7 @@ const DocumentViewer = () => {
     setSignaturePrioritySourceKey,
     getSignatureSourceFileName,
     setOcrFocusPageIndexes,
+    setOcrSuspended,
     compareTransforms,
     compareOverlay,
     dispatchCompareOverlay,
@@ -327,6 +328,8 @@ const DocumentViewer = () => {
   }, [currentPage?.sourceKey, setSignaturePrioritySourceKey]);
 
   // OCR focus (no-op while OCR is off): the rendered page, and the compare page while comparing.
+  // Nothing is recognised while comparing (see `pageTextSuspended` below); the focus is kept
+  // current so the queue goes on from the right page when the compare mode is left.
   useEffect(() => {
     if (typeof setOcrFocusPageIndexes !== 'function') return;
     const focus = [];
@@ -336,6 +339,20 @@ const DocumentViewer = () => {
     if (isComparing && Number.isInteger(compare) && compare >= 0) focus.push(compare);
     setOcrFocusPageIndexes(focus);
   }, [isComparing, renderComparePageNumber, renderPageNumber, setOcrFocusPageIndexes]);
+
+  // The pages' text is off in every compare mode: side by side, and the overlay and curtain
+  // views. The provider then shows no text layer and starts no new recognition, the toolbar
+  // offers no search and nothing is read aloud. A layout effect, so a text layer is never
+  // painted over a compared page. A no-op in the provider while pages have no text.
+  const pageTextSuspended = !!isComparing || compareViewOpen;
+  useLayoutEffect(() => {
+    if (typeof setOcrSuspended !== 'function') return undefined;
+    setOcrSuspended(pageTextSuspended);
+    return undefined;
+  }, [pageTextSuspended, setOcrSuspended]);
+  useEffect(() => () => {
+    if (typeof setOcrSuspended === 'function') setOcrSuspended(false);
+  }, [setOcrSuspended]);
 
   const openSignatureOverview = useCallback((openerElement = null) => {
     if (!signatureSummary) return false;
@@ -539,10 +556,14 @@ const DocumentViewer = () => {
   // Read-aloud state for the page's context menu and the settings dialog, only while pages can
   // have a text layer (OCR, or a PDF page's own text without it) and read-aloud is on; otherwise the children render as they are and nothing follows the
   // selection or touches speech synthesis.
-  const ReadAloudScope = isPageTextEnabled() && isReadAloudEnabled() ? ReadAloudProvider : React.Fragment;
+  // While two pages are compared the provider stays mounted (the tree below must not remount)
+  // but is told to stand down: a reading stops and the context menu offers none.
+  const readAloudOn = isPageTextEnabled() && isReadAloudEnabled();
+  const ReadAloudScope = readAloudOn ? ReadAloudProvider : React.Fragment;
+  const readAloudScopeProps = readAloudOn ? { suspended: pageTextSuspended } : {};
 
   return (
-    <ReadAloudScope>
+    <ReadAloudScope {...readAloudScopeProps}>
     <div
       className="document-viewer-container"
       onClick={handleContainerClick}

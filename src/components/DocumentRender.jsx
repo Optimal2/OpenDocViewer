@@ -158,6 +158,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     documentLoadingConfig,
     ocrPages,
     ocrSearch,
+    ocrSuspended,
   } = useContext(ViewerContext);
 
   const fallbackLoadingConfig = useMemo(() => getDocumentLoadingConfig(), []);
@@ -1132,7 +1133,9 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     clearLoadingOverlayTimer();
   }, [clearLoadingOverlayTimer]);
 
-  const ocrLayerVisible = !!displayedUrl && !hideDisplayedSurface && !showErrorState
+  // No text layer while two pages are compared (`ocrSuspended`, set by the viewer): the panes
+  // and the overlay and curtain views show the pages only.
+  const ocrLayerVisible = !ocrSuspended && !!displayedUrl && !hideDisplayedSurface && !showErrorState
     && ocrEntry?.status === 'done'
     && Number(effectiveRenderSize.width) > 0 && Number(effectiveRenderSize.height) > 0;
 

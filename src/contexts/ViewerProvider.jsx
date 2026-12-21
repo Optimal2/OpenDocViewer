@@ -371,6 +371,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   const [printActivity, setPrintActivity] = useState(false);
   /** True while the opt-in OCR benchmark runs (src/ocr/benchmark.js): the live OCR queue pauses then. */
   const [ocrBenchmarkActive, setOcrBenchmarkActive] = useState(false);
+  // True while the viewer compares two pages (side by side, or in the overlay or curtain view):
+  // the pages' text is off there. No text layer is shown, the queue starts nothing new, and the
+  // search and read-aloud are not offered. Set by the viewer; never true while pages have no text.
+  const [ocrSuspended, setOcrSuspendedState] = useState(false);
   const [error, setError] = useState(/** @type {(string|null)} */ (null));
   const [workerCount, setWorkerCount] = useState(0);
   const [loadingRunActive, setLoadingRunActive] = useState(false);
@@ -2785,7 +2789,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   // useOcrTextLayers holds an empty map.
   // With the module, recognition runs for the displayed page(s) and a fixed number of
   // neighbours, after the first page is shown, never while a print flow holds page URLs or a
-  // print PDF is assembled, and not under hard memory pressure. Outcomes are keyed per page
+  // print PDF is assembled, not under hard memory pressure and not while two pages are compared
+  // (`ocrSuspended`). Outcomes are keyed per page
   // (utils/ocrPageKey.js) for the text layer.
   const ocrModule = useOcrModule();
   /** Drop a page render made only for OCR (the whole document asked for) once its bytes are read. */
@@ -2800,7 +2805,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     allPages,
     focusPageIndexes: ocrFocusPageIndexes,
     ready: pageLoadState.readyPages > 0,
-    paused: printActivity || memoryPressureStage === 'hard' || ocrBenchmarkActive,
+    paused: printActivity || memoryPressureStage === 'hard' || ocrBenchmarkActive || ocrSuspended,
     readSourceArrayBuffer,
     ensurePageAsset,
     // A page rendered only for OCR (the whole document asked for) is dropped again once read.
@@ -2838,6 +2843,15 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   const setOcrSearch = useCallback((next) => {
     if (!isPageTextEnabled()) return;
     setOcrSearchState((current) => (isSameOcrSearch(current, next) ? current : (next || null)));
+  }, []);
+  /**
+   * @param {boolean} suspended True while the viewer compares two pages. A no-op while pages
+   *   have no text layer, so entering and leaving the compare modes writes no provider state on
+   *   the default path.
+   */
+  const setOcrSuspended = useCallback((suspended) => {
+    if (!isPageTextEnabled()) return;
+    setOcrSuspendedState(Boolean(suspended));
   }, []);
 
   useEffect(() => () => {
@@ -2921,6 +2935,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     setOcrFocusPageIndexes,
     ocrSearch,
     setOcrSearch,
+    ocrSuspended,
+    setOcrSuspended,
     releaseOcrPageAsset,
     ocrBenchmarkActive,
     setOcrBenchmarkActive,
@@ -2972,6 +2988,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     setOcrFocusPageIndexes,
     ocrSearch,
     setOcrSearch,
+    ocrSuspended,
+    setOcrSuspended,
     releaseOcrPageAsset,
     ocrBenchmarkActive,
     scheduleSourceWarmup,

@@ -5,7 +5,8 @@
  * nothing can be read (no selection in the text layers, no local voice for the reading
  * language); "Stop reading aloud" while a reading runs (Escape stops it too). The entry keeps
  * the selection (its mousedown never moves the focus). Renders nothing without the read-aloud
- * state (contexts/readAloudContext.js), that is while OCR or read-aloud is off.
+ * state (contexts/readAloudContext.js), that is while OCR or read-aloud is off, and nothing
+ * while the viewer compares two pages (`suspended`).
  */
 import React, { useContext } from 'react';
 import PropTypes from 'prop-types';
@@ -19,7 +20,7 @@ import ReadAloudContext from '../contexts/readAloudContext.js';
 export default function ReadAloudMenuItem({ onDone }) {
   const { t } = useTranslation('common');
   const readAloud = useContext(ReadAloudContext);
-  if (!readAloud) return null;
+  if (!readAloud || readAloud.suspended) return null;
   const { speaking, reason, speak, stop } = readAloud;
   const label = speaking
     ? t('ocr.read.stop', { defaultValue: 'Stop reading aloud' })

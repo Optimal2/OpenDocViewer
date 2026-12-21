@@ -5,7 +5,8 @@
  * follows the selection in the OCR text layers, speaks it line by line in the reading
  * language with a voice that runs on the machine (never an online one), reports why it cannot
  * read, keeps the reading-language choice in the viewer preferences without touching the UI
- * language, lists the choices ("Auto" first while the guess is on), and stops on Escape.
+ * language, lists the choices ("Auto" first while the guess is on), and stops on Escape. While
+ * the viewer compares two pages (`suspended`) a reading stops and the state says so.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement, useContext } from 'react';
@@ -97,8 +98,28 @@ describe('ReadAloudProvider', () => {
     document.cookie = 'ODV_USER_PREFERENCES=; Max-Age=0; Path=/';
   });
 
-  const render = () => act(() => { root.render(createElement(ReadAloudProvider, null, createElement(Probe))); });
+  const render = (props = null) => act(() => { root.render(createElement(ReadAloudProvider, props, createElement(Probe))); });
   const state = () => latest.current;
+
+  it('stands down while the viewer compares two pages: a reading stops, the state says suspended, the language choice stays', () => {
+    render();
+    expect(state().suspended).toBe(false);
+    select(layerWithText());
+    act(() => { state().speak(); });
+    expect(state().speaking).toBe(true);
+    synthesis.cancel.mockClear();
+
+    render({ suspended: true });
+    expect(state().suspended).toBe(true);
+    expect(synthesis.cancel).toHaveBeenCalled();
+    act(() => { synthesis.spoken.forEach((utterance) => utterance.onend?.()); });
+    expect(state().speaking).toBe(false);
+    // The preference is not a page's text: its choices are still there.
+    expect(state().entries.map((entry) => entry.value)).toEqual(['', 'sv', 'en']);
+
+    render({ suspended: false });
+    expect(state().suspended).toBe(false);
+  });
 
   it('follows only selections inside the text layers and says why nothing can be read', () => {
     render();

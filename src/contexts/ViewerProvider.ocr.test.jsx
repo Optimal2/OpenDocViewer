@@ -6,7 +6,8 @@
  * no Worker is constructed, `ocrPages` stays empty and no OCR element exists while a session is
  * initialised and pages are inserted; with `enabled: true` the module is imported exactly once,
  * the focus page is recognised from its rendered image, the outcome is exposed per page key, and
- * recognition pauses while a print flow holds page URLs. The module is replaced by a counting
+ * recognition pauses while a print flow holds page URLs and while the viewer compares two
+ * pages (`setOcrSuspended`, which writes nothing with the shipped configuration). The module is replaced by a counting
  * mock that keeps the real cache, window and queue but a fake engine, so no tesseract.js runs.
  *
  * The text-only entry (src/ocr/pdfText.js) is counted the same way: never evaluated with the
@@ -194,6 +195,11 @@ it('never evaluates the OCR module, starts no worker, fetches no page and adds n
   expect(api().ocrPages).toEqual({});
   expect(api().ocrEngineFailure).toBeNull();
   expect(container.querySelector('[data-odv-ocr], .ocr-text-layer')).toBeNull();
+  // Entering a compare mode writes no provider state while pages have no text.
+  const before = api();
+  await act(async () => { api().setOcrSuspended(true); });
+  expect(api().ocrSuspended).toBe(false);
+  expect(api()).toBe(before);
 });
 
 it.each([
@@ -307,6 +313,26 @@ it('pauses recognition while a print flow holds page URLs and resumes when they 
   expect(api().ocrPages[PAGE_KEY]).toEqual({ status: 'queued' });
 
   await act(async () => { api().releasePrintablePageUrls(leased); });
+  await waitFor(() => api().ocrPages[PAGE_KEY]?.status === 'done');
+  expect(fetchedUrls).toEqual([PAGE_URL]);
+});
+
+it('recognises nothing while the viewer compares two pages and takes the page up when the compare mode is left', async () => {
+  vi.stubGlobal('__ODV_CONFIG__', { ocr: { enabled: true } });
+  const api = await renderProviderWithOnePage();
+  await waitFor(() => isOcrModuleRequested() && ocrModule.engines.length === 1);
+  expect(api().ocrSuspended).toBe(false);
+  await act(async () => { api().setOcrSuspended(true); });
+  expect(api().ocrSuspended).toBe(true);
+  await act(async () => { api().setOcrFocusPageIndexes([0]); });
+  await waitFor(() => api().ocrPages[PAGE_KEY]?.status === 'queued');
+  await flush();
+  expect(fetchedUrls).toEqual([]);
+  expect(ocrModule.recognitions).toEqual([]);
+  expect(api().ocrPages[PAGE_KEY]).toEqual({ status: 'queued' });
+
+  await act(async () => { api().setOcrSuspended(false); });
+  expect(api().ocrSuspended).toBe(false);
   await waitFor(() => api().ocrPages[PAGE_KEY]?.status === 'done');
   expect(fetchedUrls).toEqual([PAGE_URL]);
 });

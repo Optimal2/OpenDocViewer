@@ -24,8 +24,8 @@ Source commit: not embedded
 ## Stats
 
 - Source files: 235
-- Source lines: 78698
-- JSDoc symbols: 2302
+- Source lines: 78766
+- JSDoc symbols: 2303
 - Files with JSDoc: 229
 - Low-confidence summaries: 2
 - Parse errors: 0

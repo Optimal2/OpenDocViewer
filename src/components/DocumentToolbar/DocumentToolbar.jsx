@@ -1334,8 +1334,10 @@ const DocumentToolbar = ({
             each behind its own switch (OcrToolbarActions.jsx). First in the end group, so its
             details and its field grow to the left, into the spacer's room. Original session
             page numbers: `pageNumberDisplay` indexes allPages and is what setPageNumber takes;
-            `pageNumber` is the ordinal among the visible pages. */}
-        {isPageTextEnabled() ? (
+            `pageNumber` is the ordinal among the visible pages. Not while two pages are
+            compared: the pages' text is off there, so there is nothing to search and no status
+            to show; unmounting closes an open search and gives Ctrl+F back to the browser. */}
+        {isPageTextEnabled() && !isComparing ? (
           <OcrToolbarActions placement="end" pageNumber={pageNumberDisplay} setPageNumber={setPageNumber} allPages={allPages} />
         ) : null}
       </ToolbarEndActions>
