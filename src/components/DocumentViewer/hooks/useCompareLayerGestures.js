@@ -10,7 +10,8 @@
  *   are not re-rendered by a drag. A press on an element marked `data-odv-layer-drag="off"`
  *   (the curtain's border) is left to that element. With `dragEnabled` false (the selected
  *   layer's "Move with the mouse" is off, hooks/useLayerMouseMove.js) a drag moves nothing; the
- *   wheel and the keys below are not affected.
+ *   wheel and the keys below are not affected. Should it go off under a drag in progress (a
+ *   second pointer, a script), the drag is dropped and the layer is back where the drag found it.
  * - Ctrl/Cmd+wheel over the stage zooms the selected layer 1 % a notch.
  * - The arrow keys move the selected layer (1 px, Shift 10 px), except from a control that uses
  *   them itself (compareViewKeys.js).
@@ -127,9 +128,29 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
     };
   };
 
+  // Ends the drag: pointer capture released, and the dragging state cleared.
+  const releaseDrag = (drag) => {
+    dragRef.current = null;
+    setDragging(false);
+    try {
+      if (stageRef.current?.hasPointerCapture?.(drag.pointerId)) stageRef.current.releasePointerCapture(drag.pointerId);
+    } catch {}
+  };
+
+  // True when the dragged layer's "Move with the mouse" went off after the drag began. The
+  // drag is then dropped: the style written by it is taken back, and nothing is committed.
+  const dropDisabledDrag = (drag) => {
+    const latest = latestRef.current;
+    if (latest.dragEnabled !== false || latest.selected !== drag.target) return false;
+    releaseDrag(drag);
+    if (drag.moved) drag.stage.style.transform = buildCompareTransformCss(drag.transform);
+    return true;
+  };
+
   const onPointerMove = (event) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== Number(event.pointerId)) return;
+    if (dropDisabledDrag(drag)) return;
     const moveX = (Number(event.clientX) || 0) - drag.startX;
     const moveY = (Number(event.clientY) || 0) - drag.startY;
     if (!drag.moved && Math.hypot(moveX, moveY) < DRAG_THRESHOLD_PX) return;
@@ -149,11 +170,8 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
   const finishDrag = (event) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== Number(event.pointerId)) return;
-    dragRef.current = null;
-    setDragging(false);
-    try {
-      if (stageRef.current?.hasPointerCapture?.(drag.pointerId)) stageRef.current.releasePointerCapture(drag.pointerId);
-    } catch {}
+    if (dropDisabledDrag(drag)) return;
+    releaseDrag(drag);
     if (drag.moved) {
       latestRef.current.onTransformAction({ type: 'set', target: drag.target, transform: { dx: drag.dx, dy: drag.dy } });
     }

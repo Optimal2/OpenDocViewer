@@ -81,7 +81,7 @@ test('the pages\' text is off while two pages are compared, in all three compare
   await expect(layer.locator('.ocr-text-layer-word--match-current')).toHaveCount(1);
 
   // Side by side: no text layer in either pane, no read-aloud entry, and the search greyed in
-  // its place: the same button box, so the toolbar's end does not move.
+  // its place: the same button box, so the search does not come and go.
   await page.locator('.toolbar .compare-button').click();
   const comparePane = page.locator('.document-pane-frame.is-compare-pane');
   await expect(comparePane).toBeVisible();

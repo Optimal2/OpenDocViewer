@@ -604,7 +604,6 @@
     "dxField": "Horizontal offset in pixels",
     "dyField": "Vertical offset in pixels",
     "mouseMove": "Move with the mouse",
-    "mouseMoveField": "Move this layer by dragging with the mouse",
     "mouseMoveTitle": "On: dragging on the pages moves this layer while it is selected. Off: dragging leaves it where it is; the arrow keys and the fields still move it.",
     "rotationGroup": "Rotation",
     "rotationField": "Rotation in degrees",

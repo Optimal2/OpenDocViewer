@@ -1336,7 +1336,7 @@ const DocumentToolbar = ({
             page numbers: `pageNumberDisplay` indexes allPages and is what setPageNumber takes;
             `pageNumber` is the ordinal among the visible pages. While two pages are compared
             the pages' text is off: the group keeps its place with a greyed button, so the
-            toolbar's end does not move, and the search itself is unmounted. */}
+            search does not come and go, and the search itself is unmounted. */}
         {isPageTextEnabled() ? (
           <OcrToolbarActions placement="end" pageNumber={pageNumberDisplay} setPageNumber={setPageNumber} allPages={allPages} suspended={!!isComparing} />
         ) : null}

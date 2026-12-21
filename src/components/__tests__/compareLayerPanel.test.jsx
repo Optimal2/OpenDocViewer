@@ -405,11 +405,14 @@ describe('CompareLayerPanel', () => {
     const box = row('mouse-move').querySelector('input[type="checkbox"]');
     // On unless the caller says otherwise.
     expect(box.checked).toBe(true);
-    expect(box.getAttribute('aria-label')).toBe('Move this layer by dragging with the mouse');
+    // Named by its visible label alone (what is seen is what is said), and described by the
+    // explanation the row shows as its tooltip.
+    expect(box.hasAttribute('aria-label')).toBe(false);
     const label = row('mouse-move').querySelector('label');
     expect(label.textContent).toBe('Move with the mouse');
     expect(label.htmlFor).toBe(box.id);
     expect(row('mouse-move').title).toMatch(/^On: dragging on the pages moves this layer/);
+    expect(box.title).toBe(row('mouse-move').title);
     await act(() => box.click());
     expect(onMouseMoveChange).toHaveBeenCalledWith('compare', false);
     // It is no adjustment of the page: nothing is written to the transform.

@@ -705,11 +705,14 @@ Which pages are recognised, and when:
 - The queue pauses while a print flow holds page images or a print PDF is assembled, and under
   hard memory pressure; the pages in flight finish, nothing new starts until the pause ends.
 - **Compare modes.** The pages' text is off while two pages are compared: side by side, and in
-  the overlay and curtain views. No page has a text layer there, the queue pauses as above, the
-  toolbar's search button is greyed out where it stands (disabled, named with the reason, its
-  light off; an open search closes, and Ctrl+F is the browser's own again), and the page's
-  context menu has no read-aloud entry (a reading in progress stops). The button keeps its
-  place and its size so that the toolbar's end does not move when a second page is shown. The
+  the overlay and curtain views. No page has a text layer there, the queue pauses as above, an
+  open search closes (Ctrl+F is the browser's own again), and the page's context menu has no
+  read-aloud entry (a reading in progress stops). Side by side, where the ordinary toolbar
+  stays, its search button is greyed out where it stands: disabled, named with the reason and
+  with its light off, so the search does not come and go with the mode. It shows neither count
+  nor details; where the search shows its count beside the icon (a device without hover) the
+  greyed button is the narrower by that, to the left, and its neighbours stay. The overlay and
+  curtain views have a toolbar of their own, without a search. The
   reading-language choice stays in the settings dialog. Leaving the compare mode brings the
   text layer, the search and read-aloud back, and the queue goes on from the shown page; what
   was recognised before is kept. There is no key for this. The opt-in benchmarks of the About

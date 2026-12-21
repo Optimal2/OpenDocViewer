@@ -360,7 +360,7 @@ test('overlay view: with "Move with the mouse" off a drag leaves the layer where
   const cardA = layerCard(view, 1);
   const cardB = layerCard(view, 2);
   await expect(page.locator('.compare-overlay-layer.is-compare img, .compare-overlay-layer.is-compare canvas').first()).toBeVisible();
-  const mouseMove = (card) => card.getByRole('checkbox', { name: 'Move this layer by dragging with the mouse' });
+  const mouseMove = (card) => card.getByRole('checkbox', { name: 'Move with the mouse' });
   const dragStage = async (target, dx, dy) => {
     const box = await target.boundingBox();
     const x = Math.round(box.x + box.width / 2);
@@ -394,8 +394,26 @@ test('overlay view: with "Move with the mouse" off a drag leaves the layer where
   await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('40.0');
   await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('20.0');
 
+  // The switch goes off under a drag in progress (as from a second pointer): the drag is
+  // dropped, and the layer is back where the drag found it.
+  const stageBox = await stage.boundingBox();
+  const centreX = Math.round(stageBox.x + stageBox.width / 2);
+  const centreY = Math.round(stageBox.y + stageBox.height / 2);
+  await page.mouse.move(centreX, centreY);
+  await page.mouse.down();
+  await page.mouse.move(centreX + 10, centreY + 5, { steps: 3 });
+  await expect(stage).toHaveClass(/is-dragging/);
+  expect(await layerTransform(page, 'compare')).toMatch(/translate\(50px, 25px\)/);
+  await mouseMove(cardB).evaluate((box) => /** @type {HTMLInputElement} */ (box).click());
+  await expect(mouseMove(cardB)).not.toBeChecked();
+  await page.mouse.move(centreX + 50, centreY + 25, { steps: 4 });
+  await expect(stage).not.toHaveClass(/is-dragging/);
+  expect(await layerTransform(page, 'compare')).toMatch(/translate\(40px, 20px\)/);
+  await page.mouse.up();
+  await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('40.0');
+  await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('20.0');
+
   // Off for layer 2: the drag leaves it, the stage has no move cursor, and nothing is dragging.
-  await mouseMove(cardB).uncheck();
   await expect(stage).toHaveClass(/is-move-off/);
   expect(await stage.evaluate((node) => getComputedStyle(node).cursor)).toBe('default');
   await dragStage(stage, 70, 50);
@@ -410,6 +428,11 @@ test('overlay view: with "Move with the mouse" off a drag leaves the layer where
   await field(cardB, 'Vertical offset in pixels').fill('25');
   await field(cardB, 'Vertical offset in pixels').press('Enter');
   await expect(field(cardB, 'Vertical offset in pixels')).toHaveValue('25.0');
+  await page.mouse.move(centreX, centreY);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('101.0');
   // It is no adjustment: the switch alone would not have marked the layer, and a reset keeps it.
   await cardB.getByRole('button', { name: 'Reset Layer 2: zoom, rotation, position and color' }).click();
   await expect(field(cardB, 'Horizontal offset in pixels')).toHaveValue('0.0');
@@ -431,23 +454,44 @@ test('overlay view: with "Move with the mouse" off a drag leaves the layer where
   await expect(mouseMove(curtainB)).not.toBeChecked();
   await expect(mouseMove(layerCard(curtain, 1))).toBeChecked();
   await expect(curtainStage).toHaveClass(/is-move-off/);
-  // Away from the border, which keeps its own drag.
-  const stageBox = await curtainStage.boundingBox();
-  await page.mouse.move(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.8);
+  // The border keeps its own drag whatever the switch says, and the layer stays.
+  const curtainBox = await curtainStage.boundingBox();
+  const border = curtain.getByRole('slider', { name: /Border between/ });
+  const borderBox = await border.boundingBox();
+  const borderY = curtainBox.y + curtainBox.height / 2;
+  await page.mouse.move(borderBox.x + borderBox.width / 2, borderY);
   await page.mouse.down();
-  await page.mouse.move(stageBox.x + stageBox.width * 0.8 + 50, stageBox.y + stageBox.height * 0.8 + 30, { steps: 6 });
+  await page.mouse.move(curtainBox.x + curtainBox.width * 0.25, borderY, { steps: 8 });
+  await page.mouse.up();
+  expect(Math.abs(Number(await border.getAttribute('aria-valuenow')) - 25)).toBeLessThan(1);
+  await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('0.0');
+  // Away from the border, a drag of the stage leaves the layer.
+  const awayX = curtainBox.x + curtainBox.width * 0.8;
+  const awayY = curtainBox.y + curtainBox.height * 0.8;
+  await page.mouse.move(awayX, awayY);
+  await page.mouse.down();
+  await page.mouse.move(awayX + 50, awayY + 30, { steps: 6 });
   await page.mouse.up();
   await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('0.0');
   await expect(field(curtainB, 'Vertical offset in pixels')).toHaveValue('0.0');
   // On again: the same drag moves it.
   await mouseMove(curtainB).check();
   await expect(curtainStage).not.toHaveClass(/is-move-off/);
-  await page.mouse.move(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.8);
+  await page.mouse.move(awayX, awayY);
   await page.mouse.down();
-  await page.mouse.move(stageBox.x + stageBox.width * 0.8 + 50, stageBox.y + stageBox.height * 0.8 + 30, { steps: 6 });
+  await page.mouse.move(awayX + 50, awayY + 30, { steps: 6 });
   await page.mouse.up();
   await expect(field(curtainB, 'Horizontal offset in pixels')).toHaveValue('50.0');
   await expect(field(curtainB, 'Vertical offset in pixels')).toHaveValue('30.0');
+
+  // The choice outlives the views: layer 1 off here, the views left and the overlay view opened again.
+  await mouseMove(layerCard(curtain, 1)).uncheck();
+  await curtain.getByRole('button', { name: 'Leave the curtain view and return to the compare view' }).click();
+  await expect(curtain).toHaveCount(0);
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  await expect(view).toBeVisible();
+  await expect(mouseMove(cardA)).not.toBeChecked();
+  await expect(mouseMove(cardB)).toBeChecked();
 });
 
 test('overlay view: the side panel is dragged, hidden and shown like the thumbnail pane', async ({ page }) => {

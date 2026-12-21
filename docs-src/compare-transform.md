@@ -16,8 +16,9 @@ and curtain views, which exist to align two pages: both have them on the layer c
 side panel.
 
 The pages' text (OCR, or a PDF page's own text) is off in every compare mode: side by side, and
-in the overlay and curtain views. No page has a text layer, the toolbar's search button is greyed
-out in its place, nothing is read aloud and the recognition queue pauses until the mode is left
+in the overlay and curtain views. No page has a text layer, nothing is searched or read aloud and
+the recognition queue pauses until the mode is left. Side by side the ordinary toolbar's search
+button is greyed out in its place; the other two views have their own toolbar, without a search
 (`docs-src/runtime-configuration.md`, "Compare modes" under OCR).
 
 The compare view shows two pages side by side. To compare two pages exactly — for example as a
@@ -412,7 +413,8 @@ the stage moves the selected layer (`hooks/useCompareLayerGestures.js`): the sta
 updated directly and the offset is committed to the context on release, so a drag does not
 re-render the viewer for every pointer move. With the selected layer's "Move with the mouse"
 off, a press on the stage starts no drag (`dragEnabled`), and the stage has the default cursor
-(`is-move-off`) in place of the move cursor.
+(`is-move-off`) in place of the move cursor. A drag in progress when the switch goes off is
+dropped: the layer is back where the drag found it and nothing is committed.
 
 ## Overlay view
 

@@ -55,7 +55,7 @@ File count: 8. Line count: 4135. JSDoc symbol count: 106.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 8740. JSDoc symbol count: 125.
+File count: 23. Line count: 8741. JSDoc symbol count: 125.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -68,7 +68,7 @@ File count: 23. Line count: 8740. JSDoc symbol count: 125.
 
 ## src/components/DocumentViewer
 
-File count: 25. Line count: 9374. JSDoc symbol count: 190.
+File count: 25. Line count: 9393. JSDoc symbol count: 190.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.

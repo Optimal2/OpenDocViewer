@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 236,
-    "sourceLineCount": 78932,
+    "sourceLineCount": 78952,
     "docletCount": 2307,
     "documentedFileCount": 230,
     "lowConfidenceSummaryCount": 2,
@@ -822,7 +822,7 @@
           {
             "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
             "score": 42,
-            "lines": 177,
+            "lines": 195,
             "summary": "File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the..."
           },
           {
@@ -1330,7 +1330,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 23,
-      "lineCount": 8740,
+      "lineCount": 8741,
       "docletCount": 125,
       "importantFiles": [
         {
@@ -1410,7 +1410,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 25,
-      "lineCount": 9374,
+      "lineCount": 9393,
       "docletCount": 190,
       "importantFiles": [
         {
@@ -1461,7 +1461,7 @@
         {
           "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
           "score": 43,
-          "lines": 545,
+          "lines": 546,
           "incomingLocalImports": 1,
           "doclets": 7,
           "summary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -1479,7 +1479,7 @@
         {
           "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
           "score": 42,
-          "lines": 177,
+          "lines": 195,
           "incomingLocalImports": 2,
           "doclets": 5,
           "summary": "File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the...",
@@ -16044,7 +16044,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-      "lines": 107,
+      "lines": 108,
       "extension": ".jsx",
       "jsdocBlockCount": 2,
       "sourceSummary": "The toolbar's OCR group: the search in the text layers (OcrSearchBar.jsx), behind its runtime switches.",
@@ -16054,7 +16054,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -16062,7 +16062,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -16070,7 +16070,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -16078,7 +16078,7 @@
           "specifiers": [
             "OcrSearchBar"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -16086,7 +16086,7 @@
           "specifiers": [
             "StatusLed"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -16096,7 +16096,7 @@
             "isOcrSearchCtrlFOverrideEnabled",
             "isOcrSearchEnabled"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static"
         }
       ],
@@ -16104,14 +16104,14 @@
         {
           "name": "OcrToolbarActions",
           "kind": "default",
-          "line": 55
+          "line": 56
         }
       ],
       "declarations": [
         {
           "name": "OcrToolbarActions",
           "kind": "component",
-          "line": 55
+          "line": 56
         }
       ],
       "parseError": null,
@@ -16127,7 +16127,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-          "line": 55,
+          "line": 56,
           "description": "",
           "params": [
             {
@@ -16183,7 +16183,7 @@
           "specifiers": [
             "OcrSearchBar"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static",
           "resolved": "src/components/DocumentToolbar/OcrSearchBar.jsx"
         },
@@ -16192,7 +16192,7 @@
           "specifiers": [
             "StatusLed"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/common/StatusLed.jsx"
         },
@@ -16203,7 +16203,7 @@
             "isOcrSearchCtrlFOverrideEnabled",
             "isOcrSearchEnabled"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -16214,7 +16214,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 37,
+          "line": 38,
           "kind": "static"
         },
         {
@@ -16222,7 +16222,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -16230,7 +16230,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         }
       ],
@@ -21284,7 +21284,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "lines": 545,
+      "lines": 546,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -21363,7 +21363,7 @@
         {
           "name": "CompareLayerPanel",
           "kind": "default",
-          "line": 544
+          "line": 545
         }
       ],
       "declarations": [
@@ -25364,7 +25364,7 @@
     },
     {
       "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "lines": 177,
+      "lines": 195,
       "extension": ".js",
       "jsdocBlockCount": 6,
       "sourceSummary": "What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the curtain view (CompareOverlayView.jsx, CompareCurtainView.jsx): - Dragging the stage moves the selected layer.",
@@ -25376,7 +25376,7 @@
             "useRef",
             "useState"
           ],
-          "line": 23,
+          "line": 24,
           "kind": "static"
         },
         {
@@ -25385,7 +25385,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 24,
+          "line": 25,
           "kind": "static"
         },
         {
@@ -25393,7 +25393,7 @@
           "specifiers": [
             "resolveOverlayNudgeKeyAction"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static"
         },
         {
@@ -25403,7 +25403,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static"
         }
       ],
@@ -25411,44 +25411,54 @@
         {
           "name": "useCompareLayerGestures",
           "kind": "function",
-          "line": 47
+          "line": 48
         },
         {
           "name": "useCompareLayerGestures",
           "kind": "default",
-          "line": 176
+          "line": 194
         }
       ],
       "declarations": [
         {
           "name": "useCompareLayerGestures",
           "kind": "function",
-          "line": 47
+          "line": 48
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 68
+          "line": 69
         },
         {
           "name": "onWheel",
           "kind": "function",
-          "line": 95
+          "line": 96
         },
         {
           "name": "onPointerDown",
           "kind": "function",
-          "line": 108
+          "line": 109
+        },
+        {
+          "name": "releaseDrag",
+          "kind": "function",
+          "line": 132
+        },
+        {
+          "name": "dropDisabledDrag",
+          "kind": "function",
+          "line": 142
         },
         {
           "name": "onPointerMove",
           "kind": "function",
-          "line": 130
+          "line": 150
         },
         {
           "name": "finishDrag",
           "kind": "function",
-          "line": 149
+          "line": 170
         }
       ],
       "parseError": null,
@@ -25479,7 +25489,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 28,
+          "line": 29,
           "description": "",
           "params": [],
           "returns": [],
@@ -25492,7 +25502,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 47,
+          "line": 48,
           "description": "",
           "params": [
             {
@@ -25565,7 +25575,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 68,
+          "line": 69,
           "description": "",
           "params": [
             {
@@ -25585,7 +25595,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 95,
+          "line": 96,
           "description": "",
           "params": [
             {
@@ -25607,7 +25617,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 24,
+          "line": 25,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -25616,7 +25626,7 @@
           "specifiers": [
             "resolveOverlayNudgeKeyAction"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -25627,7 +25637,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/compareViewKeys.js"
         }
@@ -25640,7 +25650,7 @@
             "useRef",
             "useState"
           ],
-          "line": 23,
+          "line": 24,
           "kind": "static"
         }
       ],
@@ -103955,7 +103965,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-      "line": 55,
+      "line": 56,
       "description": "",
       "params": [
         {
@@ -108435,7 +108445,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 28,
+      "line": 29,
       "description": "",
       "params": [],
       "returns": [],
@@ -108448,7 +108458,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 68,
+      "line": 69,
       "description": "",
       "params": [
         {
@@ -108468,7 +108478,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 95,
+      "line": 96,
       "description": "",
       "params": [
         {
@@ -108501,7 +108511,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 47,
+      "line": 48,
       "description": "",
       "params": [
         {

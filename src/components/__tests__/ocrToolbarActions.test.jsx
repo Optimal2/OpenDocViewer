@@ -91,6 +91,7 @@ describe('OcrToolbarActions', () => {
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('data-ocr-state')).toBe('suspended');
     expect(button.classList.contains('toolbar-ocr-search-toggle')).toBe(true);
+    expect(button.classList.contains('is-status-only')).toBe(false);
     expect(button.querySelector('.material-icons').textContent).toBe('search');
     expect(button.title).toBe('Search in the recognised text · Not available while two pages are compared');
     expect(button.getAttribute('aria-label')).toBe(button.title);
@@ -117,6 +118,8 @@ describe('OcrToolbarActions', () => {
     render({ suspended: true });
     const indicator = container.querySelector('[data-odv-ocr="status"]');
     expect(indicator.disabled).toBe(true);
+    // An indicator still: the class that keeps its cursor ordinary.
+    expect(indicator.classList.contains('is-status-only')).toBe(true);
     expect(indicator.querySelector('.material-icons').textContent).toBe('text_fields');
     expect(indicator.title).toBe('The pages’ text is off while two pages are compared');
   });

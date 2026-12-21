@@ -29,9 +29,10 @@
  * switches are never read and the group does not exist.
  *
  * While two pages are compared (`suspended`) the pages' text is off. The group keeps its place,
- * so the toolbar's end does not move when a compare mode is entered or left, but holds a greyed
- * button in the search's stead: disabled, with why in its tooltip and name, no status, no
- * details and no field. The search itself is unmounted, which closes an open search and gives
+ * so the search does not come and go with the mode, but holds a greyed button in the search's
+ * stead: disabled, with why in its tooltip and name, no status, no details and no field. It is
+ * the search's own button box; where the search shows its count beside the icon (a device
+ * without hover) the greyed button is the narrower by that, to the left, into the spacer. The search itself is unmounted, which closes an open search and gives
  * Ctrl+F back to the browser.
  */
 import React from 'react';
@@ -75,7 +76,7 @@ export default function OcrToolbarActions({ pageNumber, setPageNumber, allPages,
         <div className="toolbar-ocr-search is-suspended" data-odv-ocr="search" data-ocr-search="suspended">
           <button
             type="button"
-            className="odv-btn odv-btn--with-status-led toolbar-ocr-search-toggle is-suspended"
+            className={`odv-btn odv-btn--with-status-led toolbar-ocr-search-toggle is-suspended${search ? '' : ' is-status-only'}`}
             data-odv-ocr="status"
             data-ocr-state="suspended"
             aria-label={label}

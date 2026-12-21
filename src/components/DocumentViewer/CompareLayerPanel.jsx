@@ -436,7 +436,8 @@ const CompareLayerPanel = ({
             </div>
 
             {/* Below the position: whether dragging the stage moves this layer. A switch for
-                the mouse alone, not an adjustment of the page. */}
+                the mouse alone, not an adjustment of the page. The checkbox is named by its
+                visible label and described by the explanation, which the row shows as a tooltip. */}
             {typeof onMouseMoveChange === 'function' ? (
               <div className="image-adjust-row compare-layer-mouse-move" data-odv-layer-row="mouse-move" title={mouseMoveTitle}>
                 <span className="material-icons" aria-hidden="true">mouse</span>
@@ -448,7 +449,7 @@ const CompareLayerPanel = ({
                     id={mouseMoveId}
                     type="checkbox"
                     checked={mouseMove}
-                    aria-label={t('compareTransform.mouseMoveField', { defaultValue: 'Move this layer by dragging with the mouse' })}
+                    title={mouseMoveTitle}
                     onChange={(event) => onMouseMoveChange(target, event.target.checked)}
                   />
                 </span>

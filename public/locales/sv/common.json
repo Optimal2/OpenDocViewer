@@ -604,7 +604,6 @@
     "dxField": "Vågrät förskjutning i pixlar",
     "dyField": "Lodrät förskjutning i pixlar",
     "mouseMove": "Flytta med musen",
-    "mouseMoveField": "Flytta lagret genom att dra med musen",
     "mouseMoveTitle": "På: lagret flyttas när du drar på sidorna medan det är valt. Av: lagret ligger kvar när du drar; piltangenterna och fälten flyttar det fortfarande.",
     "rotationGroup": "Rotation",
     "rotationField": "Rotation i grader",

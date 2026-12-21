@@ -7287,7 +7287,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/OcrToolbarActions.jsx",
-    "line": 55,
+    "line": 56,
     "description": "",
     "params": [
       {
@@ -11767,7 +11767,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-    "line": 28,
+    "line": 29,
     "description": "",
     "params": [],
     "returns": [],
@@ -11780,7 +11780,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-    "line": 68,
+    "line": 69,
     "description": "",
     "params": [
       {
@@ -11800,7 +11800,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-    "line": 95,
+    "line": 96,
     "description": "",
     "params": [
       {
@@ -11833,7 +11833,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-    "line": 47,
+    "line": 48,
     "description": "",
     "params": [
       {
