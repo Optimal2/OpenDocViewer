@@ -50,15 +50,11 @@ export const COMPARE_SIDE_PANEL_WIDTH = Object.freeze({
 });
 
 /**
- * Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).
- * A slider sets its value roughly; the field beside it takes the whole range of the transform
- * (utils/compareTransform.js COMPARE_TRANSFORM_LIMITS) and sets it exactly. Zoom is in percent,
- * rotation in degrees shown signed, so that the slider's middle is 0.
+ * The rotation a layer's Basic tab shows (components/DocumentViewer/CompareLayerPanel.jsx), in
+ * degrees: signed, so that an untouched page is 0 and a small tilt either way a small number.
+ * The two ends are the same half turn. The field's arrow keys stop at them.
  */
-export const COMPARE_LAYER_SLIDERS = Object.freeze({
-  zoom: Object.freeze({ min: 50, max: 200, step: 0.1 }),
-  rotation: Object.freeze({ min: -180, max: 180, step: 0.1 }),
-});
+export const COMPARE_LAYER_ROTATION_RANGE = Object.freeze({ min: -180, max: 180 });
 
 /** @type {CompareOverlayState} */
 export const INITIAL_COMPARE_OVERLAY_STATE = Object.freeze({

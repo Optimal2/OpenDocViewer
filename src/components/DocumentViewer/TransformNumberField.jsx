@@ -11,6 +11,10 @@
  * refused: the field is flagged and keeps its value. A field that was not edited commits
  * nothing, so the stored value is never rounded to the decimals shown.
  *
+ * The unit stands after the input and an optional prefix (the X of an offset) before it. Both
+ * are decoration: the input is named by its label. Where they stand, beside the field or
+ * inside its frame, is the stylesheet's choice (`is-inset` in a layer card, layout.css).
+ *
  * @component
  */
 
@@ -27,6 +31,7 @@ import { formatTransformNumber, parseLocaleNumber } from '../../utils/compareTra
  * @param {string} props.language
  * @param {string} props.label
  * @param {string} props.unit
+ * @param {string=} props.prefix Shown before the value, for example the axis of an offset.
  * @param {number} props.step
  * @param {number=} props.min
  * @param {number=} props.max
@@ -37,7 +42,7 @@ import { formatTransformNumber, parseLocaleNumber } from '../../utils/compareTra
  * @returns {React.ReactElement}
  */
 function TransformNumberField({
-  value, decimals, language, label, unit, step, min, max, invalidMessage, className, onCommit, onStep,
+  value, decimals, language, label, unit, prefix, step, min, max, invalidMessage, className, onCommit, onStep,
 }) {
   const formatted = formatTransformNumber(value, decimals, language);
   const [draft, setDraft] = useState(formatted);
@@ -89,6 +94,7 @@ function TransformNumberField({
 
   return (
     <span className={`compare-transform-field ${className}`}>
+      {prefix ? <span className="compare-transform-prefix" aria-hidden="true">{prefix}</span> : null}
       <input
         type="text"
         inputMode="decimal"
@@ -120,6 +126,7 @@ TransformNumberField.propTypes = {
   language: PropTypes.string.isRequired,
   label: PropTypes.string.isRequired,
   unit: PropTypes.string,
+  prefix: PropTypes.string,
   step: PropTypes.number.isRequired,
   min: PropTypes.number,
   max: PropTypes.number,
@@ -136,13 +143,16 @@ TransformNumberField.propTypes = {
  * @param {string} props.label Tooltip and accessible name; says what is reset.
  * @param {boolean} props.disabled Nothing to clear.
  * @param {function(): void} props.onClick
+ * @param {string=} props.className Added to the button's own classes.
+ * @param {string=} props.name What the button resets, as `data-odv-reset`.
  * @returns {React.ReactElement}
  */
-function ResetButton({ label, disabled, onClick }) {
+function ResetButton({ label, disabled, onClick, className, name }) {
   return (
     <button
       type="button"
-      className="odv-btn icon"
+      className={className ? `odv-btn icon ${className}` : 'odv-btn icon'}
+      data-odv-reset={name}
       aria-label={label}
       title={label}
       disabled={disabled}
@@ -157,6 +167,8 @@ ResetButton.propTypes = {
   label: PropTypes.string.isRequired,
   disabled: PropTypes.bool.isRequired,
   onClick: PropTypes.func.isRequired,
+  className: PropTypes.string,
+  name: PropTypes.string,
 };
 
 export { ResetButton };

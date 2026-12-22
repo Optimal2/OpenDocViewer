@@ -212,9 +212,9 @@ shell.
 
 A card holds what the page can be adjusted with there:
 
-- Zoom: a slider and a numeric field in percent (0.1 %). It is the alignment's zoom.
-- Rotation: a slider and a numeric field in degrees (0.1°, shown signed, `toSignedRotation`),
-  and a 90° quick button on each side. A quarter turn is added to the whole rotation and keeps
+- Zoom: a numeric field in percent (0.1 %) and two step buttons. It is the alignment's zoom.
+- Rotation: a numeric field in degrees (0.1°, shown signed, `toSignedRotation`) and a 90°
+  quick button for each direction. A quarter turn is added to the whole rotation and keeps
   the fine part, so 4,6° followed by the clockwise quick button reads 94,6° (and the
   counter-clockwise one −85,4°): the canvas draws the new quarter turn and the CSS keeps the 4,6°
   residual.
@@ -472,20 +472,34 @@ The view is a toolbar row over a side panel and the stage:
 - The side panel holds one card per layer (`CompareLayerPanel.jsx`): layer 1 is page A, layer 2
   page B. Both cards are shown at once, and each has its settings on two tabs. **Basic** has the
   zoom, the rotation, and the position (the offset, in pixels).
-  **Color** has brightness, contrast, grayscale and invert. A row has a slider and a field: the
-  slider sets the value roughly, over the useful part of the range (`COMPARE_LAYER_SLIDERS`, zoom
-  50-200 %), and the field takes the whole range and sets it exactly. The zoom and rotation rows
-  end with two step buttons each, so a value is reached in three ways: a button for a fixed
-  step (one percent of zoom, `LAYER_ZOOM_BUTTON_STEP`; a quarter turn of rotation, which keeps
-  the fine angle), the slider to drag, the field to type. A zoom button at the end of the range
-  is `aria-disabled`. The rotation is shown signed, and its two ends, -180 and 180, are the same
-  turn: the slider and the field's arrow keys stop at the end they reach, and the half turn is
-  shown on the side it was reached from, so a slider dragged to -180 rests there instead of
-  coming out at 180. The quarter-turn buttons do go round. The position has no slider: its row
-  holds the two axes, each a letter with its field close beside it and the unit small after the
-  field, and a divider between the two. Its fields always show as fields, since no slider
-  beside them says that the value can be changed; the fields of the other rows read as plain
-  text until they are pointed at. A tab that holds an
+  **Color** has brightness, contrast, grayscale and invert.
+- **Basic has no sliders.** Its values are set to a tenth, and a slider as long as the panel
+  allows moved two percent of zoom or four degrees a pixel. A value is a field, reached in two
+  ways: the field to type in (its arrow keys step a tenth, Shift a whole), and the row's two
+  buttons for a fixed step (one percent of zoom, `LAYER_ZOOM_BUTTON_STEP`; a quarter turn of
+  rotation, which keeps the fine angle). A zoom button at the end of the range is
+  `aria-disabled`. The rotation is shown signed, and its two ends, -180 and 180
+  (`COMPARE_LAYER_ROTATION_RANGE`), are the same turn: the field's arrow keys stop at the end
+  they reach, and the half turn is shown on the side it was reached from, so a rotation
+  stepped down to -180 rests there instead of coming out at 180. The quarter-turn buttons do
+  go round.
+- **A field of Basic is inset** (`is-inset` on `TransformNumberField`): it fills its column
+  and always shows as the field it is, with the frame the position's fields have, since
+  nothing beside it says that the value can be changed. The unit stands inside the frame, at
+  its end, and the position's two fields carry their axis there as well, before the value
+  (the field's `prefix`). Both are dimmed as a placeholder is, and the value is centred
+  between them. The input is the whole frame and keeps room for the two with its padding
+  (`--odv-field-lead`, `--odv-field-trail`), so a press anywhere in the frame lands in the
+  input. The fields of the three rows start at the same place; the position's two share the
+  field's and the step buttons' columns, so the second ends where the step buttons end.
+- **Every value has a reset of its own**, last in its row (`data-odv-reset`): zoom, rotation
+  and position on Basic, brightness, contrast and grayscale on Color. It writes the neutral
+  value of that row alone and is disabled, greyed where it stands, while the value is the
+  neutral one. A checkbox is its own reset. The buttons of a row stand together at its end:
+  the two steps 4 px apart, then the reset 8 px from them, so that a press meant for a step
+  is not a reset. The card's own reset in its header is still the whole layer's.
+- **Color** keeps the image panel's row: a slider that sets the value roughly and a field
+  that sets it exactly, read as plain text until it is pointed at. A tab that holds an
   adjustment is marked, so that the one not shown is not forgotten. The mark stands in the
   tab's right margin, outside the flow, and the name keeps room for its heavier text, so a tab
   has one width and its name stays in the middle of it. The shown tab is framed in
@@ -498,14 +512,15 @@ The view is a toolbar row over a side panel and the stage:
   button that shows the panel at the width it had. The width is kept by `DocumentViewer.jsx`, so
   it outlives the view and is the same in the curtain view. `useThumbnailPaneWidth` is the same
   hook with the thumbnail pane's limits.
-- The zoom and rotation fields are as wide as their longest value, a negative three-digit angle
-  (-180,0, six characters; `calc(6ch + 10px)`), so no value is cut. The slider takes what is
-  left of the row: about 80 px at the default width, and at the narrowest it gives way to
-  little more than its thumb, where the field and the step buttons set the value.
+- The fields of Basic take what the row has left: about 126 px at the default width, where a
+  position field holds a negative four-digit offset (-1234,5). At the narrowest the zoom and
+  the rotation still show their longest values whole (800,0 and -180,0), and the position's
+  two fields give up their unit for the value (a container query on the rows,
+  `odv-layer-rows`); the axis stays, since it is what tells the two apart.
 - A card's header selects its layer. The **selected layer** is the one that dragging the stage
   moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
   nudge mode: the arrow keys always move the selected layer, except from a control that uses
-  them itself (a field, a slider, the tabs, the panel's edge). Layer 2, the one above, is
+  them itself (a field, a slider of Color, the tabs, the panel's edge). Layer 2, the one above, is
   selected when the view opens.
 - Each card has "Move with the mouse" below its position row (see
   [The layer cards](#the-layer-cards)). The choice is kept per layer by the viewer

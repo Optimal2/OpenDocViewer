@@ -242,10 +242,9 @@ describe('CompareOverlayView', () => {
       { type: 'nudge', target: 'primary', field: 'dx', delta: -1 },
     ]);
 
-    // A control that uses the arrows itself keeps them: sliders, the tabs, the panel's edge.
+    // A control that uses the arrows itself keeps them: the slider, the tabs, the panel's edge.
     onTransformAction.mockClear();
     await press(container.querySelector('input.compare-overlay-opacity'), 'ArrowLeft');
-    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input[type="range"]'), 'ArrowRight');
     await press(card(container, 1).querySelector('[role="tab"]'), 'ArrowDown');
     await press(container.querySelector('.thumbnail-pane-edge-handle'), 'ArrowUp');
     expect(onTransformAction).not.toHaveBeenCalled();
@@ -308,12 +307,12 @@ describe('CompareOverlayView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     await press(container.querySelector('.compare-overlay-stage'), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(2);
-    await press(card(container, 1).querySelector('[data-odv-layer-row="rotation"] input[type="range"]'), 'Escape');
+    await press(container.querySelector('input.compare-overlay-opacity'), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(3);
     await press(card(container, 2).querySelector('[role="tab"]'), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(4);
     // A text field keeps Escape: it undoes what was typed.
-    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input:not([type="range"])'), 'Escape');
+    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input'), 'Escape');
     expect(onClose).toHaveBeenCalledTimes(4);
     await cleanup();
   });
@@ -334,7 +333,8 @@ describe('CompareOverlayView', () => {
     expect(card(container, 2).classList.contains('is-compare')).toBe(true);
 
     await act(() => byLabel(card(container, 2), 'Rotate right 90°').click());
-    await slide(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input[type="range"]'), 125);
+    await slide(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input'), '125');
+    await press(card(container, 1).querySelector('[data-odv-layer-row="zoom"] input'), 'Enter');
     expect(onTransformAction.mock.calls.map((call) => call[0])).toEqual([
       { type: 'rotate', target: 'compare', delta: 90 },
       { type: 'set', target: 'primary', transform: { scale: 1.25 } },

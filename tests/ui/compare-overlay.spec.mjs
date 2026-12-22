@@ -121,16 +121,15 @@ test('overlay view: open from compare, calibrate, close and reopen keep the cali
   await expect(field(cardB, 'Page zoom in percent')).toHaveValue('100.0');
   await expect(field(cardB, 'Rotation in degrees')).toHaveValue('0.0');
   expect(await layerTransform(page, 'compare')).toBe('');
-  // The alignment's own zoom and angle, typed with a decimal comma. The sliders beside the
-  // fields follow.
+  // The alignment's own zoom and angle, typed with a decimal comma.
   await field(cardB, 'Page zoom in percent').fill('101,5');
   await field(cardB, 'Page zoom in percent').press('Enter');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0deg)');
   await field(cardB, 'Rotation in degrees').fill('0,3');
   await field(cardB, 'Rotation in degrees').press('Enter');
   await expect.poll(() => layerTransform(page, 'compare')).toBe('scale(1.015) translate(0px, 0px) rotate(0.3deg)');
-  await expect(cardB.getByRole('slider', { name: 'Zoom' })).toHaveValue('101.5');
-  await expect(cardB.getByRole('slider', { name: 'Rotation' })).toHaveValue('0.3');
+  // Basic has no sliders: a value is its field, and the buttons beside it.
+  await expect(cardB.getByRole('slider')).toHaveCount(0);
   expect(await layerTransform(page, 'primary')).toBe('');
   // The Basic tab now holds an adjustment, and says so.
   await expect(cardB.getByRole('tab', { name: /^Basic/ })).toHaveClass(/is-adjusted/);
@@ -326,11 +325,11 @@ test('overlay view: the layer selected in the side panel is the one the pointer 
   await expect.poll(() => layerTransform(page, 'primary')).toMatch(/translate\(60px, 30px\)/);
   expect(await layerTransform(page, 'compare')).toBe('');
 
-  // A slider sets the value roughly: the arrow keys in it are its own, one step of 0.1.
-  const rotation = cardA.getByRole('slider', { name: 'Rotation' });
-  await rotation.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
+  // A field's arrow keys are its own, one step of 0.1 for the rotation: they do not move
+  // the layer.
+  await field(cardA, 'Rotation in degrees').focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
   await expect(field(cardA, 'Rotation in degrees')).toHaveValue('0.2');
   await expect(field(cardA, 'Horizontal offset in pixels')).toHaveValue('60.0');
 
@@ -379,14 +378,16 @@ test('overlay view: with "Move with the mouse" off a drag leaves the layer where
   const positionBox = await cardB.locator('[data-odv-layer-row="position"] .compare-layer-offset').boundingBox();
   const switchBox = await mouseMove(cardB).boundingBox();
   expect(switchBox.y).toBeGreaterThanOrEqual(positionBox.y + positionBox.height);
-  // The checkbox ends the row where the step buttons end theirs.
-  const stepsBox = await cardB.locator('[data-odv-layer-row="zoom"] .compare-layer-steps').boundingBox();
-  expect(Math.abs((switchBox.x + switchBox.width) - (stepsBox.x + stepsBox.width))).toBeLessThanOrEqual(1);
-  // The long name does not widen the column of the short names: the sliders start where they did.
-  const zoomSlider = await cardB.getByRole('slider', { name: 'Zoom' }).boundingBox();
-  const rotationSlider = await cardB.getByRole('slider', { name: 'Rotation' }).boundingBox();
-  expect(Math.round(zoomSlider.x)).toBe(Math.round(rotationSlider.x));
-  expect(zoomSlider.width).toBeGreaterThan(60);
+  // The checkbox stands in the last column, under the rows' resets.
+  const resetBox = await cardB.locator('[data-odv-reset="zoom"]').boundingBox();
+  expect(Math.abs((switchBox.x + switchBox.width / 2) - (resetBox.x + resetBox.width / 2))).toBeLessThanOrEqual(1);
+  // The long name does not widen the column of the short names: the fields of the three rows
+  // start at the same place, and a field has the width a slider had.
+  const zoomFieldBox = await field(cardB, 'Page zoom in percent').boundingBox();
+  const rotationFieldBox = await field(cardB, 'Rotation in degrees').boundingBox();
+  const xFieldBox = await field(cardB, 'Horizontal offset in pixels').boundingBox();
+  expect([Math.round(rotationFieldBox.x), Math.round(xFieldBox.x)]).toEqual([Math.round(zoomFieldBox.x), Math.round(zoomFieldBox.x)]);
+  expect(zoomFieldBox.width).toBeGreaterThan(100);
 
   // On: a drag moves layer 2, the selected layer.
   expect(await stage.evaluate((node) => getComputedStyle(node).cursor)).toBe('move');
@@ -541,18 +542,25 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   await expect.poll(panelWidth).toBe(288);
   await expect(panel).toHaveClass(/is-collapse-hint/);
   // At the narrowest the values are still shown whole and the row still ends inside the card:
-  // the slider is what gives way.
+  // the field is what gives way, and the position's fields give up their unit for the value.
   for (const name of ['Rotation in degrees', 'Page zoom in percent']) {
     expect(await field(cardB, name).evaluate((input) => input.scrollWidth <= input.clientWidth), name).toBe(true);
   }
   const narrowRow = await cardB.locator('.compare-layer-rows').evaluate((rows) => {
     const inner = rows.getBoundingClientRect().right - parseFloat(getComputedStyle(rows).paddingRight);
-    const steps = rows.querySelector('[data-odv-layer-row="rotation"] .compare-layer-steps').getBoundingClientRect();
-    const slider = rows.querySelector('[data-odv-layer-row="rotation"] input[type="range"]').getBoundingClientRect();
-    return { overhang: Math.round((steps.right - inner) * 10) / 10, slider: Math.round(slider.width) };
+    const reset = rows.querySelector('[data-odv-reset="rotation"]').getBoundingClientRect();
+    const display = (selector) => getComputedStyle(rows.querySelector(selector)).display;
+    return {
+      overhang: Math.round((reset.right - inner) * 10) / 10,
+      units: [
+        display('[data-odv-layer-row="zoom"] .compare-transform-unit'),
+        display('[data-odv-layer-axis="x"] .compare-transform-unit'),
+        display('[data-odv-layer-axis="x"] .compare-transform-prefix'),
+      ],
+    };
   });
   expect(narrowRow.overhang).toBeLessThanOrEqual(0.5);
-  expect(narrowRow.slider).toBeGreaterThanOrEqual(16);
+  expect(narrowRow.units).toEqual(['flex', 'none', 'flex']);
   await page.mouse.move(60 + press.half, press.y, { steps: 4 });
   await expect(panel).toHaveCount(0);
   await page.mouse.up();
@@ -591,13 +599,16 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   await expect.poll(panelWidth).toBe(368);
 });
 
-test('overlay view: a row ends with its two step buttons, the rotation slider does not come round, and a tab keeps its width', async ({ page }) => {
+test('overlay view: a row ends with its step buttons and its reset, the rotation does not come round, and a tab keeps its width', async ({ page }) => {
   await openCompare(page);
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const view = page.locator('.compare-overlay-view');
   await expect(view).toBeVisible();
   const cardB = layerCard(view, 2);
   const step = (name) => cardB.locator(`[data-odv-layer-step="${name}"]`);
+  const reset = (name) => cardB.locator(`[data-odv-reset="${name}"]`);
+  // Nothing is adjusted yet, so no row has anything to reset: the buttons are there, greyed.
+  for (const name of ['zoom', 'rotation', 'position']) await expect(reset(name)).toBeDisabled();
   /** Left edge and width of the card's two tabs, to a tenth. */
   const tabPlaces = () => cardB.getByRole('tab').evaluateAll((tabs) => tabs
     .map((tab) => tab.getBoundingClientRect())
@@ -619,6 +630,22 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   expect(places).toHaveLength(4);
   for (const place of places) expect([place.width, place.height]).toEqual([24, 24]);
   expect(places[2].top - places[0].bottom).toBeGreaterThanOrEqual(8);
+  // A row's reset is the same size and ends the row: after the steps, twice their distance
+  // from them, and in one column for the three rows.
+  const resetPlaces = await cardB.locator('.compare-layer-row-reset').evaluateAll((buttons) => buttons.map((button) => {
+    const box = button.getBoundingClientRect();
+    return { left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height) };
+  }));
+  expect(resetPlaces).toHaveLength(3);
+  for (const place of resetPlaces) expect([place.width, place.height, place.left]).toEqual([24, 24, resetPlaces[0].left]);
+  const stepToReset = await cardB.locator('[data-odv-layer-row="zoom"]').evaluate((row) => {
+    const [out, zoomIn, rowReset] = [...row.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+    return { betweenSteps: Math.round(zoomIn.left - out.right), toReset: Math.round(rowReset.left - zoomIn.right) };
+  });
+  expect(stepToReset).toEqual({ betweenSteps: 4, toReset: 8 });
+  // The zoom is off its neutral value now, so its reset is lit, and no other.
+  await expect(reset('zoom')).toBeEnabled();
+  await expect(reset('rotation')).toBeDisabled();
 
   // The tab now holds an adjustment and is marked, and the tabs are where they were. They
   // also stay there when the other tab is the shown one.
@@ -626,6 +653,17 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   expect(await tabPlaces()).toEqual(tabsAtRest);
   await showLayerTab(cardB, 'Color');
   expect(await tabPlaces()).toEqual(tabsAtRest);
+  // Color ends its rows in the same column: a reset for each value, greyed at the neutral one.
+  const colourResets = await cardB.locator('.compare-layer-row-reset').evaluateAll((buttons) => buttons.map((button) => (
+    [button.getAttribute('data-odv-reset'), Math.round(button.getBoundingClientRect().left), button.disabled]
+  )));
+  expect(colourResets).toEqual(['brightness', 'contrast', 'grayscale'].map((name) => [name, resetPlaces[0].left, true]));
+  await field(cardB, 'Brightness in percent (100 = unchanged)').fill('130');
+  await field(cardB, 'Brightness in percent (100 = unchanged)').press('Enter');
+  await expect(reset('brightness')).toBeEnabled();
+  await reset('brightness').click();
+  await expect(field(cardB, 'Brightness in percent (100 = unchanged)')).toHaveValue('100');
+  await expect(reset('brightness')).toBeDisabled();
   await showLayerTab(cardB, 'Basic');
 
   // The tab's name stands in the middle of the tab, with the mark as without it.
@@ -636,8 +674,9 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   }));
   expect(tabMargins).toEqual([0, 0]);
 
-  // The position row: X with its field, a divider, Y with its field, on one line. The fields
-  // show as fields, and the name of the row stands apart from them.
+  // The position row: X's field and Y's field on one line. The first starts where the fields
+  // of the rows above start, the second ends where the step buttons end, and the two are
+  // equally wide. The fields show as fields, and the name of the row stands apart from them.
   const positionRow = cardB.locator('[data-odv-layer-row="position"]');
   const boxOf = async (locator) => {
     const box = await locator.boundingBox();
@@ -646,20 +685,63 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   };
   const nameBox = await boxOf(positionRow.locator('.image-adjust-name'));
   const xBox = await boxOf(positionRow.locator('[data-odv-layer-axis="x"]'));
-  const dividerBox = await boxOf(positionRow.locator('.compare-layer-axis-divider'));
   const yBox = await boxOf(positionRow.locator('[data-odv-layer-axis="y"]'));
+  const zoomBox = await boxOf(field(cardB, 'Page zoom in percent'));
+  const zoomStepsBox = await boxOf(cardB.locator('[data-odv-layer-row="zoom"] .compare-layer-steps'));
+  await expect(positionRow.locator('.compare-layer-axis-divider')).toHaveCount(0);
   expect(xBox.x - (nameBox.x + nameBox.width)).toBeGreaterThanOrEqual(8);
-  expect(dividerBox.x - (xBox.x + xBox.width)).toBeGreaterThanOrEqual(8);
-  expect(yBox.x - (dividerBox.x + dividerBox.width)).toBeGreaterThanOrEqual(8);
-  expect(Math.round(dividerBox.width)).toBe(1);
+  expect(Math.abs(xBox.x - zoomBox.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs((yBox.x + yBox.width) - (zoomStepsBox.x + zoomStepsBox.width))).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(xBox.width - yBox.width)).toBeLessThanOrEqual(0.5);
+  expect(yBox.x - (xBox.x + xBox.width)).toBeGreaterThanOrEqual(4);
   expect(Math.round(xBox.y)).toBe(Math.round(yBox.y));
   const xField = field(cardB, 'Horizontal offset in pixels');
-  const letterGap = await positionRow.locator('[data-odv-layer-axis="x"]').evaluate((axis) => {
-    const letter = axis.querySelector('.compare-transform-axis').getBoundingClientRect();
-    const input = axis.querySelector('input').getBoundingClientRect();
-    return input.left - letter.right;
+  // The axis stands inside the field's frame, before the value, and the unit after it: both
+  // dimmed, both in the room the input keeps for them, and the value centred between them.
+  const inside = (locator) => locator.evaluate((holder) => {
+    const input = holder.querySelector('input');
+    const box = input.getBoundingClientRect();
+    const style = getComputedStyle(input);
+    const lead = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const trail = box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    const place = (selector) => {
+      const node = holder.querySelector(selector);
+      if (!node) return null;
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent,
+        inFrame: rect.left >= box.left && rect.right <= box.right,
+        clearOfValue: rect.right <= lead + 0.5 || rect.left >= trail - 0.5,
+        opacity: getComputedStyle(node).opacity,
+        pointer: getComputedStyle(node).pointerEvents,
+      };
+    };
+    return { align: style.textAlign, prefix: place('.compare-transform-prefix'), unit: place('.compare-transform-unit') };
   });
-  expect(letterGap).toBeLessThanOrEqual(6);
+  const dimmed = (text) => ({ text, inFrame: true, clearOfValue: true, opacity: '0.65', pointer: 'none' });
+  expect(await inside(positionRow.locator('[data-odv-layer-axis="x"]'))).toEqual({ align: 'center', prefix: dimmed('X'), unit: dimmed('px') });
+  expect(await inside(positionRow.locator('[data-odv-layer-axis="y"]'))).toEqual({ align: 'center', prefix: dimmed('Y'), unit: dimmed('px') });
+  expect(await inside(cardB.locator('[data-odv-layer-row="zoom"]'))).toEqual({ align: 'center', prefix: null, unit: dimmed('%') });
+  expect(await inside(cardB.locator('[data-odv-layer-row="rotation"]'))).toEqual({ align: 'center', prefix: null, unit: dimmed('°') });
+  // The zoom and the rotation show as fields too, with the frame the position's fields have.
+  const frameOf = (locator) => locator.evaluate((input) => {
+    const style = getComputedStyle(input);
+    return [style.borderTopColor, style.backgroundColor];
+  });
+  expect(await frameOf(field(cardB, 'Page zoom in percent'))).toEqual(await frameOf(xField));
+  expect(await frameOf(field(cardB, 'Rotation in degrees'))).toEqual(await frameOf(xField));
+  // A press on what stands in the frame lands in the field.
+  await positionRow.locator('[data-odv-layer-axis="x"] .compare-transform-unit').click({ force: true });
+  await expect(xField).toBeFocused();
+  // At the panel's default width a position field shows a negative four-digit offset whole.
+  await xField.fill('-1234.5');
+  await xField.press('Enter');
+  await expect(xField).toHaveValue('-1234.5');
+  expect(await xField.evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
+  await expect(reset('position')).toBeEnabled();
+  await reset('position').click();
+  await expect(xField).toHaveValue('0.0');
+  await expect(reset('position')).toBeDisabled();
   const borderOf = (locator) => locator.evaluate((input) => getComputedStyle(input).borderTopColor);
   const framed = await borderOf(xField);
   expect(framed).not.toBe('rgba(0, 0, 0, 0)');
@@ -683,24 +765,38 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   // The separate row of quarter-turn buttons is gone.
   await expect(view.locator('[data-odv-layer-row="quarter"]')).toHaveCount(0);
 
-  // The slider stops at the end it is taken to: -180 is not shown as 180, and a further step
-  // does not come out at the other end.
-  const slider = cardB.getByRole('slider', { name: 'Rotation' });
-  await slider.focus();
-  await page.keyboard.press('Home');
-  await expect(slider).toHaveValue('-180');
-  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('-180.0');
-  // The longest value a field holds, a negative three-digit angle, is shown whole.
-  expect(await field(cardB, 'Rotation in degrees').evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
-  await page.keyboard.press('ArrowLeft');
-  await expect(slider).toHaveValue('-180');
-  await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('-179.9');
-  await page.keyboard.press('End');
-  await expect(slider).toHaveValue('180');
-  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('180.0');
-  await page.keyboard.press('ArrowRight');
-  await expect(slider).toHaveValue('180');
+  // The rotation stops at the end it is taken to: -180 is not shown as 180, and a further
+  // step does not come out at the other end.
+  const rotationField = field(cardB, 'Rotation in degrees');
+  await rotationField.fill('-179.9');
+  await rotationField.press('Enter');
+  await rotationField.press('ArrowDown');
+  await expect(rotationField).toHaveValue('-180.0');
+  // The longest value the field holds, a negative three-digit angle, is shown whole.
+  expect(await rotationField.evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
+  await rotationField.press('ArrowDown');
+  await expect(rotationField).toHaveValue('-180.0');
+  await rotationField.press('ArrowUp');
+  await expect(rotationField).toHaveValue('-179.9');
+  await rotationField.fill('179.9');
+  await rotationField.press('Enter');
+  await rotationField.press('ArrowUp');
+  await expect(rotationField).toHaveValue('180.0');
+  await rotationField.press('ArrowUp');
+  await expect(rotationField).toHaveValue('180.0');
+
+  // A row's reset clears that row's value and leaves the others: first the rotation, then
+  // the zoom, and with nothing left the tab loses its mark.
+  await reset('rotation').click();
+  await expect(rotationField).toHaveValue('0.0');
+  await expect(reset('rotation')).toBeDisabled();
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('99.0');
+  await expect(cardB.getByRole('tab', { name: /^Basic/ })).toHaveClass(/is-adjusted/);
+  await reset('zoom').click();
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('100.0');
+  await expect(reset('zoom')).toBeDisabled();
+  await expect(cardB.getByRole('tab', { name: /^Basic/ })).not.toHaveClass(/is-adjusted/);
+  expect(await layerTransform(page, 'compare')).toBe('');
 });
 
 test('overlay view of one page over itself: the layers are adjusted apart, and the page keeps layer A\'s adjustment', async ({ page }) => {

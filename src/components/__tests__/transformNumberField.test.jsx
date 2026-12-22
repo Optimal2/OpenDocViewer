@@ -72,6 +72,41 @@ describe('TransformNumberField', () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   });
 
+  it('a prefix stands before the input and the unit after it, both as decoration', async () => {
+    const plain = await renderField();
+    expect([...plain.container.querySelector('.compare-transform-field').children].map((node) => node.className || node.tagName))
+      .toEqual(['INPUT', 'compare-transform-unit']);
+    await plain.cleanup();
+
+    const axis = await renderField({ prefix: 'X', className: 'is-offset is-inset' });
+    const field = axis.container.querySelector('.compare-transform-field');
+    expect(field.className).toBe('compare-transform-field is-offset is-inset');
+    expect([...field.children].map((node) => node.className || node.tagName))
+      .toEqual(['compare-transform-prefix', 'INPUT', 'compare-transform-unit']);
+    expect(field.querySelector('.compare-transform-prefix').textContent).toBe('X');
+    expect(field.querySelector('.compare-transform-prefix').getAttribute('aria-hidden')).toBe('true');
+    // The input is named by its label alone, whatever stands beside it.
+    expect(axis.input.getAttribute('aria-label')).toBe('Horizontal offset in pixels');
+    await axis.cleanup();
+  });
+
+  it('the reset button takes a class and a name of its own, and keeps its own classes', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(() => root.render(createElement(ResetButton, { label: 'Reset', disabled: false, onClick: () => {} })));
+    expect(container.querySelector('button').className).toBe('odv-btn icon');
+    expect(container.querySelector('button').hasAttribute('data-odv-reset')).toBe(false);
+    await act(() => root.render(createElement(ResetButton, {
+      label: 'Reset zoom', disabled: true, onClick: () => {}, className: 'compare-layer-row-reset', name: 'zoom',
+    })));
+    expect(container.querySelector('button').className).toBe('odv-btn icon compare-layer-row-reset');
+    expect(container.querySelector('button').getAttribute('data-odv-reset')).toBe('zoom');
+    expect(container.querySelector('button').disabled).toBe(true);
+    await act(() => root.unmount());
+    container.remove();
+  });
+
   it('is a named spinbutton that shows the value in the language\'s format, with its unit', async () => {
     const sv = await renderField({ min: -100, max: 100 });
     expect(sv.input.getAttribute('role')).toBe('spinbutton');

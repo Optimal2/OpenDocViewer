@@ -9890,44 +9890,13 @@
     "examples": 0
   },
   {
-    "id": "clampToSlider",
-    "name": "clampToSlider",
-    "longname": "clampToSlider",
-    "kind": "function",
-    "scope": "global",
-    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 62,
-    "description": "",
-    "params": [
-      {
-        "name": "value",
-        "type": "number",
-        "optional": false,
-        "description": ""
-      },
-      {
-        "name": "range",
-        "type": "Object",
-        "optional": false,
-        "description": ""
-      }
-    ],
-    "returns": [
-      {
-        "type": "number",
-        "description": "The value where the slider can show it."
-      }
-    ],
-    "examples": 0
-  },
-  {
     "id": "CompareLayerPanel",
     "name": "CompareLayerPanel",
     "longname": "CompareLayerPanel",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 82,
+    "line": 74,
     "description": "",
     "params": [
       {
@@ -10018,10 +9987,53 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 55,
+    "line": 56,
     "description": "One press of a zoom button of a layer row, in percent of the page's size.",
     "params": [],
     "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "CompareLayerPanel~rowReset",
+    "name": "rowReset",
+    "longname": "CompareLayerPanel~rowReset",
+    "kind": "function",
+    "scope": "inner",
+    "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
+    "line": 189,
+    "description": "A row's own reset, last in the row: greyed where it stands while there is nothing to clear.",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": "The row, as data-odv-reset ."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "neutral",
+        "type": "boolean",
+        "optional": false,
+        "description": "The row's value is the neutral one."
+      },
+      {
+        "name": "onClick",
+        "type": "function",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "React.ReactElement",
+        "description": ""
+      }
+    ],
     "examples": 0
   },
   {
@@ -10031,7 +10043,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 157,
+    "line": 148,
     "description": "",
     "params": [
       {
@@ -10051,7 +10063,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 136,
+    "line": 127,
     "description": "Set the rotation to a signed value.",
     "params": [
       {
@@ -10071,8 +10083,8 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 145,
-    "description": "A step from the shown rotation that stops at the ends of the scale, as the slider does.",
+    "line": 136,
+    "description": "A step from the shown rotation that stops at the ends of the scale.",
     "params": [
       {
         "name": "delta",
@@ -10091,7 +10103,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-    "line": 152,
+    "line": 143,
     "description": "",
     "params": [
       {
@@ -13292,7 +13304,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-    "line": 141,
+    "line": 150,
     "description": "Icon-only reset, named by its tooltip and accessible name.",
     "params": [
       {
@@ -13318,6 +13330,18 @@
         "type": "function",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "props.className",
+        "type": "string",
+        "optional": true,
+        "description": "Added to the button's own classes."
+      },
+      {
+        "name": "props.name",
+        "type": "string",
+        "optional": true,
+        "description": "What the button resets, as data-odv-reset ."
       }
     ],
     "returns": [
@@ -13335,7 +13359,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/TransformNumberField.jsx",
-    "line": 39,
+    "line": 44,
     "description": "Numeric text field with locale-aware parsing; keeps a draft while focused.",
     "params": [
       {
@@ -13373,6 +13397,12 @@
         "type": "string",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "props.prefix",
+        "type": "string",
+        "optional": true,
+        "description": "Shown before the value, for example the axis of an offset."
       },
       {
         "name": "props.step",
@@ -30489,7 +30519,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 75,
+    "line": 71,
     "description": "Clamp an opacity to whole percents in [0, 100]; non-numbers fall back to the default.",
     "params": [
       {
@@ -30508,14 +30538,14 @@
     "examples": 0
   },
   {
-    "id": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
-    "name": "COMPARE_LAYER_SLIDERS",
-    "longname": "module:compareOverlay.COMPARE_LAYER_SLIDERS",
+    "id": "module:compareOverlay.COMPARE_LAYER_ROTATION_RANGE",
+    "name": "COMPARE_LAYER_ROTATION_RANGE",
+    "longname": "module:compareOverlay.COMPARE_LAYER_ROTATION_RANGE",
     "kind": "constant",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 58,
-    "description": "Ranges of the sliders on a layer's Basic tab (components/DocumentViewer/CompareLayerPanel.jsx).",
+    "line": 57,
+    "description": "The rotation a layer's Basic tab shows (components/DocumentViewer/CompareLayerPanel.jsx), in degrees: signed, so that an untouched page is 0 and a small tilt either way a small nu...",
     "params": [],
     "returns": [],
     "examples": 0
@@ -30566,7 +30596,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 106,
+    "line": 102,
     "description": "Reducer for the overlay settings.",
     "params": [
       {
@@ -30610,7 +30640,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 90,
+    "line": 86,
     "description": "True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.",
     "params": [
       {
@@ -30635,7 +30665,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 163,
+    "line": 159,
     "description": "The arrow keys move the selected layer only (1 px, Shift 10 px), as on the move control.",
     "params": [
       {
@@ -30666,7 +30696,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/utils/compareOverlay.js",
-    "line": 137,
+    "line": 133,
     "description": "Map a key press on the opacity slider to a reducer action: Left/Down −1 %, Right/Up +1 %, Shift ×10, Home 0 %, End 100 %.",
     "params": [
       {

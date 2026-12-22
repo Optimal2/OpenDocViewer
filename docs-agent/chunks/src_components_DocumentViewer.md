@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 25. Line count: 9393. JSDoc symbol count: 190.
+File count: 25. Line count: 9409. JSDoc symbol count: 190.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -39,12 +39,12 @@ Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `
 Symbols:
 
 - `LAYER_ZOOM_BUTTON_STEP` (constant) - One press of a zoom button of a layer row, in percent of the page's size.
-- `clampToSlider` (function) - No description.
 - `CompareLayerPanel` (function) - No description.
 - `CompareLayerPanel~setRotation` (function) - Set the rotation to a signed value.
-- `CompareLayerPanel~stepRotation` (function) - A step from the shown rotation that stops at the ends of the scale, as the slider does.
+- `CompareLayerPanel~stepRotation` (function) - A step from the shown rotation that stops at the ends of the scale.
 - `CompareLayerPanel~stepZoom` (function) - No description.
 - `CompareLayerPanel~setImage` (function) - No description.
+- `CompareLayerPanel~rowReset` (function) - A row's own reset, last in the row: greyed where it stands while there is nothing to clear.
 
 ## src/components/DocumentViewer/CompareLayerSidePanel.jsx
 

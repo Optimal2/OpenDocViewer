@@ -5,27 +5,29 @@
  * One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx):
  * everything one of the two pages can be adjusted with there, on two tabs.
  *
- *   [1] Layer 1 · page 3           (o)   [reset]
+ *   [1] Layer 1 · page 3                 (o)   [reset]
  *   [ Basic ] [ Color ]
- *   zoom      ---o---  [ 100,0 ] %  [-] [+]
- *   rotation  ---o---  [   0,0 ] °  [-90] [+90]
- *   position  X [ 0,0 ] px | Y [ 0,0 ] px
+ *   zoom      [      100,0 % ]      [-] [+]    [reset]
+ *   rotation  [        0,0 ° ]      [-90] [+90] [reset]
+ *   position  [ X  0,0 px ] [ Y  0,0 px ]      [reset]
  *
  * - The header selects the layer: the selected layer is the one the pointer, Ctrl+wheel and the
  *   arrow keys move on the stage. Its reset clears the layer's alignment, rotation and color.
  * - Basic holds the alignment (zoom and position, utils/compareTransform.js) and the rotation.
  *   Color holds the image adjustments (utils/imageAdjustments.js) and needs `imageHandlers`.
- * - The position has no slider: its row holds the two axes, each a letter with its field close
- *   beside it, and a divider between the two, so that it is seen at once which value is X's
- *   and which is Y's. The unit is written small after each field.
- * - A slider sets a value roughly and the field beside it exactly. The zoom slider covers the
- *   useful part of the range (COMPARE_LAYER_SLIDERS); the field takes the whole of it.
- * - A row of Basic ends with its two step buttons: one percent of zoom a press, a quarter turn
- *   of rotation a press (the quarter turn keeps the fine angle). Three ways to one value: the
- *   button for a fixed step, the slider to drag, the field to type.
- * - The rotation is shown signed, -180 to 180, and the two ends are the same turn. The slider
- *   and the field's arrow keys stop at the end they reach and never come out at the other one:
- *   the half turn is shown on the side it was reached from (`halfTurnSide`).
+ * - Basic has no sliders. Its values are set to a tenth, and a slider as long as the panel
+ *   allows moves a degree or more a pixel. A value is a field that always shows as one, with
+ *   its unit inside the frame, and the fields of the three rows start at the same place. The
+ *   position's two fields carry their axis inside the frame too, before the value.
+ * - A row of Basic has its buttons together at its end: the two step buttons, one percent of
+ *   zoom a press and a quarter turn of rotation a press (the quarter turn keeps the fine
+ *   angle), and last the row's own reset. The position has the reset alone.
+ * - Every value that can be adjusted has a reset of its own, last in its row: zoom, rotation
+ *   and position on Basic, brightness, contrast and grayscale on Color. It is greyed where it
+ *   stands while the value is the neutral one. A checkbox is its own reset.
+ * - The rotation is shown signed, -180 to 180, and the two ends are the same turn. The field's
+ *   arrow keys stop at the end they reach and never come out at the other one: the half turn
+ *   is shown on the side it was reached from (`halfTurnSide`).
  * - A tab whose values differ from the neutral ones is marked, so that an adjustment on the tab
  *   that is not shown is not forgotten. The mark stands in the tab's right margin, outside the
  *   flow, and the name keeps room for the shown tab's heavier text (`data-label`): a tab is as
@@ -40,12 +42,11 @@ import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import {
   COMPARE_TRANSFORM_LIMITS,
-  formatTransformNumber,
   isIdentityCompareTransform,
   selectViewTransform,
   toSignedRotation,
 } from '../../utils/compareTransform.js';
-import { COMPARE_LAYER_SLIDERS } from '../../utils/compareOverlay.js';
+import { COMPARE_LAYER_ROTATION_RANGE } from '../../utils/compareOverlay.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
 import TransformNumberField, { ResetButton } from './TransformNumberField.jsx';
 
@@ -53,15 +54,6 @@ const TABS = /** @type {Array<'basic'|'color'>} */ (['basic', 'color']);
 
 /** One press of a zoom button of a layer row, in percent of the page's size. */
 export const LAYER_ZOOM_BUTTON_STEP = 1;
-
-/**
- * @param {number} value
- * @param {{ min:number, max:number }} range
- * @returns {number} The value where the slider can show it.
- */
-function clampToSlider(value, range) {
-  return Math.max(range.min, Math.min(range.max, value));
-}
 
 /**
  * @param {Object} props
@@ -108,7 +100,7 @@ const CompareLayerPanel = ({
   const zoomPercent = Math.round(transform.scale * 1000) / 10;
   const signedRotation = toSignedRotation(transform.rotation);
   // A half turn is one value with two names, 180 and -180. It is shown on the side the rotation
-  // was on before it, so that a slider dragged to its left end rests there. (Adjusting state
+  // was on before it, so that a value stepped down to -180 rests there. (Adjusting state
   // while rendering: the side follows every rotation that is not the half turn itself.)
   const [halfTurnSide, setHalfTurnSide] = useState(signedRotation < 0 ? -1 : 1);
   if (signedRotation !== 180 && (signedRotation < 0 ? -1 : 1) !== halfTurnSide) {
@@ -122,8 +114,7 @@ const CompareLayerPanel = ({
   const imageAdjusted = hasImageAdjustment(imageProperties);
   // The page's own zoom in the ordinary viewer may ride along in the transform: not this panel's.
   const layoutAdjusted = !isIdentityCompareTransform(selectViewTransform(transform, 'advanced'));
-  const zoomSlider = COMPARE_LAYER_SLIDERS.zoom;
-  const rotationSlider = COMPARE_LAYER_SLIDERS.rotation;
+  const rotationRange = COMPARE_LAYER_ROTATION_RANGE;
 
   const nudge = (field, delta) => onAction({ type: 'nudge', target, field, delta });
   const set = (patch) => onAction({ type: 'set', target, transform: patch });
@@ -139,12 +130,12 @@ const CompareLayerPanel = ({
     set({ rotation: value });
   };
   /**
-   * A step from the shown rotation that stops at the ends of the scale, as the slider does.
+   * A step from the shown rotation that stops at the ends of the scale.
    * @param {number} delta Degrees.
    */
   const stepRotation = (delta) => {
     const next = Math.round((shownRotation + delta) * 10) / 10;
-    setRotation(Math.max(rotationSlider.min, Math.min(rotationSlider.max, next)));
+    setRotation(Math.max(rotationRange.min, Math.min(rotationRange.max, next)));
   };
   const zoomAtMin = transform.scale <= COMPARE_TRANSFORM_LIMITS.minScale;
   const zoomAtMax = transform.scale >= COMPARE_TRANSFORM_LIMITS.maxScale;
@@ -187,6 +178,17 @@ const CompareLayerPanel = ({
   const positionName = t('compareTransform.moveGroup', { defaultValue: 'Position' });
   const zoomOutName = t('compareZoom.decrease', { defaultValue: 'Zoom out' });
   const zoomInName = t('compareZoom.increase', { defaultValue: 'Zoom in' });
+  /**
+   * A row's own reset, last in the row: greyed where it stands while there is nothing to clear.
+   * @param {string} name The row, as `data-odv-reset`.
+   * @param {string} label
+   * @param {boolean} neutral The row's value is the neutral one.
+   * @param {function(): void} onClick
+   * @returns {React.ReactElement}
+   */
+  const rowReset = (name, label, neutral, onClick) => (
+    <ResetButton className="compare-layer-row-reset" name={name} label={label} disabled={neutral} onClick={onClick} />
+  );
 
   const imageRows = [
     {
@@ -194,8 +196,10 @@ const CompareLayerPanel = ({
       icon: 'brightness_6',
       handler: /** @type {'onBrightnessChange'} */ ('onBrightnessChange'),
       value: brightness,
+      neutral: 100,
       max: 200,
       name: t('imagePanel.brightness', { defaultValue: 'Brightness' }),
+      resetLabel: t('compareTransform.resetBrightness', { defaultValue: 'Reset brightness' }),
       fieldLabel: t('compareTransform.brightnessField', { defaultValue: 'Brightness in percent (100 = unchanged)' }),
     },
     {
@@ -203,8 +207,10 @@ const CompareLayerPanel = ({
       icon: 'tonality',
       handler: /** @type {'onContrastChange'} */ ('onContrastChange'),
       value: contrast,
+      neutral: 100,
       max: 200,
       name: t('imagePanel.contrast', { defaultValue: 'Contrast' }),
+      resetLabel: t('compareTransform.resetContrast', { defaultValue: 'Reset contrast' }),
       fieldLabel: t('compareTransform.contrastField', { defaultValue: 'Contrast in percent (100 = unchanged)' }),
     },
     {
@@ -212,8 +218,10 @@ const CompareLayerPanel = ({
       icon: 'filter_b_and_w',
       handler: /** @type {'onGrayscaleChange'} */ ('onGrayscaleChange'),
       value: grayscale,
+      neutral: 0,
       max: 100,
       name: t('imagePanel.grayscale', { defaultValue: 'Grayscale' }),
+      resetLabel: t('compareTransform.resetGrayscale', { defaultValue: 'Reset grayscale' }),
       fieldLabel: t('compareTransform.grayscaleField', { defaultValue: 'Grayscale in percent (0 = in color)' }),
     },
   ];
@@ -296,19 +304,8 @@ const CompareLayerPanel = ({
             <div className="image-adjust-row" data-odv-layer-row="zoom">
               <span className="material-icons" aria-hidden="true">zoom_in</span>
               <span className="image-adjust-name" aria-hidden="true">{zoomName}</span>
-              <input
-                type="range"
-                className="image-adjust-slider"
-                min={zoomSlider.min}
-                max={zoomSlider.max}
-                step={zoomSlider.step}
-                value={clampToSlider(zoomPercent, zoomSlider)}
-                aria-label={zoomName}
-                aria-valuetext={`${formatTransformNumber(zoomPercent, 1, language)} %`}
-                onChange={(event) => set({ scale: Number(event.target.value) / 100 })}
-              />
               <TransformNumberField
-                className="is-zoom image-adjust-value"
+                className="is-zoom is-inset"
                 value={zoomPercent}
                 decimals={1}
                 language={language}
@@ -345,24 +342,19 @@ const CompareLayerPanel = ({
                   <span className="material-icons" aria-hidden="true">add</span>
                 </button>
               </span>
+              {rowReset(
+                'zoom',
+                t('compareTransform.resetZoom', { defaultValue: 'Reset zoom' }),
+                transform.scale === 1,
+                () => set({ scale: 1 }),
+              )}
             </div>
 
             <div className="image-adjust-row" data-odv-layer-row="rotation">
               <span className="material-icons" aria-hidden="true">rotate_right</span>
               <span className="image-adjust-name" aria-hidden="true">{rotationName}</span>
-              <input
-                type="range"
-                className="image-adjust-slider"
-                min={rotationSlider.min}
-                max={rotationSlider.max}
-                step={rotationSlider.step}
-                value={shownRotation}
-                aria-label={rotationName}
-                aria-valuetext={`${formatTransformNumber(shownRotation, 1, language)}°`}
-                onChange={(event) => setRotation(Number(event.target.value))}
-              />
               <TransformNumberField
-                className="is-rotation image-adjust-value"
+                className="is-rotation is-inset"
                 value={shownRotation}
                 decimals={1}
                 language={language}
@@ -395,6 +387,12 @@ const CompareLayerPanel = ({
                   <span className="material-icons" aria-hidden="true">rotate_90_degrees_cw</span>
                 </button>
               </span>
+              {rowReset(
+                'rotation',
+                t('compareTransform.resetRotation', { defaultValue: 'Reset rotation' }),
+                transform.rotation === 0,
+                () => setRotation(0),
+              )}
             </div>
 
             <div className="image-adjust-row" data-odv-layer-row="position">
@@ -402,12 +400,12 @@ const CompareLayerPanel = ({
               <span className="image-adjust-name" aria-hidden="true">{positionName}</span>
               <span className="compare-layer-offset" role="group" aria-label={positionName}>
                 <span className="compare-layer-axis" data-odv-layer-axis="x">
-                  <span className="compare-transform-axis" aria-hidden="true">X</span>
                   <TransformNumberField
-                    className="is-offset image-adjust-value"
+                    className="is-offset is-inset"
                     value={transform.dx}
                     decimals={1}
                     language={language}
+                    prefix="X"
                     unit="px"
                     step={1}
                     label={t('compareTransform.dxField', { defaultValue: 'Horizontal offset in pixels' })}
@@ -416,14 +414,13 @@ const CompareLayerPanel = ({
                     onStep={(delta) => nudge('dx', delta)}
                   />
                 </span>
-                <span className="compare-layer-axis-divider" aria-hidden="true" />
                 <span className="compare-layer-axis" data-odv-layer-axis="y">
-                  <span className="compare-transform-axis" aria-hidden="true">Y</span>
                   <TransformNumberField
-                    className="is-offset image-adjust-value"
+                    className="is-offset is-inset"
                     value={transform.dy}
                     decimals={1}
                     language={language}
+                    prefix="Y"
                     unit="px"
                     step={1}
                     label={t('compareTransform.dyField', { defaultValue: 'Vertical offset in pixels' })}
@@ -433,6 +430,12 @@ const CompareLayerPanel = ({
                   />
                 </span>
               </span>
+              {rowReset(
+                'position',
+                t('compareTransform.resetPosition', { defaultValue: 'Reset position' }),
+                transform.dx === 0 && transform.dy === 0,
+                () => set({ dx: 0, dy: 0 }),
+              )}
             </div>
 
             {/* Below the position: whether dragging the stage moves this layer. A switch for
@@ -487,6 +490,7 @@ const CompareLayerPanel = ({
                   onCommit={(value) => setImage(row.handler, value)}
                   onStep={(delta) => setImage(row.handler, row.value + delta)}
                 />
+                {rowReset(row.key, row.resetLabel, row.value === row.neutral, () => setImage(row.handler, row.neutral))}
               </div>
             ))}
             <div className="image-adjust-row" data-odv-layer-row="invert">

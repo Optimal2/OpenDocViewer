@@ -2,10 +2,12 @@
 // File: src/components/__tests__/compareLayerPanel.test.jsx
 /**
  * One layer of the overlay view's side panel (CompareLayerPanel): the header that selects the
- * layer, the layer's reset, the two tabs with their keys and their mark, and the rows, where a
- * slider sets a value roughly and the field beside it exactly. The width of the panel the cards
- * stand in is hooks/usePaneWidth.js with the panel's own limits. Below the position stands
- * "Move with the mouse", the layer's switch for dragging (hooks/useLayerMouseMove.js).
+ * layer, the layer's reset, the two tabs with their keys and their mark, and the rows. Basic has
+ * no sliders: a value is a field with its unit inside the frame, then the row's step buttons
+ * and last the row's own reset. Color keeps the slider and the field and ends with a reset too.
+ * The width of the panel the cards stand in is hooks/usePaneWidth.js with the panel's own
+ * limits. Below the position stands "Move with the mouse", the layer's switch for dragging
+ * (hooks/useLayerMouseMove.js).
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -14,7 +16,7 @@ import { createRoot } from 'react-dom/client';
 import CompareLayerPanel, { LAYER_ZOOM_BUTTON_STEP } from '../DocumentViewer/CompareLayerPanel.jsx';
 import { usePaneWidth } from '../DocumentViewer/hooks/usePaneWidth.js';
 import { useLayerMouseMove } from '../DocumentViewer/hooks/useLayerMouseMove.js';
-import { COMPARE_LAYER_SLIDERS, COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
+import { COMPARE_LAYER_ROTATION_RANGE, COMPARE_SIDE_PANEL_WIDTH } from '../../utils/compareOverlay.js';
 import {
   COMPARE_TRANSFORM_LIMITS,
   INITIAL_COMPARE_TRANSFORM_STATE,
@@ -45,7 +47,7 @@ function imageHandlers() {
 /**
  * A card whose actions change its transform, through the viewer's reducer: what the panel shows
  * after a change is what the user sees.
- * @returns {Promise<{ row:function(string):HTMLElement, rotation:function():number, cleanup:function():Promise<void> }>}
+ * @returns {Promise<{ row:function(string):HTMLElement, rotation:function():number, transform:function():Object, cleanup:function():Promise<void> }>}
  */
 async function renderLiveCard() {
   const container = document.createElement('div');
@@ -69,6 +71,7 @@ async function renderLiveCard() {
   return {
     row: (name) => /** @type {HTMLElement} */ (container.querySelector(`[data-odv-layer-row="${name}"]`)),
     rotation: () => current.compare.rotation,
+    transform: () => current.compare,
     cleanup: async () => {
       await act(() => root.unmount());
       container.remove();
@@ -116,7 +119,7 @@ async function press(element, key, init = {}) {
   return event;
 }
 
-/** Move a range input as a user does: React reads the value from the native input event. */
+/** Set an input's value as a user does: React reads the value from the native input event. */
 async function slide(input, value) {
   const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
   await act(() => {
@@ -163,57 +166,64 @@ describe('CompareLayerPanel', () => {
     await first.cleanup();
   });
 
-  it('Basic: zoom and rotation each have a slider, a field and two step buttons, and the position its two fields', async () => {
+  it('Basic: zoom and rotation each have a field, two step buttons and a reset, and the position its two fields and a reset', async () => {
     const { row, onAction, cleanup } = await renderCard({ transform: { scale: 1.015, dx: 12, dy: -3.5, rotation: 359.5 } });
-    const zoomSlider = /** @type {HTMLInputElement} */ (row('zoom').querySelector('input[type="range"]'));
-    const zoomField = /** @type {HTMLInputElement} */ (row('zoom').querySelector('input:not([type="range"])'));
-    expect([zoomSlider.min, zoomSlider.max, zoomSlider.step]).toEqual(['50', '200', '0.1']);
-    expect(zoomSlider.value).toBe('101.5');
-    expect(zoomSlider.getAttribute('aria-valuetext')).toBe('101.5 %');
+    // No sliders on Basic: a value is its field.
+    expect(row('zoom').parentElement.querySelectorAll('input[type="range"]')).toHaveLength(0);
+    const zoomField = /** @type {HTMLInputElement} */ (row('zoom').querySelector('input'));
     expect(zoomField.value).toBe('101.5');
-
-    // The rotation is shown signed, so that the slider's middle is 0.
-    const rotationSlider = /** @type {HTMLInputElement} */ (row('rotation').querySelector('input[type="range"]'));
-    const rotationField = /** @type {HTMLInputElement} */ (row('rotation').querySelector('input:not([type="range"])'));
-    expect([rotationSlider.min, rotationSlider.max]).toEqual(['-180', '180']);
-    expect(rotationSlider.value).toBe('-0.5');
+    expect(zoomField.getAttribute('aria-label')).toBe('Page zoom in percent');
+    // The rotation is shown signed, so that an untouched page is 0.
+    const rotationField = /** @type {HTMLInputElement} */ (row('rotation').querySelector('input'));
     expect(rotationField.value).toBe('-0.5');
+
+    // A field of Basic is inset: the unit stands in its frame, after the value.
+    const field = (input) => /** @type {HTMLElement} */ (input.closest('.compare-transform-field'));
+    expect(field(zoomField).className).toBe('compare-transform-field is-zoom is-inset');
+    expect(field(rotationField).className).toBe('compare-transform-field is-rotation is-inset');
+    expect([...field(zoomField).children].map((child) => child.className || child.tagName)).toEqual(['INPUT', 'compare-transform-unit']);
+    expect([field(zoomField).textContent, field(rotationField).textContent]).toEqual(['%', '°']);
 
     const [dx, dy] = /** @type {HTMLInputElement[]} */ ([...row('position').querySelectorAll('input')]);
     expect([dx.value, dy.value]).toEqual(['12.0', '-3.5']);
     expect(dx.getAttribute('aria-label')).toBe('Horizontal offset in pixels');
     expect(dy.getAttribute('aria-label')).toBe('Vertical offset in pixels');
-    // Each axis is a group of its own, its letter first, and a divider stands between the two.
+    // Each axis is a field of its own, and the letter stands in the field's frame, before the
+    // value: decoration, since the field is named by its label. Nothing stands between the two.
     const offset = row('position').querySelector('.compare-layer-offset');
-    expect([...offset.children].map((child) => child.className)).toEqual([
-      'compare-layer-axis', 'compare-layer-axis-divider', 'compare-layer-axis',
-    ]);
+    expect([...offset.children].map((child) => child.className)).toEqual(['compare-layer-axis', 'compare-layer-axis']);
     expect([...offset.querySelectorAll('.compare-layer-axis')].map((axis) => axis.textContent)).toEqual(['Xpx', 'Ypx']);
     expect(offset.querySelector('[data-odv-layer-axis="x"]').contains(dx)).toBe(true);
     expect(offset.querySelector('[data-odv-layer-axis="y"]').contains(dy)).toBe(true);
-    expect(offset.querySelector('.compare-layer-axis-divider').getAttribute('aria-hidden')).toBe('true');
+    expect(field(dx).className).toBe('compare-transform-field is-offset is-inset');
+    expect([...field(dx).children].map((child) => child.className || child.tagName))
+      .toEqual(['compare-transform-prefix', 'INPUT', 'compare-transform-unit']);
+    expect([...field(dx).querySelectorAll('span')].map((node) => node.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
 
-    await slide(zoomSlider, 80);
-    await slide(rotationSlider, 12.5);
     await commit(zoomField, '87,5');
+    await commit(rotationField, '12,5');
     await commit(dx, '-40');
     // The quarter turns are the rotation row's own two buttons: there is no row of their own.
     expect(row('quarter')).toBeNull();
+    // A row's buttons stand together at its end: the two steps, then the row's own reset.
     const rowButtons = (name) => [...row(name).querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
-    expect(rowButtons('zoom')).toEqual(['Zoom out', 'Zoom in']);
-    expect(rowButtons('rotation')).toEqual(['Rotate left 90°', 'Rotate right 90°']);
+    expect(rowButtons('zoom')).toEqual(['Zoom out', 'Zoom in', 'Reset zoom']);
+    expect(rowButtons('rotation')).toEqual(['Rotate left 90°', 'Rotate right 90°', 'Reset rotation']);
+    expect(rowButtons('position')).toEqual(['Reset position']);
+    expect([...row('zoom').children].map((child) => child.className.split(' ')[0])).toEqual([
+      'material-icons', 'image-adjust-name', 'compare-transform-field', 'compare-layer-steps', 'odv-btn',
+    ]);
     // Each row keeps its leading icon, and the zoom buttons are a plain minus and plus.
     expect(row('zoom').firstElementChild.textContent).toBe('zoom_in');
     expect(row('rotation').firstElementChild.textContent).toBe('rotate_right');
-    expect([...row('zoom').querySelectorAll('button')].map((button) => button.textContent)).toEqual(['remove', 'add']);
+    expect([...row('zoom').querySelectorAll('button')].map((button) => button.textContent)).toEqual(['remove', 'add', 'restart_alt']);
     await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
     await act(() => row('rotation').querySelector('[aria-label="Rotate right 90°"]').click());
     await act(() => row('zoom').querySelector('[aria-label="Zoom in"]').click());
     await act(() => row('zoom').querySelector('[aria-label="Zoom out"]').click());
     expect(onAction.mock.calls.map((call) => call[0])).toEqual([
-      { type: 'set', target: 'compare', transform: { scale: 0.8 } },
-      { type: 'set', target: 'compare', transform: { rotation: 12.5 } },
       { type: 'set', target: 'compare', transform: { scale: 0.875 } },
+      { type: 'set', target: 'compare', transform: { rotation: 12.5 } },
       { type: 'set', target: 'compare', transform: { dx: -40 } },
       { type: 'rotate', target: 'compare', delta: -90 },
       { type: 'rotate', target: 'compare', delta: 90 },
@@ -223,6 +233,53 @@ describe('CompareLayerPanel', () => {
     ]);
     expect(LAYER_ZOOM_BUTTON_STEP).toBe(1);
     await cleanup();
+  });
+
+  it('a row\'s reset clears that row\'s value alone, and is disabled while the value is the neutral one', async () => {
+    const reset = (card, name) => /** @type {HTMLButtonElement} */ (card.row(name).querySelector(`[data-odv-reset="${name}"]`));
+    const neutral = await renderCard();
+    expect(['zoom', 'rotation', 'position'].map((name) => reset(neutral, name).disabled)).toEqual([true, true, true]);
+    expect(reset(neutral, 'zoom').className).toBe('odv-btn icon compare-layer-row-reset');
+    await neutral.cleanup();
+
+    // One value off its neutral lights that row's reset and no other.
+    const zoomed = await renderCard({ transform: { ...IDENTITY, scale: 1.2 } });
+    expect(['zoom', 'rotation', 'position'].map((name) => reset(zoomed, name).disabled)).toEqual([false, true, true]);
+    await zoomed.cleanup();
+    const moved = await renderCard({ transform: { ...IDENTITY, dy: -4 } });
+    expect(['zoom', 'rotation', 'position'].map((name) => reset(moved, name).disabled)).toEqual([true, true, false]);
+    await moved.cleanup();
+    // The page's own zoom in the ordinary viewer is not this row's value.
+    const zoomedElsewhere = await renderCard({ transform: { ...IDENTITY, paneScale: 1.4 } });
+    expect(reset(zoomedElsewhere, 'zoom').disabled).toBe(true);
+    await zoomedElsewhere.cleanup();
+
+    const all = await renderCard({ transform: { scale: 1.3, dx: 12, dy: -3.5, rotation: 94.6 } });
+    await act(() => reset(all, 'zoom').click());
+    await act(() => reset(all, 'rotation').click());
+    await act(() => reset(all, 'position').click());
+    expect(all.onAction.mock.calls.map((call) => call[0])).toEqual([
+      { type: 'set', target: 'compare', transform: { scale: 1 } },
+      { type: 'set', target: 'compare', transform: { rotation: 0 } },
+      { type: 'set', target: 'compare', transform: { dx: 0, dy: 0 } },
+    ]);
+    // The layer's own reset is still the whole layer's, through the viewer.
+    expect(all.handlers.onResetPane).not.toHaveBeenCalled();
+    await all.cleanup();
+
+    // Through the reducer: the row's value goes back and the others stay.
+    const live = await renderLiveCard();
+    await commit(live.row('zoom').querySelector('input'), '130');
+    await commit(live.row('rotation').querySelector('input'), '4,6');
+    await commit(live.row('position').querySelectorAll('input')[0], '25');
+    await act(() => live.row('rotation').querySelector('[data-odv-reset="rotation"]').click());
+    expect(live.transform()).toEqual({ scale: 1.3, dx: 25, dy: 0, rotation: 0 });
+    expect(live.row('rotation').querySelector('[data-odv-reset="rotation"]').disabled).toBe(true);
+    await act(() => live.row('zoom').querySelector('[data-odv-reset="zoom"]').click());
+    expect(live.transform()).toEqual({ scale: 1, dx: 25, dy: 0, rotation: 0 });
+    await act(() => live.row('position').querySelector('[data-odv-reset="position"]').click());
+    expect(live.transform()).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0 });
+    await live.cleanup();
   });
 
   it('a zoom button at the end of the range says that it does nothing, and does nothing', async () => {
@@ -243,73 +300,73 @@ describe('CompareLayerPanel', () => {
     await most.cleanup();
   });
 
-  it('the rotation slider rests at the end it is dragged to: -180 does not come out as 180', async () => {
+  it('the rotation rests at the end it is taken to: -180 does not come out as 180', async () => {
     const { row, rotation, cleanup } = await renderLiveCard();
-    const slider = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input[type="range"]'));
-    const field = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input:not([type="range"])'));
+    const field = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input'));
+    expect(COMPARE_LAYER_ROTATION_RANGE).toEqual({ min: -180, max: 180 });
 
-    await slide(slider(), -179.9);
-    expect([slider().value, field().value]).toEqual(['-179.9', '-179.9']);
-    // The left end. The stored rotation is the half turn, 180, and the panel shows it as -180.
-    await slide(slider(), -180);
-    expect(rotation()).toBe(180);
-    expect([slider().value, field().value]).toEqual(['-180', '-180.0']);
-    expect(slider().getAttribute('aria-valuetext')).toBe('-180.0°');
-    // The right end is the same turn, shown where the slider was dragged to.
-    await slide(slider(), 180);
-    expect(rotation()).toBe(180);
-    expect([slider().value, field().value]).toEqual(['180', '180.0']);
-
-    // The field's arrow keys stop at the ends too, and do not come out at the other one.
-    await press(field(), 'ArrowUp');
-    expect([rotation(), slider().value]).toEqual([180, '180']);
+    await commit(field(), '-179,9');
+    expect([rotation(), field().value]).toEqual([180.1, '-179.9']);
+    // A step down reaches the left end. The stored rotation is the half turn, 180, and the
+    // panel shows it as -180, where it was reached from.
     await press(field(), 'ArrowDown');
-    expect([rotation(), slider().value]).toEqual([179.9, '179.9']);
-    await slide(slider(), -180);
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
+    expect(field().getAttribute('aria-valuetext')).toBe('-180.0 °');
+    // The arrow keys stop at the end, and do not come out at the other one.
     await press(field(), 'ArrowDown');
-    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
     await press(field(), 'ArrowUp');
-    expect([rotation(), slider().value]).toEqual([180.1, '-179.9']);
+    expect([rotation(), field().value]).toEqual([180.1, '-179.9']);
+    // The right end is the same turn, shown where it was reached from.
+    await commit(field(), '179,9');
+    await press(field(), 'ArrowUp');
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
+    await press(field(), 'ArrowUp');
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
+    await press(field(), 'ArrowDown');
+    expect([rotation(), field().value]).toEqual([179.9, '179.9']);
 
     // Typed, the half turn keeps the sign it was typed with; a value past a turn is brought
     // into the turn, as before.
     await commit(field(), '-180');
-    expect([slider().value, field().value]).toEqual(['-180', '-180.0']);
+    expect(field().value).toBe('-180.0');
     await commit(field(), '180');
-    expect([slider().value, field().value]).toEqual(['180', '180.0']);
+    expect(field().value).toBe('180.0');
     // So does a value that is a half turn only once it is rounded and brought into a turn.
     await commit(field(), '-180,04');
-    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
     await commit(field(), '180,04');
-    expect([rotation(), slider().value, field().value]).toEqual([180, '180', '180.0']);
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
     await commit(field(), '-540');
-    expect([rotation(), slider().value, field().value]).toEqual([180, '-180', '-180.0']);
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
     await commit(field(), '540');
-    expect([rotation(), slider().value, field().value]).toEqual([180, '180', '180.0']);
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
     await commit(field(), '270');
-    expect([rotation(), slider().value]).toEqual([270, '-90']);
+    expect([rotation(), field().value]).toEqual([270, '-90.0']);
 
     // Quarter turns go round, which is what they are for, and the half turn they reach is
     // shown on the side they came from.
     await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
-    expect([rotation(), slider().value]).toEqual([180, '-180']);
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
     await act(() => row('rotation').querySelector('[aria-label="Rotate left 90°"]').click());
-    expect([rotation(), slider().value]).toEqual([90, '90']);
+    expect([rotation(), field().value]).toEqual([90, '90.0']);
     await act(() => row('rotation').querySelector('[aria-label="Rotate right 90°"]').click());
-    expect([rotation(), slider().value]).toEqual([180, '180']);
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
     await cleanup();
   });
 
-  it('a zoom outside the slider rests at the slider\'s end while the field shows the value', async () => {
+  it('the zoom field takes the whole range of the transform', async () => {
     const { row, cleanup } = await renderCard({ transform: { ...IDENTITY, scale: 3.2 } });
-    expect(COMPARE_TRANSFORM_LIMITS.maxScale * 100).toBeGreaterThan(COMPARE_LAYER_SLIDERS.zoom.max);
-    expect(row('zoom').querySelector('input[type="range"]').value).toBe('200');
-    expect(row('zoom').querySelector('input[type="range"]').getAttribute('aria-valuetext')).toBe('320.0 %');
-    expect(row('zoom').querySelector('input:not([type="range"])').value).toBe('320.0');
+    const field = row('zoom').querySelector('input');
+    expect(field.value).toBe('320.0');
+    expect([field.getAttribute('aria-valuemin'), field.getAttribute('aria-valuemax')]).toEqual([
+      String(COMPARE_TRANSFORM_LIMITS.minScale * 100),
+      String(COMPARE_TRANSFORM_LIMITS.maxScale * 100),
+    ]);
     await cleanup();
   });
 
-  it('Color: brightness, contrast and grayscale with slider and field, and invert, through the viewer\'s handlers', async () => {
+  it('Color: brightness, contrast and grayscale with slider, field and reset, and invert, through the viewer\'s handlers', async () => {
     const { container, row, tab, handlers, cleanup } = await renderCard({
       imageProperties: { ...IMAGE, brightness: 130, grayscale: 40 },
     });
@@ -323,10 +380,27 @@ describe('CompareLayerPanel', () => {
     expect(row('brightness').querySelector('input[type="range"]').value).toBe('130');
     expect(row('brightness').querySelector('input:not([type="range"])').value).toBe('130');
     expect(row('grayscale').querySelector('input[type="range"]').max).toBe('100');
+    // The fields of Color stand beside their slider, as before: not inset.
+    expect(row('brightness').querySelector('.compare-transform-field').className).toBe('compare-transform-field is-image image-adjust-value');
     await slide(row('contrast').querySelector('input[type="range"]'), 70);
     await commit(row('grayscale').querySelector('input:not([type="range"])'), '55');
     expect(handlers.onContrastChange).toHaveBeenCalledWith({ target: { value: 70 } }, 'compare');
     expect(handlers.onGrayscaleChange).toHaveBeenCalledWith({ target: { value: 55 } }, 'compare');
+
+    // A row ends with its own reset: disabled at the neutral value, and it writes that value.
+    const reset = (name) => /** @type {HTMLButtonElement} */ (row(name).querySelector(`[data-odv-reset="${name}"]`));
+    expect(['brightness', 'contrast', 'grayscale'].map((name) => reset(name).getAttribute('aria-label')))
+      .toEqual(['Reset brightness', 'Reset contrast', 'Reset grayscale']);
+    expect(['brightness', 'contrast', 'grayscale'].map((name) => reset(name).disabled)).toEqual([false, true, false]);
+    expect(row('brightness').lastElementChild).toBe(reset('brightness'));
+    await act(() => reset('brightness').click());
+    await act(() => reset('grayscale').click());
+    expect(handlers.onBrightnessChange).toHaveBeenLastCalledWith({ target: { value: 100 } }, 'compare');
+    expect(handlers.onGrayscaleChange).toHaveBeenLastCalledWith({ target: { value: 0 } }, 'compare');
+    expect(handlers.onResetPane).not.toHaveBeenCalled();
+    // A checkbox is its own reset.
+    expect(row('invert').querySelector('button')).toBeNull();
+
     await act(() => row('invert').querySelector('input[type="checkbox"]').click());
     expect(handlers.onInvertChange).toHaveBeenCalledTimes(1);
     expect(handlers.onInvertChange.mock.calls[0][1]).toBe('compare');

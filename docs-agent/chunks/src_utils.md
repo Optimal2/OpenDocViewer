@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 76. Line count: 25874. JSDoc symbol count: 1088.
+File count: 76. Line count: 25870. JSDoc symbol count: 1088.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -37,7 +37,7 @@ Symbols:
 
 File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
 
-Exports: `COMPARE_OVERLAY_OPACITY`, `COMPARE_SIDE_PANEL_WIDTH`, `COMPARE_LAYER_SLIDERS`, `INITIAL_COMPARE_OVERLAY_STATE`, `clampOverlayOpacity`, `hasCompareCalibration`, `compareOverlayReducer`, `resolveOverlayOpacityKeyAction`, `resolveOverlayNudgeKeyAction`
+Exports: `COMPARE_OVERLAY_OPACITY`, `COMPARE_SIDE_PANEL_WIDTH`, `COMPARE_LAYER_ROTATION_RANGE`, `INITIAL_COMPARE_OVERLAY_STATE`, `clampOverlayOpacity`, `hasCompareCalibration`, `compareOverlayReducer`, `resolveOverlayOpacityKeyAction`, `resolveOverlayNudgeKeyAction`
 
 Local imports: `src/utils/compareTransform.js`
 
@@ -47,7 +47,7 @@ Symbols:
 - `module:compareOverlay~CompareOverlayState` (typedef) - No description.
 - `module:compareOverlay.COMPARE_OVERLAY_OPACITY` (constant) - Opacity range and steps of the overlay slider \(percent\).
 - `module:compareOverlay.COMPARE_SIDE_PANEL_WIDTH` (constant) - Width of the overlay view's side panel, with the same rules as the thumbnail pane \(utils/thumbnailPaneWidth.js PaneWidthLimits\): narrower than min it stays at min until the drag p...
-- `module:compareOverlay.COMPARE_LAYER_SLIDERS` (constant) - Ranges of the sliders on a layer's Basic tab \(components/DocumentViewer/CompareLayerPanel.jsx\).
+- `module:compareOverlay.COMPARE_LAYER_ROTATION_RANGE` (constant) - The rotation a layer's Basic tab shows \(components/DocumentViewer/CompareLayerPanel.jsx\), in degrees: signed, so that an untouched page is 0 and a small tilt either way a small nu...
 - `module:compareOverlay.clampOverlayOpacity` (function) - Clamp an opacity to whole percents in \[0, 100\]; non\-numbers fall back to the default.
 - `module:compareOverlay.hasCompareCalibration` (function) - True when a calibration exists in the viewer context: the overlay view has been opened since compare mode started.
 - `module:compareOverlay.compareOverlayReducer` (function) - Reducer for the overlay settings.

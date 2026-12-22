@@ -84,10 +84,14 @@ describe('help dialog entries for the compare views', () => {
     // The entry does not quote labels that are not drawn. The old panel's resets per group went
     // with the panel, and so did their strings; the image panel keeps its reset.
     expect(fineTune).not.toMatch(/three resets|tre återställningar|Reset layout|Återställ läge \(zoom/);
-    for (const key of ['resetLayout', 'resetZoom', 'resetPosition', 'resetRotation', 'toggle', 'summary', 'imageBadge']) {
+    for (const key of ['resetLayout', 'toggle', 'summary', 'imageBadge']) {
       expect(panel[key], key).toBeUndefined();
     }
     expect(typeof panel.resetImage).toBe('string');
+    // A row of a layer card has a reset of its own, last in the row: these are drawn.
+    for (const key of ['resetZoom', 'resetRotation', 'resetPosition', 'resetBrightness', 'resetContrast', 'resetGrayscale']) {
+      expect(typeof panel[key], key).toBe('string');
+    }
     // The old wording described a bar for zoom, position and rotation only.
     expect(fineTune).not.toMatch(/Fine-tune bar|en rad Finjustera/);
   });

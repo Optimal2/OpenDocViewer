@@ -1350,7 +1350,7 @@
 .compare-transform-field.is-image input { width: 4em; }
 
 .compare-transform-unit,
-.compare-transform-axis {
+.compare-transform-prefix {
   opacity: 0.8;
 }
 
@@ -1744,70 +1744,62 @@
   font-weight: 600;
 }
 
-/* The rows of a tab share the image panel's grid: icon, name, slider, value. They stand 8px
-   apart, twice the image panel's distance: the rows of Basic end with buttons, and a press
-   meant for one row must not land on the row above or below it. */
+/* The rows of a tab are one grid of five columns, and a row ends with its own reset. Color
+   (below) is the image panel's row and the reset: icon, name, slider, value, reset. The rows
+   stand 8px apart, twice the image panel's distance: they end with buttons, and a press
+   meant for one row must not land on the row above or below it. The grid is a container, so
+   that the position's fields can give up their unit where the panel is at its narrowest. */
 .compare-layer-rows {
   display: grid;
-  grid-template-columns: auto auto minmax(72px, 1fr) auto;
+  grid-template-columns: auto auto minmax(40px, 1fr) auto auto;
   align-items: center;
   gap: 8px 8px;
   padding: 8px 10px 10px 12px;
+  container: odv-layer-rows / inline-size;
 }
 
-/* The position row: the two axes on one line, a divider between them. An axis is its letter
-   with its field close beside it and the unit small after the field. */
+/* A row is not a box of its own (`display: contents`): its icon starts the grid's next line,
+   however many cells the row before it filled. */
+.compare-layer-rows .image-adjust-row > .material-icons {
+  grid-column: 1;
+}
+
+/* A row's own reset: the size of a step button, and the grid's gap from the buttons before
+   it, twice the distance between those, so that a press meant for a step is not a reset. */
+.compare-layer-rows .compare-layer-row-reset {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+/* The position row: the two fields share the field's and the step buttons' columns, so the
+   first starts where the fields above it start and the second ends where the step buttons
+   end. Which axis a field is, stands inside it (see the inset field below). */
 .compare-layer-offset {
   display: flex;
-  grid-column: 3 / -1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.compare-layer-axis {
-  display: inline-flex;
-  flex: 0 1 auto;
+  grid-column: 3 / 5;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
 
-.compare-layer-axis .compare-transform-axis {
-  flex: none;
-  font-weight: 600;
-  opacity: 1;
-}
-
-.compare-layer-axis .compare-transform-field {
-  flex-wrap: nowrap;
+.compare-layer-axis {
+  display: flex;
+  flex: 1 1 0;
   min-width: 0;
 }
 
-.compare-layer-axis .compare-transform-unit {
-  flex: none;
-  font-size: 0.75rem;
-  opacity: 0.65;
-}
-
-.compare-layer-axis-divider {
-  flex: none;
-  align-self: stretch;
-  width: 1px;
-  margin-block: 4px;
-  background: var(--odv-border-strong, var(--thumbnail-border-color));
-}
-
-/* "Move with the mouse", below the position row: the name runs over the slider's and the
-   value's columns, so that it does not widen the column of the short names, and the checkbox
-   stands at the row's end, under the step buttons. */
+/* "Move with the mouse", below the position row: the name runs over the field's and the
+   step buttons' columns, so that it does not widen the column of the short names, and the
+   checkbox stands in the last column, under the resets. */
 .compare-layer-mouse-move-name {
   grid-column: 2 / span 3;
   cursor: pointer;
 }
 
 .compare-layer-mouse-move-check {
-  justify-self: end;
+  justify-self: center;
 }
 
 /* With it off for the selected layer, dragging the stage moves nothing: no move cursor. */
@@ -1816,18 +1808,71 @@
   cursor: default;
 }
 
-/* Basic (CompareLayerPanel.jsx): the image panel's four columns and one more, the row's two
-   step buttons. The buttons are small and close so that the slider keeps a length to drag:
-   about 80px at the panel's default width. At the panel's narrowest the slider is what gives
-   way, down to little more than its thumb, so that the value is never cut; the field and the
-   step buttons set the value there. */
+/* Basic (CompareLayerPanel.jsx): icon, name, field, step buttons, reset. There is no slider:
+   the field takes the width a slider had, and the buttons stand together at the row's end. */
 .compare-layer-rows[data-odv-layer-tab="basic"] {
-  grid-template-columns: auto auto minmax(16px, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
 }
 
 /* A value and its unit stay on one line, also at the panel's narrowest. */
 .compare-layer-card .compare-transform-field {
   flex-wrap: nowrap;
+}
+
+/* The inset field of Basic (`is-inset`): it fills its column and always shows as the field it
+   is, since nothing beside it says that the value can be changed. The unit stands inside the
+   frame at its end and an axis letter at its start, both dimmed as a placeholder is, and the
+   value is centred in what is left between them. The input is the whole frame, with room
+   kept for the two, so a press anywhere in the frame lands in the input. */
+.compare-layer-card .compare-transform-field.is-inset {
+  --odv-field-lead: 4px;
+  --odv-field-trail: 4px;
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Room for what stands in the frame: its distance from the edge and a gap to the value
+   (9px together) and its own width at the small size it is written in. Kept tight: at the
+   panel's default width a position field holds -1234,5, and at its narrowest the zoom holds
+   800,0 and the rotation -180,0. */
+.compare-layer-card .compare-transform-field.is-inset.is-zoom { --odv-field-trail: calc(9px + 0.67rem); }
+.compare-layer-card .compare-transform-field.is-inset.is-rotation { --odv-field-trail: calc(9px + 0.3rem); }
+.compare-layer-card .compare-transform-field.is-inset.is-offset {
+  --odv-field-lead: calc(9px + 0.5rem);
+  --odv-field-trail: calc(9px + 0.8rem);
+}
+
+.compare-layer-card .compare-transform-field.is-inset input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--odv-field-lead) var(--odv-field-trail);
+  background: var(--background-color);
+  text-align: center;
+  cursor: text;
+}
+
+.compare-layer-card .compare-transform-field.is-inset .compare-transform-prefix,
+.compare-layer-card .compare-transform-field.is-inset .compare-transform-unit {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.compare-layer-card .compare-transform-field.is-inset .compare-transform-prefix { inset-inline-start: 6px; }
+.compare-layer-card .compare-transform-field.is-inset .compare-transform-unit { inset-inline-end: 6px; }
+
+/* At the panel's narrowest the two position fields give up their unit, so that the value
+   keeps its room. The axis stays: it is what tells the two fields apart. */
+@container odv-layer-rows (max-width: 289px) {
+  .compare-layer-card .compare-transform-field.is-inset.is-offset { --odv-field-trail: 4px; }
+  .compare-layer-card .compare-transform-field.is-inset.is-offset .compare-transform-unit { display: none; }
 }
 
 .compare-layer-steps {
@@ -2691,25 +2736,6 @@ canvas {
 .image-adjust-panel .compare-transform-field.image-adjust-value input:focus,
 .compare-layer-card .compare-transform-field.image-adjust-value input:hover,
 .compare-layer-card .compare-transform-field.image-adjust-value input:focus {
-  border-color: var(--odv-border-strong, var(--thumbnail-border-color));
-  background: var(--background-color);
-}
-
-/* The zoom and the rotation of a layer card: wide enough for the longest value, the six
-   characters of a negative three-digit angle (-180,0). Six digit widths hold it: the minus
-   sign can be a little wider than a digit, and the decimal mark is narrower by more than
-   that. The rest is the field's own padding and border. Stated after the rule above, which
-   would otherwise set the width. */
-.compare-layer-card .compare-transform-field.is-zoom.image-adjust-value input,
-.compare-layer-card .compare-transform-field.is-rotation.image-adjust-value input {
-  width: calc(6ch + 10px);
-}
-
-/* A position field has no slider beside it to say that the value can be changed, so it always
-   shows as the field it is. It holds a longer number than the others (-1234,5). */
-.compare-layer-card .compare-layer-axis .compare-transform-field.image-adjust-value input {
-  width: 4.4em;
-  min-width: 2.6em;
   border-color: var(--odv-border-strong, var(--thumbnail-border-color));
   background: var(--background-color);
 }
