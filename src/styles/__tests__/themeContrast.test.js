@@ -172,31 +172,57 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
     }
   });
 
-  it('a thumbnail shown in both panes has half of each side\'s frame and no third colour', () => {
-    // The wrapper's own border stays, transparent, so the row keeps its size.
-    const wrapper = declarations(layoutCss, '.thumbnail-wrapper.selected-dual');
-    expect(wrapper['border-width']).toBe('3px');
-    expect(wrapper['border-color']).toBe('transparent');
-    expect(wrapper['box-shadow']).toBe('none');
-    // Each half is a single frame: the same 3px line and the same 24 % halo, 3px wide.
-    const half = declarations(layoutCss, '.thumbnail-wrapper.selected-dual::after');
-    expect(half.border).toBe('3px solid var(--odv-thumbnail-half-color)');
-    expect(half.inset).toBe('-3px');
-    for (const side of ['primary', 'compare']) {
-      const single = declarations(layoutCss, `.thumbnail-wrapper.selected-${side}`);
-      expect(half['box-shadow']).toBe(single['box-shadow'].replace(`--thumbnail-${side}-color`, '--odv-thumbnail-half-color'));
-      expect(single['border-width']).toBe('3px');
-      // A frame arrives at once: the halves cannot fade, so the wrapper's border must not either.
-      expect(single.transition).toBe('none');
-    }
-    // The left half is the left pane's and the right half the right pane's.
-    const blocks = layoutCss.split('}');
-    const halfRule = (pseudo) => blocks.find((block) => block.slice(0, block.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').trim() === `.thumbnail-wrapper.selected-dual::${pseudo}`);
-    expect(halfRule('before')).toContain('--odv-thumbnail-half-color: var(--thumbnail-primary-color);');
+  it('a thumbnail\'s frame is two halves, one colour each, and a page in both panes has one of each', () => {
+    // A rule by its whole selector, comments apart.
+    const rule = (selector) => {
+      const block = layoutCss.split('}')
+        .find((candidate) => candidate.slice(0, candidate.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim() === selector);
+      expect(block, `Missing CSS rule: ${selector}`).toBeTruthy();
+      return Object.fromEntries([...block.slice(block.indexOf('{')).matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map((match) => [match[1], match[2].trim()]));
+    };
+    // The halves are on every page button, clear, and lie on its border whatever its width.
+    const halves = rule('.thumbnail-wrapper::before, .thumbnail-wrapper::after');
+    expect(halves.inset).toBe('calc(-1 * var(--odv-thumbnail-frame-width, 2px))');
+    expect(halves.border).toBe('var(--odv-thumbnail-frame-width, 2px) solid transparent');
+    expect(halves['box-shadow']).toBe('0 0 0 3px transparent');
+    expect(halves['pointer-events']).toBe('none');
+    // They fade: in, out and from one colour to the other. The clip does not move.
+    expect(halves.transition).toBe('border-color 0.2s ease, box-shadow 0.2s ease');
+    expect(rule('.thumbnail-wrapper').position).toBe('relative');
     // The left half runs 1px under the right one, so the ground never shows in the seam.
-    expect(halfRule('before')).toContain('clip-path: inset(-3px calc(50% - 1px) -3px -3px);');
-    expect(halfRule('after')).toContain('--odv-thumbnail-half-color: var(--thumbnail-compare-color);');
-    expect(halfRule('after')).toContain('clip-path: inset(-3px -3px -3px 50%);');
+    expect(rule('.thumbnail-wrapper::before')).toEqual({
+      '--odv-thumbnail-half-color': 'var(--odv-thumbnail-frame-left)',
+      'clip-path': 'inset(-3px calc(50% - 1px) -3px -3px)',
+    });
+    expect(rule('.thumbnail-wrapper::after')).toEqual({
+      '--odv-thumbnail-half-color': 'var(--odv-thumbnail-frame-right)',
+      'clip-path': 'inset(-3px -3px -3px 50%)',
+    });
+    // A page that a pane shows: the wrapper's own border stays, 3px and clear, under the frame.
+    expect(rule('.thumbnail-wrapper.selected-primary, .thumbnail-wrapper.selected-compare')).toEqual({
+      '--odv-thumbnail-frame-width': '3px',
+      'border-width': '3px',
+      'border-color': 'transparent',
+      'box-shadow': 'none',
+    });
+    // The halo is mixed on the list's ground, so that two halves on top of each other are one colour.
+    const shown = rule('.thumbnail-wrapper:is(.selected-primary, .selected-compare)::before, .thumbnail-wrapper:is(.selected-primary, .selected-compare)::after');
+    expect(shown['border-color']).toBe('var(--odv-thumbnail-half-color)');
+    expect(shown['box-shadow']).toBe('0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, var(--background-color) 76%)');
+    // One pane: its colour on both halves. Both panes: the left pane's on the left half, and the
+    // right half keeps the right pane's from the rule before.
+    for (const side of ['primary', 'compare']) {
+      expect(rule(`.thumbnail-wrapper.selected-${side}`)).toEqual({
+        '--odv-thumbnail-frame-left': `var(--thumbnail-${side}-color)`,
+        '--odv-thumbnail-frame-right': `var(--thumbnail-${side}-color)`,
+      });
+    }
+    expect(rule('.thumbnail-wrapper.selected-dual')).toEqual({ '--odv-thumbnail-frame-left': 'var(--thumbnail-primary-color)' });
+    const order = ['.thumbnail-wrapper.selected-primary {', '.thumbnail-wrapper.selected-compare {', '.thumbnail-wrapper.selected-dual {'].map((text) => layoutCss.lastIndexOf(`\n${text}`));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Nothing fades for someone who has asked for less motion.
+    expect(layoutCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.thumbnail-wrapper::before,\s*\.thumbnail-wrapper::after \{\s*transition: none;/);
     // The third colour is gone from every palette.
     for (const css of [themeCss, printCss, layoutCss]) expect(css).not.toContain('--thumbnail-dual-color');
   });

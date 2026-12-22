@@ -1283,9 +1283,16 @@ alone. The two therefore differ in lightness too, and the blue is the darker one
   frame on the right pane read as that state once the pane was selected.
 - A thumbnail whose page is shown in both panes has no colour of its own. Its frame is the two
   frames cut in half, blue with its halo on the left half and orange with its halo on the right
-  half, the sides the panes are on (`.thumbnail-wrapper.selected-dual` in
-  `src/styles/layout.css`). There was a third colour for it, a purple with both halos on top of
-  each other, and it read as neither side. Do not bring a third colour back.
+  half, the sides the panes are on. There was a third colour for it, a purple with both halos on
+  top of each other, and it read as neither side. Do not bring a third colour back.
+- Every thumbnail's frame is drawn by two halves (`.thumbnail-wrapper::before` the left one and
+  `::after` the right one, in `src/styles/layout.css`), also when one pane shows the page and
+  both halves have that pane's colour. The halves are on every page button, clear until a pane
+  shows the page, so each can fade on its own over 0.2 s: in, out, and from one colour to the
+  other. A page that goes from both panes to one keeps the half that does not change as it is.
+  The halo is the colour at 24 % mixed on the list's ground (`--background-color`), not a
+  see-through colour, because the left half runs 1 px under the right one to close the seam and
+  two see-through halos would add up there. With `prefers-reduced-motion: reduce` nothing fades.
 - `src/styles/__tests__/themeContrast.test.js` holds all of it: the distance between the two
   (at least 1.75:1, blue the darker), each against the theme's canvas and surface colours
   (4.5:1), the text on each (4.5:1), that the dashed line is kept for the Shift state, and that

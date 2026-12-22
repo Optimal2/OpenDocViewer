@@ -3030,6 +3030,7 @@ canvas {
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
+  position: relative;
   box-sizing: border-box;
   padding: 4px;
   cursor: pointer;
@@ -3046,57 +3047,77 @@ canvas {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-shadow) 55%, transparent 45%);
 }
 
-/* A frame arrives at once and fades when the page is left. With a fade in, a page that goes from
-   both panes to one lost its frame for a moment: the halves are gone at once, and the wrapper's
-   own border came in from transparent. */
-.thumbnail-wrapper.selected-primary {
-  border-width: 3px;
-  border-color: var(--thumbnail-primary-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-primary-color) 24%, transparent 76%);
-  transition: none;
+/* The frame of a page that a pane shows. Two halves draw it, on the wrapper's own border: each is
+   a whole frame, a 3px line and a 3px halo, clipped to its side. A page in the left pane has the
+   left pane's colour on both halves, a page in the right pane the right pane's, and a page in
+   both panes has one of each, the sides the panes are on. That page had a third colour before,
+   with the two halos on top of each other, and it read as neither side.
+
+   The halves are on every page button, clear until a pane shows the page, so that a frame can
+   fade in, fade out and fade from one colour to the other, each half on its own. The wrapper
+   keeps its border, clear under the frame and 3px wide, so the row does not move. */
+.thumbnail-wrapper::before,
+.thumbnail-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--odv-thumbnail-frame-width, 2px));
+  border: var(--odv-thumbnail-frame-width, 2px) solid transparent;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px transparent;
+  pointer-events: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* The clip reaches 3px outside the frame on three sides, to keep the halo. The right half stops
+   at the middle and lies on top. The left half runs 1px under it. Two clips that both stop at
+   the middle leave the ground showing in the pixel the middle falls in, at an odd width or a
+   browser zoom of 125 %. */
+.thumbnail-wrapper::before {
+  --odv-thumbnail-half-color: var(--odv-thumbnail-frame-left);
+  clip-path: inset(-3px calc(50% - 1px) -3px -3px);
+}
+
+.thumbnail-wrapper::after {
+  --odv-thumbnail-half-color: var(--odv-thumbnail-frame-right);
+  clip-path: inset(-3px -3px -3px 50%);
+}
+
+.thumbnail-wrapper.selected-primary,
 .thumbnail-wrapper.selected-compare {
-  border-width: 3px;
-  border-color: var(--thumbnail-compare-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
-  transition: none;
-}
-
-/* Both panes show this page. Its frame is the two single frames, each cut in half. The left
-   pane's colour and halo are on the left half and the right pane's on the right half. It was a
-   third colour with the two halos on top of each other, which read as neither side. The wrapper
-   keeps its 3px border, transparent, so the row does not move, and the two halves lie on it. */
-.thumbnail-wrapper.selected-dual {
-  position: relative;
+  --odv-thumbnail-frame-width: 3px;
   border-width: 3px;
   border-color: transparent;
   box-shadow: none;
 }
 
-.thumbnail-wrapper.selected-dual::before,
-.thumbnail-wrapper.selected-dual::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 3px solid var(--odv-thumbnail-half-color);
-  border-radius: inherit;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, transparent 76%);
-  pointer-events: none;
+/* The halo is the colour at 24 % on the list's ground, mixed here and not left see-through. Where
+   the halves overlap, two see-through halos would add up to a darker dot. */
+.thumbnail-wrapper:is(.selected-primary, .selected-compare)::before,
+.thumbnail-wrapper:is(.selected-primary, .selected-compare)::after {
+  border-color: var(--odv-thumbnail-half-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, var(--background-color) 76%);
 }
 
-/* The clip reaches 3px outside the frame on three sides, to keep the halo. The right half stops
-   at the middle and lies on top. The left half runs 1px under it: two clips that both stop at
-   the middle leave the ground showing in the pixel the middle falls in, at an odd width or a
-   browser zoom of 125 %. */
-.thumbnail-wrapper.selected-dual::before {
-  --odv-thumbnail-half-color: var(--thumbnail-primary-color);
-  clip-path: inset(-3px calc(50% - 1px) -3px -3px);
+.thumbnail-wrapper.selected-primary {
+  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
+  --odv-thumbnail-frame-right: var(--thumbnail-primary-color);
 }
 
-.thumbnail-wrapper.selected-dual::after {
-  --odv-thumbnail-half-color: var(--thumbnail-compare-color);
-  clip-path: inset(-3px -3px -3px 50%);
+.thumbnail-wrapper.selected-compare {
+  --odv-thumbnail-frame-left: var(--thumbnail-compare-color);
+  --odv-thumbnail-frame-right: var(--thumbnail-compare-color);
+}
+
+/* Both panes show this page: the left half is the left pane's, the right half stays the right pane's. */
+.thumbnail-wrapper.selected-dual {
+  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail-wrapper::before,
+  .thumbnail-wrapper::after {
+    transition: none;
+  }
 }
 
 .thumbnail-number-bar {

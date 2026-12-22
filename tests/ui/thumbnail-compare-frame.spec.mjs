@@ -7,6 +7,11 @@
  * Measured in painted pixels, in the default theme and in the dark one. The row is the same
  * size in all three states. Where the halves meet, at an even and at an odd width, every pixel
  * of the frame is one of the two colours or between them: the ground does not show through.
+ *
+ * The frame fades, each half on its own: a page that goes from both panes to the left one keeps
+ * its left half as it is while the right half goes from the right pane's colour to the left
+ * pane's, and the frame of a page that a pane comes to fades in. Measured with the fade stopped
+ * halfway.
  */
 import { test, expect } from '@playwright/test';
 import { decode as decodePng } from 'fast-png';
@@ -50,19 +55,22 @@ async function sideColours(page) {
  * side, and a quarter in from each end of the top and the bottom.
  * @param {import('@playwright/test').Page} page
  * @param {string} id  The page button's id, e.g. `thumbnail-1`.
+ * @param {{ settle?:boolean }} [options]  `settle: false` measures at once, e.g. a stopped fade.
  */
-async function framePixels(page, id) {
+async function framePixels(page, id, { settle = true } = {}) {
   const wrapper = page.locator(`#${id}`);
   await expect(wrapper).toBeVisible();
   // Clear of the list: a hovered page button has its own frame.
   await page.mouse.move(700, 450);
-  // The frame's colour changes over 0.15 s: measure it when it has arrived.
-  await wrapper.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+  // The frame fades, and its halves are pseudo-elements: measure it when all of it has arrived.
+  if (settle) await wrapper.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)));
   const box = await wrapper.boundingBox();
   const clip = {
     x: Math.round(box.x) - HALO, y: Math.round(box.y) - HALO,
     width: Math.round(box.width) + 2 * HALO, height: Math.round(box.height) + 2 * HALO,
   };
+  // A page button that reaches below the window has no pixels to measure there.
+  expect(clip.y + clip.height, `${id} is whole in the window`).toBeLessThanOrEqual(page.viewportSize().height);
   const png = decodePng(await page.screenshot({ clip }));
   const pixel = (x, y) => {
     const at = (Math.round(y) * png.width + Math.round(x)) * png.channels;
@@ -145,3 +153,88 @@ for (const theme of [null, 'Dark']) {
     expect(rightOnly.size).toEqual(unselected.size);
   });
 }
+
+/**
+ * Change a page button's classes as a pane coming or going does, and stop the fades that start
+ * halfway. Returns what fades: one entry per transition, `::before:border-top-color` for a half
+ * and `:border-top-color` for the page button itself.
+ * @param {import('@playwright/test').Locator} wrapper
+ * @param {{ add?:Array<string>, remove?:Array<string> }} change
+ * @returns {Promise<Array<{ name:string, duration:number }>>}
+ */
+function changeAndStopHalfway(wrapper, change) {
+  return wrapper.evaluate((node, { add = [], remove = [] }) => {
+    getComputedStyle(node, '::before').borderTopColor;
+    node.classList.remove(...remove);
+    node.classList.add(...add);
+    getComputedStyle(node, '::before').borderTopColor;
+    return node.getAnimations({ subtree: true }).map((animation) => {
+      const duration = Number(animation.effect.getTiming().duration);
+      animation.pause();
+      animation.currentTime = duration / 2;
+      return { name: `${animation.effect.pseudoElement || ''}:${animation.transitionProperty}`, duration };
+    });
+  }, change);
+}
+
+/** @param {import('@playwright/test').Locator} wrapper */
+const finishFades = (wrapper) => wrapper.evaluate((node) => node.getAnimations({ subtree: true }).forEach((animation) => animation.finish()));
+
+test('the frame fades half by half: the half that keeps its colour stands still', async ({ page }) => {
+  await loadSession(page, { siteConfig: {} });
+  await expect(page.locator('.thumbnails-container .thumbnail-wrapper')).toHaveCount(4);
+  const colours = await sideColours(page);
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('#thumbnail-1')).toHaveClass(/selected-dual/);
+  const both = await framePixels(page, 'thumbnail-1');
+
+  // The right pane leaves the page. Only the right half fades, over 0.2 s, line and halo; the
+  // left half and the page button's own border have nothing to do.
+  const leaving = await changeAndStopHalfway(page.locator('#thumbnail-1'), { remove: ['selected-compare', 'selected-dual'] });
+  expect(leaving.map((fade) => fade.name).sort()).toEqual([
+    '::after:border-bottom-color', '::after:border-left-color', '::after:border-right-color', '::after:border-top-color', '::after:box-shadow',
+  ]);
+  expect(leaving.every((fade) => fade.duration === 200)).toBe(true);
+  const halfway = await framePixels(page, 'thumbnail-1', { settle: false });
+  // The left half is what it was, line and halo.
+  for (const place of ['left', 'topLeft', 'bottomLeft', 'haloLeft']) expect(distance(halfway[place], both[place]), place).toBeLessThanOrEqual(2);
+  // The right half is between the two colours: neither yet, and no third colour or ground in it.
+  for (const place of ['right', 'topRight', 'bottomRight']) {
+    expect(distanceFromBlend(halfway[place], colours.primary, colours.compare), place).toBeLessThanOrEqual(8);
+    expect(distance(halfway[place], colours.primary), place).toBeGreaterThan(30);
+    expect(distance(halfway[place], colours.compare), place).toBeGreaterThan(30);
+  }
+  await finishFades(page.locator('#thumbnail-1'));
+  const leftOnly = await framePixels(page, 'thumbnail-1');
+  expectFrame(leftOnly, colours.primary, colours.primary);
+
+  // A pane comes to a page that none showed: both halves fade in, and so does the halo. The
+  // page button's own grey border fades out under them.
+  const before = await framePixels(page, 'thumbnail-2');
+  const arriving = await changeAndStopHalfway(page.locator('#thumbnail-2'), { add: ['selected-compare'] });
+  for (const half of ['::before', '::after']) {
+    expect(arriving.map((fade) => fade.name)).toContain(`${half}:border-top-color`);
+    expect(arriving.map((fade) => fade.name)).toContain(`${half}:box-shadow`);
+  }
+  expect(arriving.map((fade) => fade.name)).toContain(':border-top-color');
+  const arrivingHalfway = await framePixels(page, 'thumbnail-2', { settle: false });
+  for (const place of ['left', 'right']) {
+    expect(distance(arrivingHalfway[place], before[place]), place).toBeGreaterThan(20);
+    expect(distance(arrivingHalfway[place], colours.compare), place).toBeGreaterThan(20);
+  }
+  // Both halves are equally far in: the frame does not come in from one side.
+  expect(distance(arrivingHalfway.left, arrivingHalfway.right)).toBeLessThanOrEqual(6);
+  await finishFades(page.locator('#thumbnail-2'));
+  expectFrame(await framePixels(page, 'thumbnail-2'), colours.compare, colours.compare);
+});
+
+test('with less motion asked for, the frame does not fade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loadSession(page, { siteConfig: {} });
+  await expect(page.locator('.thumbnails-container .thumbnail-wrapper')).toHaveCount(4);
+  await page.locator('.toolbar .compare-button').click();
+  await expect(page.locator('#thumbnail-1')).toHaveClass(/selected-dual/);
+  await framePixels(page, 'thumbnail-1');
+  const leaving = await changeAndStopHalfway(page.locator('#thumbnail-1'), { remove: ['selected-compare', 'selected-dual'] });
+  expect(leaving).toEqual([]);
+});
