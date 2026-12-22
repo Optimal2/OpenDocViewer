@@ -490,6 +490,14 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
     isDualSelected ? 'selected-dual' : '',
   ].filter(Boolean).join(' ');
 
+  // The frame round the page button is drawn from here (layout.css): its halo lies behind the
+  // button, so the element that holds the button carries which panes show the page.
+  const frameClassName = [
+    'thumbnail-option-frame',
+    isPrimarySelected ? 'in-primary-pane' : '',
+    isCompareSelected ? 'in-compare-pane' : '',
+  ].filter(Boolean).join(' ');
+
   const navigationTitle = isDualSelected
     ? t('thumbnails.goToPageBothPanes', { page: visiblePageNumber, defaultValue: `Go to page ${visiblePageNumber} (shown in both panes)` })
     : isCompareSelected
@@ -528,7 +536,7 @@ const ThumbnailRow = React.memo(function ThumbnailRow({
         />
       ) : null}
 
-      <div className="thumbnail-option-frame" data-thumbnail-row={rowId}>
+      <div className={frameClassName} data-thumbnail-row={rowId}>
         <div
           id={rowId}
           className={wrapperClassName}

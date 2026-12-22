@@ -5350,7 +5350,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 678,
+    "line": 686,
     "description": "",
     "params": [
       {
@@ -5811,7 +5811,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1278,
+    "line": 1286,
     "description": "",
     "params": [
       {
@@ -5842,7 +5842,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1371,
+    "line": 1379,
     "description": "",
     "params": [
       {
@@ -5873,7 +5873,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1304,
+    "line": 1312,
     "description": "",
     "params": [
       {
@@ -5904,7 +5904,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1130,
+    "line": 1138,
     "description": "",
     "params": [
       {
@@ -5929,7 +5929,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1317,
+    "line": 1325,
     "description": "",
     "params": [
       {
@@ -5966,7 +5966,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1121,
+    "line": 1129,
     "description": "",
     "params": [
       {
@@ -5991,7 +5991,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 1208,
+    "line": 1216,
     "description": "",
     "params": [
       {
@@ -6047,7 +6047,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 645,
+    "line": 653,
     "description": "Locate a row's inline document-boundary header and its row shell for the sticky-header measurement.",
     "params": [
       {
@@ -6078,7 +6078,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 771,
+    "line": 779,
     "description": "The sticky header shows the current document only once that document's inline header has scrolled out of view, so the two are never visible together.",
     "params": [
       {
@@ -6103,7 +6103,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentThumbnailList.jsx",
-    "line": 892,
+    "line": 900,
     "description": "",
     "params": [
       {

@@ -149,8 +149,7 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
       '.document-pane-frame.is-compare-pane',
       '.document-pane-frame.is-primary-pane',
       '.thumbnail-wrapper.selected-compare',
-      '.thumbnail-wrapper.selected-primary',
-      '.thumbnail-wrapper.selected-dual',
+      '.thumbnail-option-frame::before',
     ]) {
       expect(declarations(layoutCss, selector)['border-style'], selector).toBeUndefined();
     }
@@ -172,59 +171,56 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
     }
   });
 
-  it('a thumbnail\'s frame is two halves, one colour each, and a page in both panes has one of each', () => {
+  it('a thumbnail\'s frame is one line and one halo, each from the left colour to the right one', () => {
     // A rule by its whole selector, comments apart.
     const rule = (selector) => {
       const block = layoutCss.split('}')
         .find((candidate) => candidate.slice(0, candidate.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim() === selector);
       expect(block, `Missing CSS rule: ${selector}`).toBeTruthy();
-      return Object.fromEntries([...block.slice(block.indexOf('{')).matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map((match) => [match[1], match[2].trim()]));
+      const body = block.slice(block.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '');
+      return Object.fromEntries([...body.matchAll(/([\w-]+)\s*:\s*([^;{}]+);/g)].map((match) => [match[1], match[2].replace(/\s+/g, ' ').trim()]));
     };
-    // The halves are on every page button, clear, and lie on its border whatever its width.
-    const halves = rule('.thumbnail-wrapper::before, .thumbnail-wrapper::after');
-    expect(halves.inset).toBe('calc(-1 * var(--odv-thumbnail-frame-width, 2px))');
-    expect(halves.border).toBe('var(--odv-thumbnail-frame-width, 2px) solid transparent');
-    expect(halves['box-shadow']).toBe('0 0 0 3px transparent');
-    expect(halves['pointer-events']).toBe('none');
-    // They fade: in, out and from one colour to the other. The clip does not move.
-    expect(halves.transition).toBe('border-color 0.2s ease, box-shadow 0.2s ease');
-    expect(rule('.thumbnail-wrapper').position).toBe('relative');
-    // The left half runs 1px under the right one, so the ground never shows in the seam.
-    expect(rule('.thumbnail-wrapper::before')).toEqual({
-      '--odv-thumbnail-half-color': 'var(--odv-thumbnail-frame-left)',
-      'clip-path': 'inset(-3px calc(50% - 1px) -3px -3px)',
-    });
-    expect(rule('.thumbnail-wrapper::after')).toEqual({
-      '--odv-thumbnail-half-color': 'var(--odv-thumbnail-frame-right)',
-      'clip-path': 'inset(-3px -3px -3px 50%)',
-    });
-    // A page that a pane shows: the wrapper's own border stays, 3px and clear, under the frame.
-    expect(rule('.thumbnail-wrapper.selected-primary, .thumbnail-wrapper.selected-compare')).toEqual({
-      '--odv-thumbnail-frame-width': '3px',
-      'border-width': '3px',
-      'border-color': 'transparent',
-      'box-shadow': 'none',
-    });
-    // The halo is mixed on the list's ground, so that two halves on top of each other are one colour.
-    const shown = rule('.thumbnail-wrapper:is(.selected-primary, .selected-compare)::before, .thumbnail-wrapper:is(.selected-primary, .selected-compare)::after');
-    expect(shown['border-color']).toBe('var(--odv-thumbnail-half-color)');
-    expect(shown['box-shadow']).toBe('0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, var(--background-color) 76%)');
+    // The two colours are registered, so they can fade, and clear when no pane shows the page.
+    for (const half of ['left', 'right']) {
+      expect(rule(`@property --odv-thumbnail-frame-${half}`)).toEqual({ syntax: "'<color>'", inherits: 'true', 'initial-value': 'transparent' });
+    }
     // One pane: its colour on both halves. Both panes: the left pane's on the left half, and the
     // right half keeps the right pane's from the rule before.
     for (const side of ['primary', 'compare']) {
-      expect(rule(`.thumbnail-wrapper.selected-${side}`)).toEqual({
+      expect(rule(`.thumbnail-option-frame.in-${side}-pane`)).toEqual({
         '--odv-thumbnail-frame-left': `var(--thumbnail-${side}-color)`,
         '--odv-thumbnail-frame-right': `var(--thumbnail-${side}-color)`,
       });
     }
-    expect(rule('.thumbnail-wrapper.selected-dual')).toEqual({ '--odv-thumbnail-frame-left': 'var(--thumbnail-primary-color)' });
-    const order = ['.thumbnail-wrapper.selected-primary {', '.thumbnail-wrapper.selected-compare {', '.thumbnail-wrapper.selected-dual {'].map((text) => layoutCss.lastIndexOf(`\n${text}`));
-    expect(order.every((at) => at > 0)).toBe(true);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    // Nothing fades for someone who has asked for less motion.
-    expect(layoutCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.thumbnail-wrapper::before,\s*\.thumbnail-wrapper::after \{\s*transition: none;/);
-    // The third colour is gone from every palette.
+    expect(rule('.thumbnail-option-frame.in-primary-pane.in-compare-pane')).toEqual({ '--odv-thumbnail-frame-left': 'var(--thumbnail-primary-color)' });
+    // Each half fades on its own, and not for someone who has asked for less motion.
+    expect(rule('.thumbnail-option-frame').transition).toBe('--odv-thumbnail-frame-left 0.2s ease, --odv-thumbnail-frame-right 0.2s ease');
+    expect(layoutCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.thumbnail-option-frame \{\s*transition: none;/);
+    // The line: a layer under the page button's border, from one colour to the other over the
+    // 20px in the middle. The button's ground is the layer on top, inside the border.
+    const button = rule('.thumbnail-wrapper');
+    const blend = (left, right) => `linear-gradient( to right, ${left} calc(50% - 10px), ${right} calc(50% + 10px) )`;
+    expect(button.background).toBe([
+      'linear-gradient(var(--odv-thumbnail-ground), var(--odv-thumbnail-ground)) padding-box',
+      `${blend('var(--odv-thumbnail-frame-left, transparent)', 'var(--odv-thumbnail-frame-right, transparent)')} border-box`,
+    ].join(', '));
+    expect(button.position).toBe('relative');
+    // A page that a pane shows: the border is 3px and clear, so the line shows and the row keeps its size.
+    expect(rule('.thumbnail-wrapper.selected-primary, .thumbnail-wrapper.selected-compare')).toEqual({
+      'border-width': '3px',
+      'border-color': 'transparent',
+      'box-shadow': 'none',
+    });
+    // The halo: the same two colours at 24 %, 3px outside the button and behind it.
+    const halo = rule('.thumbnail-option-frame::before');
+    expect(halo.inset).toBe('-3px');
+    expect(halo['border-radius']).toBe('13px');
+    expect(halo['pointer-events']).toBe('none');
+    const tint = (half) => `color-mix(in srgb, var(--odv-thumbnail-frame-${half}, transparent) 24%, transparent 76%)`;
+    expect(halo.background).toBe(blend(tint('left'), tint('right')));
+    // No third colour: not in a palette and not as a rule of its own.
     for (const css of [themeCss, printCss, layoutCss]) expect(css).not.toContain('--thumbnail-dual-color');
+    expect(layoutCss).not.toContain('.selected-dual');
   });
 
   it('the curtain border and its grip are outlined in the opposite of their colour', () => {

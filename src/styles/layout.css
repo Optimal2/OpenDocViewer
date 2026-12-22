@@ -3021,6 +3021,65 @@ canvas {
   position: relative;
   width: 100%;
   height: 100%;
+  transition: --odv-thumbnail-frame-left 0.2s ease, --odv-thumbnail-frame-right 0.2s ease;
+}
+
+/* The frame of a page that a pane shows: a 3px line on the page button's border and a 3px halo
+   round it. Both are one gradient from the colour of the frame's left half to the colour of its
+   right half, which meet over 20px in the middle. A page in the left pane has the left pane's
+   colour on both halves, a page in the right pane the right pane's, and a page in both panes has
+   one of each, the sides the panes are on. That page had a third colour before, with the two
+   halos on top of each other, and it read as neither side.
+
+   The two colours are registered as colours so that they can fade: in, out, and from one pane's
+   colour to the other's, each half on its own. Clear means that no pane shows the page. A browser
+   without @property shows the same frame and changes it at once. */
+@property --odv-thumbnail-frame-left {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --odv-thumbnail-frame-right {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.thumbnail-option-frame.in-primary-pane {
+  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
+  --odv-thumbnail-frame-right: var(--thumbnail-primary-color);
+}
+
+.thumbnail-option-frame.in-compare-pane {
+  --odv-thumbnail-frame-left: var(--thumbnail-compare-color);
+  --odv-thumbnail-frame-right: var(--thumbnail-compare-color);
+}
+
+/* Both panes show this page: the left half is the left pane's, the right half stays the right pane's. */
+.thumbnail-option-frame.in-primary-pane.in-compare-pane {
+  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
+}
+
+/* The halo. It lies behind the page button, which is later in the frame and covers all of it
+   but the 3px that reach outside. */
+.thumbnail-option-frame::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 13px;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--odv-thumbnail-frame-left, transparent) 24%, transparent 76%) calc(50% - 10px),
+    color-mix(in srgb, var(--odv-thumbnail-frame-right, transparent) 24%, transparent 76%) calc(50% + 10px)
+  );
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail-option-frame {
+    transition: none;
+  }
 }
 
 .thumbnail-wrapper {
@@ -3036,8 +3095,17 @@ canvas {
   cursor: pointer;
   border: 2px solid var(--thumbnail-border-color);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--background-color) 92%, var(--canvas-background-color) 8%);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  /* Two layers: the button's ground inside the border, and under the border the frame's line,
+     clear until a pane shows the page. The grey border lies on top of it and is cleared then. */
+  --odv-thumbnail-ground: color-mix(in srgb, var(--background-color) 92%, var(--canvas-background-color) 8%);
+  background:
+    linear-gradient(var(--odv-thumbnail-ground), var(--odv-thumbnail-ground)) padding-box,
+    linear-gradient(
+      to right,
+      var(--odv-thumbnail-frame-left, transparent) calc(50% - 10px),
+      var(--odv-thumbnail-frame-right, transparent) calc(50% + 10px)
+    ) border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .thumbnail-wrapper:hover,
@@ -3047,77 +3115,13 @@ canvas {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-shadow) 55%, transparent 45%);
 }
 
-/* The frame of a page that a pane shows. Two halves draw it, on the wrapper's own border: each is
-   a whole frame, a 3px line and a 3px halo, clipped to its side. A page in the left pane has the
-   left pane's colour on both halves, a page in the right pane the right pane's, and a page in
-   both panes has one of each, the sides the panes are on. That page had a third colour before,
-   with the two halos on top of each other, and it read as neither side.
-
-   The halves are on every page button, clear until a pane shows the page, so that a frame can
-   fade in, fade out and fade from one colour to the other, each half on its own. The wrapper
-   keeps its border, clear under the frame and 3px wide, so the row does not move. */
-.thumbnail-wrapper::before,
-.thumbnail-wrapper::after {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--odv-thumbnail-frame-width, 2px));
-  border: var(--odv-thumbnail-frame-width, 2px) solid transparent;
-  border-radius: inherit;
-  box-shadow: 0 0 0 3px transparent;
-  pointer-events: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* The clip reaches 3px outside the frame on three sides, to keep the halo. The right half stops
-   at the middle and lies on top. The left half runs 1px under it. Two clips that both stop at
-   the middle leave the ground showing in the pixel the middle falls in, at an odd width or a
-   browser zoom of 125 %. */
-.thumbnail-wrapper::before {
-  --odv-thumbnail-half-color: var(--odv-thumbnail-frame-left);
-  clip-path: inset(-3px calc(50% - 1px) -3px -3px);
-}
-
-.thumbnail-wrapper::after {
-  --odv-thumbnail-half-color: var(--odv-thumbnail-frame-right);
-  clip-path: inset(-3px -3px -3px 50%);
-}
-
+/* A page that a pane shows: the border is 3px and clear, and the frame's line shows under it.
+   The row does not move, since the border is inside the button's size. */
 .thumbnail-wrapper.selected-primary,
 .thumbnail-wrapper.selected-compare {
-  --odv-thumbnail-frame-width: 3px;
   border-width: 3px;
   border-color: transparent;
   box-shadow: none;
-}
-
-/* The halo is the colour at 24 % on the list's ground, mixed here and not left see-through. Where
-   the halves overlap, two see-through halos would add up to a darker dot. */
-.thumbnail-wrapper:is(.selected-primary, .selected-compare)::before,
-.thumbnail-wrapper:is(.selected-primary, .selected-compare)::after {
-  border-color: var(--odv-thumbnail-half-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, var(--background-color) 76%);
-}
-
-.thumbnail-wrapper.selected-primary {
-  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
-  --odv-thumbnail-frame-right: var(--thumbnail-primary-color);
-}
-
-.thumbnail-wrapper.selected-compare {
-  --odv-thumbnail-frame-left: var(--thumbnail-compare-color);
-  --odv-thumbnail-frame-right: var(--thumbnail-compare-color);
-}
-
-/* Both panes show this page: the left half is the left pane's, the right half stays the right pane's. */
-.thumbnail-wrapper.selected-dual {
-  --odv-thumbnail-frame-left: var(--thumbnail-primary-color);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thumbnail-wrapper::before,
-  .thumbnail-wrapper::after {
-    transition: none;
-  }
 }
 
 .thumbnail-number-bar {

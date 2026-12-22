@@ -32,7 +32,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentMetadataOverlayDialog.jsx</code> | 191 | 1 | 2 | high | Document metadata overlay shown from viewer-owned context menus. |
 | <code>src/components/DocumentRender.jsx</code> | 1226 | 3 | 26 | high | OpenDocViewer — Active page renderer. |
 | <code>src/components/DocumentSelectionPanel.jsx</code> | 335 | 0 | 2 | high | Hierarchical page-selection editor shown inside the thumbnail pane. |
-| <code>src/components/DocumentThumbnailList.jsx</code> | 1636 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
+| <code>src/components/DocumentThumbnailList.jsx</code> | 1644 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
 | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx</code> | 717 | 1 | 3 | high | Small About dialog for version/build/support information. |
 | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx</code> | 201 | 1 | 2 | high | The limits of the &quot;Custom size&quot; fit \(the 1:X button\): the largest share of the window width, of the window height and of the page&#39;s actual size the page may take. |
 | <code>src/components/DocumentToolbar/DocumentToolbar.jsx</code> | 1494 | 1 | 17 | high | Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry. |

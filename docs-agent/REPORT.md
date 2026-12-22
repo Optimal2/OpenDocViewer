@@ -3,7 +3,7 @@
 ## Coverage
 
 - Files: 236
-- Source lines: 78954
+- Source lines: 78962
 - JSDoc symbols: 2307
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
@@ -34,7 +34,7 @@
 - `src/utils/printPdf.js`: 2535 lines
 - `src/components/DocumentLoader/DocumentLoader.js`: 2198 lines
 - `src/components/DocumentViewer/useDocumentViewer.js`: 1851 lines
-- `src/components/DocumentThumbnailList.jsx`: 1636 lines
+- `src/components/DocumentThumbnailList.jsx`: 1644 lines
 - `src/utils/pdfSignatures.js`: 1560 lines
 - `src/components/DocumentToolbar/DocumentToolbar.jsx`: 1494 lines
 - `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1456 lines
