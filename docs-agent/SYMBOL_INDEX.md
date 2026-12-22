@@ -235,8 +235,8 @@
 | <code>module.exports</code> | function | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx:57</code> |  |
 | <code>&lt;anonymous&gt;~handleEscape</code> | function | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx:92</code> |  |
 | <code>resolveAboutInfo</code> | function | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx:24</code> |  |
-| <code>BASIC_CUSTOM_SIZE_FIELDS</code> | constant | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx:48</code> | Fields shown by default \(window width\) vs. |
-| <code>CustomFitSizeFields</code> | function | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx:84</code> |  |
+| <code>BASIC_CUSTOM_SIZE_FIELDS</code> | constant | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx:49</code> | Fields shown by default \(window width\) vs. |
+| <code>CustomFitSizeFields</code> | function | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx:85</code> |  |
 | <code>AnyRef</code> | typedef | <code>src/components/DocumentToolbar/DocumentToolbar.jsx:48</code> | Mutable ref-like object used by the toolbar. |
 | <code>DocumentToolbar</code> | function | <code>src/components/DocumentToolbar/DocumentToolbar.jsx:188</code> | Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry. |
 | <code>DocumentToolbarProps</code> | typedef | <code>src/components/DocumentToolbar/DocumentToolbar.jsx:76</code> | Props for {@link DocumentToolbar}. |

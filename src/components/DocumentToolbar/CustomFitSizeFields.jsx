@@ -9,7 +9,8 @@
  * behind an "Advanced" disclosure that starts collapsed every time the fields are mounted, also
  * when the user has stored values in them (operator decision 2026-09-10).
  *
- * A field applies on blur and on Enter. An empty field means "use the installation's value".
+ * A field applies on blur and on Enter. An empty field means "use the installation's value";
+ * it shows the unit alone, as its placeholder, so that it reads as a percentage like a filled one.
  * Escape is the dialog's: it closes the settings and drops a typed value that was not applied.
  */
 
@@ -142,6 +143,7 @@ const CustomFitSizeFields = ({
         aria-valuemax={field.max}
         aria-valuenow={draft[field.key] === '' ? undefined : Number(draft[field.key])}
         aria-valuetext={draft[field.key] === '' ? undefined : `${draft[field.key]}%`}
+        placeholder="%"
         value={displayValue(field.key)}
         onChange={(event) => {
           const digits = String(event.target.value || '').replace(/\D/g, '');

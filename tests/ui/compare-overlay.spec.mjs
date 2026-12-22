@@ -513,6 +513,14 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   };
 
   await expect.poll(panelWidth).toBe(352);
+  // Layer 2 holds the longest values a row can show, for the narrowest width below.
+  const cardB = layerCard(view, 2);
+  await field(cardB, 'Rotation in degrees').fill('-180');
+  await field(cardB, 'Rotation in degrees').press('Enter');
+  await field(cardB, 'Page zoom in percent').fill('800');
+  await field(cardB, 'Page zoom in percent').press('Enter');
+  await expect(field(cardB, 'Rotation in degrees')).toHaveValue('-180.0');
+  await expect(field(cardB, 'Page zoom in percent')).toHaveValue('800.0');
   await expect(handle).toHaveAttribute('aria-label', 'Layer panel width');
   await expect(handle).toHaveAttribute('aria-valuenow', '352');
   // Both cards fit in the default width without a horizontal scroll.
@@ -532,6 +540,19 @@ test('overlay view: the side panel is dragged, hidden and shown like the thumbna
   const press = await pressAndMove(-280);
   await expect.poll(panelWidth).toBe(288);
   await expect(panel).toHaveClass(/is-collapse-hint/);
+  // At the narrowest the values are still shown whole and the row still ends inside the card:
+  // the slider is what gives way.
+  for (const name of ['Rotation in degrees', 'Page zoom in percent']) {
+    expect(await field(cardB, name).evaluate((input) => input.scrollWidth <= input.clientWidth), name).toBe(true);
+  }
+  const narrowRow = await cardB.locator('.compare-layer-rows').evaluate((rows) => {
+    const inner = rows.getBoundingClientRect().right - parseFloat(getComputedStyle(rows).paddingRight);
+    const steps = rows.querySelector('[data-odv-layer-row="rotation"] .compare-layer-steps').getBoundingClientRect();
+    const slider = rows.querySelector('[data-odv-layer-row="rotation"] input[type="range"]').getBoundingClientRect();
+    return { overhang: Math.round((steps.right - inner) * 10) / 10, slider: Math.round(slider.width) };
+  });
+  expect(narrowRow.overhang).toBeLessThanOrEqual(0.5);
+  expect(narrowRow.slider).toBeGreaterThanOrEqual(16);
   await page.mouse.move(60 + press.half, press.y, { steps: 4 });
   await expect(panel).toHaveCount(0);
   await page.mouse.up();
@@ -669,6 +690,8 @@ test('overlay view: a row ends with its two step buttons, the rotation slider do
   await page.keyboard.press('Home');
   await expect(slider).toHaveValue('-180');
   await expect(field(cardB, 'Rotation in degrees')).toHaveValue('-180.0');
+  // The longest value a field holds, a negative three-digit angle, is shown whole.
+  expect(await field(cardB, 'Rotation in degrees').evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
   await page.keyboard.press('ArrowLeft');
   await expect(slider).toHaveValue('-180');
   await page.keyboard.press('ArrowRight');

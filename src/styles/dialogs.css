@@ -2560,6 +2560,13 @@ a.odv-help-close-icon {
   text-align: right;
 }
 
+/* An empty field shows its unit alone (CustomFitSizeFields.jsx), where a filled one has it
+   after the number: in the hint's colour, since it is no value. */
+.odv-settings-number-row input::placeholder {
+  color: var(--text-muted-color);
+  opacity: 1;
+}
+
 .odv-settings-disclosure {
   display: inline-flex;
   align-items: center;

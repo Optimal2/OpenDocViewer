@@ -106,6 +106,25 @@ describe('CustomFitSizeFields', () => {
     expect(container.querySelector('#odv-custom-fit-width-factor').closest('#odv-custom-fit-advanced-fields')).toBeNull();
   });
 
+  it('shows the unit in every field: after the number in a filled one, alone in an empty one', () => {
+    mount({
+      userCustomFitSizeLimits: { widthFactorPercent: 100, heightFactorPercent: null, actualSizeFactorPercent: null },
+    });
+    click(disclosure());
+    const width = container.querySelector('#odv-custom-fit-width-factor');
+    const height = container.querySelector('#odv-custom-fit-height-factor');
+    const actualSize = container.querySelector('#odv-custom-fit-actual-size-factor');
+    expect(width.value).toBe('100%');
+    // An empty field stays empty (the installation's value applies) and shows the unit as its
+    // placeholder, so it reads as a percentage too.
+    for (const empty of [height, actualSize]) {
+      expect(empty.value).toBe('');
+      expect(empty.placeholder).toBe('%');
+      expect(empty.hasAttribute('aria-valuenow')).toBe(false);
+    }
+    expect(width.placeholder).toBe('%');
+  });
+
   it('is collapsed again after the fields are unmounted and mounted anew', () => {
     mount();
     click(disclosure());

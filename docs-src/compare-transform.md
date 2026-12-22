@@ -498,6 +498,10 @@ The view is a toolbar row over a side panel and the stage:
   button that shows the panel at the width it had. The width is kept by `DocumentViewer.jsx`, so
   it outlives the view and is the same in the curtain view. `useThumbnailPaneWidth` is the same
   hook with the thumbnail pane's limits.
+- The zoom and rotation fields are as wide as their longest value, a negative three-digit angle
+  (-180,0, six characters; `calc(6ch + 10px)`), so no value is cut. The slider takes what is
+  left of the row: about 80 px at the default width, and at the narrowest it gives way to
+  little more than its thumb, where the field and the step buttons set the value.
 - A card's header selects its layer. The **selected layer** is the one that dragging the stage
   moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
   nudge mode: the arrow keys always move the selected layer, except from a control that uses

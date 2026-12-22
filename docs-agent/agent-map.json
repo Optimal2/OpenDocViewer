@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 236,
-    "sourceLineCount": 78952,
+    "sourceLineCount": 78954,
     "docletCount": 2307,
     "documentedFileCount": 230,
     "lowConfidenceSummaryCount": 2,
@@ -1330,7 +1330,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 23,
-      "lineCount": 8741,
+      "lineCount": 8743,
       "docletCount": 125,
       "importantFiles": [
         {
@@ -13471,7 +13471,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-      "lines": 199,
+      "lines": 201,
       "extension": ".jsx",
       "jsdocBlockCount": 3,
       "sourceSummary": "The limits of the \"Custom size\" fit (the 1:X button): the largest share of the window width, of the window height and of the page's actual size the page may take.",
@@ -13483,7 +13483,7 @@
             "useEffect",
             "useState"
           ],
-          "line": 16,
+          "line": 17,
           "kind": "static"
         },
         {
@@ -13491,7 +13491,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 17,
+          "line": 18,
           "kind": "static"
         },
         {
@@ -13499,7 +13499,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 18,
+          "line": 19,
           "kind": "static"
         }
       ],
@@ -13507,59 +13507,59 @@
         {
           "name": "CustomFitSizeFields",
           "kind": "default",
-          "line": 198
+          "line": 200
         }
       ],
       "declarations": [
         {
           "name": "getCustomSizeField",
           "kind": "function",
-          "line": 52
+          "line": 53
         },
         {
           "name": "clampFactorPercent",
           "kind": "function",
-          "line": 56
+          "line": 57
         },
         {
           "name": "getOptionalFactorDraft",
           "kind": "function",
-          "line": 64
+          "line": 65
         },
         {
           "name": "draftFromLimits",
           "kind": "function",
-          "line": 69
+          "line": 70
         },
         {
           "name": "CustomFitSizeFields",
           "kind": "component",
-          "line": 84
+          "line": 85
         },
         {
           "name": "parseFieldDraft",
           "kind": "function",
-          "line": 105
+          "line": 106
         },
         {
           "name": "applyDraft",
           "kind": "function",
-          "line": 110
+          "line": 111
         },
         {
           "name": "next",
           "kind": "object",
-          "line": 111
+          "line": 112
         },
         {
           "name": "displayValue",
           "kind": "function",
-          "line": 126
+          "line": 127
         },
         {
           "name": "renderField",
           "kind": "component",
-          "line": 132
+          "line": 133
         }
       ],
       "parseError": null,
@@ -13575,7 +13575,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-          "line": 48,
+          "line": 49,
           "description": "Fields shown by default (window width) vs.",
           "params": [],
           "returns": [],
@@ -13588,7 +13588,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-          "line": 84,
+          "line": 85,
           "description": "",
           "params": [
             {
@@ -13635,7 +13635,7 @@
             "useEffect",
             "useState"
           ],
-          "line": 16,
+          "line": 17,
           "kind": "static"
         },
         {
@@ -13643,7 +13643,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 17,
+          "line": 18,
           "kind": "static"
         },
         {
@@ -13651,7 +13651,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 18,
+          "line": 19,
           "kind": "static"
         }
       ],
@@ -102998,7 +102998,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-      "line": 48,
+      "line": 49,
       "description": "Fields shown by default (window width) vs.",
       "params": [],
       "returns": [],
@@ -103011,7 +103011,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-      "line": 84,
+      "line": 85,
       "description": "",
       "params": [
         {

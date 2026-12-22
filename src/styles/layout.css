@@ -1818,9 +1818,11 @@
 
 /* Basic (CompareLayerPanel.jsx): the image panel's four columns and one more, the row's two
    step buttons. The buttons are small and close so that the slider keeps a length to drag:
-   about 90px at the panel's default width, and it still fits at the panel's narrowest. */
+   about 80px at the panel's default width. At the panel's narrowest the slider is what gives
+   way, down to little more than its thumb, so that the value is never cut; the field and the
+   step buttons set the value there. */
 .compare-layer-rows[data-odv-layer-tab="basic"] {
-  grid-template-columns: auto auto minmax(24px, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(16px, 1fr) auto auto;
 }
 
 /* A value and its unit stay on one line, also at the panel's narrowest. */
@@ -1849,11 +1851,6 @@
 .compare-layer-step[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
-}
-
-.compare-layer-card .compare-transform-field.is-zoom input,
-.compare-layer-card .compare-transform-field.is-rotation input {
-  width: 4.4em;
 }
 
 /* The stage of the overlay view (CompareOverlayView.jsx). */
@@ -2696,6 +2693,15 @@ canvas {
 .compare-layer-card .compare-transform-field.image-adjust-value input:focus {
   border-color: var(--odv-border-strong, var(--thumbnail-border-color));
   background: var(--background-color);
+}
+
+/* The zoom and the rotation of a layer card: wide enough for the longest value, the six
+   characters of a negative three-digit angle (-180,0). Six digit widths hold it in any font, a
+   minus sign and a decimal mark being no wider than a digit; the rest is the field's own
+   padding and border. Stated after the rule above, which would otherwise set the width. */
+.compare-layer-card .compare-transform-field.is-zoom.image-adjust-value input,
+.compare-layer-card .compare-transform-field.is-rotation.image-adjust-value input {
+  width: calc(6ch + 10px);
 }
 
 /* A position field has no slider beside it to say that the value can be changed, so it always

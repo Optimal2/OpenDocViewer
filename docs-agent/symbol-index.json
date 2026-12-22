@@ -6320,7 +6320,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-    "line": 48,
+    "line": 49,
     "description": "Fields shown by default (window width) vs.",
     "params": [],
     "returns": [],
@@ -6333,7 +6333,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/CustomFitSizeFields.jsx",
-    "line": 84,
+    "line": 85,
     "description": "",
     "params": [
       {
