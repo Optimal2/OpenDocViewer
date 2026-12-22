@@ -797,6 +797,24 @@ test('overlay view: a row ends with its step buttons and its reset, the rotation
   await expect(reset('zoom')).toBeDisabled();
   await expect(cardB.getByRole('tab', { name: /^Basic/ })).not.toHaveClass(/is-adjusted/);
   expect(await layerTransform(page, 'compare')).toBe('');
+
+  // The position's fields keep their unit down to a panel of 336 px, where a field with its
+  // unit still holds a negative three-digit offset, and give it up below that.
+  const handle = view.locator('.thumbnail-pane-edge-handle');
+  const unitShown = () => cardB.locator('[data-odv-layer-axis="x"] .compare-transform-unit')
+    .evaluate((unit) => getComputedStyle(unit).display !== 'none');
+  await handle.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '336');
+  expect(await unitShown()).toBe(true);
+  await field(cardB, 'Horizontal offset in pixels').fill('-123.4');
+  await field(cardB, 'Horizontal offset in pixels').press('Enter');
+  expect(await field(cardB, 'Horizontal offset in pixels').evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
+  await handle.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '320');
+  expect(await unitShown()).toBe(false);
+  expect(await field(cardB, 'Horizontal offset in pixels').evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
 });
 
 test('overlay view of one page over itself: the layers are adjusted apart, and the page keeps layer A\'s adjustment', async ({ page }) => {

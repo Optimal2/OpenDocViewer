@@ -1868,9 +1868,12 @@
 .compare-layer-card .compare-transform-field.is-inset .compare-transform-prefix { inset-inline-start: 6px; }
 .compare-layer-card .compare-transform-field.is-inset .compare-transform-unit { inset-inline-end: 6px; }
 
-/* At the panel's narrowest the two position fields give up their unit, so that the value
-   keeps its room. The axis stays: it is what tells the two fields apart. */
-@container odv-layer-rows (max-width: 289px) {
+/* Where the panel is narrower than 336px the two position fields give up their unit, so that
+   the value keeps its room: with the unit, a field there no longer holds a negative
+   three-digit offset (-123,4). The axis stays: it is what tells the two fields apart. The
+   query measures the grid's content box, which is 49px narrower than the panel (the
+   panel's and the grid's padding and the card's border), so 286px is a panel of 335px. */
+@container odv-layer-rows (max-width: 286px) {
   .compare-layer-card .compare-transform-field.is-inset.is-offset { --odv-field-trail: 4px; }
   .compare-layer-card .compare-transform-field.is-inset.is-offset .compare-transform-unit { display: none; }
 }

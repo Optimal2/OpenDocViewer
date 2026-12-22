@@ -35,10 +35,10 @@ export const COMPARE_OVERLAY_OPACITY = Object.freeze({
  * Width of the overlay view's side panel, with the same rules as the thumbnail pane
  * (utils/thumbnailPaneWidth.js PaneWidthLimits): narrower than `min` it stays at `min` until the
  * drag passes `collapseBelow`, where it snaps away. The default is wider than a row of a layer
- * card strictly needs: a Basic row holds an icon, a name, a slider, a field and two buttons
- * (components/DocumentViewer/CompareLayerPanel.jsx), and the slider gets what is left over,
- * about 80px at the default and about 17px at `min`. `default` lies on the keyboard's step
- * grid from `min` (288 + 4 x 16).
+ * card strictly needs: a Basic row holds an icon, a name, a field, two step buttons and a
+ * reset (components/DocumentViewer/CompareLayerPanel.jsx), and the field gets what is left
+ * over, about 126px at the default and about 62px at `min`, where it still holds its longest
+ * value. `default` lies on the keyboard's step grid from `min` (288 + 4 x 16).
  */
 export const COMPARE_SIDE_PANEL_WIDTH = Object.freeze({
   min: 288,

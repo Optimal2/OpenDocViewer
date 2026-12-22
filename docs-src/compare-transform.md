@@ -218,8 +218,8 @@ A card holds what the page can be adjusted with there:
   the fine part, so 4,6° followed by the clockwise quick button reads 94,6° (and the
   counter-clockwise one −85,4°): the canvas draws the new quarter turn and the CSS keeps the 4,6°
   residual.
-- Position: numeric X/Y fields in pixels; the page is also dragged on the stage and moved with
-  the arrow keys (1 px, Shift 10 px).
+- Position: numeric X/Y fields in pixels, each with its axis and its unit inside its frame;
+  the page is also dragged on the stage and moved with the arrow keys (1 px, Shift 10 px).
 - Move with the mouse: a checkbox below the position, on from the start. Off, a drag of the
   stage leaves this layer where it is; the fields, the arrow keys and Ctrl+wheel act on it as
   before. It is a switch for the mouse and no adjustment of the page: it is not printed, does
@@ -227,8 +227,11 @@ A card holds what the page can be adjusted with there:
   (`hooks/useLayerMouseMove.js`).
 - Color: brightness and contrast in percent (0–200, 100 = unchanged), grayscale in percent
   (0–100, 0 = in colour), and an Invert checkbox.
-- One reset, an icon button (`restart_alt`) named by its tooltip and accessible name:
-  `resetPane`, what the view shows of the transform back to neutral (zoom 100 %, rotation 0
+- A reset per value, last in its row: zoom, rotation and position, and brightness, contrast
+  and grayscale. It writes that value's neutral one and nothing else, and is disabled while
+  the value is neutral (see [Overlay view](#overlay-view) for the row's layout).
+- The card's own reset in its header, an icon button (`restart_alt`) named by its tooltip and
+  accessible name: `resetPane`, what the view shows of the transform back to neutral (zoom 100 %, rotation 0
   including the quarter turn, no offset) and neutral image. The part of the transform the view
   does not show is kept: a reset in the ordinary viewer leaves the saved alignment with its
   rotation, and a reset in the overlay or curtain view leaves the page's own zoom and rotation.
@@ -515,8 +518,9 @@ The view is a toolbar row over a side panel and the stage:
 - The fields of Basic take what the row has left: about 126 px at the default width, where a
   position field holds a negative four-digit offset (-1234,5). At the narrowest the zoom and
   the rotation still show their longest values whole (800,0 and -180,0), and the position's
-  two fields give up their unit for the value (a container query on the rows,
-  `odv-layer-rows`); the axis stays, since it is what tells the two apart.
+  two fields give up their unit for the value wherever the panel is narrower than 336 px (a
+  container query on the rows, `odv-layer-rows`, which measures the grid's content box,
+  49 px narrower than the panel); the axis stays, since it is what tells the two apart.
 - A card's header selects its layer. The **selected layer** is the one that dragging the stage
   moves, that Ctrl+wheel zooms and that the arrow keys move (1 px, Shift 10 px). There is no
   nudge mode: the arrow keys always move the selected layer, except from a control that uses
