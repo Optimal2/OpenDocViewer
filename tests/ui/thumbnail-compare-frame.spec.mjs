@@ -5,7 +5,8 @@
  * pane the right pane's. A page shown in both panes has the two frames cut in half: the left
  * pane's colour on the left half and the right pane's on the right half, and no third colour.
  * Measured in painted pixels, in the default theme and in the dark one. The row is the same
- * size in all three states.
+ * size in all three states. Where the halves meet, at an even and at an odd width, every pixel
+ * of the frame is one of the two colours or between them: the ground does not show through.
  */
 import { test, expect } from '@playwright/test';
 import { decode as decodePng } from 'fast-png';
@@ -20,6 +21,20 @@ const rgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.trim().slice(start, s
 
 /** @param {Array<number>} a @param {Array<number>} b */
 const distance = (a, b) => Math.max(...a.map((channel, index) => Math.abs(channel - b[index])));
+
+/**
+ * How far a colour is from the line between two others: 0 for either of them and for every
+ * blend of the two, large for a blend with a third colour such as the ground.
+ * @param {Array<number>} colour @param {Array<number>} a @param {Array<number>} b
+ */
+function distanceFromBlend(colour, a, b) {
+  let nearest = Infinity;
+  for (let step = 0; step <= 100; step += 1) {
+    const blend = a.map((channel, index) => channel + (b[index] - channel) * (step / 100));
+    nearest = Math.min(nearest, distance(colour, blend));
+  }
+  return nearest;
+}
 
 /** @param {import('@playwright/test').Page} page */
 async function sideColours(page) {
@@ -67,6 +82,8 @@ async function framePixels(page, id) {
     // The halo, one pixel outside the border.
     haloLeft: pixel(1, middleY),
     haloRight: pixel(clip.width - 2, middleY),
+    // The seam: the frame's top and bottom lines, four pixels either side of the middle.
+    seam: [-4, -3, -2, -1, 0, 1, 2, 3].flatMap((offset) => [pixel(clip.width / 2 + offset, top), pixel(clip.width / 2 + offset, bottom)]),
   };
 }
 
@@ -98,6 +115,15 @@ for (const theme of [null, 'Dark']) {
     expectFrame(both, colours.primary, colours.compare);
     // Each half has its own side's halo: the two differ, as the two frames' halos do.
     expect(distance(both.haloLeft, both.haloRight)).toBeGreaterThan(10);
+    // Where the halves meet the line is whole, at this width and at one pixel less, one of
+    // which is odd.
+    for (const pixel of both.seam) expect(distanceFromBlend(pixel, colours.primary, colours.compare), 'seam').toBeLessThanOrEqual(8);
+    await page.locator('#thumbnail-1').evaluate((node) => { node.style.width = `${node.getBoundingClientRect().width - 1}px`; });
+    const narrower = await framePixels(page, 'thumbnail-1');
+    expect(narrower.size[0]).toBe(both.size[0] - 1);
+    expectFrame(narrower, colours.primary, colours.compare);
+    for (const pixel of narrower.seam) expect(distanceFromBlend(pixel, colours.primary, colours.compare), 'seam, one pixel narrower').toBeLessThanOrEqual(8);
+    await page.locator('#thumbnail-1').evaluate((node) => { node.style.width = ''; });
     const unselected = await framePixels(page, 'thumbnail-2');
 
     // The right pane moves to page 2: each page has its own pane's colour all around.

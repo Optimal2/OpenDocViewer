@@ -3046,16 +3046,21 @@ canvas {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus-shadow) 55%, transparent 45%);
 }
 
+/* A frame arrives at once and fades when the page is left. With a fade in, a page that goes from
+   both panes to one lost its frame for a moment: the halves are gone at once, and the wrapper's
+   own border came in from transparent. */
 .thumbnail-wrapper.selected-primary {
   border-width: 3px;
   border-color: var(--thumbnail-primary-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-primary-color) 24%, transparent 76%);
+  transition: none;
 }
 
 .thumbnail-wrapper.selected-compare {
   border-width: 3px;
   border-color: var(--thumbnail-compare-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
+  transition: none;
 }
 
 /* Both panes show this page. Its frame is the two single frames, each cut in half. The left
@@ -3080,10 +3085,13 @@ canvas {
   pointer-events: none;
 }
 
-/* The clip reaches 3px outside the frame on three sides, to keep the halo, and stops at the middle. */
+/* The clip reaches 3px outside the frame on three sides, to keep the halo. The right half stops
+   at the middle and lies on top. The left half runs 1px under it: two clips that both stop at
+   the middle leave the ground showing in the pixel the middle falls in, at an odd width or a
+   browser zoom of 125 %. */
 .thumbnail-wrapper.selected-dual::before {
   --odv-thumbnail-half-color: var(--thumbnail-primary-color);
-  clip-path: inset(-3px 50% -3px -3px);
+  clip-path: inset(-3px calc(50% - 1px) -3px -3px);
 }
 
 .thumbnail-wrapper.selected-dual::after {

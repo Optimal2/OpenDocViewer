@@ -186,12 +186,15 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
       const single = declarations(layoutCss, `.thumbnail-wrapper.selected-${side}`);
       expect(half['box-shadow']).toBe(single['box-shadow'].replace(`--thumbnail-${side}-color`, '--odv-thumbnail-half-color'));
       expect(single['border-width']).toBe('3px');
+      // A frame arrives at once: the halves cannot fade, so the wrapper's border must not either.
+      expect(single.transition).toBe('none');
     }
     // The left half is the left pane's and the right half the right pane's.
     const blocks = layoutCss.split('}');
     const halfRule = (pseudo) => blocks.find((block) => block.slice(0, block.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').trim() === `.thumbnail-wrapper.selected-dual::${pseudo}`);
     expect(halfRule('before')).toContain('--odv-thumbnail-half-color: var(--thumbnail-primary-color);');
-    expect(halfRule('before')).toContain('clip-path: inset(-3px 50% -3px -3px);');
+    // The left half runs 1px under the right one, so the ground never shows in the seam.
+    expect(halfRule('before')).toContain('clip-path: inset(-3px calc(50% - 1px) -3px -3px);');
     expect(halfRule('after')).toContain('--odv-thumbnail-half-color: var(--thumbnail-compare-color);');
     expect(halfRule('after')).toContain('clip-path: inset(-3px -3px -3px 50%);');
     // The third colour is gone from every palette.
