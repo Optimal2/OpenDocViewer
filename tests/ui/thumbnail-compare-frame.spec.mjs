@@ -1,0 +1,121 @@
+// File: tests/ui/thumbnail-compare-frame.spec.mjs
+/**
+ * The frame of a thumbnail in compare mode (src/styles/layout.css, `.thumbnail-wrapper.selected-*`).
+ * A page shown in the left pane has the left pane's colour all around and one shown in the right
+ * pane the right pane's. A page shown in both panes has the two frames cut in half: the left
+ * pane's colour on the left half and the right pane's on the right half, and no third colour.
+ * Measured in painted pixels, in the default theme and in the dark one. The row is the same
+ * size in all three states.
+ */
+import { test, expect } from '@playwright/test';
+import { decode as decodePng } from 'fast-png';
+import { loadSession } from './fixtureSession.mjs';
+import { closeSettings, openSettings } from './settingsDialog.mjs';
+
+/** Outside the frame's 3px border, far enough to hold the 3px halo. */
+const HALO = 3;
+
+/** @param {string} hex  #rrggbb */
+const rgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.trim().slice(start, start + 2), 16));
+
+/** @param {Array<number>} a @param {Array<number>} b */
+const distance = (a, b) => Math.max(...a.map((channel, index) => Math.abs(channel - b[index])));
+
+/** @param {import('@playwright/test').Page} page */
+async function sideColours(page) {
+  const [primary, compare] = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return [style.getPropertyValue('--thumbnail-primary-color'), style.getPropertyValue('--thumbnail-compare-color')];
+  });
+  return { primary: rgb(primary), compare: rgb(compare) };
+}
+
+/**
+ * The painted colour in the middle of the frame's border at eight places: the middle of each
+ * side, and a quarter in from each end of the top and the bottom.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} id  The page button's id, e.g. `thumbnail-1`.
+ */
+async function framePixels(page, id) {
+  const wrapper = page.locator(`#${id}`);
+  await expect(wrapper).toBeVisible();
+  // Clear of the list: a hovered page button has its own frame.
+  await page.mouse.move(700, 450);
+  // The frame's colour changes over 0.15 s: measure it when it has arrived.
+  await wrapper.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+  const box = await wrapper.boundingBox();
+  const clip = {
+    x: Math.round(box.x) - HALO, y: Math.round(box.y) - HALO,
+    width: Math.round(box.width) + 2 * HALO, height: Math.round(box.height) + 2 * HALO,
+  };
+  const png = decodePng(await page.screenshot({ clip }));
+  const pixel = (x, y) => {
+    const at = (Math.round(y) * png.width + Math.round(x)) * png.channels;
+    return Array.from(png.data.slice(at, at + 3));
+  };
+  // The border is 3px wide: its middle is one pixel in from the box's edge.
+  const [left, right, top, bottom] = [HALO + 1, clip.width - HALO - 2, HALO + 1, clip.height - HALO - 2];
+  const [quarter, threeQuarters, middleY] = [clip.width * 0.25, clip.width * 0.75, clip.height / 2];
+  return {
+    size: [Math.round(box.width), Math.round(box.height)],
+    left: pixel(left, middleY),
+    right: pixel(right, middleY),
+    topLeft: pixel(quarter, top),
+    topRight: pixel(threeQuarters, top),
+    bottomLeft: pixel(quarter, bottom),
+    bottomRight: pixel(threeQuarters, bottom),
+    // The halo, one pixel outside the border.
+    haloLeft: pixel(1, middleY),
+    haloRight: pixel(clip.width - 2, middleY),
+  };
+}
+
+/** @param {Object} frame  From framePixels. @param {Array<number>} leftColour @param {Array<number>} rightColour */
+function expectFrame(frame, leftColour, rightColour) {
+  for (const place of ['left', 'topLeft', 'bottomLeft']) expect(distance(frame[place], leftColour), place).toBeLessThanOrEqual(6);
+  for (const place of ['right', 'topRight', 'bottomRight']) expect(distance(frame[place], rightColour), place).toBeLessThanOrEqual(6);
+}
+
+for (const theme of [null, 'Dark']) {
+  test(`a page shown in both panes has the left pane's colour on its left half and the right pane's on its right half (${theme || 'default'} theme)`, async ({ page }) => {
+    await loadSession(page, { siteConfig: {} });
+    await expect(page.locator('.thumbnails-container .thumbnail-wrapper')).toHaveCount(4);
+    if (theme) {
+      const settings = await openSettings(page, 'general');
+      await settings.getByRole('radio', { name: theme, exact: true }).check();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+      await closeSettings(page);
+    }
+    const colours = await sideColours(page);
+    // The two sides are two colours, or this test would say nothing.
+    expect(distance(colours.primary, colours.compare)).toBeGreaterThan(60);
+
+    // Compare mode opens with the same page in both panes.
+    await page.locator('.toolbar .compare-button').click();
+    await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
+    await expect(page.locator('#thumbnail-1')).toHaveClass(/selected-dual/);
+    const both = await framePixels(page, 'thumbnail-1');
+    expectFrame(both, colours.primary, colours.compare);
+    // Each half has its own side's halo: the two differ, as the two frames' halos do.
+    expect(distance(both.haloLeft, both.haloRight)).toBeGreaterThan(10);
+    const unselected = await framePixels(page, 'thumbnail-2');
+
+    // The right pane moves to page 2: each page has its own pane's colour all around.
+    await page.locator('#thumbnail-2').click({ button: 'right' });
+    await page.locator('.odv-context-menu-item', { hasText: /show to right/i }).click();
+    await expect(page.locator('.document-pane-frame.is-compare-pane [data-page-number="2"]')).toBeVisible();
+    await expect(page.locator('#thumbnail-1')).not.toHaveClass(/selected-dual/);
+    const leftOnly = await framePixels(page, 'thumbnail-1');
+    const rightOnly = await framePixels(page, 'thumbnail-2');
+    expectFrame(leftOnly, colours.primary, colours.primary);
+    expectFrame(rightOnly, colours.compare, colours.compare);
+
+    // The halo of each half is the halo that side has alone.
+    expect(distance(both.haloLeft, leftOnly.haloLeft)).toBeLessThanOrEqual(6);
+    expect(distance(both.haloRight, rightOnly.haloRight)).toBeLessThanOrEqual(6);
+    // No state changes the size of a page button, so the list does not move. The rows are
+    // not all the same height, so each page button is compared with itself.
+    expect(both.size).toEqual(leftOnly.size);
+    expect(rightOnly.size).toEqual(unselected.size);
+  });
+}

@@ -172,6 +172,32 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
     }
   });
 
+  it('a thumbnail shown in both panes has half of each side\'s frame and no third colour', () => {
+    // The wrapper's own border stays, transparent, so the row keeps its size.
+    const wrapper = declarations(layoutCss, '.thumbnail-wrapper.selected-dual');
+    expect(wrapper['border-width']).toBe('3px');
+    expect(wrapper['border-color']).toBe('transparent');
+    expect(wrapper['box-shadow']).toBe('none');
+    // Each half is a single frame: the same 3px line and the same 24 % halo, 3px wide.
+    const half = declarations(layoutCss, '.thumbnail-wrapper.selected-dual::after');
+    expect(half.border).toBe('3px solid var(--odv-thumbnail-half-color)');
+    expect(half.inset).toBe('-3px');
+    for (const side of ['primary', 'compare']) {
+      const single = declarations(layoutCss, `.thumbnail-wrapper.selected-${side}`);
+      expect(half['box-shadow']).toBe(single['box-shadow'].replace(`--thumbnail-${side}-color`, '--odv-thumbnail-half-color'));
+      expect(single['border-width']).toBe('3px');
+    }
+    // The left half is the left pane's and the right half the right pane's.
+    const blocks = layoutCss.split('}');
+    const halfRule = (pseudo) => blocks.find((block) => block.slice(0, block.indexOf('{')).replace(/\/\*[\s\S]*?\*\//g, '').trim() === `.thumbnail-wrapper.selected-dual::${pseudo}`);
+    expect(halfRule('before')).toContain('--odv-thumbnail-half-color: var(--thumbnail-primary-color);');
+    expect(halfRule('before')).toContain('clip-path: inset(-3px 50% -3px -3px);');
+    expect(halfRule('after')).toContain('--odv-thumbnail-half-color: var(--thumbnail-compare-color);');
+    expect(halfRule('after')).toContain('clip-path: inset(-3px -3px -3px 50%);');
+    // The third colour is gone from every palette.
+    for (const css of [themeCss, printCss, layoutCss]) expect(css).not.toContain('--thumbnail-dual-color');
+  });
+
   it('the curtain border and its grip are outlined in the opposite of their colour', () => {
     // They lie on the pages: a light yellow line needs a dark outline on a white page.
     for (const selector of ['.compare-curtain-handle::before', '.compare-curtain-grip']) {

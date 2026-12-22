@@ -1281,9 +1281,16 @@ alone. The two therefore differ in lightness too, and the blue is the darker one
   Both panes' frames and thumbnails have a solid line, because a dashed line already means the
   pane that Shift points at for the moment (`.odv-pane-selector.is-effective`), and a dashed
   frame on the right pane read as that state once the pane was selected.
+- A thumbnail whose page is shown in both panes has no colour of its own. Its frame is the two
+  frames cut in half, blue with its halo on the left half and orange with its halo on the right
+  half, the sides the panes are on (`.thumbnail-wrapper.selected-dual` in
+  `src/styles/layout.css`). There was a third colour for it, a purple with both halos on top of
+  each other, and it read as neither side. Do not bring a third colour back.
 - `src/styles/__tests__/themeContrast.test.js` holds all of it: the distance between the two
   (at least 1.75:1, blue the darker), each against the theme's canvas and surface colours
-  (4.5:1), the text on each (4.5:1), and that the dashed line is kept for the Shift state.
+  (4.5:1), the text on each (4.5:1), that the dashed line is kept for the Shift state, and that
+  the frame of a page in both panes is made of the two colours.
+  `tests/ui/thumbnail-compare-frame.spec.mjs` measures that frame in painted pixels.
 
 ## Scrollbars
 

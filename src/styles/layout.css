@@ -3058,12 +3058,37 @@ canvas {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
 }
 
+/* Both panes show this page. Its frame is the two single frames, each cut in half. The left
+   pane's colour and halo are on the left half and the right pane's on the right half. It was a
+   third colour with the two halos on top of each other, which read as neither side. The wrapper
+   keeps its 3px border, transparent, so the row does not move, and the two halves lie on it. */
 .thumbnail-wrapper.selected-dual {
+  position: relative;
   border-width: 3px;
-  border-color: var(--thumbnail-dual-color);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--thumbnail-primary-color) 24%, transparent 76%),
-    0 0 0 5px color-mix(in srgb, var(--thumbnail-compare-color) 24%, transparent 76%);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.thumbnail-wrapper.selected-dual::before,
+.thumbnail-wrapper.selected-dual::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--odv-thumbnail-half-color);
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--odv-thumbnail-half-color) 24%, transparent 76%);
+  pointer-events: none;
+}
+
+/* The clip reaches 3px outside the frame on three sides, to keep the halo, and stops at the middle. */
+.thumbnail-wrapper.selected-dual::before {
+  --odv-thumbnail-half-color: var(--thumbnail-primary-color);
+  clip-path: inset(-3px 50% -3px -3px);
+}
+
+.thumbnail-wrapper.selected-dual::after {
+  --odv-thumbnail-half-color: var(--thumbnail-compare-color);
+  clip-path: inset(-3px -3px -3px 50%);
 }
 
 .thumbnail-number-bar {
