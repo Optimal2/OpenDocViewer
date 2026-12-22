@@ -1294,8 +1294,9 @@ alone. The two therefore differ in lightness too, and the blue is the darker one
   page with `in-primary-pane` and `in-compare-pane` on that element. The two are registered
   with `@property` as colours, so each fades on its own over 0.2 s: in, out, and from one
   pane's colour to the other's. A page that goes from both panes to one keeps the half that
-  does not change as it is. With `prefers-reduced-motion: reduce`, or in a browser without
-  `@property`, the frame is the same and changes at once.
+  does not change as it is. With `prefers-reduced-motion: reduce` the frame is the same and
+  nothing fades, the page button's own grey line included. A browser without `@property`
+  shows the same frame and changes its colours at once.
 - `src/styles/__tests__/themeContrast.test.js` holds all of it: the distance between the two
   (at least 1.75:1, blue the darker), each against the theme's canvas and surface colours
   (4.5:1), the text on each (4.5:1), that the dashed line is kept for the Shift state, and that

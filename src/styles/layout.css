@@ -3076,8 +3076,10 @@ canvas {
   pointer-events: none;
 }
 
+/* The page button's own grey line gives way to the frame, so it stands still with it. */
 @media (prefers-reduced-motion: reduce) {
-  .thumbnail-option-frame {
+  .thumbnail-option-frame,
+  .thumbnail-option-frame .thumbnail-wrapper {
     transition: none;
   }
 }

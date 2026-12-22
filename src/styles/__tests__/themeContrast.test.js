@@ -195,7 +195,7 @@ describe('theme contrast gate (WCAG AA 4.5:1)', () => {
     expect(rule('.thumbnail-option-frame.in-primary-pane.in-compare-pane')).toEqual({ '--odv-thumbnail-frame-left': 'var(--thumbnail-primary-color)' });
     // Each half fades on its own, and not for someone who has asked for less motion.
     expect(rule('.thumbnail-option-frame').transition).toBe('--odv-thumbnail-frame-left 0.2s ease, --odv-thumbnail-frame-right 0.2s ease');
-    expect(layoutCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.thumbnail-option-frame \{\s*transition: none;/);
+    expect(layoutCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.thumbnail-option-frame,\s*\.thumbnail-option-frame \.thumbnail-wrapper \{\s*transition: none;/);
     // The line: a layer under the page button's border, from one colour to the other over the
     // 20px in the middle. The button's ground is the layer on top, inside the border.
     const button = rule('.thumbnail-wrapper');

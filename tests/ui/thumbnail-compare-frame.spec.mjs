@@ -249,4 +249,8 @@ test('with less motion asked for, the frame does not fade', async ({ page }) => 
   await framePixels(page, 'thumbnail-1');
   const leaving = await changeAndStopHalfway(page.locator('#thumbnail-1'), { remove: ['selected-compare', 'selected-dual'] });
   expect(leaving).toEqual([]);
+  // Nor on a page that no pane showed: the button's own grey line gives way at once.
+  await framePixels(page, 'thumbnail-2');
+  const arriving = await changeAndStopHalfway(page.locator('#thumbnail-2'), { add: ['selected-compare'] });
+  expect(arriving).toEqual([]);
 });
