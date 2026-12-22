@@ -2696,9 +2696,10 @@ canvas {
 }
 
 /* The zoom and the rotation of a layer card: wide enough for the longest value, the six
-   characters of a negative three-digit angle (-180,0). Six digit widths hold it in any font, a
-   minus sign and a decimal mark being no wider than a digit; the rest is the field's own
-   padding and border. Stated after the rule above, which would otherwise set the width. */
+   characters of a negative three-digit angle (-180,0). Six digit widths hold it: the minus
+   sign can be a little wider than a digit, and the decimal mark is narrower by more than
+   that. The rest is the field's own padding and border. Stated after the rule above, which
+   would otherwise set the width. */
 .compare-layer-card .compare-transform-field.is-zoom.image-adjust-value input,
 .compare-layer-card .compare-transform-field.is-rotation.image-adjust-value input {
   width: calc(6ch + 10px);
