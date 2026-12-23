@@ -2700,7 +2700,19 @@ canvas {
   opacity: 0.8;
 }
 
+/* The slider's own box in the row. It holds the slider and, for a value with a neutral one
+   inside its range, the mark of that value (AdjustSlider.jsx). */
+.image-adjust-slider-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
 .image-adjust-slider {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -2708,6 +2720,23 @@ canvas {
   margin: 0;
   accent-color: var(--odv-transform-accent);
   cursor: pointer;
+}
+
+/* The neutral value's mark: a short line across the track, behind the slider, so the thumb
+   covers it when the value is the neutral one. The thumb's centre travels the slider's width
+   less the thumb (16px, utils/neutralSnap.js SLIDER_THUMB_PX), and the mark follows the same
+   rule; for a neutral value in the middle of the range the thumb's width cancels out. */
+.image-adjust-slider-mark {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: calc(8px + var(--odv-slider-neutral, 0.5) * (100% - 16px));
+  width: 2px;
+  height: 14px;
+  margin: -7px 0 0 -1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-color) 75%, transparent 25%);
+  pointer-events: none;
 }
 
 .image-adjust-check {

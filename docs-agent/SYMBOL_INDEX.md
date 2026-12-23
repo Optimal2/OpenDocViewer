@@ -357,19 +357,20 @@
 | <code>usePrintRangeController~validateRange</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:300</code> |  |
 | <code>usePrintRangeController~validateUserFields</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:312</code> |  |
 | <code>parsePercentInput</code> | function | <code>src/components/DocumentToolbar/ZoomButtons.jsx:54</code> | Parse a percent-like string safely. |
+| <code>module.exports</code> | function | <code>src/components/DocumentViewer/AdjustSlider.jsx:42</code> |  |
 | <code>CompareCurtainButton</code> | function | <code>src/components/DocumentViewer/CompareCurtainButton.jsx:25</code> |  |
 | <code>applyCurtainStyles</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:92</code> | Write the clip and the grab bar position straight to the DOM \(drag path, no React render\). |
 | <code>CompareCurtainView</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:143</code> |  |
 | <code>CurtainMode</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:78</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareCurtainView.jsx:79</code> |  |
 | <code>measureStage</code> | function | <code>src/components/DocumentViewer/CompareCurtainView.jsx:107</code> | The stage&#39;s visible size in CSS px, so the printed page shows the same window as the screen. |
-| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:74</code> |  |
-| <code>LAYER_ZOOM_BUTTON_STEP</code> | constant | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:56</code> | One press of a zoom button of a layer row, in percent of the page&#39;s size. |
-| <code>CompareLayerPanel~rowReset</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:189</code> | A row&#39;s own reset, last in the row: greyed where it stands while there is nothing to clear. |
-| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:148</code> |  |
-| <code>CompareLayerPanel~setRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:127</code> | Set the rotation to a signed value. |
-| <code>CompareLayerPanel~stepRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:136</code> | A step from the shown rotation that stops at the ends of the scale. |
-| <code>CompareLayerPanel~stepZoom</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:143</code> |  |
+| <code>CompareLayerPanel</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:75</code> |  |
+| <code>LAYER_ZOOM_BUTTON_STEP</code> | constant | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:57</code> | One press of a zoom button of a layer row, in percent of the page&#39;s size. |
+| <code>CompareLayerPanel~rowReset</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:190</code> | A row&#39;s own reset, last in the row: greyed where it stands while there is nothing to clear. |
+| <code>CompareLayerPanel~setImage</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:149</code> |  |
+| <code>CompareLayerPanel~setRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:128</code> | Set the rotation to a signed value. |
+| <code>CompareLayerPanel~stepRotation</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:137</code> | A step from the shown rotation that stops at the ends of the scale. |
+| <code>CompareLayerPanel~stepZoom</code> | function | <code>src/components/DocumentViewer/CompareLayerPanel.jsx:144</code> |  |
 | <code>CompareLayerSidePanel</code> | function | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:76</code> |  |
 | <code>CompareSurfaceView</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:46</code> |  |
 | <code>LayerTarget</code> | typedef | <code>src/components/DocumentViewer/CompareLayerSidePanel.jsx:45</code> |  |
@@ -481,11 +482,11 @@
 | <code>&lt;anonymous&gt;~onWheelGlobal</code> | function | <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js:105</code> |  |
 | <code>module:useViewerZoomEffects</code> | module | <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js:2</code> | Zoom, resize, wheel, print-shortcut, and initial-fit effects for DocumentViewer. |
 | <code>module:useViewerZoomEffects.useViewerZoomEffects</code> | function | <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js:15</code> |  |
-| <code>clampToWindow</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:44</code> |  |
-| <code>ImageAdjustPanel</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:73</code> |  |
-| <code>KEY_STEP</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:36</code> | Arrow-key step on the handle \(CSS px\), and the step with Shift. |
-| <code>ImageAdjustPanel~setImage</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:160</code> |  |
-| <code>WINDOW_MARGIN</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:34</code> | Room kept between the panel and the window&#39;s edges \(CSS px\). |
+| <code>clampToWindow</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:45</code> |  |
+| <code>ImageAdjustPanel</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:74</code> |  |
+| <code>KEY_STEP</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:37</code> | Arrow-key step on the handle \(CSS px\), and the step with Shift. |
+| <code>ImageAdjustPanel~setImage</code> | function | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:161</code> |  |
+| <code>WINDOW_MARGIN</code> | constant | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx:35</code> | Room kept between the panel and the window&#39;s edges \(CSS px\). |
 | <code>DRAG_SLOP</code> | constant | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:31</code> | A press must move this far \(CSS px\) before it is a drag. |
 | <code>ThumbnailPaneEdge</code> | function | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx:48</code> |  |
 | <code>ResetButton</code> | function | <code>src/components/DocumentViewer/TransformNumberField.jsx:150</code> | Icon-only reset, named by its tooltip and accessible name. |
@@ -1391,6 +1392,11 @@
 | <code>handlePrevPage</code> | constant | <code>src/utils/navigationUtils.js:69</code> | Navigate to the previous page \(no-op if already at page 1\). |
 | <code>isValidTotalPages</code> | function | <code>src/utils/navigationUtils.js:43</code> | Check whether totalPages looks valid \(&amp;gt;= 1\). |
 | <code>toPositiveInt</code> | function | <code>src/utils/navigationUtils.js:31</code> | Coerce a value to a positive integer \(minimum 1\). |
+| <code>hasInnerNeutral</code> | function | <code>src/utils/neutralSnap.js:33</code> | True when the neutral value lies inside the range and not at one of its ends. |
+| <code>NEUTRAL_SNAP_PX</code> | constant | <code>src/utils/neutralSnap.js:15</code> | How near the neutral value, in pixels of the thumb&#39;s travel, a dragged value is pulled to it. |
+| <code>neutralFraction</code> | function | <code>src/utils/neutralSnap.js:46</code> | Where the neutral value lies along the thumb&#39;s travel, 0 to 1. |
+| <code>SLIDER_THUMB_PX</code> | constant | <code>src/utils/neutralSnap.js:22</code> | The width of a native slider&#39;s thumb. |
+| <code>snapToNeutral</code> | function | <code>src/utils/neutralSnap.js:66</code> | The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise. |
 | <code>createTrackedObjectUrl</code> | function | <code>src/utils/objectUrlRegistry.js:35</code> |  |
 | <code>getTrackedObjectUrlCount</code> | function | <code>src/utils/objectUrlRegistry.js:95</code> |  |
 | <code>getTrackedObjectUrlSourceFormat</code> | function | <code>src/utils/objectUrlRegistry.js:66</code> | Return the original JXL/AVIF MIME type for a tracked URL, or an empty string for other assets. |

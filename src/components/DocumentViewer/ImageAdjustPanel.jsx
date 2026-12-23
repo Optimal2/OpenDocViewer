@@ -28,6 +28,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
+import AdjustSlider from './AdjustSlider.jsx';
 import TransformNumberField from './TransformNumberField.jsx';
 
 /** Room kept between the panel and the window's edges (CSS px). */
@@ -175,6 +176,7 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
       icon: 'brightness_6',
       handler: /** @type {'onBrightnessChange'} */ ('onBrightnessChange'),
       value: brightness,
+      neutral: 100,
       max: 200,
       name: t('imagePanel.brightness', { defaultValue: 'Brightness' }),
       fieldLabel: t('compareTransform.brightnessField', { defaultValue: 'Brightness in percent (100 = unchanged)' }),
@@ -184,6 +186,7 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
       icon: 'tonality',
       handler: /** @type {'onContrastChange'} */ ('onContrastChange'),
       value: contrast,
+      neutral: 100,
       max: 200,
       name: t('imagePanel.contrast', { defaultValue: 'Contrast' }),
       fieldLabel: t('compareTransform.contrastField', { defaultValue: 'Contrast in percent (100 = unchanged)' }),
@@ -193,6 +196,7 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
       icon: 'filter_b_and_w',
       handler: /** @type {'onGrayscaleChange'} */ ('onGrayscaleChange'),
       value: grayscale,
+      neutral: 0,
       max: 100,
       name: t('imagePanel.grayscale', { defaultValue: 'Grayscale' }),
       fieldLabel: t('compareTransform.grayscaleField', { defaultValue: 'Grayscale in percent (0 = in color)' }),
@@ -259,17 +263,14 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
           <div className="image-adjust-row" key={row.key} data-odv-image-row={row.key}>
             <span className="material-icons" aria-hidden="true">{row.icon}</span>
             <span className="image-adjust-name" aria-hidden="true">{row.name}</span>
-            <input
-              ref={index === 0 ? firstSliderRef : undefined}
-              type="range"
-              className="image-adjust-slider"
-              min={0}
+            <AdjustSlider
+              inputRef={index === 0 ? firstSliderRef : undefined}
               max={row.max}
-              step={1}
               value={row.value}
-              aria-label={row.name}
-              aria-valuetext={`${row.value} %`}
-              onChange={(event) => setImage(row.handler, Number(event.target.value))}
+              neutral={row.neutral}
+              label={row.name}
+              valueText={`${row.value} %`}
+              onChange={(value) => setImage(row.handler, value)}
             />
             <TransformNumberField
               className="is-image image-adjust-value"

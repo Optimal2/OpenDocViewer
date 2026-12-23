@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 76. Line count: 25870. JSDoc symbol count: 1088.
+File count: 77. Line count: 25944. JSDoc symbol count: 1093.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -297,6 +297,20 @@ Symbols:
 - `handleNextPage` (constant) - Navigate to the next page \(no\-op if already at the last page\).
 - `handleFirstPage` (constant) - Navigate to the first page \(always sets page to 1\).
 - `handleLastPage` (constant) - Navigate to the last page \(no\-op if totalPages invalid\).
+
+## src/utils/neutralSnap.js
+
+The pull of a slider's neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that "unchanged" is found again without letting go of the slider.
+
+Exports: `NEUTRAL_SNAP_PX`, `SLIDER_THUMB_PX`, `hasInnerNeutral`, `neutralFraction`, `snapToNeutral`
+
+Symbols:
+
+- `NEUTRAL_SNAP_PX` (constant) - How near the neutral value, in pixels of the thumb's travel, a dragged value is pulled to it.
+- `SLIDER_THUMB_PX` (constant) - The width of a native slider's thumb.
+- `hasInnerNeutral` (function) - True when the neutral value lies inside the range and not at one of its ends.
+- `neutralFraction` (function) - Where the neutral value lies along the thumb's travel, 0 to 1.
+- `snapToNeutral` (function) - The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.
 
 ## src/utils/objectUrlRegistry.js
 

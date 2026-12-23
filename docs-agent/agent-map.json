@@ -93,15 +93,15 @@
     "sourceDirty": null
   },
   "stats": {
-    "fileCount": 236,
-    "sourceLineCount": 78974,
-    "docletCount": 2307,
-    "documentedFileCount": 230,
+    "fileCount": 238,
+    "sourceLineCount": 79167,
+    "docletCount": 2313,
+    "documentedFileCount": 232,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8398
+    "estimatedSourceTokens": 8499
   },
   "recommendations": [
     "6 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -111,7 +111,7 @@
   "packageUsage": [
     {
       "packageName": "react",
-      "importCount": 91,
+      "importCount": 92,
       "dynamicImportCount": 0,
       "files": [
         "src/ErrorBoundary.jsx",
@@ -148,6 +148,7 @@
         "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
         "src/components/DocumentToolbar/usePrintPipeline.js",
         "src/components/DocumentToolbar/usePrintRangeDialog.js",
+        "src/components/DocumentViewer/AdjustSlider.jsx",
         "src/components/DocumentViewer/CompareCurtainButton.jsx",
         "src/components/DocumentViewer/CompareCurtainView.jsx",
         "src/components/DocumentViewer/CompareLayerPanel.jsx",
@@ -209,7 +210,7 @@
     },
     {
       "packageName": "prop-types",
-      "importCount": 54,
+      "importCount": 55,
       "dynamicImportCount": 0,
       "files": [
         "src/PerformanceMonitor.jsx",
@@ -238,6 +239,7 @@
         "src/components/DocumentToolbar/ThemeToggleButton.jsx",
         "src/components/DocumentToolbar/ToolbarEndActions.jsx",
         "src/components/DocumentToolbar/ZoomButtons.jsx",
+        "src/components/DocumentViewer/AdjustSlider.jsx",
         "src/components/DocumentViewer/CompareCurtainButton.jsx",
         "src/components/DocumentViewer/CompareCurtainView.jsx",
         "src/components/DocumentViewer/CompareLayerPanel.jsx",
@@ -1409,9 +1411,9 @@
     },
     {
       "name": "src/components/DocumentViewer",
-      "fileCount": 25,
-      "lineCount": 9409,
-      "docletCount": 190,
+      "fileCount": 26,
+      "lineCount": 9528,
+      "docletCount": 191,
       "importantFiles": [
         {
           "path": "src/components/DocumentViewer/hooks/useViewerEffects.js",
@@ -1461,7 +1463,7 @@
         {
           "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
           "score": 43,
-          "lines": 550,
+          "lines": 548,
           "incomingLocalImports": 1,
           "doclets": 7,
           "summary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -2015,9 +2017,9 @@
     },
     {
       "name": "src/utils",
-      "fileCount": 76,
-      "lineCount": 25870,
-      "docletCount": 1088,
+      "fileCount": 77,
+      "lineCount": 25944,
+      "docletCount": 1093,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
@@ -20566,6 +20568,189 @@
       "summarySource": "leading-jsdoc"
     },
     {
+      "path": "src/components/DocumentViewer/AdjustSlider.jsx",
+      "lines": 120,
+      "extension": ".jsx",
+      "jsdocBlockCount": 3,
+      "sourceSummary": "The slider of an image adjustment: the Color tab of a layer card (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useEffect",
+            "useRef"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 26,
+          "kind": "static"
+        },
+        {
+          "source": "../../utils/neutralSnap.js",
+          "specifiers": [
+            "hasInnerNeutral",
+            "neutralFraction",
+            "snapToNeutral"
+          ],
+          "line": 27,
+          "kind": "static"
+        }
+      ],
+      "exports": [
+        {
+          "name": "AdjustSlider",
+          "kind": "default",
+          "line": 42
+        }
+      ],
+      "declarations": [
+        {
+          "name": "AdjustSlider",
+          "kind": "component",
+          "line": 42
+        },
+        {
+          "name": "release",
+          "kind": "function",
+          "line": 60
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "module.exports",
+          "name": "exports",
+          "longname": "module.exports",
+          "kind": "function",
+          "scope": "static",
+          "file": "src/components/DocumentViewer/AdjustSlider.jsx",
+          "line": 42,
+          "description": "",
+          "params": [
+            {
+              "name": "props",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.value",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.min",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.max",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.step",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "props.neutral",
+              "type": "number",
+              "optional": true,
+              "description": "The value that leaves the image unchanged."
+            },
+            {
+              "name": "props.label",
+              "type": "string",
+              "optional": false,
+              "description": "Accessible name."
+            },
+            {
+              "name": "props.valueText",
+              "type": "string",
+              "optional": true,
+              "description": "Accessible value, for example &quot;130 %&quot;."
+            },
+            {
+              "name": "props.onChange",
+              "type": "function",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "props.inputRef",
+              "type": "Object",
+              "optional": true,
+              "description": "Ref to the slider itself."
+            }
+          ],
+          "returns": [
+            {
+              "type": "React.ReactElement",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/components/DocumentViewer",
+      "localImports": [
+        {
+          "source": "../../utils/neutralSnap.js",
+          "specifiers": [
+            "hasInnerNeutral",
+            "neutralFraction",
+            "snapToNeutral"
+          ],
+          "line": 27,
+          "kind": "static",
+          "resolved": "src/utils/neutralSnap.js"
+        }
+      ],
+      "packageImports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "React",
+            "useCallback",
+            "useEffect",
+            "useRef"
+          ],
+          "line": 25,
+          "kind": "static"
+        },
+        {
+          "source": "prop-types",
+          "specifiers": [
+            "PropTypes"
+          ],
+          "line": 26,
+          "kind": "static"
+        }
+      ],
+      "incomingLocalImports": 2,
+      "importanceScore": 25,
+      "summary": "The slider of an image adjustment: the Color tab of a layer card (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
       "path": "src/components/DocumentViewer/CompareCurtainButton.jsx",
       "lines": 53,
       "extension": ".jsx",
@@ -21284,7 +21469,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "lines": 550,
+      "lines": 548,
       "extension": ".jsx",
       "jsdocBlockCount": 14,
       "sourceSummary": "One layer of the side panel of the overlay and curtain views (CompareLayerSidePanel.jsx): everything one of the two pages can be adjusted with there, on two tabs.",
@@ -21344,12 +21529,20 @@
           "kind": "static"
         },
         {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 51,
+          "kind": "static"
+        },
+        {
           "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField",
             "ResetButton"
           ],
-          "line": 51,
+          "line": 52,
           "kind": "static"
         }
       ],
@@ -21357,74 +21550,74 @@
         {
           "name": "LAYER_ZOOM_BUTTON_STEP",
           "kind": "variable",
-          "line": 56
+          "line": 57
         },
         {
           "name": "CompareLayerPanel",
           "kind": "default",
-          "line": 549
+          "line": 547
         }
       ],
       "declarations": [
         {
           "name": "CompareLayerPanel",
           "kind": "component",
-          "line": 74
+          "line": 75
         },
         {
           "name": "nudge",
           "kind": "function",
-          "line": 119
+          "line": 120
         },
         {
           "name": "set",
           "kind": "function",
-          "line": 120
+          "line": 121
         },
         {
           "name": "setRotation",
           "kind": "function",
-          "line": 127
+          "line": 128
         },
         {
           "name": "stepRotation",
           "kind": "function",
-          "line": 136
+          "line": 137
         },
         {
           "name": "stepZoom",
           "kind": "function",
-          "line": 143
+          "line": 144
         },
         {
           "name": "setImage",
           "kind": "function",
-          "line": 148
+          "line": 149
         },
         {
           "name": "resetLayer",
           "kind": "function",
-          "line": 149
+          "line": 150
         },
         {
           "name": "tabName",
           "kind": "function",
-          "line": 155
+          "line": 156
         },
         {
           "name": "tabAdjusted",
           "kind": "function",
-          "line": 158
+          "line": 159
         },
         {
           "name": "handleTabKeyDown",
           "kind": "function",
-          "line": 161
+          "line": 162
         },
         {
           "name": "rowReset",
           "kind": "component",
-          "line": 189
+          "line": 190
         }
       ],
       "parseError": null,
@@ -21440,7 +21633,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 56,
+          "line": 57,
           "description": "One press of a zoom button of a layer row, in percent of the page's size.",
           "params": [],
           "returns": [],
@@ -21453,7 +21646,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 74,
+          "line": 75,
           "description": "",
           "params": [
             {
@@ -21544,7 +21737,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 127,
+          "line": 128,
           "description": "Set the rotation to a signed value.",
           "params": [
             {
@@ -21564,7 +21757,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 136,
+          "line": 137,
           "description": "A step from the shown rotation that stops at the ends of the scale.",
           "params": [
             {
@@ -21584,7 +21777,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 143,
+          "line": 144,
           "description": "",
           "params": [
             {
@@ -21604,7 +21797,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 148,
+          "line": 149,
           "description": "",
           "params": [
             {
@@ -21624,7 +21817,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-          "line": 189,
+          "line": 190,
           "description": "A row's own reset, last in the row: greyed where it stands while there is nothing to clear.",
           "params": [
             {
@@ -21694,12 +21887,21 @@
           "resolved": "src/utils/imageAdjustments.js"
         },
         {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 51,
+          "kind": "static",
+          "resolved": "src/components/DocumentViewer/AdjustSlider.jsx"
+        },
+        {
           "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField",
             "ResetButton"
           ],
-          "line": 51,
+          "line": 52,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/TransformNumberField.jsx"
         }
@@ -27779,7 +27981,7 @@
     },
     {
       "path": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "lines": 334,
+      "lines": 335,
       "extension": ".jsx",
       "jsdocBlockCount": 12,
       "sourceSummary": "Floating image panel for the page of one pane (utils/imageAdjustments.js): one row per adjustment, each an icon, a name, a slider and the value.",
@@ -27823,11 +28025,19 @@
           "kind": "static"
         },
         {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 31,
+          "kind": "static"
+        },
+        {
           "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField"
           ],
-          "line": 31,
+          "line": 32,
           "kind": "static"
         }
       ],
@@ -27835,54 +28045,54 @@
         {
           "name": "ImageAdjustPanel",
           "kind": "default",
-          "line": 333
+          "line": 334
         }
       ],
       "declarations": [
         {
           "name": "clampToWindow",
           "kind": "function",
-          "line": 44
+          "line": 45
         },
         {
           "name": "ImageAdjustPanel",
           "kind": "component",
-          "line": 73
+          "line": 74
         },
         {
           "name": "onResize",
           "kind": "function",
-          "line": 100
+          "line": 101
         },
         {
           "name": "handleHeaderPointerDown",
           "kind": "function",
-          "line": 112
+          "line": 113
         },
         {
           "name": "handleHeaderPointerMove",
           "kind": "function",
-          "line": 121
+          "line": 122
         },
         {
           "name": "endDrag",
           "kind": "function",
-          "line": 127
+          "line": 128
         },
         {
           "name": "handleHandleKeyDown",
           "kind": "function",
-          "line": 133
+          "line": 134
         },
         {
           "name": "handleKeyDown",
           "kind": "function",
-          "line": 147
+          "line": 148
         },
         {
           "name": "setImage",
           "kind": "function",
-          "line": 160
+          "line": 161
         }
       ],
       "parseError": null,
@@ -27898,7 +28108,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-          "line": 34,
+          "line": 35,
           "description": "Room kept between the panel and the window's edges (CSS px).",
           "params": [],
           "returns": [],
@@ -27911,7 +28121,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-          "line": 36,
+          "line": 37,
           "description": "Arrow-key step on the handle (CSS px), and the step with Shift.",
           "params": [],
           "returns": [],
@@ -27924,7 +28134,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-          "line": 44,
+          "line": 45,
           "description": "",
           "params": [
             {
@@ -27955,7 +28165,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-          "line": 73,
+          "line": 74,
           "description": "",
           "params": [
             {
@@ -28016,7 +28226,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-          "line": 160,
+          "line": 161,
           "description": "",
           "params": [
             {
@@ -28042,11 +28252,20 @@
           "resolved": "src/utils/imageAdjustments.js"
         },
         {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 31,
+          "kind": "static",
+          "resolved": "src/components/DocumentViewer/AdjustSlider.jsx"
+        },
+        {
           "source": "./TransformNumberField.jsx",
           "specifiers": [
             "TransformNumberField"
           ],
-          "line": 31,
+          "line": 32,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/TransformNumberField.jsx"
         }
@@ -62994,6 +63213,240 @@
       "incomingLocalImports": 1,
       "importanceScore": 50,
       "summary": "OpenDocViewer — Navigation Utilities Centralized helpers for page navigation in the document viewer.",
+      "summaryConfidence": "high",
+      "summarySource": "leading-jsdoc"
+    },
+    {
+      "path": "src/utils/neutralSnap.js",
+      "lines": 74,
+      "extension": ".js",
+      "jsdocBlockCount": 6,
+      "sourceSummary": "The pull of a slider's neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that \"unchanged\" is found again without letting go of the slider.",
+      "imports": [],
+      "exports": [
+        {
+          "name": "NEUTRAL_SNAP_PX",
+          "kind": "variable",
+          "line": 15
+        },
+        {
+          "name": "SLIDER_THUMB_PX",
+          "kind": "variable",
+          "line": 22
+        },
+        {
+          "name": "hasInnerNeutral",
+          "kind": "function",
+          "line": 33
+        },
+        {
+          "name": "neutralFraction",
+          "kind": "function",
+          "line": 46
+        },
+        {
+          "name": "snapToNeutral",
+          "kind": "function",
+          "line": 66
+        }
+      ],
+      "declarations": [
+        {
+          "name": "hasInnerNeutral",
+          "kind": "function",
+          "line": 33
+        },
+        {
+          "name": "neutralFraction",
+          "kind": "function",
+          "line": 46
+        },
+        {
+          "name": "snapToNeutral",
+          "kind": "function",
+          "line": 66
+        }
+      ],
+      "parseError": null,
+      "signals": {
+        "roles": [],
+        "riskPatterns": []
+      },
+      "doclets": [
+        {
+          "id": "NEUTRAL_SNAP_PX",
+          "name": "NEUTRAL_SNAP_PX",
+          "longname": "NEUTRAL_SNAP_PX",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/utils/neutralSnap.js",
+          "line": 15,
+          "description": "How near the neutral value, in pixels of the thumb's travel, a dragged value is pulled to it.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "SLIDER_THUMB_PX",
+          "name": "SLIDER_THUMB_PX",
+          "longname": "SLIDER_THUMB_PX",
+          "kind": "constant",
+          "scope": "global",
+          "file": "src/utils/neutralSnap.js",
+          "line": 22,
+          "description": "The width of a native slider's thumb.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "hasInnerNeutral",
+          "name": "hasInnerNeutral",
+          "longname": "hasInnerNeutral",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/neutralSnap.js",
+          "line": 33,
+          "description": "True when the neutral value lies inside the range and not at one of its ends.",
+          "params": [
+            {
+              "name": "min",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "neutral",
+              "type": "number|undefined",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "neutralFraction",
+          "name": "neutralFraction",
+          "longname": "neutralFraction",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/neutralSnap.js",
+          "line": 46,
+          "description": "Where the neutral value lies along the thumb's travel, 0 to 1.",
+          "params": [
+            {
+              "name": "min",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "neutral",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "snapToNeutral",
+          "name": "snapToNeutral",
+          "longname": "snapToNeutral",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/neutralSnap.js",
+          "line": 66,
+          "description": "The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.",
+          "params": [
+            {
+              "name": "value",
+              "type": "number",
+              "optional": false,
+              "description": "The value the slider reports."
+            },
+            {
+              "name": "range",
+              "type": "Object",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "range.min",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "range.max",
+              "type": "number",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "range.neutral",
+              "type": "number|undefined",
+              "optional": false,
+              "description": ""
+            },
+            {
+              "name": "range.widthPx",
+              "type": "number",
+              "optional": false,
+              "description": "The slider's width on screen."
+            },
+            {
+              "name": "range.snapPx",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            },
+            {
+              "name": "range.thumbPx",
+              "type": "number",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "number",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        }
+      ],
+      "moduleKey": "src/utils",
+      "localImports": [],
+      "packageImports": [],
+      "incomingLocalImports": 1,
+      "importanceScore": 48,
+      "summary": "The pull of a slider's neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that \"unchanged\" is found again without letting go of the slider.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
@@ -106314,6 +106767,85 @@
       "examples": 0
     },
     {
+      "id": "module.exports",
+      "name": "exports",
+      "longname": "module.exports",
+      "kind": "function",
+      "scope": "static",
+      "file": "src/components/DocumentViewer/AdjustSlider.jsx",
+      "line": 42,
+      "description": "",
+      "params": [
+        {
+          "name": "props",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.value",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.min",
+          "type": "number",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.max",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.step",
+          "type": "number",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "props.neutral",
+          "type": "number",
+          "optional": true,
+          "description": "The value that leaves the image unchanged."
+        },
+        {
+          "name": "props.label",
+          "type": "string",
+          "optional": false,
+          "description": "Accessible name."
+        },
+        {
+          "name": "props.valueText",
+          "type": "string",
+          "optional": true,
+          "description": "Accessible value, for example &quot;130 %&quot;."
+        },
+        {
+          "name": "props.onChange",
+          "type": "function",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "props.inputRef",
+          "type": "Object",
+          "optional": true,
+          "description": "Ref to the slider itself."
+        }
+      ],
+      "returns": [
+        {
+          "type": "React.ReactElement",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "CompareCurtainButton",
       "name": "CompareCurtainButton",
       "longname": "CompareCurtainButton",
@@ -106602,7 +107134,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 74,
+      "line": 75,
       "description": "",
       "params": [
         {
@@ -106693,7 +107225,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 56,
+      "line": 57,
       "description": "One press of a zoom button of a layer row, in percent of the page's size.",
       "params": [],
       "returns": [],
@@ -106706,7 +107238,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 189,
+      "line": 190,
       "description": "A row's own reset, last in the row: greyed where it stands while there is nothing to clear.",
       "params": [
         {
@@ -106749,7 +107281,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 148,
+      "line": 149,
       "description": "",
       "params": [
         {
@@ -106769,7 +107301,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 127,
+      "line": 128,
       "description": "Set the rotation to a signed value.",
       "params": [
         {
@@ -106789,7 +107321,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 136,
+      "line": 137,
       "description": "A step from the shown rotation that stops at the ends of the scale.",
       "params": [
         {
@@ -106809,7 +107341,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/CompareLayerPanel.jsx",
-      "line": 143,
+      "line": 144,
       "description": "",
       "params": [
         {
@@ -109780,7 +110312,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "line": 44,
+      "line": 45,
       "description": "",
       "params": [
         {
@@ -109811,7 +110343,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "line": 73,
+      "line": 74,
       "description": "",
       "params": [
         {
@@ -109872,7 +110404,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "line": 36,
+      "line": 37,
       "description": "Arrow-key step on the handle (CSS px), and the step with Shift.",
       "params": [],
       "returns": [],
@@ -109885,7 +110417,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "line": 160,
+      "line": 161,
       "description": "",
       "params": [
         {
@@ -109905,7 +110437,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/ImageAdjustPanel.jsx",
-      "line": 34,
+      "line": 35,
       "description": "Room kept between the panel and the window's edges (CSS px).",
       "params": [],
       "returns": [],
@@ -130891,6 +131423,173 @@
           "name": "fallback",
           "type": "number",
           "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "hasInnerNeutral",
+      "name": "hasInnerNeutral",
+      "longname": "hasInnerNeutral",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/neutralSnap.js",
+      "line": 33,
+      "description": "True when the neutral value lies inside the range and not at one of its ends.",
+      "params": [
+        {
+          "name": "min",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "neutral",
+          "type": "number|undefined",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "NEUTRAL_SNAP_PX",
+      "name": "NEUTRAL_SNAP_PX",
+      "longname": "NEUTRAL_SNAP_PX",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/utils/neutralSnap.js",
+      "line": 15,
+      "description": "How near the neutral value, in pixels of the thumb's travel, a dragged value is pulled to it.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "neutralFraction",
+      "name": "neutralFraction",
+      "longname": "neutralFraction",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/neutralSnap.js",
+      "line": 46,
+      "description": "Where the neutral value lies along the thumb's travel, 0 to 1.",
+      "params": [
+        {
+          "name": "min",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "neutral",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "number",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "SLIDER_THUMB_PX",
+      "name": "SLIDER_THUMB_PX",
+      "longname": "SLIDER_THUMB_PX",
+      "kind": "constant",
+      "scope": "global",
+      "file": "src/utils/neutralSnap.js",
+      "line": 22,
+      "description": "The width of a native slider's thumb.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
+      "id": "snapToNeutral",
+      "name": "snapToNeutral",
+      "longname": "snapToNeutral",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/neutralSnap.js",
+      "line": 66,
+      "description": "The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.",
+      "params": [
+        {
+          "name": "value",
+          "type": "number",
+          "optional": false,
+          "description": "The value the slider reports."
+        },
+        {
+          "name": "range",
+          "type": "Object",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "range.min",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "range.max",
+          "type": "number",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "range.neutral",
+          "type": "number|undefined",
+          "optional": false,
+          "description": ""
+        },
+        {
+          "name": "range.widthPx",
+          "type": "number",
+          "optional": false,
+          "description": "The slider's width on screen."
+        },
+        {
+          "name": "range.snapPx",
+          "type": "number",
+          "optional": true,
+          "description": ""
+        },
+        {
+          "name": "range.thumbPx",
+          "type": "number",
+          "optional": true,
           "description": ""
         }
       ],

@@ -1041,6 +1041,100 @@ test('overlay view: the toolbar ends with settings and help where the ordinary o
     .not.toBe(await layerCard(view, 2).locator('.compare-layer-tag').evaluate((node) => getComputedStyle(node).backgroundColor));
 });
 
+test('overlay view: a Color slider marks its neutral value and pulls a dragged value to it, and the keys step past it', async ({ page }) => {
+  await openCompare(page);
+  await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
+  const view = page.locator('.compare-overlay-view');
+  await expect(view).toBeVisible();
+  const cardB = layerCard(view, 2);
+  await showLayerTab(cardB, 'Color');
+  const row = (name) => cardB.locator(`[data-odv-layer-row="${name}"]`);
+  const slider = row('brightness').getByRole('slider');
+  const value = field(cardB, 'Brightness in percent (100 = unchanged)');
+
+  // Brightness and contrast have their neutral value in the middle of the range, and a mark
+  // there. Grayscale has it at the end, where the slider stops by itself: no mark.
+  await expect(row('brightness').locator('.image-adjust-slider-mark')).toHaveCount(1);
+  await expect(row('contrast').locator('.image-adjust-slider-mark')).toHaveCount(1);
+  await expect(row('grayscale').locator('.image-adjust-slider-mark')).toHaveCount(0);
+  const places = await row('brightness').locator('.image-adjust-slider-wrap').evaluate((wrap) => {
+    const input = wrap.querySelector('input').getBoundingClientRect();
+    const mark = wrap.querySelector('.image-adjust-slider-mark');
+    const box = mark.getBoundingClientRect();
+    const style = getComputedStyle(mark);
+    return {
+      offCentre: Math.abs((box.left + box.width / 2) - (input.left + input.width / 2)),
+      offMiddle: Math.abs((box.top + box.height / 2) - (input.top + input.height / 2)),
+      width: box.width,
+      inside: box.top >= input.top && box.bottom <= input.bottom,
+      pointer: style.pointerEvents,
+      shown: style.backgroundColor !== 'rgba(0, 0, 0, 0)',
+      // The mark lies behind the slider, so the thumb covers it at the neutral value.
+      behind: Number(style.zIndex) < Number(getComputedStyle(wrap.querySelector('input')).zIndex),
+    };
+  });
+  expect(places.offCentre).toBeLessThanOrEqual(0.5);
+  expect(places.offMiddle).toBeLessThanOrEqual(0.5);
+  expect(places).toMatchObject({ width: 2, inside: true, pointer: 'none', shown: true, behind: true });
+
+  // A drag with the mouse. The thumb is at the middle, on the mark.
+  const box = await slider.boundingBox();
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x + 30, middle.y, { steps: 6 });
+  const far = Number(await slider.inputValue());
+  expect(far).toBeGreaterThan(140);
+  await expect(value).toHaveValue(String(far));
+  // Back to within two pixels of the mark, the button still held: the value is the neutral one.
+  await page.mouse.move(middle.x + 1.5, middle.y, { steps: 6 });
+  await expect(slider).toHaveValue('100');
+  await expect(value).toHaveValue('100');
+  await page.mouse.move(middle.x - 1.5, middle.y);
+  await expect(slider).toHaveValue('100');
+  // The pull is slight: six pixels off the mark the value is the dragged one again.
+  await page.mouse.move(middle.x - 6, middle.y, { steps: 3 });
+  const near = Number(await slider.inputValue());
+  expect(near).toBeLessThan(95);
+  expect(near).toBeGreaterThan(75);
+  // Let go inside the pull: the value rests at the neutral one, and the row has nothing to reset.
+  await page.mouse.move(middle.x + 1, middle.y, { steps: 3 });
+  await page.mouse.up();
+  await expect(slider).toHaveValue('100');
+  await expect(cardB.locator('[data-odv-reset="brightness"]')).toBeDisabled();
+
+  // The keys are not pulled: one step leaves the neutral value, and two the other way pass it.
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('101');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(slider).toHaveValue('99');
+  await expect(value).toHaveValue('99');
+  // A typed value near the neutral one is kept as typed.
+  await value.fill('102');
+  await value.press('Enter');
+  await expect(slider).toHaveValue('102');
+  // A press on the track beside the mark is the pointer too: it lands on the neutral value.
+  // The thumb is taken out of the way first, since a press on the thumb moves nothing.
+  await value.fill('160');
+  await value.press('Enter');
+  await expect(slider).toHaveValue('160');
+  await page.mouse.click(middle.x - 1, middle.y);
+  await expect(slider).toHaveValue('100');
+
+  // Grayscale is not pulled to its end: a value dragged just off it is kept.
+  const gray = row('grayscale').getByRole('slider');
+  const grayBox = await gray.boundingBox();
+  await page.mouse.move(grayBox.x + 8, grayBox.y + grayBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grayBox.x + 8 + 3, grayBox.y + grayBox.height / 2, { steps: 3 });
+  await page.mouse.up();
+  const grayValue = Number(await gray.inputValue());
+  expect(grayValue).toBeGreaterThan(0);
+  expect(grayValue).toBeLessThan(8);
+});
+
 test('overlay button leaves with compare mode', async ({ page }) => {
   await openCompare(page);
   await expect(page.locator('.compare-overlay-button')).toHaveCount(1);

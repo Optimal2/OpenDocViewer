@@ -2,9 +2,9 @@
 
 ## Coverage
 
-- Files: 236
-- Source lines: 78974
-- JSDoc symbols: 2307
+- Files: 238
+- Source lines: 79167
+- JSDoc symbols: 2313
 - Files without JSDoc doclets: 6
 - Low-confidence summaries: 2
 - Parse errors: 0

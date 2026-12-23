@@ -68,7 +68,7 @@ File count: 23. Line count: 8743. JSDoc symbol count: 125.
 
 ## src/components/DocumentViewer
 
-File count: 25. Line count: 9409. JSDoc symbol count: 190.
+File count: 26. Line count: 9528. JSDoc symbol count: 191.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 76. Line count: 25870. JSDoc symbol count: 1088.
+File count: 77. Line count: 25944. JSDoc symbol count: 1093.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

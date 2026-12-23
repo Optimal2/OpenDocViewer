@@ -240,6 +240,31 @@ A card holds what the page can be adjusted with there:
 The numeric field and the reset button are `TransformNumberField.jsx`, which the image panel
 uses too.
 
+### The neutral mark
+
+The sliders of the image adjustments, on a card's Color tab and in the floating image panel,
+are one component (`AdjustSlider.jsx`): the browser's own slider with two things added for a
+value whose neutral one lies inside its range. That is brightness and contrast, 100 of 0 to
+200. Grayscale has its neutral value at the end of its range, where the slider stops by
+itself, and has neither.
+
+- **A mark** on the track at the neutral value, so that the slider shows where "unchanged" is
+  and to which side the value has been taken. It is a short line behind the slider
+  (`.image-adjust-slider-mark`), so the thumb covers it at the neutral value. It follows the
+  thumb's centre, which travels the slider's width less the thumb's own (16 px); for a
+  neutral value in the middle the thumb's width cancels out.
+- **A slight pull**: a value dragged to within two pixels of the mark becomes the neutral one
+  (`utils/neutralSnap.js`, `NEUTRAL_SNAP_PX`), so it is found again without letting go of
+  the slider; the row's reset does the same with a press. The reach is measured in pixels
+  and not in the slider's unit: a slider of about a hundred pixels holds two percent a
+  pixel, so the pull takes about four percent on each side there, and more of the range
+  where the panel is narrower. Those values are still reached with the field and with the
+  keys.
+- **Only the pointer is pulled.** The slider counts as dragged from a press on it until the
+  pointer is let go (heard on the window, since it may be let go outside the slider) or the
+  slider loses focus. The arrow keys step through every value: a pull there would hold the
+  value at the mark, where no step could leave it.
+
 ### The pane's zone
 
 Each pane of the ordinary viewer has a zone at its top-left corner
@@ -305,6 +330,7 @@ the top-left corner of the pane (`DocumentViewerRender.jsx`: `renderImageButton`
   none, as there was no image group before.
 - The panel has one row per adjustment, in the order icon, name, slider, value: brightness and
   contrast (0–200 %), grayscale (0–100 %), and an Invert checkbox on a row of its own. The
+  slider is `AdjustSlider.jsx`, see [The neutral mark](#the-neutral-mark). The
   value is a field that reads as text until it is pointed at or focused: click it and type;
   Enter or blur commits, Escape reverts, ArrowUp/ArrowDown step (the layer cards'
   `TransformNumberField`). The header holds the reset of the image and a close button.

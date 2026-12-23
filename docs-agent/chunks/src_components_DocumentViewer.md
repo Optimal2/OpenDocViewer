@@ -1,6 +1,18 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 25. Line count: 9409. JSDoc symbol count: 190.
+File count: 26. Line count: 9528. JSDoc symbol count: 191.
+
+## src/components/DocumentViewer/AdjustSlider.jsx
+
+The slider of an image adjustment: the Color tab of a layer card \(CompareLayerPanel.jsx\) and the floating image panel \(ImageAdjustPanel.jsx\).
+
+Exports: `AdjustSlider`
+
+Local imports: `src/utils/neutralSnap.js`
+
+Symbols:
+
+- `module.exports` (function) - No description.
 
 ## src/components/DocumentViewer/CompareCurtainButton.jsx
 
@@ -34,7 +46,7 @@ One layer of the side panel of the overlay and curtain views \(CompareLayerSideP
 
 Exports: `LAYER_ZOOM_BUTTON_STEP`, `CompareLayerPanel`
 
-Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/TransformNumberField.jsx`
+Local imports: `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/AdjustSlider.jsx`, `src/components/DocumentViewer/TransformNumberField.jsx`
 
 Symbols:
 
@@ -343,7 +355,7 @@ Floating image panel for the page of one pane \(utils/imageAdjustments.js\): one
 
 Exports: `ImageAdjustPanel`
 
-Local imports: `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/TransformNumberField.jsx`
+Local imports: `src/utils/imageAdjustments.js`, `src/components/DocumentViewer/AdjustSlider.jsx`, `src/components/DocumentViewer/TransformNumberField.jsx`
 
 Symbols:
 

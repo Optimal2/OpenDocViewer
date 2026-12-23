@@ -79,7 +79,7 @@ describe('ImageAdjustPanel', () => {
       expect(row.querySelector('input[type="text"]').value).toBe(value);
       // In the order icon, name, slider, value.
       expect(Array.from(row.children).map((child) => child.className.split(' ')[0])).toEqual([
-        'material-icons', 'image-adjust-name', 'image-adjust-slider', 'compare-transform-field',
+        'material-icons', 'image-adjust-name', 'image-adjust-slider-wrap', 'compare-transform-field',
       ]);
     }
     expect(panel.getAttribute('role')).toBe('dialog');

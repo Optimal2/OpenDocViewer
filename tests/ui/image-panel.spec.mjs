@@ -80,6 +80,10 @@ test('one page: the button in the corner zone opens the panel beside it, and a s
   await expect(panel(page).locator('[data-odv-image-row]')).toHaveCount(4);
   await expect(value(page, 'brightness')).toHaveValue('100');
   await expect(value(page, 'grayscale')).toHaveValue('0');
+  // The sliders are the layer cards' (AdjustSlider.jsx): brightness and contrast mark their
+  // neutral value, grayscale has it at its end.
+  await expect(panel(page).locator('.image-adjust-slider-mark')).toHaveCount(2);
+  await expect(panel(page).locator('[data-odv-image-row="grayscale"] .image-adjust-slider-mark')).toHaveCount(0);
 
   // A slider: the page is now drawn adjusted (a canvas replaces the plain image).
   await slider(page, 'brightness').fill('140');

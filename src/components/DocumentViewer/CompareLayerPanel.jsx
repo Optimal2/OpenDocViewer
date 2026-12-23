@@ -48,6 +48,7 @@ import {
 } from '../../utils/compareTransform.js';
 import { COMPARE_LAYER_ROTATION_RANGE } from '../../utils/compareOverlay.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
+import AdjustSlider from './AdjustSlider.jsx';
 import TransformNumberField, { ResetButton } from './TransformNumberField.jsx';
 
 const TABS = /** @type {Array<'basic'|'color'>} */ (['basic', 'color']);
@@ -465,16 +466,13 @@ const CompareLayerPanel = ({
               <div className="image-adjust-row" key={row.key} data-odv-layer-row={row.key}>
                 <span className="material-icons" aria-hidden="true">{row.icon}</span>
                 <span className="image-adjust-name" aria-hidden="true">{row.name}</span>
-                <input
-                  type="range"
-                  className="image-adjust-slider"
-                  min={0}
+                <AdjustSlider
                   max={row.max}
-                  step={1}
                   value={row.value}
-                  aria-label={row.name}
-                  aria-valuetext={`${row.value} %`}
-                  onChange={(event) => setImage(row.handler, Number(event.target.value))}
+                  neutral={row.neutral}
+                  label={row.name}
+                  valueText={`${row.value} %`}
+                  onChange={(value) => setImage(row.handler, value)}
                 />
                 <TransformNumberField
                   className="is-image image-adjust-value"
