@@ -3,7 +3,8 @@
  * File: src/components/DocumentViewer/AdjustSlider.jsx
  *
  * The slider of an image adjustment: the Color tab of a layer card (CompareLayerPanel.jsx) and
- * the floating image panel (ImageAdjustPanel.jsx).
+ * the floating image panel (ImageAdjustPanel.jsx). The overlay view's slider between its two
+ * layers is the same one (CompareOverlayView.jsx): its neutral value is the even blend.
  *
  * It is the browser's own slider with two things added for a value that has a neutral one
  * inside its range (brightness and contrast, 100 of 0 to 200):
@@ -37,9 +38,11 @@ import { hasInnerNeutral, neutralFraction, snapToNeutral } from '../../utils/neu
  * @param {string=} props.valueText Accessible value, for example "130 %".
  * @param {function(number): void} props.onChange
  * @param {Object=} props.inputRef Ref to the slider itself.
+ * @param {string=} props.className A class of the caller's for the slider itself.
+ * @param {Function=} props.onKeyDown A key handler of the caller's on the slider itself.
  * @returns {React.ReactElement}
  */
-export default function AdjustSlider({ value, min = 0, max, step = 1, neutral, label, valueText, onChange, inputRef }) {
+export default function AdjustSlider({ value, min = 0, max, step = 1, neutral, label, valueText, onChange, inputRef, className, onKeyDown }) {
   // True from a press on the slider until the pointer is let go, wherever that happens.
   const draggingRef = useRef(false);
   const releaseRef = useRef(/** @type {?Function} */ (null));
@@ -91,7 +94,7 @@ export default function AdjustSlider({ value, min = 0, max, step = 1, neutral, l
       <input
         ref={inputRef}
         type="range"
-        className="image-adjust-slider"
+        className={className ? `image-adjust-slider ${className}` : 'image-adjust-slider'}
         min={min}
         max={max}
         step={step}
@@ -100,6 +103,7 @@ export default function AdjustSlider({ value, min = 0, max, step = 1, neutral, l
         aria-valuetext={valueText}
         onPointerDown={beginDrag}
         onBlur={endDrag}
+        onKeyDown={onKeyDown}
         onChange={handleChange}
       />
     </span>
@@ -116,4 +120,6 @@ AdjustSlider.propTypes = {
   valueText: PropTypes.string,
   onChange: PropTypes.func.isRequired,
   inputRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
+  className: PropTypes.string,
+  onKeyDown: PropTypes.func,
 };

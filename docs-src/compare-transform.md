@@ -135,9 +135,17 @@ The state is plain JSON. A later view reads and writes it through the context:
   adjustments are stored by page and need no copy). The overlay and curtain views are the
   exception: they exist to move one layer against the other, so there the two layers are
   adjusted apart also when both are the same page (`detached` in both hooks; page B's layer
-  gets a copy of the page's image adjustment for as long as the view is open). When the view
-  closes the page is one again and keeps what layer A has; what was done to layer B of the
-  same page is dropped. Filtering uses original numbers, so it
+  gets a copy of the image adjustment the page has in those views, for as long as the view is
+  open). When the view closes the page is one again and keeps what layer A has; what was done
+  to layer B of the same page is dropped.
+- A page's image adjustment is two values, as its rotation is: the ordinary viewer's (one page
+  or two side by side) and that of the overlay and curtain views
+  (`hooks/usePaneImageAdjustments.js`: `pages` and `advanced`, picked by `detached`). Each is
+  kept with the page for the session, starts neutral, and is shown and changed only in its own
+  kind of view: a page made brighter side by side is not brighter in the overlay view, and the
+  other way round. Each view's resets clear its own only. The thumbnails, "Adjusted pages" and
+  the multi-page print follow the ordinary viewer's (`pageImageAdjustments`); the composed
+  print of the overlay and curtain views draws theirs. Filtering uses original numbers, so it
   cannot reassign edits to another page. A new bundle clears the bank. Nothing is stored on
   the server or disk. Mode changes preserve alignment; they no longer dispatch
   `resetAlignment`. Outside compare mode the right pane's slot holds no page: leaving compare
@@ -181,9 +189,10 @@ The state is plain JSON. A later view reads and writes it through the context:
 
 ## One adjustment model per page
 
-Each page has exactly one adjustment state, whichever surface changes it. The
+Each page has exactly one adjustment state per kind of view, whichever surface changes it. The
 state is the page's transform above plus its image adjustment, held per page by
-`hooks/usePaneImageAdjustments.js` and implemented in `src/utils/imageAdjustments.js`:
+`hooks/usePaneImageAdjustments.js` (one for the ordinary viewer and one for the overlay and
+curtain views, see above) and implemented in `src/utils/imageAdjustments.js`:
 
 ```js
 imageProperties = {
@@ -379,8 +388,11 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
 
 ### Where the adjustment travels
 
-- The overlay and curtain views draw each page with the same image adjustment as side by side
-  (`tests/ui/compare-overlay.spec.mjs` and `compare-curtain.spec.mjs` compare the canvas pixels).
+- The overlay and curtain views have an image adjustment of their own per page: what is set
+  side by side does not show there, and what is set there does not show side by side. The draw
+  is the same one, so the same adjustment gives the same colour in both
+  (`tests/ui/compare-overlay.spec.mjs` and `compare-curtain.spec.mjs` set the same values in
+  both and compare the canvas pixels).
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
   the page with its fine angle (never an offset, and never the page's own zoom: the whole page
   is printed) inside the original page frame (white outside content, clipped at page edges). Quarter turns
@@ -468,7 +480,7 @@ The view is a toolbar row over a side panel and the stage:
 [leave] [reset] [print]                                                        [gear] [help]
 + side panel ---------------+ : + stage --------------------------------------+
 | [Transparency | Curtain]  | : | page A below, page B above at the slider's  |
-| Opacity [--o--]     50 %  | : | opacity                                     |
+| (1) [------o------] (2)   | : | opacity                                     |
 | Layer 1, page A           | : |                                             |
 | Layer 2, page B           | : |                                             |
 +---------------------------+ : +---------------------------------------------+
@@ -483,8 +495,17 @@ The view is a toolbar row over a side panel and the stage:
   option opens the curtain view. The switch is left out with `compare.curtain.enabled: false`.
   In the curtain view the same switch has Curtain pressed and Transparency shows the overlay
   view; there it is left out with `compare.overlay.enabled: false`. Below the switch stands the
-  control that is the view's own, which the view passes to the panel as its child: the opacity
-  slider here, the direction of the border in the curtain view.
+  control that is the view's own, which the view passes to the panel as its child: the slider
+  between the two layers here, the direction of the border in the curtain view.
+- **The slider between the layers** goes from layer 1 alone at its left end to layer 2 alone at
+  its right. It carries no name and no number: each end has its layer's tag (the tag of the
+  layer's card, `.compare-layer-tag`, in the layer's colour), the two tags are equally wide,
+  and so the slider and its middle stand in the middle of the card. It is the slider of the
+  image adjustments (`AdjustSlider.jsx`), with the even blend (50) as its neutral value: the
+  middle is marked on the track and a dragged value is pulled to it. Its accessible name is
+  "Blend between Layer 1 and Layer 2" and its accessible value says how much of layer 2 shows
+  ("Layer 2 at 41 %"); the row's tooltip has both. What it sets is unchanged: the opacity of
+  layer 2, which lies above layer 1 (`compareOverlay.opacity`).
 - The card is as large in one view as in the other and the switch stands in the same place, so
   nothing in the panel moves when the view is switched. Each option of a switch keeps room for
   its own text written heavier (`data-label` and a hidden `::after` in `layout.css`), so a switch
@@ -578,9 +599,16 @@ The view is a toolbar row over a side panel and the stage:
   `clearCalibrated`, `reset`). The
   slider sets the opacity of page B, the page on top. The state had a `top` field and a `swap`
   action until 2026-12-18; an action the reducer does not know changes nothing.
-- Calibration writes the per-page transforms and image adjustments of the viewer context, through
-  the cards' fields and sliders and through the stage (see the selected layer above). Opacity
-  slider keys: Left/Right 1 %, Shift 10 %, Home/End to the bounds.
+- Calibration writes the per-page transforms of the viewer context and the views' own image
+  adjustments, through the cards' fields and sliders and through the stage (see the selected
+  layer above). Keys of the slider between the layers: Left/Right 1 %, Shift 10 %, Home/End to
+  the ends.
+- **The stage's focus ring** is for the keyboard: it shows when the Tab key brought the focus
+  to the stage, in the colour of the selected layer, the one the arrow keys move. A press on
+  the stage focuses it too, and a browser then shows the ring at the next key, Shift alone
+  included (held for a 10 px step). The stage leaves the ring out for a focus that a press gave
+  it (`pointerFocus` in `hooks/useCompareLayerGestures.js`, `.is-pointer-focus`), until the
+  focus has left it and come back by the keyboard. The curtain view's stage does the same.
 - **Reset** in the toolbar clears both layers, and the reset in a card's header clears its layer:
   the alignment with its rotation and the image, back to the neutral values. The page's own
   zoom and rotation in the ordinary viewer are left alone (the reducer's `reset` in the default

@@ -5,27 +5,27 @@ Token counts are rough estimates using one token per four characters. Use this f
 ## Source Estimate
 
 - Source files: 238
-- Source lines: 79170
+- Source lines: 79261
 - Estimated source-map tokens: 8499
 
 ## Generated Output Estimate
 
 - Output files measured: 33 (excluding this budget file)
-- Output lines: 219135
-- Output characters: 6330703
-- Estimated output tokens: 1582687
+- Output lines: 219203
+- Output characters: 6333098
+- Estimated output tokens: 1583287
 
 ## Largest Output Files
 
 | File | Lines | Characters | Estimated tokens |
 | --- | ---: | ---: | ---: |
-| `agent-map.json` | 154604 | 4267833 | 1066959 |
-| `symbol-index.json` | 57444 | 1399352 | 349838 |
-| `SYMBOL_INDEX.md` | 2318 | 355900 | 88975 |
+| `agent-map.json` | 154660 | 4269676 | 1067419 |
+| `symbol-index.json` | 57456 | 1399853 | 349964 |
+| `SYMBOL_INDEX.md` | 2318 | 355901 | 88976 |
 | `chunks/src_utils.md` | 1358 | 82292 | 20573 |
 | `FILE_MAP.md` | 249 | 44457 | 11115 |
 | `chunks/src_ocr.md` | 410 | 28052 | 7013 |
-| `chunks/src_components_DocumentViewer.md` | 414 | 23043 | 5761 |
+| `chunks/src_components_DocumentViewer.md` | 414 | 23093 | 5774 |
 | `chunks/src_components_DocumentToolbar.md` | 356 | 17581 | 4396 |
 | `MODULES.md` | 219 | 17413 | 4354 |
 | `chunks/src_components.md` | 304 | 12453 | 3114 |

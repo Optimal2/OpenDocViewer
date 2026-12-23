@@ -239,10 +239,12 @@ describe('page-bound fine tuning', () => {
       probe.handleContrastChange({ target: { value: 120 } });
     });
     expect(probe.compareTransform.scale).toBe(1.2);
-    // The view opens: both layers start from the page's values, and at the alignment's own zoom.
+    // The view opens: both layers start at the alignment's own zoom and at the view's own image
+    // adjustment, which is neutral. The contrast set side by side is the ordinary viewer's.
     await show(true);
     expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
-    expect(probe.compareImageAdjustments.contrast).toBe(120);
+    expect(probe.compareImageAdjustments.contrast).toBe(100);
+    expect(probe.primaryImageAdjustments.contrast).toBe(100);
     // The right layer is moved and adjusted: the left one stays.
     await act(() => {
       probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 120, dy: 40 } });
@@ -250,8 +252,8 @@ describe('page-bound fine tuning', () => {
     });
     expect(probe.raw.compare).toEqual({ scale: 1, dx: 120, dy: 40, rotation: 0, paneScale: 1.2 });
     expect(probe.raw.primary).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 0, paneScale: 1.2 });
-    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 140, contrast: 120 });
-    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 120 });
+    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 140, contrast: 100 });
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 100 });
     // And the left layer: the right one stays.
     await act(() => {
       probe.dispatchCompareTransform({ type: 'rotate', target: 'primary', delta: 90 });
@@ -267,19 +269,25 @@ describe('page-bound fine tuning', () => {
     }));
     expect(probe.primaryImageAdjustments.brightness).toBe(90);
     expect(probe.compareImageAdjustments.brightness).toBe(70);
-    // What the thumbnails and a print carry for the page is the left layer's image. The turn
-    // made in the view is the alignment's: the ordinary viewer's surfaces do not carry it. Nor
-    // do they carry the page's own zoom, so the page has no transform there at all.
+    // What the thumbnails and a print carry for the page is the ordinary viewer's image, which
+    // the view has not touched. The turn made in the view is the alignment's: the ordinary
+    // viewer's surfaces do not carry it. Nor do they carry the page's own zoom, so the page has
+    // no transform there at all.
     expect(probe.pageTransforms.has(4)).toBe(false);
-    expect(probe.pageImageAdjustments.get(4)).toMatchObject({ brightness: 90, invert: true });
-    // The view closes: the page is one again, with the left layer's values in both panes.
+    expect(probe.pageImageAdjustments.get(4)).toMatchObject({ brightness: 100, contrast: 120, invert: false });
+    // The view closes: the page is one again, with the ordinary viewer's image in both panes.
     await show(false);
     expect(probe.compareTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
     expect(probe.primaryTransform).toEqual({ scale: 1.2, dx: 0, dy: 0, rotation: 0 });
     expect(probe.raw.compare).toEqual({ scale: 1, dx: 0, dy: 0, rotation: 90, paneScale: 1.2 });
-    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 90, contrast: 120, invert: true });
-    // Opened again, the right layer starts from the page, not from the copy it had.
+    expect(probe.compareImageAdjustments).toMatchObject({ brightness: 100, contrast: 120, invert: false });
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 120, invert: false });
+    // The view's own image is kept with the page meanwhile: the left layer's.
+    expect(probe.advancedImageAdjustments.primary).toMatchObject({ brightness: 90, contrast: 120, invert: true });
+    // Opened again, the right layer starts from what the page has in that view, not from the
+    // copy it had.
     await show(true);
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 90, contrast: 120, invert: true });
     expect(probe.compareImageAdjustments.brightness).toBe(90);
     expect(probe.raw.compare.dx).toBe(0);
   });
@@ -307,11 +315,76 @@ describe('page-bound fine tuning', () => {
       probe.dispatchCompareTransform({ type: 'set', target: 'compare', transform: { dx: 30 } });
       probe.handleBrightnessChange({ target: { value: 140 } }, 'compare');
     });
+    expect(probe.compareImageAdjustments.brightness).toBe(140);
+    expect(probe.primaryImageAdjustments.brightness).toBe(100);
+    // Back side by side: the alignment is kept with the page, and so is the view's image, but
+    // neither shows there. The page is not an edited one for the thumbnails and a print.
     await show(false);
     expect(probe.raw.compare.dx).toBe(30);
-    expect(probe.compareImageAdjustments.brightness).toBe(140);
-    expect(probe.pageImageAdjustments.get(2).brightness).toBe(140);
+    expect(probe.compareImageAdjustments.brightness).toBe(100);
+    expect(probe.pageImageAdjustments.has(2)).toBe(false);
+    expect(probe.advancedImageAdjustments.compare.brightness).toBe(140);
     expect(probe.raw.primary.dx).toBe(0);
+    // And the view shows it again when it is opened.
+    await show(true);
+    expect(probe.compareImageAdjustments.brightness).toBe(140);
+  });
+
+  it('the image adjustment is kept apart per kind of view, in both directions, and so are the resets', async () => {
+    const show = (detached) => act(() => root.render(createElement(Harness, { primaryKey: 1, comparing: true, compareKey: 2, sessionKey, detached })));
+    await show(false);
+    await act(() => {
+      probe.handleBrightnessChange({ target: { value: 130 } }, 'primary');
+      probe.handleGrayscaleChange({ target: { value: 60 } }, 'compare');
+    });
+    // Nothing of it shows in the overlay and curtain views.
+    await show(true);
+    expect(probe.primaryImageAdjustments).toEqual({ rotation: 0, brightness: 100, contrast: 100, grayscale: 0, invert: false });
+    expect(probe.compareImageAdjustments).toEqual({ rotation: 0, brightness: 100, contrast: 100, grayscale: 0, invert: false });
+    await act(() => {
+      probe.handleContrastChange({ target: { value: 70 } }, 'primary');
+      probe.handleInvertChange(true, 'compare');
+    });
+    // Nor does what is set there show side by side.
+    await show(false);
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 130, contrast: 100 });
+    expect(probe.compareImageAdjustments).toMatchObject({ grayscale: 60, invert: false });
+    expect(probe.pageImageAdjustments.get(1)).toMatchObject({ brightness: 130, contrast: 100 });
+    expect(probe.pageImageAdjustments.get(2)).toMatchObject({ grayscale: 60, invert: false });
+    // A reset side by side leaves the view's image alone.
+    await act(() => {
+      probe.compareImageHandlers.onResetPane('primary');
+      probe.clearImageAdjustments('compare');
+    });
+    expect(probe.pageImageAdjustments.get(1)).toMatchObject({ brightness: 100 });
+    expect(probe.pageImageAdjustments.get(2)).toMatchObject({ grayscale: 0 });
+    expect(probe.advancedImageAdjustments.primary.contrast).toBe(70);
+    expect(probe.advancedImageAdjustments.compare.invert).toBe(true);
+    // And a reset in the view leaves the ordinary viewer's alone.
+    await act(() => probe.handleBrightnessChange({ target: { value: 150 } }, 'primary'));
+    await show(true);
+    expect(probe.primaryImageAdjustments).toMatchObject({ brightness: 100, contrast: 70 });
+    await act(() => {
+      probe.compareImageHandlers.onResetPane('primary');
+      probe.compareImageHandlers.onResetPane('compare');
+    });
+    expect(probe.primaryImageAdjustments.contrast).toBe(100);
+    expect(probe.compareImageAdjustments.invert).toBe(false);
+    await show(false);
+    expect(probe.primaryImageAdjustments.brightness).toBe(150);
+  });
+
+  it('a new bundle clears the image adjustment of both kinds of view', async () => {
+    const show = (key, detached) => act(() => root.render(createElement(Harness, { primaryKey: 1, comparing: true, compareKey: 2, sessionKey: key, detached })));
+    await show('first', true);
+    await act(() => probe.handleBrightnessChange({ target: { value: 140 } }, 'primary'));
+    await show('first', false);
+    await act(() => probe.handleContrastChange({ target: { value: 60 } }, 'primary'));
+    await show('second', false);
+    expect(probe.primaryImageAdjustments.contrast).toBe(100);
+    expect(probe.advancedImageAdjustments.primary.brightness).toBe(100);
+    await show('second', true);
+    expect(probe.primaryImageAdjustments.brightness).toBe(100);
   });
 
   it('a new bundle clears page calibration even when original page numbers repeat', async () => {

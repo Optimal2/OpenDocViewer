@@ -908,10 +908,13 @@ export function useDocumentViewer() {
 
   // Brightness/contrast/grayscale/invert stay local; rotation lives in the per-page compare transform (viewer
   // context), whose whole quarter turn is what the canvas draws (docs-src/compare-transform.md).
+  // With the overlay or curtain view open (`detached`) the panes' adjustments are that kind of
+  // view's own; `pageImageAdjustments` is the ordinary viewer's in either case.
   const {
     primaryImageAdjustments,
     compareImageAdjustments,
     pageImageAdjustments,
+    advancedImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,
@@ -926,8 +929,10 @@ export function useDocumentViewer() {
     sessionKey: bundle,
     detached: composedCompareViewOpen,
   });
+  // The overlay and curtain views have an image adjustment of their own per page, and that one
+  // is what a view's snapshot holds and what its restore writes (the restore runs with a view open).
   paneImagesRef.current = {
-    adjustments: { primary: primaryImageAdjustments, compare: compareImageAdjustments },
+    adjustments: advancedImageAdjustments,
     restore: restoreImageAdjustments,
   };
 

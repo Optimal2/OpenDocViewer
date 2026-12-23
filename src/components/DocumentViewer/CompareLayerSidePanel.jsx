@@ -9,8 +9,9 @@
  *
  *   ┌ view ───────────────────────┐
  *   │ [ Transparency | Curtain ]  │   the switch between the two views
- *   │ (i) Opacity [——●——]   50 %  │   what only this view has (`children`): the opacity
- *   │                             │   here, a second switch in the curtain view
+ *   │ (1) [———————●———————] (2)   │   what only this view has (`children`): the slider
+ *   │                             │   between the layers here, a second switch in the
+ *   │                             │   curtain view
  *   └─────────────────────────────┘
  *   ┌ Layer 1 ────────────────────┐
  *   └─────────────────────────────┘
@@ -19,8 +20,8 @@
  *
  * - The view card holds what belongs to the view and not to a layer: the switch that shows which
  *   of the two views this is and opens the other one, and below it the control the view passes
- *   as `children` (the opacity in the overlay view, the direction of the border in the curtain
- *   view). The switch is written out, and the pressed option is the view that is shown.
+ *   as `children` (the slider between the two layers in the overlay view, the direction of
+ *   the border in the curtain view). The switch is written out, and the pressed option is the view that is shown.
  * - The switch is left out when the other view cannot be opened (`onSwitchView` missing: the
  *   other view is switched off in the configuration). The card then holds the view's control
  *   alone.

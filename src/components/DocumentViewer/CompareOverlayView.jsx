@@ -8,7 +8,7 @@
  *   [leave] [reset] [print]                                                    [gear] [help]
  *   ┌ side panel ───────────────────────────┐ ║ ┌ stage ────────────────────────────────────────────────┐
  *   │ [Transparency | Curtain]  │ ║ │ page A with its transform, below; page B with   │
- *   │ Opacity [——●——]   50 %    │ ║ │ its transform, above at 50 % opacity            │
+ *   │ (1) [—————●—————] (2)     │ ║ │ its transform, above at 50 % opacity            │
  *   │ Layer 1 (page A)          │ ║ │                                                 │
  *   │ Layer 2 (page B)          │ ║ │                                                 │
  *   └───────────────────────────┘ ║ └─────────────────────────────────────────────────┘
@@ -19,10 +19,15 @@
  *   page A, layer 2 page B. Both cards are shown at once, each with its settings on tabs. The
  *   panel's edge is the thumbnail pane's edge: it is dragged for the width, snaps away when
  *   dragged far to the left, and shows the panel again from its button.
- * - The view's own controls are the mode switch and the opacity. The switch shows which of the
- *   two views this is; "Curtain" opens the curtain view (CompareCurtainView.jsx) with this
- *   calibration, and its "Transparency" returns here. The slider sets the opacity of layer 2
- *   (0 = invisible, 100 = opaque); Left/Right step 1 %, Shift 10 %, Home/End go to the bounds.
+ * - The view's own controls are the mode switch and the slider between the two layers. The
+ *   switch shows which of the two views this is; "Curtain" opens the curtain view
+ *   (CompareCurtainView.jsx) with this calibration, and its "Transparency" returns here. The
+ *   slider goes from layer 1 alone at its left end to layer 2 alone at its right, and each end
+ *   carries its layer's tag, so the row is the same on both sides of its middle. What it sets
+ *   is the opacity of layer 2 (0 = invisible, 100 = opaque), which lies above layer 1. The even
+ *   blend (50) is marked on the track and a dragged value is pulled to it (AdjustSlider.jsx).
+ *   Left/Right step 1 %, Shift 10 %, Home/End go to the ends. The value is not written out: it
+ *   is in the row's tooltip and in the slider's accessible value.
  * - Layer 2 always lies above layer 1: the order is fixed, as in the curtain view.
  * - A card's header selects its layer. The selected layer is the one that dragging the stage
  *   moves, that Ctrl+wheel zooms 1 % per notch and that the arrow keys move (1 px, Shift 10 px).
@@ -54,6 +59,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import DocumentRender from '../DocumentRender.jsx';
+import AdjustSlider from './AdjustSlider.jsx';
 import CompareLayerSidePanel from './CompareLayerSidePanel.jsx';
 import { usePaneWidth } from './hooks/usePaneWidth.js';
 import { useCompareLayerGestures } from './hooks/useCompareLayerGestures.js';
@@ -171,7 +177,7 @@ const CompareOverlayView = ({
   latestRef.current = { opacity, zoom, transforms };
 
   // Dragging, Ctrl+wheel and the arrow keys act on the selected layer; Escape leaves the view.
-  const { dragging, stageHandlers } = useCompareLayerGestures({
+  const { dragging, pointerFocus, stageHandlers } = useCompareLayerGestures({
     isEnabled: isCompareOverlayEnabled,
     stageRef,
     layerRefs,
@@ -218,9 +224,16 @@ const CompareOverlayView = ({
     ? t('compareOverlay.layer1', { defaultValue: 'Layer 1' })
     : t('compareOverlay.layer2', { defaultValue: 'Layer 2' }));
 
-  const opacityLabel = t('compareOverlay.opacity', {
+  // The slider between the two layers: its name, and its value said as how much of layer 2 shows.
+  const blendLabel = t('compareOverlay.blend', {
+    first: layerLabel('primary'),
+    second: layerLabel(TOP),
+    defaultValue: `Blend between ${layerLabel('primary')} and ${layerLabel(TOP)}`,
+  });
+  const blendValue = t('compareOverlay.blendValue', {
     layer: layerLabel(TOP),
-    defaultValue: `Opacity of the layer on top: ${layerLabel(TOP)}`,
+    value: opacity,
+    defaultValue: `${layerLabel(TOP)} at ${opacity} %`,
   });
   const resetLabel = t('compareOverlay.resetLayers', { defaultValue: 'Reset both layers: zoom, rotation, position and color' });
   const closeLabel = t('compareOverlay.close', { defaultValue: 'Leave the overlay view and return to the compare view' });
@@ -344,31 +357,29 @@ const CompareOverlayView = ({
           mouseMove={layerMouseMove.enabled}
           onMouseMoveChange={layerMouseMove.set}
         >
-          {/* The view's own control: the opacity of layer 2, the layer that lies above. */}
-          <label className="compare-mode-row compare-overlay-opacity-group" title={opacityLabel}>
-            <span className="material-icons" aria-hidden="true">opacity</span>
-            <span className="compare-mode-row-name compare-overlay-opacity-label">
-              {t('compareOverlay.opacityShort', { defaultValue: 'Opacity' })}
-            </span>
-            <input
-              type="range"
+          {/* The view's own control: the slider between the two layers, layer 1 alone at its
+              left end and layer 2 alone at its right, each end with its layer's tag. */}
+          <div className="compare-mode-row compare-overlay-opacity-group" title={`${blendLabel}: ${blendValue}`}>
+            <span className="compare-layer-tag compare-blend-end is-primary" aria-hidden="true">1</span>
+            <AdjustSlider
               className="compare-overlay-opacity"
               min={COMPARE_OVERLAY_OPACITY.min}
               max={COMPARE_OVERLAY_OPACITY.max}
               step={COMPARE_OVERLAY_OPACITY.step}
               value={opacity}
-              aria-label={opacityLabel}
-              aria-valuetext={`${opacity} %`}
+              neutral={COMPARE_OVERLAY_OPACITY.defaultValue}
+              label={blendLabel}
+              valueText={blendValue}
               onKeyDown={handleOpacityKeyDown}
-              onChange={(event) => onOverlayAction({ type: 'setOpacity', value: Number(event.target.value) })}
+              onChange={(value) => onOverlayAction({ type: 'setOpacity', value })}
             />
-            <output className="compare-overlay-opacity-value" aria-hidden="true">{`${opacity} %`}</output>
-          </label>
+            <span className="compare-layer-tag compare-blend-end is-compare" aria-hidden="true">2</span>
+          </div>
         </CompareLayerSidePanel>
 
         <div
           ref={stageRef}
-          className={['compare-overlay-stage', dragging ? 'is-dragging' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
+          className={['compare-overlay-stage', dragging ? 'is-dragging' : '', pointerFocus ? 'is-pointer-focus' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
           role="group"
           tabIndex={0}
           aria-label={t('compareOverlay.stage', {

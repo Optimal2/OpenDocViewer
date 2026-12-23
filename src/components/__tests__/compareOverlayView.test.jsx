@@ -169,13 +169,18 @@ describe('CompareOverlayView', () => {
     await cleanup();
   });
 
-  it('opacity slider: 0–100, default 50; Left/Right 1 %, Shift 10 %, clamped at the bounds', async () => {
+  it('the slider between the layers: 0–100, default 50; Left/Right 1 %, Shift 10 %, clamped at the ends', async () => {
     const { container, getOverlay, cleanup } = await renderView();
     const slider = /** @type {HTMLInputElement} */ (container.querySelector('input.compare-overlay-opacity'));
+    const row = container.querySelector('.compare-overlay-opacity-group');
     expect(slider.type).toBe('range');
     expect(slider.min).toBe('0');
     expect(slider.max).toBe('100');
     expect(slider.value).toBe('50');
+    // Named for what it goes between, and its value says how much of layer 2 shows.
+    expect(slider.getAttribute('aria-label')).toBe('Blend between Layer 1 and Layer 2');
+    expect(slider.getAttribute('aria-valuetext')).toBe('Layer 2 at 50 %');
+    expect(row.getAttribute('title')).toBe('Blend between Layer 1 and Layer 2: Layer 2 at 50 %');
 
     expect((await press(slider, 'ArrowRight')).defaultPrevented).toBe(true);
     expect(getOverlay().opacity).toBe(51);
@@ -190,7 +195,47 @@ describe('CompareOverlayView', () => {
     await press(slider, 'ArrowLeft');
     expect(getOverlay().opacity).toBe(0);
     expect(container.querySelector('.compare-overlay-layer.is-compare').style.opacity).toBe('0');
-    expect(container.querySelector('.compare-overlay-opacity-value').textContent).toBe('0 %');
+    // The value is not written out in the row: it is the tooltip's and the slider's own.
+    expect(container.querySelector('.compare-overlay-opacity-value')).toBeNull();
+    expect(slider.getAttribute('aria-valuetext')).toBe('Layer 2 at 0 %');
+    expect(row.getAttribute('title')).toBe('Blend between Layer 1 and Layer 2: Layer 2 at 0 %');
+    await cleanup();
+  });
+
+  it('the slider between the layers: a layer tag at either end, the even blend marked, and a dragged value pulled to it', async () => {
+    const { container, getOverlay, cleanup } = await renderView();
+    const row = container.querySelector('.compare-overlay-opacity-group');
+    // Layer 1's tag, the slider, layer 2's tag: the same on both sides of the middle.
+    expect([...row.children].map((child) => child.className)).toEqual([
+      'compare-layer-tag compare-blend-end is-primary',
+      'image-adjust-slider-wrap',
+      'compare-layer-tag compare-blend-end is-compare',
+    ]);
+    expect(row.textContent).toBe('12');
+    expect([...row.querySelectorAll('.compare-blend-end')].every((tag) => tag.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(row.querySelector('.material-icons')).toBeNull();
+    // The mark stands at the even blend, in the middle of the track.
+    const mark = row.querySelector('.image-adjust-slider-mark');
+    expect(mark.style.getPropertyValue('--odv-slider-neutral')).toBe('0.5');
+    // A value dragged to within two pixels of the mark becomes the even blend; one further off stays.
+    const slider = /** @type {HTMLInputElement} */ (row.querySelector('input.compare-overlay-opacity'));
+    slider.getBoundingClientRect = () => /** @type {DOMRect} */ ({ width: 216, height: 24, top: 0, left: 0, right: 216, bottom: 24, x: 0, y: 0, toJSON: () => ({}) });
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    const drag = (value) => act(() => {
+      setValue.call(slider, String(value));
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(() => { slider.dispatchEvent(new Event('pointerdown', { bubbles: true })); });
+    await drag(40);
+    expect(getOverlay().opacity).toBe(40);
+    await drag(51);
+    expect(getOverlay().opacity).toBe(50);
+    await drag(52);
+    expect(getOverlay().opacity).toBe(52);
+    await act(() => { window.dispatchEvent(new Event('pointerup')); });
+    // Let go, the same value is no longer pulled (a click on the track, a key).
+    await drag(51);
+    expect(getOverlay().opacity).toBe(51);
     await cleanup();
   });
 
@@ -206,9 +251,10 @@ describe('CompareOverlayView', () => {
     expect(layerB.classList.contains('is-top')).toBe(true);
     expect(layerA.classList.contains('is-top')).toBe(false);
     expect(Number(layerB.style.zIndex)).toBeGreaterThan(Number(layerA.style.zIndex));
-    // The slider is layer 2's, and says so: a step changes that layer and leaves layer 1 opaque.
+    // The slider goes between the two layers and says so. What a step changes is layer 2,
+    // the layer above: layer 1 stays opaque.
     const slider = container.querySelector('input.compare-overlay-opacity');
-    expect(slider.getAttribute('aria-label')).toBe('Opacity of the layer on top: Layer 2');
+    expect(slider.getAttribute('aria-label')).toBe('Blend between Layer 1 and Layer 2');
     await press(slider, 'ArrowRight');
     expect(getOverlay().opacity).toBe(51);
     expect(layerB.style.opacity).toBe('0.51');
@@ -426,8 +472,8 @@ describe('CompareOverlayView availability gating', () => {
     expect(modeCard.getAttribute('data-odv-compare-view')).toBe('overlay');
     expect(firstClasses(modeCard)).toEqual(['compare-switch', 'compare-mode-row']);
     expect(modeCard.querySelector('.compare-mode-row').classList.contains('compare-overlay-opacity-group')).toBe(true);
-    // The row starts with its icon and its name, as a row of a layer card does.
-    expect(modeCard.querySelector('.compare-mode-row').textContent).toBe('opacityOpacity50 %');
+    // The row is the slider between the two layers, with a layer's tag at either end.
+    expect(modeCard.querySelector('.compare-mode-row').textContent).toBe('12');
     // Without the curtain view there is no switch: the card holds the slider alone.
     const alone = await renderView({ onPrint: () => {} });
     expect(kindsOf(alone.container)).toEqual(['compare-view-leave', 'compare-overlay-reset', 'compare-overlay-print']);

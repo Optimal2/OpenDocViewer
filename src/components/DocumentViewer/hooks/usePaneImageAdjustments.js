@@ -10,12 +10,20 @@
  * their target and write the page that pane shows. While both panes show the same page they
  * show the same adjustment.
  *
- * The overlay and curtain views are the exception (`detached`): there the two layers are
- * adjusted apart also when both are the same page. Page B's layer then has a copy of the page's
- * adjustment, taken when the view opens and dropped when it closes; the page keeps what the
- * left layer (page A) has.
+ * A page has two adjustments, one for each kind of view, as it has two rotations
+ * (utils/compareTransform.js): the ordinary viewer's (one page or two side by side) and the
+ * one of the overlay and curtain views (`detached`). Each is kept with the page for the session,
+ * shown and changed only in its own kind of view, and starts neutral: a page that is made
+ * brighter side by side is not brighter in the overlay view, and the other way round. What this
+ * hook returns as the panes' adjustments and what its handlers write is the adjustment of the
+ * view on screen. `pageImageAdjustments` is always the ordinary viewer's: the thumbnails and the
+ * multi-page print follow that one.
  *
- * Resets, per pane:
+ * In the overlay and curtain views the two layers are also adjusted apart when both are the
+ * same page. Page B's layer then has a copy of the page's adjustment there, taken when the view
+ * opens and dropped when it closes; the page keeps what the left layer (page A) has.
+ *
+ * Resets, per pane (each clears the adjustment of the view on screen only):
  * - `clearImageAdjustments(target)`  image only; the transform is kept ("Reset image").
  * - `resetPane(target)`              what the view on screen shows of the transform to neutral
  *                                    (the ordinary viewer's own zoom and rotation, or in the
@@ -77,20 +85,29 @@ function readPercent200(e) {
  * @param {(number|string|null)=} options.primaryKey Original primary page identity.
  * @param {(number|string|null)=} options.compareKey Original secondary page identity.
  * @param {*=} options.sessionKey Bundle identity; replacing it discards saved image adjustments.
- * @param {boolean=} options.detached True while the overlay or curtain view is open.
+ * @param {boolean=} options.detached True while the overlay or curtain view is open: the
+ *   adjustments read and written are then those of that kind of view.
  */
 export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform, primaryKey = 'primary', compareKey = 'compare', sessionKey, detached = false }) {
-  const [stored, setStored] = useState(() => ({ sessionKey, pages: new Map() }));
+  // `pages` is the ordinary viewer's adjustment per page, `advanced` that of the overlay and
+  // curtain views.
+  const [stored, setStored] = useState(() => ({ sessionKey, pages: new Map(), advanced: new Map() }));
   useLayoutEffect(() => {
     if (stored.sessionKey === sessionKey) return;
-    setStored({ sessionKey, pages: new Map() });
+    setStored({ sessionKey, pages: new Map(), advanced: new Map() });
   }, [sessionKey, stored.sessionKey]);
-  // The session's stored pages, also for the surfaces away from the large view (utils/pageEdits.js).
-  const pageImageAdjustments = stored.sessionKey === sessionKey ? stored.pages : EMPTY_PAGE_ADJUSTMENTS;
-  const primaryImageAdjustments = pageImageAdjustments.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS;
-  const pageCompareAdjustments = pageImageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const isCurrentSession = stored.sessionKey === sessionKey;
+  // The ordinary viewer's stored pages, also for the surfaces away from the large view
+  // (utils/pageEdits.js).
+  const pageImageAdjustments = isCurrentSession ? stored.pages : EMPTY_PAGE_ADJUSTMENTS;
+  const advancedPageAdjustments = isCurrentSession ? stored.advanced : EMPTY_PAGE_ADJUSTMENTS;
+  const isAdvanced = !!detached;
+  const bank = isAdvanced ? 'advanced' : 'pages';
+  const shownPageAdjustments = isAdvanced ? advancedPageAdjustments : pageImageAdjustments;
+  const primaryImageAdjustments = shownPageAdjustments.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const pageCompareAdjustments = shownPageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
   // Detached and the same page in both: the right pane's adjustment is a copy of its own.
-  const isDetached = !!detached && primaryKey === compareKey;
+  const isDetached = isAdvanced && primaryKey === compareKey;
   const [copy, setCopy] = useState(/** @type {(null|{ sessionKey:*, key:*, value:Object })} */ (null));
   const liveCopy = isDetached && copy && copy.sessionKey === sessionKey && copy.key === compareKey ? copy.value : null;
   const compareImageAdjustments = liveCopy || pageCompareAdjustments;
@@ -113,12 +130,14 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
     }
     const key = pane === 'compare' ? compareKey : primaryKey;
     setStored((previous) => {
-      const current = previous.sessionKey === sessionKey ? previous : { sessionKey, pages: new Map() };
-      const pages = new Map(current.pages);
+      const current = previous.sessionKey === sessionKey
+        ? previous
+        : { sessionKey, pages: new Map(), advanced: new Map() };
+      const pages = new Map(current[bank]);
       pages.set(key, update(pages.get(key) || DEFAULT_IMAGE_ADJUSTMENTS));
-      return { ...current, pages };
+      return { ...current, [bank]: pages };
     });
-  }, [compareKey, isDetached, primaryKey, sessionKey]);
+  }, [bank, compareKey, isDetached, primaryKey, sessionKey]);
 
   /** @param {*} target @param {Object} patch */
   const patchPane = useCallback((target, patch) => {
@@ -205,10 +224,20 @@ export function usePaneImageAdjustments({ isComparing, dispatchCompareTransform,
     resetPane,
   ]);
 
+  // What the overlay and curtain views hold for the two panes, whichever view is on screen:
+  // read when one of them opens (hooks/useCompareOverlay.js).
+  const advancedPrimary = advancedPageAdjustments.get(primaryKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const advancedCompare = liveCopy || advancedPageAdjustments.get(compareKey) || DEFAULT_IMAGE_ADJUSTMENTS;
+  const advancedImageAdjustments = useMemo(
+    () => ({ primary: advancedPrimary, compare: advancedCompare }),
+    [advancedCompare, advancedPrimary]
+  );
+
   return {
     primaryImageAdjustments,
     compareImageAdjustments,
     pageImageAdjustments,
+    advancedImageAdjustments,
     handleBrightnessChange,
     handleContrastChange,
     handleGrayscaleChange,

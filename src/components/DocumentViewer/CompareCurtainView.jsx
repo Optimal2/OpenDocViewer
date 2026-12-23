@@ -191,7 +191,7 @@ const CompareCurtainView = ({
 
   // Dragging the stage, Ctrl+wheel and the arrow keys act on the selected layer; Escape leaves
   // the view. The border keeps its own press and its own arrow keys.
-  const { dragging, stageHandlers } = useCompareLayerGestures({
+  const { dragging, pointerFocus, stageHandlers } = useCompareLayerGestures({
     isEnabled: isCompareCurtainEnabled,
     stageRef,
     layerRefs,
@@ -443,7 +443,7 @@ const CompareCurtainView = ({
 
         <div
           ref={stageRef}
-          className={['compare-curtain-stage', `is-${mode}`, dragging ? 'is-dragging' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
+          className={['compare-curtain-stage', `is-${mode}`, dragging ? 'is-dragging' : '', pointerFocus ? 'is-pointer-focus' : '', layerMouseMove.enabled[selected] === false ? 'is-move-off' : ''].filter(Boolean).join(' ')}
           role="group"
           tabIndex={0}
           aria-label={t('compareCurtain.stage', {

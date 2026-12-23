@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 238,
-    "sourceLineCount": 79170,
+    "sourceLineCount": 79261,
     "docletCount": 2313,
     "documentedFileCount": 232,
     "lowConfidenceSummaryCount": 2,
@@ -800,7 +800,7 @@
           {
             "path": "src/components/DocumentViewer/useDocumentViewer.js",
             "score": 57,
-            "lines": 1851,
+            "lines": 1856,
             "summary": "Primary viewer-state hook."
           },
           {
@@ -810,21 +810,21 @@
             "summary": "File: src/components/DocumentViewer/hooks/useLayerMouseMove.js Whether dragging the stage of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx) moves a l..."
           },
           {
+            "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
+            "score": 44,
+            "lines": 252,
+            "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the..."
+          },
+          {
             "path": "src/components/DocumentViewer/hooks/usePaneWidth.js",
             "score": 44,
             "lines": 132,
             "summary": "State of a side pane's width and the actions of its edge (ThumbnailPaneEdge.jsx)."
           },
           {
-            "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-            "score": 43,
-            "lines": 223,
-            "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the..."
-          },
-          {
             "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
             "score": 42,
-            "lines": 195,
+            "lines": 234,
             "summary": "File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the..."
           },
           {
@@ -1412,7 +1412,7 @@
     {
       "name": "src/components/DocumentViewer",
       "fileCount": 26,
-      "lineCount": 9528,
+      "lineCount": 9619,
       "docletCount": 191,
       "importantFiles": [
         {
@@ -1427,7 +1427,7 @@
         {
           "path": "src/components/DocumentViewer/useDocumentViewer.js",
           "score": 57,
-          "lines": 1851,
+          "lines": 1856,
           "incomingLocalImports": 1,
           "doclets": 57,
           "summary": "Primary viewer-state hook.",
@@ -1452,6 +1452,15 @@
           "summaryConfidence": "high"
         },
         {
+          "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
+          "score": 44,
+          "lines": 252,
+          "incomingLocalImports": 1,
+          "doclets": 15,
+          "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
+          "summaryConfidence": "high"
+        },
+        {
           "path": "src/components/DocumentViewer/hooks/usePaneWidth.js",
           "score": 44,
           "lines": 132,
@@ -1470,18 +1479,9 @@
           "summaryConfidence": "high"
         },
         {
-          "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "score": 43,
-          "lines": 223,
-          "incomingLocalImports": 1,
-          "doclets": 15,
-          "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
-          "summaryConfidence": "high"
-        },
-        {
           "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
           "score": 42,
-          "lines": 195,
+          "lines": 234,
           "incomingLocalImports": 2,
           "doclets": 5,
           "summary": "File: src/components/DocumentViewer/hooks/useCompareLayerGestures.js What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the...",
@@ -20569,7 +20569,7 @@
     },
     {
       "path": "src/components/DocumentViewer/AdjustSlider.jsx",
-      "lines": 120,
+      "lines": 126,
       "extension": ".jsx",
       "jsdocBlockCount": 3,
       "sourceSummary": "The slider of an image adjustment: the Color tab of a layer card (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
@@ -20582,7 +20582,7 @@
             "useEffect",
             "useRef"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static"
         },
         {
@@ -20590,7 +20590,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static"
         },
         {
@@ -20600,7 +20600,7 @@
             "neutralFraction",
             "snapToNeutral"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static"
         }
       ],
@@ -20608,19 +20608,19 @@
         {
           "name": "AdjustSlider",
           "kind": "default",
-          "line": 42
+          "line": 45
         }
       ],
       "declarations": [
         {
           "name": "AdjustSlider",
           "kind": "component",
-          "line": 42
+          "line": 45
         },
         {
           "name": "release",
           "kind": "function",
-          "line": 60
+          "line": 63
         }
       ],
       "parseError": null,
@@ -20636,7 +20636,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/AdjustSlider.jsx",
-          "line": 42,
+          "line": 45,
           "description": "",
           "params": [
             {
@@ -20698,6 +20698,18 @@
               "type": "Object",
               "optional": true,
               "description": "Ref to the slider itself."
+            },
+            {
+              "name": "props.className",
+              "type": "string",
+              "optional": true,
+              "description": "A class of the caller's for the slider itself."
+            },
+            {
+              "name": "props.onKeyDown",
+              "type": "function",
+              "optional": true,
+              "description": "A key handler of the caller's on the slider itself."
             }
           ],
           "returns": [
@@ -20718,7 +20730,7 @@
             "neutralFraction",
             "snapToNeutral"
           ],
-          "line": 27,
+          "line": 28,
           "kind": "static",
           "resolved": "src/utils/neutralSnap.js"
         }
@@ -20732,7 +20744,7 @@
             "useEffect",
             "useRef"
           ],
-          "line": 25,
+          "line": 26,
           "kind": "static"
         },
         {
@@ -20740,12 +20752,12 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 26,
+          "line": 27,
           "kind": "static"
         }
       ],
-      "incomingLocalImports": 2,
-      "importanceScore": 25,
+      "incomingLocalImports": 3,
+      "importanceScore": 33,
       "summary": "The slider of an image adjustment: the Color tab of a layer card (CompareLayerPanel.jsx) and the floating image panel (ImageAdjustPanel.jsx).",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -21943,7 +21955,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "lines": 232,
+      "lines": 233,
       "extension": ".jsx",
       "jsdocBlockCount": 6,
       "sourceSummary": "The side panel of a full-surface compare view (CompareOverlayView.jsx, CompareCurtainView.jsx): the view's own controls first, then one card per layer (CompareLayerPanel.jsx), layer 1 for page A and layer 2 for page B, a",
@@ -21953,7 +21965,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -21961,7 +21973,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -21969,7 +21981,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         },
         {
@@ -21977,7 +21989,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static"
         },
         {
@@ -21985,7 +21997,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static"
         },
         {
@@ -21993,7 +22005,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static"
         }
       ],
@@ -22001,34 +22013,34 @@
         {
           "name": "CompareLayerSidePanel",
           "kind": "default",
-          "line": 231
+          "line": 232
         }
       ],
       "declarations": [
         {
           "name": "CompareLayerSidePanel",
           "kind": "component",
-          "line": 76
+          "line": 77
         },
         {
           "name": "edgeLabels",
           "kind": "object",
-          "line": 95
+          "line": 96
         },
         {
           "name": "viewText",
           "kind": "object",
-          "line": 104
+          "line": 105
         },
         {
           "name": "openLabel",
           "kind": "object",
-          "line": 109
+          "line": 110
         },
         {
           "name": "renderViewOption",
           "kind": "component",
-          "line": 117
+          "line": 118
         }
       ],
       "parseError": null,
@@ -22044,7 +22056,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-          "line": 45,
+          "line": 46,
           "description": "",
           "params": [],
           "returns": [],
@@ -22057,7 +22069,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-          "line": 46,
+          "line": 47,
           "description": "",
           "params": [],
           "returns": [],
@@ -22070,7 +22082,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-          "line": 76,
+          "line": 77,
           "description": "",
           "params": [
             {
@@ -22192,7 +22204,7 @@
           "specifiers": [
             "CompareLayerPanel"
           ],
-          "line": 41,
+          "line": 42,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareLayerPanel.jsx"
         },
@@ -22201,7 +22213,7 @@
           "specifiers": [
             "ThumbnailPaneEdge"
           ],
-          "line": 42,
+          "line": 43,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/ThumbnailPaneEdge.jsx"
         },
@@ -22210,7 +22222,7 @@
           "specifiers": [
             "COMPARE_SIDE_PANEL_WIDTH"
           ],
-          "line": 43,
+          "line": 44,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         }
@@ -22221,7 +22233,7 @@
           "specifiers": [
             "React"
           ],
-          "line": 38,
+          "line": 39,
           "kind": "static"
         },
         {
@@ -22229,7 +22241,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 39,
+          "line": 40,
           "kind": "static"
         },
         {
@@ -22237,7 +22249,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 40,
+          "line": 41,
           "kind": "static"
         }
       ],
@@ -22249,7 +22261,7 @@
     },
     {
       "path": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "lines": 437,
+      "lines": 448,
       "extension": ".jsx",
       "jsdocBlockCount": 12,
       "sourceSummary": "Overlay view of the compare mode: the two compared pages stacked in one coordinate space, page A (left/primary) below and page B (right/compare) above, so differences show through.",
@@ -22262,7 +22274,7 @@
             "useRef",
             "useState"
           ],
-          "line": 53,
+          "line": 58,
           "kind": "static"
         },
         {
@@ -22270,7 +22282,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 54,
+          "line": 59,
           "kind": "static"
         },
         {
@@ -22278,7 +22290,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 55,
+          "line": 60,
           "kind": "static"
         },
         {
@@ -22286,7 +22298,15 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 56,
+          "line": 61,
+          "kind": "static"
+        },
+        {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 62,
           "kind": "static"
         },
         {
@@ -22294,7 +22314,7 @@
           "specifiers": [
             "CompareLayerSidePanel"
           ],
-          "line": 57,
+          "line": 63,
           "kind": "static"
         },
         {
@@ -22302,7 +22322,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 58,
+          "line": 64,
           "kind": "static"
         },
         {
@@ -22310,7 +22330,7 @@
           "specifiers": [
             "useCompareLayerGestures"
           ],
-          "line": 59,
+          "line": 65,
           "kind": "static"
         },
         {
@@ -22318,7 +22338,7 @@
           "specifiers": [
             "useLayerMouseMove"
           ],
-          "line": 60,
+          "line": 66,
           "kind": "static"
         },
         {
@@ -22330,7 +22350,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 61,
+          "line": 67,
           "kind": "static"
         },
         {
@@ -22339,7 +22359,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 68,
+          "line": 74,
           "kind": "static"
         },
         {
@@ -22350,7 +22370,7 @@
             "clampOverlayOpacity",
             "resolveOverlayOpacityKeyAction"
           ],
-          "line": 69,
+          "line": 75,
           "kind": "static"
         },
         {
@@ -22360,7 +22380,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 75,
+          "line": 81,
           "kind": "static"
         }
       ],
@@ -22368,44 +22388,44 @@
         {
           "name": "CompareOverlayView",
           "kind": "default",
-          "line": 436
+          "line": 447
         }
       ],
       "declarations": [
         {
           "name": "measureStage",
           "kind": "function",
-          "line": 89
+          "line": 95
         },
         {
           "name": "CompareOverlayView",
           "kind": "component",
-          "line": 128
+          "line": 134
         },
         {
           "name": "handleOpacityKeyDown",
           "kind": "function",
-          "line": 185
+          "line": 191
         },
         {
           "name": "handlePrint",
           "kind": "function",
-          "line": 193
+          "line": 199
         },
         {
           "name": "layerLabel",
           "kind": "function",
-          "line": 217
+          "line": 223
         },
         {
           "name": "handleResetLayers",
           "kind": "function",
-          "line": 238
+          "line": 251
         },
         {
           "name": "renderLayer",
           "kind": "component",
-          "line": 245
+          "line": 258
         }
       ],
       "parseError": null,
@@ -22421,7 +22441,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 77,
+          "line": 83,
           "description": "",
           "params": [],
           "returns": [],
@@ -22434,7 +22454,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 81,
+          "line": 87,
           "description": "The layer drawn above the other one, and the one the opacity is set for.",
           "params": [],
           "returns": [],
@@ -22447,7 +22467,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 89,
+          "line": 95,
           "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
           "params": [
             {
@@ -22472,7 +22492,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-          "line": 128,
+          "line": 134,
           "description": "",
           "params": [
             {
@@ -22630,16 +22650,25 @@
           "specifiers": [
             "DocumentRender"
           ],
-          "line": 56,
+          "line": 61,
           "kind": "static",
           "resolved": "src/components/DocumentRender.jsx"
+        },
+        {
+          "source": "./AdjustSlider.jsx",
+          "specifiers": [
+            "AdjustSlider"
+          ],
+          "line": 62,
+          "kind": "static",
+          "resolved": "src/components/DocumentViewer/AdjustSlider.jsx"
         },
         {
           "source": "./CompareLayerSidePanel.jsx",
           "specifiers": [
             "CompareLayerSidePanel"
           ],
-          "line": 57,
+          "line": 63,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/CompareLayerSidePanel.jsx"
         },
@@ -22648,7 +22677,7 @@
           "specifiers": [
             "usePaneWidth"
           ],
-          "line": 58,
+          "line": 64,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/usePaneWidth.js"
         },
@@ -22657,7 +22686,7 @@
           "specifiers": [
             "useCompareLayerGestures"
           ],
-          "line": 59,
+          "line": 65,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js"
         },
@@ -22666,7 +22695,7 @@
           "specifiers": [
             "useLayerMouseMove"
           ],
-          "line": 60,
+          "line": 66,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/hooks/useLayerMouseMove.js"
         },
@@ -22679,7 +22708,7 @@
             "selectCompareTransform",
             "selectViewTransform"
           ],
-          "line": 61,
+          "line": 67,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -22689,7 +22718,7 @@
             "hasImageAdjustment",
             "needsCanvas"
           ],
-          "line": 68,
+          "line": 74,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         },
@@ -22701,7 +22730,7 @@
             "clampOverlayOpacity",
             "resolveOverlayOpacityKeyAction"
           ],
-          "line": 69,
+          "line": 75,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -22712,7 +22741,7 @@
             "isCompareOverlayEnabled",
             "isCompareOverlayPrintEnabled"
           ],
-          "line": 75,
+          "line": 81,
           "kind": "static",
           "resolved": "src/utils/runtimeConfig.js"
         }
@@ -22726,7 +22755,7 @@
             "useRef",
             "useState"
           ],
-          "line": 53,
+          "line": 58,
           "kind": "static"
         },
         {
@@ -22734,7 +22763,7 @@
           "specifiers": [
             "PropTypes"
           ],
-          "line": 54,
+          "line": 59,
           "kind": "static"
         },
         {
@@ -22742,7 +22771,7 @@
           "specifiers": [
             "useTranslation"
           ],
-          "line": 55,
+          "line": 60,
           "kind": "static"
         }
       ],
@@ -25576,7 +25605,7 @@
     },
     {
       "path": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "lines": 195,
+      "lines": 234,
       "extension": ".js",
       "jsdocBlockCount": 6,
       "sourceSummary": "What the stage of a full-surface compare view does with the selected layer, shared by the overlay view and the curtain view (CompareOverlayView.jsx, CompareCurtainView.jsx): - Dragging the stage moves the selected layer.",
@@ -25588,7 +25617,7 @@
             "useRef",
             "useState"
           ],
-          "line": 24,
+          "line": 28,
           "kind": "static"
         },
         {
@@ -25597,7 +25626,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 25,
+          "line": 29,
           "kind": "static"
         },
         {
@@ -25605,7 +25634,7 @@
           "specifiers": [
             "resolveOverlayNudgeKeyAction"
           ],
-          "line": 26,
+          "line": 30,
           "kind": "static"
         },
         {
@@ -25615,7 +25644,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 27,
+          "line": 31,
           "kind": "static"
         }
       ],
@@ -25623,54 +25652,69 @@
         {
           "name": "useCompareLayerGestures",
           "kind": "function",
-          "line": 48
+          "line": 53
         },
         {
           "name": "useCompareLayerGestures",
           "kind": "default",
-          "line": 194
+          "line": 233
         }
       ],
       "declarations": [
         {
           "name": "useCompareLayerGestures",
           "kind": "function",
-          "line": 48
+          "line": 53
         },
         {
           "name": "onKeyDown",
           "kind": "function",
-          "line": 69
+          "line": 77
         },
         {
           "name": "onWheel",
           "kind": "function",
-          "line": 96
+          "line": 104
+        },
+        {
+          "name": "showsKeyboardFocus",
+          "kind": "function",
+          "line": 119
+        },
+        {
+          "name": "onFocus",
+          "kind": "function",
+          "line": 123
+        },
+        {
+          "name": "onBlur",
+          "kind": "function",
+          "line": 134
         },
         {
           "name": "onPointerDown",
           "kind": "function",
-          "line": 109
+          "line": 143
         },
         {
           "name": "releaseDrag",
           "kind": "function",
-          "line": 132
+          "line": 168
         },
         {
           "name": "dropDisabledDrag",
           "kind": "function",
-          "line": 142
+          "line": 178
         },
         {
           "name": "onPointerMove",
           "kind": "function",
-          "line": 150
+          "line": 186
         },
         {
           "name": "finishDrag",
           "kind": "function",
-          "line": 170
+          "line": 206
         }
       ],
       "parseError": null,
@@ -25701,7 +25745,7 @@
           "kind": "typedef",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 29,
+          "line": 33,
           "description": "",
           "params": [],
           "returns": [],
@@ -25714,7 +25758,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 48,
+          "line": 53,
           "description": "",
           "params": [
             {
@@ -25775,7 +25819,7 @@
           "returns": [
             {
               "type": "Object",
-              "description": "stageHandlers are the pointer handlers to spread on the stage element."
+              "description": "stageHandlers are the pointer and focus handlers to spread on the stage element; pointerFocus is true while the stage holds a focus that a..."
             }
           ],
           "examples": 0
@@ -25787,7 +25831,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 69,
+          "line": 77,
           "description": "",
           "params": [
             {
@@ -25807,7 +25851,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-          "line": 96,
+          "line": 104,
           "description": "",
           "params": [
             {
@@ -25829,7 +25873,7 @@
             "buildCompareTransformCss",
             "selectCompareTransform"
           ],
-          "line": 25,
+          "line": 29,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
         },
@@ -25838,7 +25882,7 @@
           "specifiers": [
             "resolveOverlayNudgeKeyAction"
           ],
-          "line": 26,
+          "line": 30,
           "kind": "static",
           "resolved": "src/utils/compareOverlay.js"
         },
@@ -25849,7 +25893,7 @@
             "isOwnKeyTarget",
             "shouldEscapeCloseView"
           ],
-          "line": 27,
+          "line": 31,
           "kind": "static",
           "resolved": "src/components/DocumentViewer/compareViewKeys.js"
         }
@@ -25862,7 +25906,7 @@
             "useRef",
             "useState"
           ],
-          "line": 24,
+          "line": 28,
           "kind": "static"
         }
       ],
@@ -26591,7 +26635,7 @@
     },
     {
       "path": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "lines": 223,
+      "lines": 252,
       "extension": ".js",
       "jsdocBlockCount": 16,
       "sourceSummary": "Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the per-page compare transform (utils/compareTransform.js).",
@@ -26605,7 +26649,7 @@
             "useRef",
             "useState"
           ],
-          "line": 37,
+          "line": 45,
           "kind": "static"
         },
         {
@@ -26615,7 +26659,7 @@
             "normalizeInvert",
             "pickStoredImageAdjustments"
           ],
-          "line": 38,
+          "line": 46,
           "kind": "static"
         }
       ],
@@ -26623,34 +26667,34 @@
         {
           "name": "DEFAULT_IMAGE_ADJUSTMENTS",
           "kind": "variable",
-          "line": 45
+          "line": 53
         },
         {
           "name": "usePaneImageAdjustments",
           "kind": "function",
-          "line": 82
+          "line": 91
         }
       ],
       "declarations": [
         {
           "name": "normalizeTarget",
           "kind": "function",
-          "line": 60
+          "line": 68
         },
         {
           "name": "readPercent200",
           "kind": "function",
-          "line": 68
+          "line": 76
         },
         {
           "name": "usePaneImageAdjustments",
           "kind": "function",
-          "line": 82
+          "line": 91
         },
         {
           "name": "update",
           "kind": "function",
-          "line": 125
+          "line": 144
         }
       ],
       "parseError": null,
@@ -26681,7 +26725,7 @@
           "kind": "constant",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 45,
+          "line": 53,
           "description": "Neutral per-page image adjustment state.",
           "params": [],
           "returns": [],
@@ -26694,7 +26738,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 54,
+          "line": 62,
           "description": "The stored pages of a session without any.",
           "params": [],
           "returns": [],
@@ -26707,7 +26751,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 60,
+          "line": 68,
           "description": "",
           "params": [
             {
@@ -26732,7 +26776,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 68,
+          "line": 76,
           "description": "",
           "params": [
             {
@@ -26757,7 +26801,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 82,
+          "line": 91,
           "description": "",
           "params": [
             {
@@ -26800,7 +26844,7 @@
               "name": "options.detached",
               "type": "boolean",
               "optional": true,
-              "description": "True while the overlay or curtain view is open."
+              "description": "True while the overlay or curtain view is open: the adjustments read and written are then those of that kind of view."
             }
           ],
           "returns": [],
@@ -26813,7 +26857,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 124,
+          "line": 143,
           "description": "",
           "params": [
             {
@@ -26833,7 +26877,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 130,
+          "line": 149,
           "description": "",
           "params": [
             {
@@ -26853,7 +26897,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 135,
+          "line": 154,
           "description": "",
           "params": [
             {
@@ -26873,7 +26917,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 140,
+          "line": 159,
           "description": "",
           "params": [
             {
@@ -26893,7 +26937,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 148,
+          "line": 167,
           "description": "Accepts a checkbox event ( target.checked ), a { target: { value } } event or a plain value.",
           "params": [
             {
@@ -26913,7 +26957,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 156,
+          "line": 175,
           "description": "Image only; the transform is kept.",
           "params": [],
           "returns": [],
@@ -26926,7 +26970,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 165,
+          "line": 184,
           "description": "Restore both panes' stored image fields (brightness, contrast, grayscale, invert) from a saved { primary, compare } ; the transform, and with it the quarter turn, is not touched.",
           "params": [
             {
@@ -26946,7 +26990,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 172,
+          "line": 191,
           "description": "Everything for one pane: identity transform (no quarter turn either) and neutral image.",
           "params": [],
           "returns": [],
@@ -26959,7 +27003,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-          "line": 179,
+          "line": 198,
           "description": "The main toolbar reset: resetPane in compare mode, its earlier scope otherwise.",
           "params": [],
           "returns": [],
@@ -26975,7 +27019,7 @@
             "normalizeInvert",
             "pickStoredImageAdjustments"
           ],
-          "line": 38,
+          "line": 46,
           "kind": "static",
           "resolved": "src/utils/imageAdjustments.js"
         }
@@ -26990,12 +27034,12 @@
             "useRef",
             "useState"
           ],
-          "line": 37,
+          "line": 45,
           "kind": "static"
         }
       ],
       "incomingLocalImports": 1,
-      "importanceScore": 43,
+      "importanceScore": 44,
       "summary": "File: src/components/DocumentViewer/hooks/usePaneImageAdjustments.js Per-page image adjustments (brightness, contrast, grayscale, invert) and the resets that combine them with the...",
       "summaryConfidence": "high",
       "summarySource": "module-doclet"
@@ -28784,7 +28828,7 @@
     },
     {
       "path": "src/components/DocumentViewer/useDocumentViewer.js",
-      "lines": 1851,
+      "lines": 1856,
       "extension": ".js",
       "jsdocBlockCount": 70,
       "sourceSummary": "Primary viewer-state hook.",
@@ -29036,27 +29080,27 @@
         {
           "name": "normalized",
           "kind": "object",
-          "line": 1247
+          "line": 1252
         },
         {
           "name": "nextUserLimits",
           "kind": "object",
-          "line": 1490
+          "line": 1495
         },
         {
           "name": "nextLimits",
           "kind": "object",
-          "line": 1494
+          "line": 1499
         },
         {
           "name": "nextUserLimits",
           "kind": "object",
-          "line": 1508
+          "line": 1513
         },
         {
           "name": "resolve",
           "kind": "function",
-          "line": 1561
+          "line": 1566
         }
       ],
       "parseError": null,
@@ -29853,7 +29897,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1038,
+          "line": 1043,
           "description": "Immediately exclude a page from the active selection and apply the filtered session.",
           "params": [
             {
@@ -29878,7 +29922,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1074,
+          "line": 1079,
           "description": "Immediately exclude every page that belongs to the same document as the provided original page index.",
           "params": [
             {
@@ -29903,7 +29947,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1149,
+          "line": 1154,
           "description": "Resolve the next original 1-based page number from a visible-page update.",
           "params": [
             {
@@ -29934,7 +29978,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1172,
+          "line": 1177,
           "description": "Generic primary/compare page setter that accepts either a visible-page updater function or a concrete original page number.",
           "params": [
             {
@@ -29965,7 +30009,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1197,
+          "line": 1202,
           "description": "Change the primary page using an original page number (or a visible-page updater function when called from navigation helpers).",
           "params": [
             {
@@ -29990,7 +30034,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1206,
+          "line": 1211,
           "description": "Change the primary page by a visible page number from the thumbnail strip.",
           "params": [
             {
@@ -30015,7 +30059,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1219,
+          "line": 1224,
           "description": "Change the compare page by a visible page number from the toolbar page field.",
           "params": [
             {
@@ -30040,7 +30084,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1233,
+          "line": 1238,
           "description": "Change the compare page using an original page number (or a visible-page updater function when called from compare navigation helpers).",
           "params": [
             {
@@ -30065,7 +30109,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1245,
+          "line": 1250,
           "description": "Keep requested-page state and the actually displayed page synchronized for diagnostics.",
           "params": [
             {
@@ -30090,7 +30134,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1273,
+          "line": 1278,
           "description": "The thumbnail pane should react immediately when the user changes page.",
           "params": [],
           "returns": [],
@@ -30103,7 +30147,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1281,
+          "line": 1286,
           "description": "Move one page backward in the requested target pane.",
           "params": [
             {
@@ -30128,7 +30172,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1290,
+          "line": 1295,
           "description": "Move one page forward in the requested target pane.",
           "params": [
             {
@@ -30153,7 +30197,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1299,
+          "line": 1304,
           "description": "Jump to the first visible page in the requested target pane.",
           "params": [
             {
@@ -30178,7 +30222,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1308,
+          "line": 1313,
           "description": "Jump to the last visible page in the requested target pane.",
           "params": [
             {
@@ -30203,7 +30247,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1319,
+          "line": 1324,
           "description": "Jump to the first page of the previous visible document (or to the current document start when the active pane already points inside the first visible document).",
           "params": [
             {
@@ -30228,7 +30272,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1331,
+          "line": 1336,
           "description": "Jump to the first page of the next visible document.",
           "params": [
             {
@@ -30253,7 +30297,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1343,
+          "line": 1348,
           "description": "Jump to the first page of the first visible document.",
           "params": [
             {
@@ -30278,7 +30322,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1355,
+          "line": 1360,
           "description": "Jump to the first page of the last visible document.",
           "params": [
             {
@@ -30303,7 +30347,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1467,
+          "line": 1472,
           "description": "Set zoom mode directly ('FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|'CUSTOM').",
           "params": [],
           "returns": [],
@@ -30316,7 +30360,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1544,
+          "line": 1549,
           "description": "Toggle between the two fit modes from the page surface.",
           "params": [],
           "returns": [],
@@ -30329,7 +30373,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1560,
+          "line": 1565,
           "description": "Setter for the editing controls visibility.",
           "params": [
             {
@@ -30349,7 +30393,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1572,
+          "line": 1577,
           "description": "Set the default pane for compare-aware navigation and editing actions.",
           "params": [
             {
@@ -30374,7 +30418,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1579,
+          "line": 1584,
           "description": "",
           "params": [],
           "returns": [
@@ -30392,7 +30436,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1587,
+          "line": 1592,
           "description": "Open compare mode when needed and make the right pane the default target.",
           "params": [],
           "returns": [
@@ -30410,7 +30454,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1597,
+          "line": 1602,
           "description": "Toggle compare mode.",
           "params": [],
           "returns": [],
@@ -30423,7 +30467,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1615,
+          "line": 1620,
           "description": "Close compare mode without affecting the left page.",
           "params": [],
           "returns": [
@@ -30441,7 +30485,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentViewer/useDocumentViewer.js",
-          "line": 1630,
+          "line": 1635,
           "description": "Select a page for the right-hand compare pane.",
           "params": [
             {
@@ -106773,7 +106817,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/AdjustSlider.jsx",
-      "line": 42,
+      "line": 45,
       "description": "",
       "params": [
         {
@@ -106835,6 +106879,18 @@
           "type": "Object",
           "optional": true,
           "description": "Ref to the slider itself."
+        },
+        {
+          "name": "props.className",
+          "type": "string",
+          "optional": true,
+          "description": "A class of the caller's for the slider itself."
+        },
+        {
+          "name": "props.onKeyDown",
+          "type": "function",
+          "optional": true,
+          "description": "A key handler of the caller's on the slider itself."
         }
       ],
       "returns": [
@@ -107361,7 +107417,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "line": 76,
+      "line": 77,
       "description": "",
       "params": [
         {
@@ -107482,7 +107538,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "line": 46,
+      "line": 47,
       "description": "",
       "params": [],
       "returns": [],
@@ -107495,7 +107551,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareLayerSidePanel.jsx",
-      "line": 45,
+      "line": 46,
       "description": "",
       "params": [],
       "returns": [],
@@ -107508,7 +107564,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 128,
+      "line": 134,
       "description": "",
       "params": [
         {
@@ -107665,7 +107721,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 89,
+      "line": 95,
       "description": "The stage's visible size in CSS px, so the printed page shows the same window as the screen.",
       "params": [
         {
@@ -107690,7 +107746,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 77,
+      "line": 83,
       "description": "",
       "params": [],
       "returns": [],
@@ -107703,7 +107759,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentViewer/CompareOverlayView.jsx",
-      "line": 81,
+      "line": 87,
       "description": "The layer drawn above the other one, and the one the opacity is set for.",
       "params": [],
       "returns": [],
@@ -109017,7 +109073,7 @@
       "kind": "typedef",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 29,
+      "line": 33,
       "description": "",
       "params": [],
       "returns": [],
@@ -109030,7 +109086,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 69,
+      "line": 77,
       "description": "",
       "params": [
         {
@@ -109050,7 +109106,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 96,
+      "line": 104,
       "description": "",
       "params": [
         {
@@ -109083,7 +109139,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/useCompareLayerGestures.js",
-      "line": 48,
+      "line": 53,
       "description": "",
       "params": [
         {
@@ -109144,7 +109200,7 @@
       "returns": [
         {
           "type": "Object",
-          "description": "stageHandlers are the pointer handlers to spread on the stage element."
+          "description": "stageHandlers are the pointer and focus handlers to spread on the stage element; pointerFocus is true while the stage holds a focus that a..."
         }
       ],
       "examples": 0
@@ -109502,7 +109558,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 156,
+      "line": 175,
       "description": "Image only; the transform is kept.",
       "params": [],
       "returns": [],
@@ -109515,7 +109571,7 @@
       "kind": "constant",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 45,
+      "line": 53,
       "description": "Neutral per-page image adjustment state.",
       "params": [],
       "returns": [],
@@ -109528,7 +109584,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 54,
+      "line": 62,
       "description": "The stored pages of a session without any.",
       "params": [],
       "returns": [],
@@ -109541,7 +109597,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 130,
+      "line": 149,
       "description": "",
       "params": [
         {
@@ -109561,7 +109617,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 135,
+      "line": 154,
       "description": "",
       "params": [
         {
@@ -109581,7 +109637,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 140,
+      "line": 159,
       "description": "",
       "params": [
         {
@@ -109601,7 +109657,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 148,
+      "line": 167,
       "description": "Accepts a checkbox event ( target.checked ), a { target: { value } } event or a plain value.",
       "params": [
         {
@@ -109621,7 +109677,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 60,
+      "line": 68,
       "description": "",
       "params": [
         {
@@ -109646,7 +109702,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 124,
+      "line": 143,
       "description": "",
       "params": [
         {
@@ -109666,7 +109722,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 68,
+      "line": 76,
       "description": "",
       "params": [
         {
@@ -109691,7 +109747,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 179,
+      "line": 198,
       "description": "The main toolbar reset: resetPane in compare mode, its earlier scope otherwise.",
       "params": [],
       "returns": [],
@@ -109704,7 +109760,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 172,
+      "line": 191,
       "description": "Everything for one pane: identity transform (no quarter turn either) and neutral image.",
       "params": [],
       "returns": [],
@@ -109717,7 +109773,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 165,
+      "line": 184,
       "description": "Restore both panes' stored image fields (brightness, contrast, grayscale, invert) from a saved { primary, compare } ; the transform, and with it the quarter turn, is not touched.",
       "params": [
         {
@@ -109750,7 +109806,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentViewer/hooks/usePaneImageAdjustments.js",
-      "line": 82,
+      "line": 91,
       "description": "",
       "params": [
         {
@@ -109793,7 +109849,7 @@
           "name": "options.detached",
           "type": "boolean",
           "optional": true,
-          "description": "True while the overlay or curtain view is open."
+          "description": "True while the overlay or curtain view is open: the adjustments read and written are then those of that kind of view."
         }
       ],
       "returns": [],
@@ -110700,7 +110756,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1587,
+      "line": 1592,
       "description": "Open compare mode when needed and make the right pane the default target.",
       "params": [],
       "returns": [
@@ -110718,7 +110774,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1579,
+      "line": 1584,
       "description": "",
       "params": [],
       "returns": [
@@ -110885,7 +110941,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1615,
+      "line": 1620,
       "description": "Close compare mode without affecting the left page.",
       "params": [],
       "returns": [
@@ -110997,7 +111053,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1343,
+      "line": 1348,
       "description": "Jump to the first page of the first visible document.",
       "params": [
         {
@@ -111022,7 +111078,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1299,
+      "line": 1304,
       "description": "Jump to the first visible page in the requested target pane.",
       "params": [
         {
@@ -111047,7 +111103,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1355,
+      "line": 1360,
       "description": "Jump to the first page of the last visible document.",
       "params": [
         {
@@ -111072,7 +111128,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1308,
+      "line": 1313,
       "description": "Jump to the last visible page in the requested target pane.",
       "params": [
         {
@@ -111097,7 +111153,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1331,
+      "line": 1336,
       "description": "Jump to the first page of the next visible document.",
       "params": [
         {
@@ -111122,7 +111178,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1290,
+      "line": 1295,
       "description": "Move one page forward in the requested target pane.",
       "params": [
         {
@@ -111147,7 +111203,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1319,
+      "line": 1324,
       "description": "Jump to the first page of the previous visible document (or to the current document start when the active pane already points inside the first visible document).",
       "params": [
         {
@@ -111172,7 +111228,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1281,
+      "line": 1286,
       "description": "Move one page backward in the requested target pane.",
       "params": [
         {
@@ -111197,7 +111253,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1597,
+      "line": 1602,
       "description": "Toggle compare mode.",
       "params": [],
       "returns": [],
@@ -111210,7 +111266,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1197,
+      "line": 1202,
       "description": "Change the primary page using an original page number (or a visible-page updater function when called from navigation helpers).",
       "params": [
         {
@@ -111235,7 +111291,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1245,
+      "line": 1250,
       "description": "Keep requested-page state and the actually displayed page synchronized for diagnostics.",
       "params": [
         {
@@ -111260,7 +111316,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1206,
+      "line": 1211,
       "description": "Change the primary page by a visible page number from the thumbnail strip.",
       "params": [
         {
@@ -111316,7 +111372,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1074,
+      "line": 1079,
       "description": "Immediately exclude every page that belongs to the same document as the provided original page index.",
       "params": [
         {
@@ -111341,7 +111397,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1038,
+      "line": 1043,
       "description": "Immediately exclude a page from the active selection and apply the filtered session.",
       "params": [
         {
@@ -111801,7 +111857,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1149,
+      "line": 1154,
       "description": "Resolve the next original 1-based page number from a visible-page update.",
       "params": [
         {
@@ -111832,7 +111888,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1630,
+      "line": 1635,
       "description": "Select a page for the right-hand compare pane.",
       "params": [
         {
@@ -111882,7 +111938,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1572,
+      "line": 1577,
       "description": "Set the default pane for compare-aware navigation and editing actions.",
       "params": [
         {
@@ -111907,7 +111963,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1233,
+      "line": 1238,
       "description": "Change the compare page using an original page number (or a visible-page updater function when called from compare navigation helpers).",
       "params": [
         {
@@ -111932,7 +111988,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1560,
+      "line": 1565,
       "description": "Setter for the editing controls visibility.",
       "params": [
         {
@@ -111952,7 +112008,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1219,
+      "line": 1224,
       "description": "Change the compare page by a visible page number from the toolbar page field.",
       "params": [
         {
@@ -111977,7 +112033,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1467,
+      "line": 1472,
       "description": "Set zoom mode directly ('FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|'CUSTOM').",
       "params": [],
       "returns": [],
@@ -111990,7 +112046,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1273,
+      "line": 1278,
       "description": "The thumbnail pane should react immediately when the user changes page.",
       "params": [],
       "returns": [],
@@ -112003,7 +112059,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1544,
+      "line": 1549,
       "description": "Toggle between the two fit modes from the page surface.",
       "params": [],
       "returns": [],
@@ -112016,7 +112072,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentViewer/useDocumentViewer.js",
-      "line": 1172,
+      "line": 1177,
       "description": "Generic primary/compare page setter that accepts either a visible-page updater function or a concrete original page number.",
       "params": [
         {

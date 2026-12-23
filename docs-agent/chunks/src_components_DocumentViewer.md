@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9528. JSDoc symbol count: 191.
+File count: 26. Line count: 9619. JSDoc symbol count: 191.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 
@@ -78,7 +78,7 @@ Overlay view of the compare mode: the two compared pages stacked in one coordina
 
 Exports: `CompareOverlayView`
 
-Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/components/DocumentViewer/hooks/useLayerMouseMove.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/runtimeConfig.js`
+Local imports: `src/components/DocumentRender.jsx`, `src/components/DocumentViewer/AdjustSlider.jsx`, `src/components/DocumentViewer/CompareLayerSidePanel.jsx`, `src/components/DocumentViewer/hooks/usePaneWidth.js`, `src/components/DocumentViewer/hooks/useCompareLayerGestures.js`, `src/components/DocumentViewer/hooks/useLayerMouseMove.js`, `src/utils/compareTransform.js`, `src/utils/imageAdjustments.js`, `src/utils/compareOverlay.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 

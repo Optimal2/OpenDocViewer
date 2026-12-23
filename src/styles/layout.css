@@ -1409,14 +1409,8 @@
   font-size: 0.85rem;
 }
 
-.compare-mode-card .material-icons {
-  flex: none;
-  font-size: 18px;
-  color: currentColor;
-}
-
-/* One row of the card: icon, name, control. It is as high as a switch, so the card is as high
-   in one view as in the other and the layer cards stay where they are when the view changes. */
+/* One row of the card. It is as high as a switch, so the card is as high in one view as in
+   the other and the layer cards stay where they are when the view changes. */
 .compare-mode-row {
   display: flex;
   align-items: center;
@@ -1425,24 +1419,22 @@
   min-height: 28px;
 }
 
-.compare-mode-row-name {
-  flex: none;
-  white-space: nowrap;
+/* The overlay view's row (CompareOverlayView.jsx): the slider between the two layers, with
+   layer 1's tag at its left end and layer 2's at its right. The tags are the ones of the layer
+   cards and equally wide, so the slider and its middle mark stand in the middle of the card.
+   The slider is filled in the colour of layer 2, the layer it shows more of to the right. */
+.compare-overlay-opacity-group {
+  --odv-transform-accent: var(--thumbnail-compare-color);
 }
 
-/* The slider takes the colour of the layer it acts on: layer 2, the one that lies above. */
-.compare-overlay-opacity {
+.compare-overlay-opacity-group .image-adjust-slider-wrap {
   flex: 1 1 auto;
   width: 0;
   min-width: 28px;
-  accent-color: var(--thumbnail-compare-color);
 }
 
-.compare-overlay-opacity-value {
-  flex: none;
-  min-width: 3.5em;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.compare-blend-end.is-primary {
+  --odv-transform-accent: var(--thumbnail-primary-color);
 }
 
 /* A switch of the card: two written-out options in one frame, the pressed one in the colour
@@ -1915,9 +1907,22 @@
   user-select: none;
 }
 
+/* The stage's focus ring, for the keyboard: in the colour of the selected layer, the one the
+   arrow keys move. A stage that a press focused shows none, also when a key is pressed
+   afterwards (hooks/useCompareLayerGestures.js `pointerFocus`). */
 .compare-overlay-stage:focus-visible {
   outline: 2px solid var(--thumbnail-compare-color);
   outline-offset: 2px;
+}
+
+.compare-overlay-stage[data-odv-selected-layer='1']:focus-visible,
+.compare-curtain-stage[data-odv-selected-layer='1']:focus-visible {
+  outline-color: var(--thumbnail-primary-color);
+}
+
+.compare-overlay-stage.is-pointer-focus:focus-visible,
+.compare-curtain-stage.is-pointer-focus:focus-visible {
+  outline: none;
 }
 
 /* Both layers share one coordinate space; pan and zoom only through the page transforms. */

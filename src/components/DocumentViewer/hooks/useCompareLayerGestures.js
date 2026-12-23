@@ -17,6 +17,10 @@
  *   them itself (compareViewKeys.js).
  * - Escape leaves the view (also from a slider; a text field keeps Escape for itself, and so
  *   does an open modal dialog).
+ * - The stage shows its focus ring only when the keyboard brought the focus to it. A press on
+ *   the stage focuses it too, and the browser then shows the ring at the next key, Shift alone
+ *   included (held for a 10 px step): `pointerFocus` is true for that focus, and the stage
+ *   leaves the ring out.
  *
  * @module useCompareLayerGestures
  */
@@ -42,11 +46,15 @@ const DRAG_THRESHOLD_PX = 3;
  * @param {function(): void} options.onClose Leaves the view.
  * @param {boolean} [options.dragEnabled=true] False: dragging the stage does not move the
  *   selected layer.
- * @returns {{ dragging: boolean, stageHandlers: Object }} `stageHandlers` are the pointer
- *   handlers to spread on the stage element.
+ * @returns {{ dragging: boolean, pointerFocus: boolean, stageHandlers: Object }}
+ *   `stageHandlers` are the pointer and focus handlers to spread on the stage element;
+ *   `pointerFocus` is true while the stage holds a focus that a press gave it.
  */
 export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, selected, transforms, onTransformAction, onClose, dragEnabled = true }) {
   const [dragging, setDragging] = useState(false);
+  const [pointerFocus, setPointerFocus] = useState(false);
+  // True between a blur that the window caused and the focus that comes back with the window.
+  const windowBlurRef = useRef(false);
   const dragRef = useRef(/** @type {(null|{
     pointerId: number,
     target: LayerTarget,
@@ -106,7 +114,35 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
     return () => stage.removeEventListener('wheel', onWheel);
   }, [stageRef]);
 
+  // Whether the browser itself would show a focus ring on the element now: it does after a key
+  // brought the focus there, and not after a press.
+  const showsKeyboardFocus = (element) => {
+    try { return !!element?.matches?.(':focus-visible'); } catch { return true; }
+  };
+
+  const onFocus = (event) => {
+    if (event.target !== event.currentTarget) return;
+    if (windowBlurRef.current) {
+      windowBlurRef.current = false;
+      return;
+    }
+    setPointerFocus(!showsKeyboardFocus(event.currentTarget));
+  };
+
+  // A window that loses the focus blurs the stage but leaves it the active element, and gives
+  // the focus back to it afterwards: the stage is then focused as it was.
+  const onBlur = (event) => {
+    if (event.target !== event.currentTarget) return;
+    if (typeof document !== 'undefined' && document.activeElement === event.currentTarget) {
+      windowBlurRef.current = true;
+      return;
+    }
+    setPointerFocus(false);
+  };
+
   const onPointerDown = (event) => {
+    // A press on the stage while it has the focus: the pointer is what is used from here on.
+    if (typeof document !== 'undefined' && document.activeElement === event.currentTarget) setPointerFocus(true);
     if (event.button !== 0 || event.isPrimary === false) return;
     if (event.target instanceof Element && event.target.closest('[data-odv-layer-drag="off"]')) return;
     const latest = latestRef.current;
@@ -179,7 +215,10 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
 
   return {
     dragging,
+    pointerFocus,
     stageHandlers: {
+      onFocus,
+      onBlur,
       onPointerDown,
       onPointerMove,
       onPointerUp: finishDrag,

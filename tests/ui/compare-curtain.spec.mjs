@@ -12,7 +12,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { loadSession } from './fixtureSession.mjs';
-import { COLOUR_SESSION, drawnPixelStats, expectSamePixels, setImageAdjustment } from './compareImageAdjust.mjs';
+import { COLOUR_SESSION, drawnPixelStats, expectSamePixels, setImageAdjustment, showLayerTab } from './compareImageAdjust.mjs';
 
 const CURTAIN_READY = 'Curtain: show the calibrated pages with a draggable border';
 const CURTAIN_NEEDS_CALIBRATION = 'Curtain: open the overlay view first – it calibrates the two pages';
@@ -310,7 +310,7 @@ test('curtain view: disabled until calibrated, opened from overlay and compare, 
   await expect(page.locator('.document-pane-frame.is-compare-pane')).toBeVisible();
 });
 
-test('curtain view: both pages show the same colour as side by side after calibration', async ({ page }) => {
+test('curtain view: both pages show the same colour as side by side for the same adjustment, after calibration', async ({ page }) => {
   await openCompare(page, COLOUR_SESSION);
   // Non-neutral and different per page, so a page drawn without its adjustment cannot match.
   const adjustments = {
@@ -330,9 +330,15 @@ test('curtain view: both pages show the same colour as side by side after calibr
   }
   expect(side.primary).not.toEqual(side.compare);
 
-  // Calibrate in the overlay view, then open the curtain from there.
+  // The overlay and curtain views have an image adjustment of their own: the same one is set
+  // on the layers. Then calibrate in the overlay view, and open the curtain from there.
   await page.getByRole('button', { name: 'Overlay the two pages (transparency)' }).click();
   const overlay = page.locator('.compare-overlay-view');
+  await expect(overlay).toBeVisible();
+  for (const pane of /** @type {const} */ (['primary', 'compare'])) {
+    await setImageAdjustment(overlay.locator(`.compare-layer-card.is-${pane}`), adjustments[pane]);
+    await showLayerTab(overlay.locator(`.compare-layer-card.is-${pane}`), 'Basic');
+  }
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).fill('0.5');
   await overlay.locator('.compare-layer-card.is-compare').getByRole('spinbutton', { name: 'Rotation in degrees' }).press('Enter');
   await overlay.getByRole('button', { name: CURTAIN_READY }).click();
