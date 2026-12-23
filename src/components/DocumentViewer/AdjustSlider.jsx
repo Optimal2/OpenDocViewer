@@ -80,7 +80,7 @@ export default function AdjustSlider({ value, min = 0, max, step = 1, neutral, l
   }, [max, min, neutral, onChange]);
 
   return (
-    <span className={marked ? 'image-adjust-slider-wrap has-neutral-mark' : 'image-adjust-slider-wrap'}>
+    <span className="image-adjust-slider-wrap">
       {marked ? (
         <span
           className="image-adjust-slider-mark"

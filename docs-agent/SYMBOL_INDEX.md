@@ -1392,11 +1392,11 @@
 | <code>handlePrevPage</code> | constant | <code>src/utils/navigationUtils.js:69</code> | Navigate to the previous page \(no-op if already at page 1\). |
 | <code>isValidTotalPages</code> | function | <code>src/utils/navigationUtils.js:43</code> | Check whether totalPages looks valid \(&amp;gt;= 1\). |
 | <code>toPositiveInt</code> | function | <code>src/utils/navigationUtils.js:31</code> | Coerce a value to a positive integer \(minimum 1\). |
-| <code>hasInnerNeutral</code> | function | <code>src/utils/neutralSnap.js:33</code> | True when the neutral value lies inside the range and not at one of its ends. |
+| <code>hasInnerNeutral</code> | function | <code>src/utils/neutralSnap.js:35</code> | True when the neutral value lies inside the range and not at one of its ends. |
 | <code>NEUTRAL_SNAP_PX</code> | constant | <code>src/utils/neutralSnap.js:15</code> | How near the neutral value, in pixels of the thumb&#39;s travel, a dragged value is pulled to it. |
-| <code>neutralFraction</code> | function | <code>src/utils/neutralSnap.js:46</code> | Where the neutral value lies along the thumb&#39;s travel, 0 to 1. |
-| <code>SLIDER_THUMB_PX</code> | constant | <code>src/utils/neutralSnap.js:22</code> | The width of a native slider&#39;s thumb. |
-| <code>snapToNeutral</code> | function | <code>src/utils/neutralSnap.js:66</code> | The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise. |
+| <code>neutralFraction</code> | function | <code>src/utils/neutralSnap.js:48</code> | Where the neutral value lies along the thumb&#39;s travel, 0 to 1. |
+| <code>SLIDER_THUMB_PX</code> | constant | <code>src/utils/neutralSnap.js:24</code> | The width of a native slider&#39;s thumb in Chromium. |
+| <code>snapToNeutral</code> | function | <code>src/utils/neutralSnap.js:69</code> | The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise. |
 | <code>createTrackedObjectUrl</code> | function | <code>src/utils/objectUrlRegistry.js:35</code> |  |
 | <code>getTrackedObjectUrlCount</code> | function | <code>src/utils/objectUrlRegistry.js:95</code> |  |
 | <code>getTrackedObjectUrlSourceFormat</code> | function | <code>src/utils/objectUrlRegistry.js:66</code> | Return the original JXL/AVIF MIME type for a tracked URL, or an empty string for other assets. |

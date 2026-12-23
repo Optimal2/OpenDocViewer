@@ -2724,8 +2724,9 @@ canvas {
 
 /* The neutral value's mark: a short line across the track, behind the slider, so the thumb
    covers it when the value is the neutral one. The thumb's centre travels the slider's width
-   less the thumb (16px, utils/neutralSnap.js SLIDER_THUMB_PX), and the mark follows the same
-   rule; for a neutral value in the middle of the range the thumb's width cancels out. */
+   less the thumb (16px in Chromium, utils/neutralSnap.js SLIDER_THUMB_PX), and the mark
+   follows the same rule; for a neutral value in the middle of the range, which is every mark
+   there is, the thumb's width cancels out, so the mark is right whatever the thumb's width. */
 .image-adjust-slider-mark {
   position: absolute;
   z-index: 0;
@@ -2737,6 +2738,14 @@ canvas {
   border-radius: 1px;
   background: color-mix(in srgb, var(--text-color) 75%, transparent 25%);
   pointer-events: none;
+}
+
+/* Forced colours (Windows high contrast) replace a mixed colour with the page's background,
+   which would hide the mark: there it is drawn in the text colour. */
+@media (forced-colors: active) {
+  .image-adjust-slider-mark {
+    background: CanvasText;
+  }
 }
 
 .image-adjust-check {

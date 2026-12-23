@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 238,
-    "sourceLineCount": 79167,
+    "sourceLineCount": 79170,
     "docletCount": 2313,
     "documentedFileCount": 232,
     "lowConfidenceSummaryCount": 2,
@@ -2018,7 +2018,7 @@
     {
       "name": "src/utils",
       "fileCount": 77,
-      "lineCount": 25944,
+      "lineCount": 25947,
       "docletCount": 1093,
       "importantFiles": [
         {
@@ -63218,7 +63218,7 @@
     },
     {
       "path": "src/utils/neutralSnap.js",
-      "lines": 74,
+      "lines": 77,
       "extension": ".js",
       "jsdocBlockCount": 6,
       "sourceSummary": "The pull of a slider's neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that \"unchanged\" is found again without letting go of the slider.",
@@ -63232,39 +63232,39 @@
         {
           "name": "SLIDER_THUMB_PX",
           "kind": "variable",
-          "line": 22
+          "line": 24
         },
         {
           "name": "hasInnerNeutral",
           "kind": "function",
-          "line": 33
+          "line": 35
         },
         {
           "name": "neutralFraction",
           "kind": "function",
-          "line": 46
+          "line": 48
         },
         {
           "name": "snapToNeutral",
           "kind": "function",
-          "line": 66
+          "line": 69
         }
       ],
       "declarations": [
         {
           "name": "hasInnerNeutral",
           "kind": "function",
-          "line": 33
+          "line": 35
         },
         {
           "name": "neutralFraction",
           "kind": "function",
-          "line": 46
+          "line": 48
         },
         {
           "name": "snapToNeutral",
           "kind": "function",
-          "line": 66
+          "line": 69
         }
       ],
       "parseError": null,
@@ -63293,8 +63293,8 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/neutralSnap.js",
-          "line": 22,
-          "description": "The width of a native slider's thumb.",
+          "line": 24,
+          "description": "The width of a native slider's thumb in Chromium.",
           "params": [],
           "returns": [],
           "examples": 0
@@ -63306,7 +63306,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/neutralSnap.js",
-          "line": 33,
+          "line": 35,
           "description": "True when the neutral value lies inside the range and not at one of its ends.",
           "params": [
             {
@@ -63343,7 +63343,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/neutralSnap.js",
-          "line": 46,
+          "line": 48,
           "description": "Where the neutral value lies along the thumb's travel, 0 to 1.",
           "params": [
             {
@@ -63380,7 +63380,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/neutralSnap.js",
-          "line": 66,
+          "line": 69,
           "description": "The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.",
           "params": [
             {
@@ -131441,7 +131441,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/neutralSnap.js",
-      "line": 33,
+      "line": 35,
       "description": "True when the neutral value lies inside the range and not at one of its ends.",
       "params": [
         {
@@ -131491,7 +131491,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/neutralSnap.js",
-      "line": 46,
+      "line": 48,
       "description": "Where the neutral value lies along the thumb's travel, 0 to 1.",
       "params": [
         {
@@ -131528,8 +131528,8 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/neutralSnap.js",
-      "line": 22,
-      "description": "The width of a native slider's thumb.",
+      "line": 24,
+      "description": "The width of a native slider's thumb in Chromium.",
       "params": [],
       "returns": [],
       "examples": 0
@@ -131541,7 +131541,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/neutralSnap.js",
-      "line": 66,
+      "line": 69,
       "description": "The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.",
       "params": [
         {

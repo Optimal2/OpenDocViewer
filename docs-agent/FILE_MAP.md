@@ -179,7 +179,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/memoryProfile.js</code> | 75 | 2 | 6 | high | OpenDocViewer — Runtime memory profile helpers. |
 | <code>src/utils/modernImageSignatures.js</code> | 32 | 2 | 2 | high | Identify modern raster formats by bytes, independently of names and MIME hints. |
 | <code>src/utils/navigationUtils.js</code> | 172 | 1 | 7 | high | OpenDocViewer — Navigation Utilities Centralized helpers for page navigation in the document viewer. |
-| <code>src/utils/neutralSnap.js</code> | 74 | 1 | 5 | high | The pull of a slider&#39;s neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that &quot;unchanged&quot; is found again without letting go of the slider. |
+| <code>src/utils/neutralSnap.js</code> | 77 | 1 | 5 | high | The pull of a slider&#39;s neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that &quot;unchanged&quot; is found again without letting go of the slider. |
 | <code>src/utils/objectUrlRegistry.js</code> | 106 | 4 | 8 | high | Centralized helpers for object/blob URL lifecycle management. |
 | <code>src/utils/ocrBoostStatus.js</code> | 88 | 1 | 3 | high | What the toolbar says about the OCR boost \(components/DocumentToolbar/OcrSearchBar.jsx\): one key per situation with its English fallback text \(public/locales/&lt;lng&gt;/common.json, \`ocr.boost\`\), the number of engines to name |
 | <code>src/utils/ocrLanguageCodes.js</code> | 31 | 2 | 1 | high | Tesseract language codes \(\`ocr.languages\`\) and the ISO 639-1 language each one reads: what the read-aloud menu offers and the language guess chooses among. |

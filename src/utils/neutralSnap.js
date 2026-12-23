@@ -15,8 +15,10 @@
 export const NEUTRAL_SNAP_PX = 2;
 
 /**
- * The width of a native slider's thumb. The thumb's centre travels the slider's width less
- * this, which is what a pixel of the pointer is measured against.
+ * The width of a native slider's thumb in Chromium. The thumb's centre travels the slider's
+ * width less this, which is what a pixel of the pointer is measured against. In a browser
+ * with another thumb the pull's reach is off by the ratio of the two travels, a few percent
+ * of two pixels.
  * @type {number}
  */
 export const SLIDER_THUMB_PX = 16;
@@ -51,7 +53,8 @@ export function neutralFraction(min, max, neutral) {
 /**
  * The value a drag ends on: the neutral one when the dragged value lies within the pull, the
  * dragged value otherwise. Without a measured width there is no pull, since the distance in
- * pixels is not known then.
+ * pixels is not known then. The neutral value is returned as it is given: it is the caller's
+ * to give one that the slider's step can hold (the image sliders step by one).
  *
  * @param {number} value The value the slider reports.
  * @param {Object} range

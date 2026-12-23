@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 77. Line count: 25944. JSDoc symbol count: 1093.
+File count: 77. Line count: 25947. JSDoc symbol count: 1093.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -307,7 +307,7 @@ Exports: `NEUTRAL_SNAP_PX`, `SLIDER_THUMB_PX`, `hasInnerNeutral`, `neutralFracti
 Symbols:
 
 - `NEUTRAL_SNAP_PX` (constant) - How near the neutral value, in pixels of the thumb's travel, a dragged value is pulled to it.
-- `SLIDER_THUMB_PX` (constant) - The width of a native slider's thumb.
+- `SLIDER_THUMB_PX` (constant) - The width of a native slider's thumb in Chromium.
 - `hasInnerNeutral` (function) - True when the neutral value lies inside the range and not at one of its ends.
 - `neutralFraction` (function) - Where the neutral value lies along the thumb's travel, 0 to 1.
 - `snapToNeutral` (function) - The value a drag ends on: the neutral one when the dragged value lies within the pull, the dragged value otherwise.

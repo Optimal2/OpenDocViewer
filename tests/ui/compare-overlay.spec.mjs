@@ -1077,14 +1077,35 @@ test('overlay view: a Color slider marks its neutral value and pulls a dragged v
   expect(places.offMiddle).toBeLessThanOrEqual(0.5);
   expect(places).toMatchObject({ width: 2, inside: true, pointer: 'none', shown: true, behind: true });
 
-  // A drag with the mouse. The thumb is at the middle, on the mark.
+  // In forced colours (Windows high contrast) the mark is drawn in the text colour: a mixed
+  // colour is replaced by the page's background there and would not be seen.
+  await page.emulateMedia({ forcedColors: 'active' });
+  const forced = await row('brightness').locator('.image-adjust-slider-mark').evaluate((mark) => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'background: CanvasText; color: Canvas;';
+    document.body.appendChild(probe);
+    const colours = { mark: getComputedStyle(mark).backgroundColor, text: getComputedStyle(probe).backgroundColor, page: getComputedStyle(probe).color };
+    probe.remove();
+    return colours;
+  });
+  expect(forced.mark).toBe(forced.text);
+  expect(forced.mark).not.toBe(forced.page);
+  await page.emulateMedia({ forcedColors: null });
+
+  // A drag with the mouse. The thumb is at the middle, on the mark. What a pixel is worth
+  // follows from the slider's width, so the values are reckoned from it and not written out:
+  // the thumb's centre travels the width less the thumb's own 16 px.
   const box = await slider.boundingBox();
+  const perPixel = 200 / (box.width - 16);
+  // The test drags 30 px to one side and 6 px to the other: the slider must have room for
+  // the first, and the second must lie outside the pull of two pixels.
+  expect(box.width - 16).toBeGreaterThan(70);
   const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(middle.x, middle.y);
   await page.mouse.down();
   await page.mouse.move(middle.x + 30, middle.y, { steps: 6 });
   const far = Number(await slider.inputValue());
-  expect(far).toBeGreaterThan(140);
+  expect(Math.abs(far - (100 + 30 * perPixel))).toBeLessThanOrEqual(3);
   await expect(value).toHaveValue(String(far));
   // Back to within two pixels of the mark, the button still held: the value is the neutral one.
   await page.mouse.move(middle.x + 1.5, middle.y, { steps: 6 });
@@ -1095,8 +1116,8 @@ test('overlay view: a Color slider marks its neutral value and pulls a dragged v
   // The pull is slight: six pixels off the mark the value is the dragged one again.
   await page.mouse.move(middle.x - 6, middle.y, { steps: 3 });
   const near = Number(await slider.inputValue());
-  expect(near).toBeLessThan(95);
-  expect(near).toBeGreaterThan(75);
+  expect(Math.abs(near - (100 - 6 * perPixel))).toBeLessThanOrEqual(3);
+  expect(near).toBeLessThan(100);
   // Let go inside the pull: the value rests at the neutral one, and the row has nothing to reset.
   await page.mouse.move(middle.x + 1, middle.y, { steps: 3 });
   await page.mouse.up();
@@ -1132,7 +1153,7 @@ test('overlay view: a Color slider marks its neutral value and pulls a dragged v
   await page.mouse.up();
   const grayValue = Number(await gray.inputValue());
   expect(grayValue).toBeGreaterThan(0);
-  expect(grayValue).toBeLessThan(8);
+  expect(Math.abs(grayValue - (3 * 100) / (grayBox.width - 16))).toBeLessThanOrEqual(2);
 });
 
 test('overlay button leaves with compare mode', async ({ page }) => {

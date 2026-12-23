@@ -251,8 +251,10 @@ itself, and has neither.
 - **A mark** on the track at the neutral value, so that the slider shows where "unchanged" is
   and to which side the value has been taken. It is a short line behind the slider
   (`.image-adjust-slider-mark`), so the thumb covers it at the neutral value. It follows the
-  thumb's centre, which travels the slider's width less the thumb's own (16 px); for a
-  neutral value in the middle the thumb's width cancels out.
+  thumb's centre, which travels the slider's width less the thumb's own (16 px in Chromium);
+  for a neutral value in the middle, which both marks are, the thumb's width cancels out. In
+  forced colours (Windows high contrast) the mark is drawn in the text colour, since a mixed
+  colour is replaced by the page's background there.
 - **A slight pull**: a value dragged to within two pixels of the mark becomes the neutral one
   (`utils/neutralSnap.js`, `NEUTRAL_SNAP_PX`), so it is found again without letting go of
   the slider; the row's reset does the same with a press. The reach is measured in pixels
