@@ -50,10 +50,10 @@
   Enable /userlog/record proxy rule. Default: $true
 
 .PARAMETER SystemLogUrl
-  Upstream URL for system log. Default: "http://localhost:3001/log"
+  Upstream URL for system log. Default: "http://127.0.0.1:3001/log"
 
 .PARAMETER UserLogUrl
-  Upstream URL for user log. Default: "http://localhost:3002/userlog/record"
+  Upstream URL for user log. Default: "http://127.0.0.1:3002/userlog/record"
 
 .PARAMETER ForwardClientHeaders
   Optional. If set, both proxy rules also forward X-Forwarded-For and X-Forwarded-Proto, and
@@ -69,8 +69,8 @@ param(
   [string]$PhysicalPath     = "C:\inetpub\ODVProxy",
   [bool]  $EnableSystemLog  = $true,
   [bool]  $EnableUserLog    = $true,
-  [string]$SystemLogUrl     = "http://localhost:3001/log",
-  [string]$UserLogUrl       = "http://localhost:3002/userlog/record",
+  [string]$SystemLogUrl     = "http://127.0.0.1:3001/log",
+  [string]$UserLogUrl       = "http://127.0.0.1:3002/userlog/record",
   [switch]$ForwardClientHeaders
 )
 

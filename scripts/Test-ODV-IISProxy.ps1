@@ -7,6 +7,10 @@
     1) {BaseUrl}/log              (JSON + x-log-token)
     2) {BaseUrl}/userlog/record   (form-encoded: reason, forWhom)
 
+  The user-log request carries an Origin header with the scheme, host and port of BaseUrl, as a
+  browser on that address sends. The user log server requires it when ODV_STRICT_ORIGIN=true,
+  so BaseUrl must be the public address of the proxy.
+
 .PARAMETER BaseUrl
   Base URL of the IIS proxy app (e.g., http://localhost:8080/ODVProxy or with trailing slash).
 
@@ -41,6 +45,10 @@ function Write-Warn($m){ Write-Host "[!] $m" -ForegroundColor Yellow }
 # Normalize base URL to have exactly one trailing slash
 if (-not $BaseUrl.EndsWith('/')) { $BaseUrl = "$BaseUrl/" }
 
+# Origin of BaseUrl. Invoke-WebRequest reads an address without a scheme as http.
+$originUri = [Uri]$(if ($BaseUrl -match '^[a-z][a-z0-9+.-]*://') { $BaseUrl } else { "http://$BaseUrl" })
+$origin = "$($originUri.Scheme)://$($originUri.Authority)"
+
 # If no token provided, read it only from an explicitly supplied file.
 if (-not $Token -and $TokenFile -and (Test-Path -Path $TokenFile)) {
   try {
@@ -72,6 +80,7 @@ function Invoke-Probe {
                               -ContentType ($Options.contentType) `
                               -Body ($Options.body) `
                               -TimeoutSec 30 `
+                              -UseBasicParsing `
                               -ErrorAction Stop
     $sw.Stop()
     $code = [int]$resp.StatusCode
@@ -134,7 +143,7 @@ $userBody = [string]::Join('&', $kvPairs)
 
 if (-not (Invoke-Probe -Url $userUrl -Options @{
   method      = 'POST'
-  headers     = @{}
+  headers     = @{ Origin = $origin }
   contentType = 'application/x-www-form-urlencoded'
   body        = $userBody
 } -Label 'user-log')) { $failures++ }

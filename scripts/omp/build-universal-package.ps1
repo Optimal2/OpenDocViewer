@@ -68,6 +68,32 @@ function Get-SafeName {
     return $safe
 }
 
+function Get-HostProfileTarget {
+    # Returns targetHostProfile from a host profile file, or an empty string.
+    # A relative path is resolved as in export-universal-package.ps1.
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$BasePath
+    )
+
+    $fullPath = $Path
+    if (-not [System.IO.Path]::IsPathRooted($Path)) {
+        $fullPath = Join-Path $BasePath $Path
+    }
+
+    if (-not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
+        throw "Host profile file was not found: $fullPath"
+    }
+
+    $hostProfile = Get-Content -LiteralPath $fullPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $property = $hostProfile.PSObject.Properties['targetHostProfile']
+    if ($null -eq $property -or $null -eq $property.Value) {
+        return ''
+    }
+
+    return ([string]$property.Value).Trim()
+}
+
 $exitCode = 0
 try {
     $scriptDirectory = Get-ScriptDirectory
@@ -111,6 +137,19 @@ try {
             $OutputDirectory = Join-Path $repositoryRoot 'artifacts\universal-packages'
         }
 
+        # The exporter resolves relative paths from the process directory, which
+        # Set-Location does not change.
+        $OutputDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+
+        # The name must say which host the package is for, also when only the
+        # host profile file names it. A host package never takes the global name.
+        if ([string]::IsNullOrWhiteSpace($TargetHostProfile) -and -not [string]::IsNullOrWhiteSpace($HostProfilePath)) {
+            $TargetHostProfile = Get-HostProfileTarget -Path $HostProfilePath -BasePath $repositoryRoot
+            if ([string]::IsNullOrWhiteSpace($TargetHostProfile)) {
+                throw "The host profile has no targetHostProfile: $HostProfilePath. Pass -TargetHostProfile or -OutputPath."
+            }
+        }
+
         $targetPart = 'global'
         if (-not [string]::IsNullOrWhiteSpace($TargetHostProfile)) {
             $targetPart = $TargetHostProfile
@@ -119,6 +158,9 @@ try {
         New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
         $fileName = '{0}__{1}__{2}.zip' -f (Get-SafeName -Value $PackageKey), (Get-SafeName -Value $targetPart), (Get-SafeName -Value $PackageVersion)
         $OutputPath = Join-Path $OutputDirectory $fileName
+    }
+    else {
+        $OutputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
     }
 
     $exportScript = Join-Path $scriptDirectory 'export-universal-package.ps1'

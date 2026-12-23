@@ -9,7 +9,9 @@
 // The selected checkout itself is never switched, reset or installed into; its
 // repository only gains the worktree registration. The worktree is reused by
 // later runs with the same pin, and worktrees of other revisions that have not
-// been used for a day are removed. Moving the pin stays a deliberate commit.
+// been used for a day are removed. Only directories with a name this script
+// gives (see WORKTREE_NAME) are ever removed, so the cache directory may be
+// shared with other content. Moving the pin stays a deliberate commit.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +21,8 @@ import { verifyAgentDocMapDependencies } from './agent-docs-environment.mjs';
 
 export const PINNED_CACHE_ENV = 'ODV_AGENTDOCMAP_CACHE';
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+// <revision> for a finished worktree, <revision>.<pid>.<time> for a staging directory.
+const WORKTREE_NAME = /^[0-9a-f]{40}(\.\d+\.\d+)?$/;
 
 /** Default cache directory for pinned AgentDocMap worktrees. */
 export function defaultPinnedCacheRoot(env = process.env) {
@@ -100,7 +104,7 @@ function removeWorktree(sourceRoot, dir) {
 
 function removeStaleWorktrees(sourceRoot, cacheRoot, revision, now) {
   for (const entry of fs.readdirSync(cacheRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === revision) {
+    if (!entry.isDirectory() || entry.name === revision || !WORKTREE_NAME.test(entry.name)) {
       continue;
     }
     const dir = path.join(cacheRoot, entry.name);
@@ -161,6 +165,12 @@ export function resolvePinnedAgentDocMap(sourceRoot, revision, options = {}) {
   try {
     install(staging);
     verifyAgentDocMapDependencies(staging);
+    // Another run may have finished first. git would move the staging directory
+    // into the existing target instead of failing.
+    if (isCleanCheckoutAt(target, revision)) {
+      removeWorktree(sourceRoot, staging);
+      return { root: target, source: 'reused' };
+    }
     git(sourceRoot, ['worktree', 'move', staging, target]);
   } catch (error) {
     removeWorktree(sourceRoot, staging);

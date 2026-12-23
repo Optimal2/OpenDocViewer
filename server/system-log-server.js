@@ -10,6 +10,7 @@
  *
  * Runtime env:
  *  - PORT=3001
+ *  - LOG_BIND_HOST=127.0.0.1     (listen address; change only for a proxy on another machine)
  *  - NODE_ENV=production|development
  *  - TRUST_PROXY=1
  *  - LOG_TOKEN=<required in production for /log>
@@ -135,6 +136,9 @@ scheduleLogRetention(pruneOldLogs);
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
+// LOG_BIND_HOST: the address to listen on. Loopback by default: the reverse proxy runs on the
+// same machine. Set it only when the proxy runs on another machine.
+const BIND_HOST = String(process.env.LOG_BIND_HOST || '').trim() || '127.0.0.1';
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 app.disable('x-powered-by');
@@ -285,8 +289,14 @@ app.use((err, _req, res, _next) => {
   res.status(500).send('Internal Server Error');
 });
 
-app.listen(PORT, () => {
-  console.log(`System Log Server listening on http://localhost:${PORT}`);
+// Express passes a failed listen (for example a port that is already in use) to the callback.
+app.listen(PORT, BIND_HOST, (error) => {
+  if (error) {
+    console.error(`System Log Server could not listen on ${BIND_HOST}, port ${PORT}:`, error);
+    process.exit(1);
+    return;
+  }
+  console.log(`System Log Server listening on ${BIND_HOST}, port ${PORT}`);
   if (NODE_ENV !== 'production' && !LOG_TOKEN) {
     console.warn('WARNING: LOG_TOKEN not set (dev mode). /log will reject requests without a token.');
   }

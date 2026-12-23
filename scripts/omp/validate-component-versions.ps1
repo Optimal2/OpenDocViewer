@@ -104,8 +104,9 @@ if (-not (Test-Path -LiteralPath $helpersPath -PathType Leaf)) {
 . $helpersPath
 
 # ---------------------------------------------------------------------------
-# Repo-local helpers used only by the seed-SQL guards (Checks 16 and 17).
-# Everything generic lives in the shared core dot-sourced above.
+# Repo-local helpers: the seed-SQL guards (Checks 16 and 17) and the version
+# order used by the diff-based checks (7, 8, 9, 12 and 13).
+# Everything else generic lives in the shared core dot-sourced above.
 # ---------------------------------------------------------------------------
 
 function Get-Sha256HexFromBytes {
@@ -183,6 +184,29 @@ function Test-BytesEqual {
     }
 
     return $true
+}
+
+function Test-VersionRaised {
+    # True when $Current is higher than the baseline version $Base. When either
+    # value is not a version the answer is only whether they differ; the format
+    # itself is reported by Checks 2 and 3.
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Base,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Current
+    )
+
+    $differs = -not [string]::Equals($Base, $Current, [StringComparison]::Ordinal)
+    if ([string]::IsNullOrWhiteSpace($Base) -or [string]::IsNullOrWhiteSpace($Current)) {
+        return $differs
+    }
+
+    $baseVersionObj = ConvertTo-VersionOrNull -Value $Base
+    $currentVersionObj = ConvertTo-VersionOrNull -Value $Current
+    if ($null -eq $baseVersionObj -or $null -eq $currentVersionObj) {
+        return $differs
+    }
+
+    return $currentVersionObj -gt $baseVersionObj
 }
 
 $checkMark = [char]0x2713
@@ -530,7 +554,7 @@ if ($null -ne $sharedProjects -and $baseRefAvailable) {
 
             $currentVersion = [string](Get-OptionalPropertyValue -Object $currentComponent -Name 'version')
 
-            if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and $baseVersion -eq $currentVersion) {
+            if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and -not (Test-VersionRaised -Base $baseVersion -Current $currentVersion)) {
                 $unbumpedConsumers.Add($consumerKey)
             }
         }
@@ -682,7 +706,7 @@ else {
             $manifestBumpPresent = -not [string]::IsNullOrWhiteSpace($headManifestDefinitionVersion)
         }
         else {
-            $manifestBumpPresent = -not [string]::Equals($baseManifestDefinitionVersion, $headManifestDefinitionVersion, [StringComparison]::Ordinal)
+            $manifestBumpPresent = Test-VersionRaised -Base $baseManifestDefinitionVersion -Current $headManifestDefinitionVersion
         }
 
         $headDefinitionText = Get-Content -LiteralPath (Resolve-RepositoryPath -Path $relativeDefinitionPath -BasePath $repositoryRoot) -Raw -Encoding UTF8
@@ -704,7 +728,7 @@ else {
             $definitionBumpPresent = -not [string]::IsNullOrWhiteSpace($headDefinitionVersion)
         }
         else {
-            $definitionBumpPresent = -not [string]::Equals($baseDefinitionVersion, $headDefinitionVersion, [StringComparison]::Ordinal)
+            $definitionBumpPresent = Test-VersionRaised -Base $baseDefinitionVersion -Current $headDefinitionVersion
         }
 
         if (-not $manifestBumpPresent -or -not $definitionBumpPresent) {
@@ -762,6 +786,7 @@ else {
 # ---------------------------------------------------------------------------
 $definitionDiffChecked = 0
 $definitionDiffChanged = 0
+$definitionDiffErrorsBefore = $errors.Count
 
 if (-not $baseRefAvailable) {
     Add-ValidationWarning -Warnings $warnings -Message 'No valid base ref available; skipping module-definition content diff enforcement (Check 12). Pass -BaseCommit to enable it.'
@@ -818,8 +843,12 @@ else {
         if (-not [string]::IsNullOrWhiteSpace($baseDefinitionVersion) -and [string]::Equals($baseDefinitionVersion, $headDefinitionVersion, [StringComparison]::Ordinal)) {
             Add-ValidationError -Errors $errors -Message "Module definition '$relativeDefinitionPath' (module '$moduleKey') changed but definitionVersion is still '$headDefinitionVersion'. HostAgent rejects a re-imported definition version with different JSON and silently skips artifacts packaged with it. Bump definitionVersion in both the definition file and omp-components.json."
         }
+        elseif (-not [string]::IsNullOrWhiteSpace($baseDefinitionVersion) -and -not (Test-VersionRaised -Base $baseDefinitionVersion -Current $headDefinitionVersion)) {
+            Add-ValidationError -Errors $errors -Message "Module definition '$relativeDefinitionPath' (module '$moduleKey') changed and definitionVersion '$headDefinitionVersion' is lower than the baseline '$baseDefinitionVersion'. A lower version can already be released with other content. Raise definitionVersion above the baseline in both the definition file and omp-components.json."
+        }
     }
 }
+$definitionDiffErrorCount = $errors.Count - $definitionDiffErrorsBefore
 
 # ---------------------------------------------------------------------------
 # Check 9: Transitive ProjectReference lockstep bumps.
@@ -933,7 +962,7 @@ else {
 
         $currentVersion = [string](Get-OptionalPropertyValue -Object $component -Name 'version')
 
-        if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and [string]::Equals($baseVersion, $currentVersion, [StringComparison]::Ordinal)) {
+        if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and -not (Test-VersionRaised -Base $baseVersion -Current $currentVersion)) {
             $changedRefList = ($changedRefDirs | Sort-Object) -join ', '
             Add-ValidationError -Errors $errors -Message "Component '$componentKey' references changed project(s) ($changedRefList) since $baseRef but its version was not bumped. Bump the component version."
             $transitiveErrorCount++
@@ -947,7 +976,7 @@ else {
 # ---------------------------------------------------------------------------
 # Check 13: LOCKSTEP version bump against baseline (own project source).
 # When a component's OWN project directory changed since the base ref, both
-# the component version and repositoryVersion must move. Check 9 covers
+# the component version and repositoryVersion must rise. Check 9 covers
 # referenced projects only; this check covers the component's own tree.
 # Documentation-only changes (*.md) never reach the published payload, so they
 # do not force a bump.
@@ -956,15 +985,19 @@ else {
 # projectPath is the repository root, so "own project source" is narrowed to
 # the inputs of the published artifact - the 'dist' bundle produced by
 # 'npm run build' (scripts/omp/build-repository-objects.ps1). Only the vite
-# entry/config files, the npm manifest and lockfile, .npmrc, the src/public
-# trees and the payload-shaping build tooling count. Most repository tooling
-# (scripts/, including this validator), module SQL (guarded by Checks 8 and
-# 16), CI/hooks and documentation never reach the payload and must not force
-# an artifact version bump. Two scripts are the deliberate exception:
-# build-repository-objects.ps1 writes SRI attributes into the payload
-# index.html and runtime-configuration-files.ps1 deletes files from the
-# payload, so they deterministically shape the payload BYTES even though the
-# script files themselves are not shipped.
+# entry/config files, the npm manifest and lockfile, .npmrc, the
+# src/public/manual trees and the payload-shaping build tooling count. Most
+# repository tooling (scripts/, including this validator), module SQL (guarded
+# by Checks 8 and 16), CI/hooks and documentation never reach the payload and
+# must not force an artifact version bump. The scripts listed in $payloadFiles
+# are the deliberate exception. They shape the payload BYTES even though the
+# script files themselves are not shipped:
+#   - build-repository-objects.ps1 writes SRI attributes into the payload
+#     index.html and runtime-configuration-files.ps1 deletes files from it.
+#   - build-standard-manual.mjs generates the standard manual before the build.
+#   - locale-resource-hash.mjs and ocr-assets.mjs are imported by
+#     vite.config.js.
+# Add a script here when package.json's build or vite.config.js starts to use it.
 # ---------------------------------------------------------------------------
 $lockstepCheckCount = 0
 $lockstepErrorCount = 0
@@ -1013,8 +1046,12 @@ else {
         # (see the Check 13 header comment).
         $packageType = [string](Get-OptionalPropertyValue -Object $component -Name 'packageType')
         if ([string]::Equals($packageType, 'web-app', [StringComparison]::OrdinalIgnoreCase)) {
-            $payloadPrefixes = @('src/', 'public/')
-            $payloadFiles = @('index.html', 'vite.config.js', 'package.json', 'package-lock.json', '.npmrc', 'scripts/omp/build-repository-objects.ps1', 'scripts/omp/runtime-configuration-files.ps1')
+            $payloadPrefixes = @('src/', 'public/', 'manual/')
+            $payloadFiles = @(
+                'index.html', 'vite.config.js', 'package.json', 'package-lock.json', '.npmrc',
+                'scripts/build-standard-manual.mjs', 'scripts/locale-resource-hash.mjs', 'scripts/ocr-assets.mjs',
+                'scripts/omp/build-repository-objects.ps1', 'scripts/omp/runtime-configuration-files.ps1'
+            )
             $changedFiles = @($changedFiles | Where-Object {
                 $changedFile = $_.Trim().Replace('\', '/')
                 $isPayloadInput = $false
@@ -1050,7 +1087,7 @@ else {
 
         $versionBumped = $false
         if (-not [string]::IsNullOrWhiteSpace($baseVersion)) {
-            $versionBumped = -not [string]::Equals($baseVersion, $currentVersion, [StringComparison]::Ordinal)
+            $versionBumped = Test-VersionRaised -Base $baseVersion -Current $currentVersion
         }
         else {
             # No baseline version means this is a new component; treat as bumped if it has a valid version.
@@ -1059,7 +1096,7 @@ else {
 
         $repositoryVersionBumped = $false
         if (-not [string]::IsNullOrWhiteSpace($baseRepositoryVersion)) {
-            $repositoryVersionBumped = -not [string]::Equals($baseRepositoryVersion, $repositoryVersion, [StringComparison]::Ordinal)
+            $repositoryVersionBumped = Test-VersionRaised -Base $baseRepositoryVersion -Current $repositoryVersion
         }
         else {
             $repositoryVersionBumped = (-not [string]::IsNullOrWhiteSpace($repositoryVersion))
@@ -1075,7 +1112,7 @@ else {
             }
 
             $missingText = ($missing | Sort-Object) -join ' and '
-            Add-ValidationError -Errors $errors -Message "Component '$componentKey' project files changed since '$baseRef' but $missingText were not bumped (LOCKSTEP). Bump the component version and repositoryVersion."
+            Add-ValidationError -Errors $errors -Message "Component '$componentKey' project files changed since '$baseRef' but $missingText were not bumped (LOCKSTEP). Bump the component version and repositoryVersion above the baseline."
             $lockstepErrorCount++
         }
     }
@@ -1105,6 +1142,7 @@ else {
 # ---------------------------------------------------------------------------
 $seedGuardFilesChecked = 0
 $embedScriptsChecked = 0
+$embedErrorCount = 0
 
 # Direct unconditional assignment: "ArtifactId = source.ArtifactId" (same
 # column on both sides) without any guard expression.
@@ -1225,6 +1263,7 @@ foreach ($entry in $ownedSeedSqlEntries) {
 
     if (-not [string]::Equals($entry.contentEncoding, 'base64-utf8', [StringComparison]::OrdinalIgnoreCase)) {
         Add-ValidationError -Errors $errors -Message "Embedded SQL content for script '$scriptKey' ('$sqlPath', module '$moduleKey') uses unsupported contentEncoding '$($entry.contentEncoding)'. Expected 'base64-utf8'."
+        $embedErrorCount++
         continue
     }
 
@@ -1234,17 +1273,20 @@ foreach ($entry in $ownedSeedSqlEntries) {
     }
     catch {
         Add-ValidationError -Errors $errors -Message "Embedded SQL content for script '$scriptKey' ('$sqlPath', module '$moduleKey') is not valid base64. Re-embed the current file content."
+        $embedErrorCount++
         continue
     }
 
     $embeddedSha256 = Get-Sha256HexFromBytes -Bytes $embeddedBytes
     if (-not [string]::IsNullOrWhiteSpace($entry.declaredSha256) -and -not [string]::Equals($entry.declaredSha256, $embeddedSha256, [StringComparison]::OrdinalIgnoreCase)) {
         Add-ValidationError -Errors $errors -Message "Embedded SQL content for script '$scriptKey' ('$sqlPath', module '$moduleKey') has sha256 '$($entry.declaredSha256)' which does not match the decoded content hash '$embeddedSha256'. Re-embed the current file content and update sha256."
+        $embedErrorCount++
     }
 
     if (-not (Test-BytesEqual -A $embeddedBytes -B $seedBytes)) {
         $diskSha256 = Get-Sha256HexFromBytes -Bytes $seedBytes
         Add-ValidationError -Errors $errors -Message "Embedded SQL content for script '$scriptKey' ('$sqlPath', module '$moduleKey') is stale: the decoded embed does not match the file on disk byte-for-byte (embed sha256 '$embeddedSha256', disk sha256 '$diskSha256'). Re-embed the current file content and update sha256."
+        $embedErrorCount++
     }
 }
 
@@ -1409,7 +1451,12 @@ if ($sqlFilesChecked -gt 0) {
 }
 
 if ($definitionDiffChecked -gt 0) {
-    Write-Host "$checkMark $definitionDiffChecked module definition(s) passed content diff validation ($definitionDiffChanged changed)"
+    if ($definitionDiffErrorCount -eq 0) {
+        Write-Host "$checkMark $definitionDiffChecked module definition(s) passed content diff validation ($definitionDiffChanged changed)"
+    }
+    else {
+        Write-Host "$crossMark $definitionDiffChecked module definition(s) checked by content diff validation ($definitionDiffChanged changed, $definitionDiffErrorCount error(s))"
+    }
 }
 
 if ($transitiveCheckCount -gt 0 -or $transitiveErrorCount -gt 0) {
@@ -1426,7 +1473,12 @@ if ($seedGuardFilesChecked -gt 0) {
 }
 
 if ($embedScriptsChecked -gt 0) {
-    Write-Host "$checkMark $embedScriptsChecked embedded SQL script(s) verified byte-for-byte against disk (content + sha256)"
+    if ($embedErrorCount -eq 0) {
+        Write-Host "$checkMark $embedScriptsChecked embedded SQL script(s) verified byte-for-byte against disk (content + sha256)"
+    }
+    else {
+        Write-Host "$crossMark $embedScriptsChecked embedded SQL script(s) compared byte-for-byte with disk ($embedErrorCount error(s))"
+    }
 }
 
 # Check 15: the shared omp scripts must be byte-identical to the canonical copies

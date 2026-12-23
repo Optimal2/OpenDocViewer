@@ -116,6 +116,36 @@ test('worktrees of other revisions are removed once stale', () => {
   assert.equal(git(fake.repo, 'worktree', 'list', '--porcelain').split('\n').filter((line) => line.startsWith('worktree ')).length, 2);
 });
 
+test('directories this script did not create are kept when the cache location is shared', () => {
+  const fake = fakeAgentDocMap();
+  const unrelated = path.join(fake.cacheRoot, 'another-project');
+  fs.mkdirSync(unrelated, { recursive: true });
+  fs.writeFileSync(path.join(unrelated, 'notes.txt'), 'keep me\n');
+  const later = Date.now() + 2 * 24 * 60 * 60 * 1000;
+
+  const resolved = resolvePinnedAgentDocMap(fake.repo, fake.pinned, { cacheRoot: fake.cacheRoot, install: fakeInstall([]), now: later });
+
+  assert.equal(resolved.source, 'created');
+  assert.ok(fs.existsSync(path.join(unrelated, 'notes.txt')), 'an unrelated directory in the cache location was deleted');
+});
+
+test('a run that finishes after another run with the same pin reuses its worktree', () => {
+  const fake = fakeAgentDocMap();
+  const now = Date.now();
+  // The other run starts and finishes while this one installs its dependencies.
+  const install = (dir) => {
+    const other = resolvePinnedAgentDocMap(fake.repo, fake.pinned, { cacheRoot: fake.cacheRoot, install: fakeInstall([]), now: now + 1 });
+    assert.equal(other.source, 'created');
+    fakeInstall([])(dir);
+  };
+
+  const resolved = resolvePinnedAgentDocMap(fake.repo, fake.pinned, { cacheRoot: fake.cacheRoot, install, now });
+
+  assert.deepEqual(resolved, { root: path.join(fake.cacheRoot, fake.pinned), source: 'reused' });
+  assert.deepEqual(fs.readdirSync(fake.cacheRoot), [fake.pinned]);
+  assert.equal(git(fake.repo, 'worktree', 'list', '--porcelain').split('\n').filter((line) => line.startsWith('worktree ')).length, 2);
+});
+
 test('a pinned commit missing from the object store fails with an actionable message', () => {
   const fake = fakeAgentDocMap();
   assert.throws(

@@ -64,6 +64,9 @@ BEGIN
     THROW 51014, 'Default OMP instance has no instance template. The template MERGE statements below would otherwise write NULL template ids.', 1;
 END
 
+-- This script runs again at every import. Settings that an operator can change (IsEnabled,
+-- IsAllowed, DesiredState, PublicUrl and InstallPath) are therefore written only when a row is
+-- created, never by the UPDATE branches below.
 MERGE omp.Modules AS target
 USING
 (
@@ -81,7 +84,6 @@ WHEN MATCHED THEN
                ModuleType = source.ModuleType,
                SchemaName = source.SchemaName,
                Description = source.Description,
-               IsEnabled = source.IsEnabled,
                SortOrder = source.SortOrder,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
@@ -115,7 +117,6 @@ WHEN MATCHED THEN
     UPDATE SET DisplayName = source.DisplayName,
                AppType = source.AppType,
                Description = source.Description,
-               IsEnabled = source.IsEnabled,
                SortOrder = source.SortOrder,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
@@ -158,7 +159,6 @@ WHEN MATCHED THEN
     UPDATE SET ModuleId = source.ModuleId,
                DisplayName = source.DisplayName,
                Description = source.Description,
-               IsEnabled = source.IsEnabled,
                SortOrder = source.SortOrder,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
@@ -193,7 +193,6 @@ WHEN MATCHED THEN
                DisplayName = source.DisplayName,
                Description = source.Description,
                SortOrder = source.SortOrder,
-               IsEnabled = source.IsEnabled,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
     INSERT(InstanceTemplateId, ModuleId, ModuleInstanceKey, DisplayName, Description, SortOrder, IsEnabled)
@@ -238,13 +237,8 @@ WHEN MATCHED THEN
                DisplayName = source.DisplayName,
                Description = source.Description,
                RoutePath = source.RoutePath,
-               PublicUrl = source.PublicUrl,
-               InstallPath = source.InstallPath,
                InstallationName = source.InstallationName,
                -- ArtifactId is owned by the platform's artifact auto-apply and must never be assigned here.
-               IsEnabled = source.IsEnabled,
-               IsAllowed = source.IsAllowed,
-               DesiredState = source.DesiredState,
                SortOrder = source.SortOrder,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
@@ -281,13 +275,9 @@ WHEN MATCHED THEN
                DisplayName = source.DisplayName,
                Description = source.Description,
                RoutePath = source.RoutePath,
-               PublicUrl = source.PublicUrl,
-               InstallPath = source.InstallPath,
                InstallationName = source.InstallationName,
                -- DesiredArtifactId is owned by the platform's artifact auto-apply and must never be assigned here.
-               DesiredState = source.DesiredState,
                SortOrder = source.SortOrder,
-               IsEnabled = source.IsEnabled,
                UpdatedUtc = SYSUTCDATETIME()
 WHEN NOT MATCHED THEN
     -- Do NOT add DesiredArtifactId to this column list: the new row must start with DesiredArtifactId NULL

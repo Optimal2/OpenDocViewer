@@ -140,7 +140,13 @@ the object version.
 
 When `-ComponentKey` is used, the builder exports only those component artifact
 packages and the module definition files whose `moduleKey` belongs to the
-selected components. Use `-AllComponents` for a full repository package.
+selected components. Use `-AllComponents` for a full repository package. A key
+that matches no component is an error.
+
+`-ArtifactConfigurationFile` entries are added when a package is built. The
+builder stops when an entry names a component that is not selected, and when a
+component with entries would reuse an existing package. Pass `-BuildArtifacts`
+in the second case, or leave out `-UseExistingArtifacts`.
 
 `export-universal-package.ps1` is the standard command that every
 OMP-compatible module repository should expose at the same path. It uses the
@@ -172,7 +178,12 @@ The optional host profile is JSON and can provide `targetHostProfile`,
 
 Use `modules.<moduleKey>` when one shared host profile contains values for many
 modules. The exporter applies only the segments that match module keys owned by
-the current repository.
+the current repository. Top-level `artifactConfigurationFiles` apply to every
+repository, so an entry there for another repository's component is an error.
+
+`build-universal-package.ps1` takes the host part of the default file name from
+`-TargetHostProfile`, or from `targetHostProfile` in the host profile. With a
+host profile that has none, pass `-TargetHostProfile` or `-OutputPath`.
 
 Repositories that need to turn module-private settings into generated portable
 objects can add an optional hook at

@@ -6,7 +6,10 @@ import path from 'node:path';
 
 export const LOG_RETENTION_SWEEP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-/** Print records (`print-*.log`) are the audit trail of who printed what, and for whom. */
+/**
+ * Print records (`print-*.log`) are the audit trail of when a print was made, by which user as
+ * far as the proxy names one, why and for whom. They do not say which document or pages.
+ */
 export const PRINT_LOG_RETENTION_DEFAULT_DAYS = 30;
 
 /**

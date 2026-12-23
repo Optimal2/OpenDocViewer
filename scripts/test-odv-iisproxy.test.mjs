@@ -10,6 +10,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
+import { isAllowedUserLogOrigin } from '../server/userLogOrigin.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, 'Test-ODV-IISProxy.ps1');
@@ -19,7 +20,7 @@ function startServer(statusFor) {
     const server = http.createServer((req, res) => {
       req.resume();
       req.on('end', () => {
-        res.statusCode = statusFor(req.url);
+        res.statusCode = statusFor(req.url, req);
         res.end('true');
       });
     });
@@ -64,5 +65,27 @@ test('exits 1 when one request fails', async () => {
     const result = await runScript(baseUrl);
     assert.equal(result.code, 1, result.stdout + result.stderr);
     assert.match(result.stdout, /\[user-log\] .*-> HTTP 500/);
+  });
+}, 120_000);
+
+// Manage-ODV-LogServers.ps1 installs the user log service with ODV_STRICT_ORIGIN=true, so the
+// smoke test must pass the same origin check that user-log-server.js runs in that mode.
+test('exits 0 against a user log endpoint with the standard strict origin setting', async () => {
+  const statusFor = (url, req) => {
+    if (!url.endsWith('/userlog/record')) return 200;
+    return isAllowedUserLogOrigin({
+      host: req.headers.host,
+      forwardedHost: req.headers['x-forwarded-host'],
+      remoteAddress: req.socket.remoteAddress,
+      origin: req.headers.origin,
+      referer: req.headers.referer,
+      secFetchSite: req.headers['sec-fetch-site'],
+      strict: true,
+    }) ? 200 : 403;
+  };
+  await withServer(statusFor, async (baseUrl) => {
+    const result = await runScript(baseUrl);
+    assert.match(result.stdout, /\[user-log\] .*-> HTTP 200/, result.stdout + result.stderr);
+    assert.equal(result.code, 0, result.stdout + result.stderr);
   });
 }, 120_000);

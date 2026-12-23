@@ -236,7 +236,10 @@ function Set-ServiceEnv([string]$Nssm,[string]$Service,[hashtable]$EnvVars) {
   }
   if ($pairs.Count -gt 0) {
     $envLine = [string]::Join("`r`n", $pairs)
+    # The message names the service and the exit code only.
+    $global:LASTEXITCODE = 0
     & $Nssm set $Service AppEnvironmentExtra $envLine | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "NSSM could not store the environment of service '$Service' (exit code $LASTEXITCODE)." }
   }
 }
 
@@ -298,7 +301,12 @@ function Remove-ServiceSafe([string]$Nssm,[string]$ServiceName) {
   }
 
   # Remove the service; also suppress stderr to avoid "service not started" chatter.
+  $global:LASTEXITCODE = 0
   try { & $Nssm remove $ServiceName confirm 2>$null | Out-Null } catch {}
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Service '$ServiceName' was not removed (NSSM exit code $LASTEXITCODE)."
+    return
+  }
   Write-Host "Service '$ServiceName' removed." -ForegroundColor Yellow
 }
 
@@ -359,8 +367,13 @@ function Set-ServiceLogOnUser([string]$Nssm,[string]$ServiceName,[string]$Accoun
   # NSSM usage: nssm set <service> ObjectName <user> <password>
   $plain = (New-Object System.Management.Automation.PSCredential 'u', $SecurePassword).GetNetworkCredential().Password
   try {
+    $global:LASTEXITCODE = 0
     & $Nssm set $ServiceName ObjectName $Account $plain | Out-Null
-    Write-Host "Configured '$ServiceName' to run as $Account" -ForegroundColor Cyan
+    if ($LASTEXITCODE -ne 0) {
+      Write-Warning "'$ServiceName' was not configured to run as $Account (NSSM exit code $LASTEXITCODE). It keeps its earlier account."
+    } else {
+      Write-Host "Configured '$ServiceName' to run as $Account" -ForegroundColor Cyan
+    }
   } finally {
     # minimal cleanup
     $plain = $null
@@ -454,8 +467,10 @@ function Install-Flow {
     ODV_STRICT_ORIGIN  = $STRICT_ORIGIN
   }
 
-  Install-ServiceNodeApp -ServiceName $SERVICE_SYS -NodeExe $node -ScriptPath $SYSTEM_JS -AppDir $SERVER_DIR -EnvVars $envSys -NssmExe $nssm
-  Install-ServiceNodeApp -ServiceName $SERVICE_USR -NodeExe $node -ScriptPath $USER_JS   -AppDir $SERVER_DIR -EnvVars $envUsr -NssmExe $nssm
+  try {
+    Install-ServiceNodeApp -ServiceName $SERVICE_SYS -NodeExe $node -ScriptPath $SYSTEM_JS -AppDir $SERVER_DIR -EnvVars $envSys -NssmExe $nssm
+    Install-ServiceNodeApp -ServiceName $SERVICE_USR -NodeExe $node -ScriptPath $USER_JS   -AppDir $SERVER_DIR -EnvVars $envUsr -NssmExe $nssm
+  } catch { Write-Error $_; return }
 
   # Offer to run under the current user account (helps with E:\... ACLs and user profile paths)
   $useCurrent = Read-Host "Run services under the current user account ($env:UserDomain\$env:UserName)? [Y/n]"
@@ -474,12 +489,26 @@ function Install-Flow {
   }
 
   Write-Host "Starting services..." -ForegroundColor Cyan
-  Start-ServiceSafe $SERVICE_SYS
-  Start-ServiceSafe $SERVICE_USR
+  # NSSM passes the environment to the process when it starts it, so a service that is
+  # already running keeps its old token, port and limits until it is restarted.
+  $notRestarted = @()
+  foreach ($name in @($SERVICE_SYS, $SERVICE_USR)) {
+    $svc = Get-Service -Name $name -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -ne 'Stopped') {
+      Write-Host "Service '$name' is already running. Restarting it to apply the settings." -ForegroundColor Cyan
+      Stop-ServiceSafe $name
+      if ((Get-Service -Name $name).Status -ne 'Stopped') { $notRestarted += $name; continue }
+    }
+    Start-ServiceSafe $name
+  }
+  if ($notRestarted.Count -gt 0) {
+    Write-Warning "Not stopped, still running with the old settings: $($notRestarted -join ', '). Restart with menu option 2."
+    return
+  }
 
   Write-Host "`nDONE. Proxy your IIS endpoints to:" -ForegroundColor Green
-  Write-Host "  System Log : http://localhost:$portSys/log"
-  Write-Host "  User Log   : http://localhost:$portUsr/userlog/record"
+  Write-Host "  System Log : http://127.0.0.1:$portSys/log"
+  Write-Host "  User Log   : http://127.0.0.1:$portUsr/userlog/record"
 }
 
 # --------------------------- UNINSTALL FLOW --------------------------------
@@ -503,7 +532,8 @@ function Open-LogFolder {
 }
 function Tail-Logs {
   Write-Header "Tail today's logs"
-  $today = (Get-Date).ToString('yyyy-MM-dd')
+  # The servers name their files by UTC date.
+  $today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
   Write-Host "Choose which server logs to follow:" -ForegroundColor Cyan
   Write-Host "  1) System Log (ingestion/access/error)"
   Write-Host "  2) User   Log (print/access/error)"
@@ -513,9 +543,16 @@ function Tail-Logs {
     '2' { $files = @("print-$today.log","access-$today.log","error-$today.log")     | ForEach-Object { Join-Path $LOG_DIR $_ } }
     default { Write-Host "Invalid choice." -ForegroundColor Yellow; return }
   }
-  foreach ($f in $files) { if (-not (Test-Path $f)) { New-Item -ItemType File -Path $f -Force | Out-Null } }
+  # Get-Content -Wait never gets past the first of several files, so one file is followed.
+  Write-Host "Choose which file to follow:" -ForegroundColor Cyan
+  for ($i = 0; $i -lt $files.Count; $i++) { Write-Host "  $($i + 1)) $(Split-Path $files[$i] -Leaf)" }
+  $pick = Read-Host "Enter 1-$($files.Count) [default: 1]"
+  if ([string]::IsNullOrWhiteSpace($pick)) { $pick = '1' }
+  if ($pick -notmatch '^[1-3]$') { Write-Host "Invalid choice." -ForegroundColor Yellow; return }
+  $file = $files[[int]$pick - 1]
+  if (-not (Test-Path $file)) { New-Item -ItemType File -Path $file -Force | Out-Null }
   Write-Host "Press Ctrl+C to stop tailing." -ForegroundColor DarkCyan
-  Get-Content -Path $files -Tail 10 -Wait
+  Get-Content -Path $file -Tail 10 -Wait
 }
 
 # --------------------------- SERVICE CONTROL -------------------------------

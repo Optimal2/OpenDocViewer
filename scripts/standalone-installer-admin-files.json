@@ -22,7 +22,7 @@
       "category": "shipped-editable",
       "reason": "The configured English watermark may be replaced by deployment-local artwork; preserve an in-place replacement.",
       "evidence": [
-        "docs-src/printing.md:161-192",
+        "docs-src/printing.md#copy-marker-and-watermark",
         "public/odv.site.config.sample.js:439-452"
       ]
     },
@@ -31,7 +31,7 @@
       "category": "shipped-editable",
       "reason": "The configured Swedish watermark may be replaced by deployment-local artwork; preserve an in-place replacement.",
       "evidence": [
-        "docs-src/printing.md:161-192",
+        "docs-src/printing.md#copy-marker-and-watermark",
         "public/odv.site.config.sample.js:439-452"
       ]
     },
@@ -51,7 +51,7 @@
       "category": "admin-created",
       "reason": "An administrator-created English site manual takes precedence over the bundled manual.",
       "evidence": [
-        "docs-src/runtime-configuration.md:1771-1794",
+        "docs-src/runtime-configuration.md#help-and-about-content",
         "public/help/README.md:8-10",
         "public/odv.site.config.sample.js:572-578"
       ]
@@ -61,7 +61,7 @@
       "category": "admin-created",
       "reason": "An administrator-created Swedish site manual takes precedence over the bundled manual.",
       "evidence": [
-        "docs-src/runtime-configuration.md:1771-1794",
+        "docs-src/runtime-configuration.md#help-and-about-content",
         "public/help/README.md:8-10",
         "public/odv.site.config.sample.js:572-578"
       ]
@@ -71,7 +71,7 @@
       "category": "admin-created",
       "reason": "Non-shipped images, PDFs and further guides referenced by a site manual live beside it and are deployment-owned.",
       "evidence": [
-        "docs-src/runtime-configuration.md:1792-1811",
+        "docs-src/runtime-configuration.md#help-and-about-content",
         "public/web.config:82-85"
       ]
     },
@@ -80,7 +80,7 @@
       "category": "admin-created",
       "reason": "Non-shipped transparent PNGs referenced by print.format.watermark.assets are deployment-owned; exact shipped entries above take precedence.",
       "evidence": [
-        "docs-src/printing.md:185-193",
+        "docs-src/printing.md#copy-marker-and-watermark",
         "public/odv.site.config.sample.js:446-452"
       ]
     }

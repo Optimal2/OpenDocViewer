@@ -54,6 +54,9 @@ This document describes the two optional Node/Express services that accompany th
   - supported JSON fields:
     - `meta.reason` and `meta.forWhom` from the bundled viewer's JSON envelope
     - top-level `reason` and `forWhom` remain accepted for compatibility with form posts and older callers
+    - every other field in the envelope (document, pages, copies, session and user) is ignored and
+      not stored. The record therefore says that a print was made, when, why and for whom, but not
+      which document or pages. The user comes from request headers only, else `anonymous`.
   - response on success: JSON literal `true` with HTTP `200`, sent only after the record has been written to the file
   - a caller that closes its connection or its sending side before the response gets no response, but the record is written
   - `$` and `#` in `forWhom` are stored as `_`. The request is not rejected for them: the viewer
@@ -107,6 +110,7 @@ Old files are pruned on startup and once every 24 hours while the service remain
 | Variable | Services | Default / rule |
 | --- | --- | --- |
 | `PORT` | Both | `3001` for system log, `3002` for user log. |
+| `LOG_BIND_HOST` | Both | `127.0.0.1`. The address to listen on. Set it to an address of this machine (or `0.0.0.0` for all) only when the reverse proxy runs on another machine, and let the firewall admit only that proxy. |
 | `NODE_ENV` | Both | `development`; production requires `LOG_TOKEN` for the system service. |
 | `TRUST_PROXY` | Both | `1`; set this deliberately for the actual proxy topology. |
 | `LOG_TOKEN` | System | Required at production startup and matched against `x-log-token` on every `/log` request. |
@@ -120,6 +124,13 @@ Old files are pruned on startup and once every 24 hours while the service remain
 | `ODV_STRICT_ORIGIN` | User | `false` in the code; **`true` in the recommended deployment** and in services installed by `scripts/Manage-ODV-LogServers.ps1`. With `true` a request without `Origin`, `Referer` and `Sec-Fetch-Site` is rejected. See "Strict origin". |
 
 Both use `helmet()` and daily UTC rotation.
+
+When a server cannot listen, for example because the port is already in use, it writes the cause to
+standard error and ends with exit code 1.
+
+**After an upgrade.** The servers listen on `127.0.0.1` unless `LOG_BIND_HOST` is set. An
+installation whose proxy runs on another machine must set it, otherwise nothing is logged. If the proxy resolves `localhost` to `::1` first and is
+slow or fails, use `127.0.0.1` in its upstream URLs.
 
 ## Rate limits
 
@@ -207,8 +218,8 @@ This token is a lightweight ingestion guard, not high-assurance authentication. 
 
 Use the dedicated IIS proxy app described in `IIS-ODVProxyApp/README.md`. The intended public shape is:
 
-- `POST /ODVProxy/log` -> `http://localhost:3001/log`
-- `POST /ODVProxy/userlog/record` -> `http://localhost:3002/userlog/record`
+- `POST /ODVProxy/log` -> `http://127.0.0.1:3001/log`
+- `POST /ODVProxy/userlog/record` -> `http://127.0.0.1:3002/userlog/record`
 
 This keeps the browser talking to a same-origin path even though the Node services live on localhost ports behind IIS.
 
@@ -258,7 +269,7 @@ window.__ODV_SITE_CONFIG__ = {
 
 - **What it does.** The user log server always rejects a request whose `Origin` or `Referer` points to another host, and one whose `Sec-Fetch-Site` is not `same-origin`. A request that carries none of the three headers is a different case: with `ODV_STRICT_ORIGIN=true` it is rejected with `403`, without it the request is accepted. Browsers send `Origin` with the viewer's print record, so the viewer is not affected.
 - **When it may have to be off.** A caller that is not a browser and sends none of the three headers (a script, an older host application that posts the record itself, a monitoring probe) is rejected with strict origin. Either let that caller send an `Origin` header that matches the public host, or set `ODV_STRICT_ORIGIN=false` for that installation.
-- **Running the service script again switches it on.** `scripts/Manage-ODV-LogServers.ps1` writes the whole environment of the services each time it installs them. Running it against services that are already installed therefore overwrites their environment variables, and the user log service starts with `ODV_STRICT_ORIGIN=true` the next time. An existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected from then on. Check for such callers before the script is run again, or set `$Script:STRICT_ORIGIN` to `'false'` first.
+- **Running the service script again switches it on.** `scripts/Manage-ODV-LogServers.ps1` writes the whole environment of the services each time it installs them. Running it against services that are already installed therefore overwrites their environment variables, `LOG_BIND_HOST` included, and restarts them, and the user log service then runs with `ODV_STRICT_ORIGIN=true`. An existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected from then on. Check for such callers before the script is run again, or set `$Script:STRICT_ORIGIN` to `'false'` first.
 - **Where it is set.** `scripts/Manage-ODV-LogServers.ps1` installs the user log service with `ODV_STRICT_ORIGIN=true`, from the constant `$Script:STRICT_ORIGIN` near the top of the script. The default in the server code is unchanged (`false`): changing it would change the behaviour of existing installations that start the server in another way, which then have to set the variable themselves.
 
 ## When a record counts as written

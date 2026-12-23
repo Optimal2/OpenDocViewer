@@ -376,15 +376,33 @@ function Invoke-NativeChecked {
         [Parameter(Mandatory = $true)][string]$WorkingDirectory
     )
 
+    # A missing command must fail here: it does not end the script under
+    # 'Continue' below.
+    [void](Get-Command -Name $FileName -ErrorAction Stop)
+
+    $previousPreference = $ErrorActionPreference
     Push-Location $WorkingDirectory
     try {
+        # Windows PowerShell 5.1 turns redirected native stderr into a
+        # terminating error under 'Stop', so a warning from a command that
+        # succeeds would end the build. The exit code decides instead. It is
+        # cleared first, so a value from an earlier command is never read.
+        $ErrorActionPreference = 'Continue'
+        $global:LASTEXITCODE = $null
         & $FileName @Arguments 2>&1 | ForEach-Object { Write-Host $_ }
-        if ($LASTEXITCODE -ne 0) {
-            throw "$FileName failed with exit code $LASTEXITCODE."
-        }
+        $exitCode = $LASTEXITCODE
     }
     finally {
+        $ErrorActionPreference = $previousPreference
         Pop-Location
+    }
+
+    if ($null -eq $exitCode) {
+        throw "$FileName did not report an exit code."
+    }
+
+    if ($exitCode -ne 0) {
+        throw "$FileName failed with exit code $exitCode."
     }
 }
 
@@ -579,6 +597,13 @@ function Copy-ExistingArtifactPackage {
     Assert-OmpArtifactPackageHasNoRuntimeConfiguration `
         -ZipPath $SourcePath `
         -Description ("Reused artifact package '{0}'" -f (Split-Path -Leaf $SourcePath))
+
+    # A repeated run finds the package of the earlier run in the output folder
+    # itself. Copy-Item refuses to copy a file onto itself.
+    if ([string]::Equals([System.IO.Path]::GetFullPath($SourcePath), [System.IO.Path]::GetFullPath($DestinationPath), [StringComparison]::OrdinalIgnoreCase)) {
+        return
+    }
+
     Copy-Item -LiteralPath $SourcePath -Destination $DestinationPath -Force
 }
 
@@ -747,6 +772,13 @@ if ($ComponentKey.Count -gt 0) {
     }
 
     $selectedComponents = @($selectedComponents | Where-Object { $keySet.Contains([string]$_.componentKey) })
+    $selectedComponentKeys = @($selectedComponents | ForEach-Object { [string]$_.componentKey })
+    foreach ($key in $keySet) {
+        if (-not [string]::IsNullOrWhiteSpace($key) -and $selectedComponentKeys -notcontains $key) {
+            throw "ComponentKey '$key' does not match any artifact component in $manifestPath."
+        }
+    }
+
     $selectedModuleKeys = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($component in $selectedComponents) {
         $moduleKey = [string](Get-JsonPropertyValue -Object $component -Name 'moduleKey')
@@ -824,6 +856,13 @@ foreach ($definition in @($manifest.moduleDefinitions)) {
 }
 
 $configurationMappings = Read-ConfigurationMappings -Mappings $ArtifactConfigurationFile
+$selectedComponentKeys = @($selectedComponents | ForEach-Object { [string]$_.componentKey })
+foreach ($mappedComponentKey in $configurationMappings.Keys) {
+    if ($selectedComponentKeys -notcontains $mappedComponentKey) {
+        throw "Component '$mappedComponentKey' in ArtifactConfigurationFile is not one of the selected components. In a host profile shared by several repositories, put the entry under modules.<moduleKey>."
+    }
+}
+
 $ompRoot = Find-OmpRepositoryRoot -ConfiguredRoot $OmpRepositoryRoot -CurrentRepositoryRoot $repositoryRoot
 $newArtifactPackageScript = Join-Path $ompRoot 'scripts\deployment\new-omp-artifact-package.ps1'
 $buildRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('omp-repository-objects-' + [Guid]::NewGuid().ToString('N'))
@@ -843,7 +882,15 @@ try {
             Join-Path $artifactsRoot $packageName
         ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
 
+        # Configuration files are added when the package is built, never to an
+        # existing package.
+        $hasConfigurationMappings = $configurationMappings.ContainsKey([string]$component.componentKey)
+
         if (-not [string]::IsNullOrWhiteSpace($existingPackage) -and -not $BuildArtifacts) {
+            if ($hasConfigurationMappings) {
+                throw "Component '$($component.componentKey)' has ArtifactConfigurationFile entries, but the existing package '$existingPackage' would be used without them. Build the package: pass -BuildArtifacts, or leave out -UseExistingArtifacts."
+            }
+
             Copy-ExistingArtifactPackage -SourcePath $existingPackage -Destination (Join-Path $artifactsRoot $packageName)
             continue
         }
@@ -863,6 +910,10 @@ try {
         }
 
         if ([string]::IsNullOrWhiteSpace($payloadPath)) {
+            if ($hasConfigurationMappings) {
+                throw "Component '$($component.componentKey)' has ArtifactConfigurationFile entries, but no publishable .NET or Node web projectPath is configured, so no package can be built with them."
+            }
+
             if (-not [string]::IsNullOrWhiteSpace($existingPackage)) {
                 Copy-ExistingArtifactPackage -SourcePath $existingPackage -Destination (Join-Path $artifactsRoot $packageName)
                 continue
@@ -892,7 +943,7 @@ try {
         Remove-OmpRuntimeConfigurationFilesFromFolder -Path $payloadPath
 
         $configurationFileArgs = @()
-        if ($configurationMappings.ContainsKey([string]$component.componentKey)) {
+        if ($hasConfigurationMappings) {
             $configurationFileArgs = @($configurationMappings[[string]$component.componentKey])
         }
 

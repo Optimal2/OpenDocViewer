@@ -2,8 +2,8 @@
 
 Minimal IIS application that only reverse-proxies ODV log endpoints:
 
-- `POST ./log` → System Log server (e.g., `http://localhost:3001/log`)
-- `POST ./userlog/record` → User Log server (e.g., `http://localhost:3002/userlog/record`)
+- `POST ./log` → System Log server (e.g., `http://127.0.0.1:3001/log`)
+- `POST ./userlog/record` → User Log server (e.g., `http://127.0.0.1:3002/userlog/record`)
 
 ## Requirements
 
