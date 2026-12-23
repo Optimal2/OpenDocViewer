@@ -19,7 +19,8 @@
  *     `integrations.portableBundle.settingsFromBundle.enabled = true`.
  *   - Only groups named in `settingsFromBundle.allow` are read, and only the fields listed here.
  *     Everything else in `integration.settings` is ignored.
- *   - A bundle is only trusted when the viewer fetched it itself from its own origin (session URL)
+ *   - A bundle is only trusted when the viewer fetched it itself from its own origin, or from one
+ *     the site lists in `integrations.sessionUrl.allowedOrigins` (session URL),
  *     or received it from a same-origin parent page. A bundle that arrived inside the page address
  *     can be composed by anyone who can make a user follow a link, so its settings are ignored.
  *   - `userLog.endpoint` must resolve to the viewer's own origin. A bundle can point the log at

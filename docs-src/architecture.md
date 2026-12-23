@@ -298,6 +298,7 @@ The settings that change behaviour most:
 | `pdfTextLayer.enabled`, `ocr.enabled` | Text layers | Off |
 | `userLog.enabled`, `systemLog.enabled` | Logging clients | Off |
 | `theme.bridge.allowedOrigins` | Cross-origin theme bridge | Empty (off) |
+| `integrations.sessionUrl.allowedOrigins` | Other origins a session URL may be read from | Empty (own origin only) |
 | `help.manual.*` | Manual source and visibility | See `public/odv.config.js` |
 
 The log servers read environment variables, not runtime configuration (`docs-src/log-servers.md`,
@@ -340,7 +341,8 @@ flowchart LR
   the same policy as a `<meta>` fallback. The only inline script is allowed by its SHA-256 hash.
   `'wasm-unsafe-eval'` is present for the JPEG XL decoder. `frame-ancestors 'self'` blocks framing by
   other origins unless a site adds them (`docs-src/deploy-ops.md`, "Per-deployment CSP tightening").
-- **Bundle input.** The session URL must be same origin. The parent bridge reads only a same-origin
+- **Bundle input.** The session URL must be same origin or an origin listed in
+  `integrations.sessionUrl.allowedOrigins` (empty by default). The parent bridge reads only a same-origin
   parent. The token is size-limited and parsed with `JSON.parse` only. `__proto__`, `prototype` and
   `constructor` keys are dropped (`src/integrations/`).
 - **Document input.** File type comes from the bytes (`file-type`), not from the name. Text-like

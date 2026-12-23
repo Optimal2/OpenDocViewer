@@ -726,6 +726,13 @@
 
     // ---- INTEGRATION ADAPTERS -------------------------------------------------
     integrations: {
+      sessionUrl: {
+        // Other http(s) origins that ?sessionurl= / ?bundleUrl= may read a session from, for example
+        // ['https://host.example']. The viewer's own origin is always allowed. The other origin must
+        // also answer with CORS headers and be allowed by the site's CSP connect-src. No cookies are
+        // sent to it. List only hosts you trust to choose which documents a user sees.
+        allowedOrigins: []
+      },
       portableBundle: {
         // Settings the host application may carry in the bundle it opens the viewer with
         // (bundle.integration.settings). One viewer installation can then serve several host
@@ -734,8 +741,8 @@
         // Off by default. When enabled, only the groups listed in `allow` are read:
         //   - 'userLog': { enabled, endpoint, transport } — where this host's print log is posted.
         //     The endpoint must be on the viewer's own origin; anything else is ignored.
-        // Settings are only taken from a bundle the viewer fetched from its own origin
-        // (?sessionurl=) or received from a same-origin parent page, never from a bundle passed
+        // Settings are only taken from a bundle the viewer fetched from its own origin or one listed
+        // in sessionUrl.allowedOrigins (?sessionurl=), or received from a same-origin parent page, never from a bundle passed
         // inside the page address.
         settingsFromBundle: {
           enabled: false,

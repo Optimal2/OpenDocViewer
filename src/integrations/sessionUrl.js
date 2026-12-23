@@ -4,8 +4,11 @@
  *
  * Hosts should use this for large or server-side prepared sessions instead of
  * embedding base64 JSON directly in the viewer URL. The URL must have the same origin as the
- * viewer: http(s), or a `blob:` URL created by the host page.
+ * viewer: http(s), or a `blob:` URL created by the host page. A site can list more http(s)
+ * origins in `integrations.sessionUrl.allowedOrigins`.
  */
+
+import { getSessionUrlAllowedOrigins } from '../utils/runtimeConfig.js';
 
 const MAX_RESPONSE_TEXT_LEN = 256_000_000;
 const SESSION_URL_TIMEOUT_MS = 180_000;
@@ -61,6 +64,19 @@ function hasViewerOrigin(absoluteUrl) {
   return new URL(absoluteUrl).origin === new URL(window.location.href).origin;
 }
 
+/**
+ * True when the viewer may read a session from the URL: its own origin, or an http(s) origin that
+ * the site configuration lists. A `blob:` URL is only readable from its own origin.
+ * @param {string} absoluteUrl
+ * @returns {boolean}
+ */
+function isReadableOrigin(absoluteUrl) {
+  if (hasViewerOrigin(absoluteUrl)) return true;
+  const url = new URL(absoluteUrl);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  return getSessionUrlAllowedOrigins().includes(url.origin);
+}
+
 function resolveHttpUrl(rawUrl) {
   if (!rawUrl || typeof window === 'undefined') return null;
 
@@ -69,8 +85,8 @@ function resolveHttpUrl(rawUrl) {
     if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
       return null;
     }
-    if (!hasViewerOrigin(url.href)) {
-      warnSessionUrl('The session URL was not read: it must have the same origin as the viewer.');
+    if (!isReadableOrigin(url.href)) {
+      warnSessionUrl(`The session URL was not read: ${url.origin} is neither the viewer's own origin nor listed in integrations.sessionUrl.allowedOrigins.`);
       return null;
     }
 
@@ -123,7 +139,7 @@ function warnSessionUrl(message, detail) {
  *   ?bundleurl=<url>
  *   ?bundleUrl=<url>
  *
- * The endpoint must return JSON. Network errors, timeouts, URLs of another origin,
+ * The endpoint must return JSON. Network errors, timeouts, URLs of an origin that is not allowed,
  * non-2xx responses, oversized responses, empty responses, and invalid JSON
  * are reported as warnings and return null.
  *
@@ -165,8 +181,8 @@ export async function readFromSessionUrl() {
     fetchMs = nowMs() - startedMs;
 
     // A redirect can end on another origin. `url` is empty only for responses built in code.
-    if (response.url && !hasViewerOrigin(response.url)) {
-      warnSessionUrl('The session URL response was not used: it was redirected to another origin.');
+    if (response.url && !isReadableOrigin(response.url)) {
+      warnSessionUrl('The session URL response was not used: it was redirected to an origin that is not allowed.');
       return null;
     }
 

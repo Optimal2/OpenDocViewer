@@ -21,7 +21,8 @@ OpenDocViewer should stay a generic viewer:
 - `src/integrations/sessionUrl.js`
   - fetches host-prepared JSON from `?sessionurl=<url>` or `?bundleUrl=<url>` (http, https or a
     `blob:` URL the host page created with `URL.createObjectURL`). The URL, and the address a
-    redirect ends on, must have the viewer's own origin (scheme, host and port)
+    redirect ends on, must have the viewer's own origin (scheme, host and port) or an http(s) origin
+    listed in `integrations.sessionUrl.allowedOrigins`
 - `src/integrations/urlParams.js`
   - supports legacy pattern mode from URL query parameters
 - `src/integrations/normalizePortableBundle.js`
@@ -365,8 +366,8 @@ Rules the viewer enforces:
 
 - Only groups listed in `allow` are read, and only the fields in the table. Anything else under
   `integration.settings` is ignored.
-- Settings are only taken from a bundle the viewer fetched from its own origin (`?sessionurl=`) or
-  received from a same-origin parent page. A bundle passed inside the page address
+- Settings are only taken from a bundle the viewer fetched from its own origin or an origin listed in
+  `integrations.sessionUrl.allowedOrigins` (`?sessionurl=`), or received from a same-origin parent page. A bundle passed inside the page address
   (`?sessiondata=`) can be composed by anyone who can make a user follow a link, so its settings
   are ignored.
 - `userLog.endpoint` must resolve to the viewer's own origin. If it does not, the whole `userLog`
@@ -376,6 +377,26 @@ Rules the viewer enforces:
 - What was refused is written to the system log by rule name, without the refused value.
 
 The implementation is `src/integrations/integrationSettings.js`.
+
+## Session URL on another origin
+
+By default the viewer reads `?sessionurl=` and `?bundleUrl=` only from its own origin. If the host
+application prepares the bundle on another scheme, host or port, list that origin:
+
+```js
+integrations: {
+  sessionUrl: { allowedOrigins: ['https://host.example'] }
+}
+```
+
+- An entry is an exact origin. Wildcards, paths and subdomains of a listed host are not accepted.
+- The host must answer with an `Access-Control-Allow-Origin` header for the viewer's origin.
+- `connect-src` in the Content Security Policy must allow the host.
+- The viewer sends no cookies to the other origin, so the URL itself must carry any short-lived key.
+- A redirect must also end on the viewer's origin or a listed one.
+
+If the origin is not listed, the user gets the message that the document session could not be loaded,
+and the browser console names the refused origin and this setting.
 
 ## Bootstrap Modes
 

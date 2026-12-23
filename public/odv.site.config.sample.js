@@ -473,6 +473,9 @@
     // Integration adapters
     // =========================================================================
     integrations: {
+      // Other origins ?sessionurl= may read a session from. Default: only the viewer's own origin.
+      // See docs-src/integrations.md, "Session URL on another origin".
+      // sessionUrl: { allowedOrigins: ['https://host.example'] },
       portableBundle: {
         // Optional mapping from semantic metadata aliases to metadata-record identifiers used by
         // an embedding host's object-document payload. Supported values per alias:

@@ -1267,6 +1267,32 @@ export function getThemeDefaultMode(cfg = getRuntimeConfig()) {
 }
 
 /**
+ * Resolve the other origins a session URL (`?sessionurl=` / `?bundleUrl=`) may be read from.
+ *
+ * Runtime config value: `integrations.sessionUrl.allowedOrigins`
+ * A list of http(s) origins, for example 'https://host.example'. The viewer's own origin is always
+ * allowed. An entry with a path, a query, user info or a wildcard is ignored.
+ *
+ * @param {Object=} cfg
+ * @returns {Array<string>}
+ */
+export function getSessionUrlAllowedOrigins(cfg = getRuntimeConfig()) {
+  const raw = cfg?.integrations?.sessionUrl?.allowedOrigins;
+  if (!Array.isArray(raw)) return [];
+  const allowed = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'string' || entry.includes('*')) continue;
+    try {
+      const url = new URL(entry.trim());
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+      if (url.href !== `${url.origin}/`) continue;
+      if (!allowed.includes(url.origin)) allowed.push(url.origin);
+    } catch {}
+  }
+  return allowed;
+}
+
+/**
  * Resolve the allowed origins for the opt-in cross-origin theme bridge.
  *
  * Runtime config value: `theme.bridge.allowedOrigins`
