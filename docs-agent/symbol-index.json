@@ -50419,7 +50419,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 798,
+    "line": 799,
     "description": "Perform safe token substitution for print templates.",
     "params": [
       {

@@ -772,7 +772,8 @@ function applyLegacyTokensEscaped(tpl, tokenContext) {
     if (!inner || inner.includes('${') || /[{}]/.test(inner)) {
       out += input.slice(start, end + 1);
     } else {
-      out += resolveTokenExpressionEscaped(inner, tokenContext);
+      // The brace pass comes next, so token syntax inside the value is hidden from it.
+      out += resolveTokenExpressionEscaped(inner, tokenContext).replace(/\{/g, '&#123;');
     }
     index = end + 1;
   }
@@ -803,6 +804,6 @@ export function applyTemplateTokensEscaped(tpl, tokenContext) {
   //   3) preferred {{...}} tokens are expanded inside the remaining template.
   let out = applyConditionalBlocks(tpl, tokenContext);
   out = applyLegacyTokensEscaped(out, tokenContext);
-  out = applyBraceTokensEscaped(out, tokenContext);
+  out = applyBraceTokensEscaped(out, tokenContext).replace(/&#123;/g, '{');
   return convertNewlinesToBreaks(out).trim();
 }

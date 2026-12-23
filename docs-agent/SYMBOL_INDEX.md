@@ -2019,7 +2019,7 @@
 | <code>applyBraceTokensEscaped</code> | function | <code>src/utils/printTemplate.js:649</code> |  |
 | <code>applyConditionalBlocks</code> | function | <code>src/utils/printTemplate.js:720</code> | Resolve conditional blocks of the form \[\[{{path}}, &amp;quot;content&amp;quot;\]\]. |
 | <code>applyLegacyTokensEscaped</code> | function | <code>src/utils/printTemplate.js:749</code> | Expand legacy ${...} tokens. |
-| <code>applyTemplateTokensEscaped</code> | function | <code>src/utils/printTemplate.js:798</code> | Perform safe token substitution for print templates. |
+| <code>applyTemplateTokensEscaped</code> | function | <code>src/utils/printTemplate.js:799</code> | Perform safe token substitution for print templates. |
 | <code>buildMetadataTokenMap</code> | function | <code>src/utils/printTemplate.js:326</code> | Build a generic metadata lookup map from raw metadata, aliases and details. |
 | <code>buildSessionTokenAliases</code> | function | <code>src/utils/printTemplate.js:407</code> |  |
 | <code>convertNewlinesToBreaks</code> | function | <code>src/utils/printTemplate.js:737</code> | Convert template newlines to HTML line breaks after token expansion. |

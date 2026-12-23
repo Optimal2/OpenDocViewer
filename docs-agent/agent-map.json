@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 240,
-    "sourceLineCount": 80858,
+    "sourceLineCount": 80859,
     "docletCount": 2382,
     "documentedFileCount": 235,
     "lowConfidenceSummaryCount": 2,
@@ -2019,7 +2019,7 @@
     {
       "name": "src/utils",
       "fileCount": 80,
-      "lineCount": 27040,
+      "lineCount": 27041,
       "docletCount": 1147,
       "importantFiles": [
         {
@@ -86466,7 +86466,7 @@
     },
     {
       "path": "src/utils/printTemplate.js",
-      "lines": 809,
+      "lines": 810,
       "extension": ".js",
       "jsdocBlockCount": 38,
       "sourceSummary": "OpenDocViewer — Print Templating & Tokens Provide token context generation and safe token substitution where values are HTML-escaped before insertion into admin-authored print header/footer templates.",
@@ -86500,7 +86500,7 @@
         {
           "name": "applyTemplateTokensEscaped",
           "kind": "function",
-          "line": 798
+          "line": 799
         }
       ],
       "declarations": [
@@ -86712,7 +86712,7 @@
         {
           "name": "applyTemplateTokensEscaped",
           "kind": "function",
-          "line": 798
+          "line": 799
         }
       ],
       "parseError": null,
@@ -87655,7 +87655,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printTemplate.js",
-          "line": 798,
+          "line": 799,
           "description": "Perform safe token substitution for print templates.",
           "params": [
             {
@@ -150198,7 +150198,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printTemplate.js",
-      "line": 798,
+      "line": 799,
       "description": "Perform safe token substitution for print templates.",
       "params": [
         {

@@ -272,3 +272,56 @@ describe('source temp store after a failed promotion', () => {
     expect([...database.records.keys()]).toEqual([]);
   });
 });
+
+describe('source temp store records on disk', () => {
+  const HOUR_MS = 60 * 60 * 1000;
+  const openStore = (sessionId, options = {}) => createSourceTempStore({ mode: 'indexeddb', sessionId, ...options }).ready();
+  const age = (id, ms) => { database.records.get(id).createdAt -= ms; };
+
+  it('holds no readable content when protection is requested', async () => {
+    const store = await openStore('one', { protection: 'aes-gcm-session' });
+    await put(store, 'a');
+    await put(store, 'b');
+
+    const record = database.records.get('one::a');
+    expect(record.encrypted).toBe(true);
+    expect(new TextDecoder().decode(record.payload)).not.toContain('content of a');
+    // The blob cache holds only the last source, so this read decrypts the record.
+    expect(await readText(store, 'a')).toBe('content of a');
+  });
+
+  it('are removed by cleanup for that session only', async () => {
+    const one = await openStore('one');
+    const two = await openStore('two');
+    await put(one, 'a');
+    await put(two, 'a');
+
+    await one.cleanup();
+
+    expect([...database.records.keys()]).toEqual(['two::a']);
+  });
+
+  it('are removed at the next start when an earlier session left them and they are stale', async () => {
+    await put(await openStore('abandoned'), 'a');
+    await put(await openStore('recent'), 'a');
+    age('abandoned::a', 25 * HOUR_MS);
+
+    await openStore('new');
+
+    expect([...database.records.keys()]).toEqual(['recent::a']);
+  });
+
+  it('can be reused by the reload cache until its time limit', async () => {
+    const reload = { reloadCacheTtlMs: HOUR_MS };
+    const before = await openStore('reload', reload);
+    await put(before, 'expired');
+    await put(before, 'valid');
+    await before.cleanup();
+    age('reload::expired', 2 * HOUR_MS);
+
+    const after = await openStore('reload', reload);
+
+    expect(await readText(after, 'expired')).toBeNull();
+    expect(await readText(after, 'valid')).toBe('content of valid');
+  });
+});

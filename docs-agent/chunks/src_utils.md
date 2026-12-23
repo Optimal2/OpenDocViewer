@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 80. Line count: 27040. JSDoc symbol count: 1147.
+File count: 80. Line count: 27041. JSDoc symbol count: 1147.
 
 ## src/utils/canvasBitmapSize.js
 
