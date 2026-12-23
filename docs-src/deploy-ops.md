@@ -57,7 +57,7 @@ If a deployment must be validated formally, test Edge and Chrome first. Treat Fi
 
 ### Cache rules
 
-- `index.html`: `no-store, no-cache, must-revalidate`
+- `index.html` and `manual/index.html` (the stand-alone manual page): `no-store, no-cache, must-revalidate`
 - `odv.config.js`: `no-store, no-cache, must-revalidate`
 - `odv.site.config.js`: `no-store, no-cache, must-revalidate`
 - `help/` (site-managed manual fragments and their assets): `no-cache, must-revalidate`
@@ -160,7 +160,7 @@ Example same-origin OMP host header:
 ```xml
 <add
   name="Content-Security-Policy"
-  value="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-VLp8cNctLQHS+quZb8UEJAQpLDhxTlAGTn8HeEru0Zs='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://host.example; font-src 'self' data:; connect-src 'self' https://host.example https://host.example/opendocviewer-demo/bundle https://host.example/ODVProxy/log https://host.example/ODVProxy/userlog/record; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; frame-ancestors 'self' https://host.example;" />
+  value="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VLp8cNctLQHS+quZb8UEJAQpLDhxTlAGTn8HeEru0Zs='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://host.example; font-src 'self' data:; connect-src 'self' blob: https://host.example https://host.example/opendocviewer-demo/bundle https://host.example/ODVProxy/log https://host.example/ODVProxy/userlog/record; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; frame-ancestors 'self' https://host.example;" />
 ```
 
 Treat that example as a template, not a default. Replace the sample host and endpoint values with
@@ -219,9 +219,9 @@ installed packages, and it prints the sizes of `dist/`, `dist/ocr/` and the chun
 
 ### Prefetch tuning for proxied source endpoints
 
-If the upstream document endpoint sits behind IIS, ARR, smart-card SSO, SSL inspection, or another proxy/security layer, keep `documentLoading.fetch.prefetchConcurrency` conservative unless you have measured headroom in that exact environment. The shipped defaults keep concurrency moderate at `4`, disable retries, and abort individual prefetch requests after `10000` ms so one stalled upstream request does not hold the UI for long.
+If the upstream document endpoint sits behind IIS, ARR, smart-card SSO, SSL inspection, or another proxy/security layer, keep the shipped `documentLoading.fetch.strategy: 'sequential'`, which fetches one source at a time. `documentLoading.fetch.prefetchConcurrency` (shipped value `4`) limits source requests only with `strategy: 'parallel-limited'`; keep it conservative there unless you have measured headroom in that exact environment. The shipped defaults disable retries and abort individual prefetch requests after `10000` ms so one stalled upstream request does not hold the UI for long.
 
-If an environment still shows intermittent `GetStream`-style timeouts, lower concurrency first. Only re-enable retries if you have measured that the backend usually recovers quickly and users prefer waiting over surfacing a failed page faster.
+If an environment still shows intermittent `GetStream`-style timeouts with `parallel-limited`, lower the concurrency or go back to `sequential` first. With `sequential`, raise `documentLoading.fetch.prefetchRequestTimeoutMs` if the backend is slow but does answer. Only re-enable retries if you have measured that the backend usually recovers quickly and users prefer waiting over surfacing a failed page faster.
 
 OpenDocViewer bypasses the browser HTTP cache for source-file fetches and validates that fetched
 bytes look like a supported PDF/image before writing them to its temporary source store. If users see
@@ -303,7 +303,7 @@ Main responsibilities of that script:
 ### Frontend
 
 - build output copied to the IIS app root
-- `index.html` and `odv.config.js` are not cached
+- `index.html`, `manual/index.html` and `odv.config.js` are not cached
 - `odv.site.config.js` is not cached when site overrides are used
 - runtime config values are deployment-local and correct
 - CSP reviewed for the target environment; `connect-src` and `img-src` narrowed where possible

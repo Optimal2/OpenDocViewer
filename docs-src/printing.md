@@ -339,7 +339,7 @@ print: {
   },
   pdf: {
     enabled: true,
-    defaultMode: 'direct', // 'direct' or 'safe'
+    defaultMode: 'direct', // 'direct' or 'safe'; no effect on output, each dialog action selects its own print method
     allowDownload: false,
     filename: 'opendocviewer-print.pdf',
     cacheLanguageMode: 'strict', // 'strict' or 'ignore'

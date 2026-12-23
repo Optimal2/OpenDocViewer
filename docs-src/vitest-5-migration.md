@@ -19,6 +19,10 @@ development; Node 25 is excluded by Vitest and jsdom even though the
 application's engine range allows it. CI uses Node 22.23.3.
 The existing Vite 8.2.2 satisfies the peer requirement.
 
+The assessment below describes the four test files that were tracked on 2026-09-08. The suite has
+since grown: tests now use `vi.mock`/`vi.hoisted`, and many run in jsdom through
+`// @vitest-environment jsdom`, so the mocking and DOM rows apply to the current tests.
+
 | Breaking change | Repository assessment |
 | --- | --- |
 | Hoisted mocking must be top-level; mocks clear before each test. | No mocking API usage in the tracked tests. |
@@ -29,7 +33,8 @@ The existing Vite 8.2.2 satisfies the peer requirement.
 | Internal packages are bundled and deprecated entrypoints removed. | Tests import `vitest`; config imports `vitest/config`. |
 | Projects, benchmarks, browser matching, reports, coverage and worker IDs change. | None configured or consumed here. |
 
-`vite.config.js` keeps `configDefaults.exclude` plus `_tools/**`. No separate
+At the migration, `vite.config.js` kept `configDefaults.exclude` plus `_tools/**`;
+`dist/**` and `tests/ui/**` have been added since. No separate
 Vitest config exists. Globals are not enabled: each test explicitly imports
 `describe`, `it`, `expect`, and any lifecycle hooks. The synthetic
 `globalThis.window` in `runtimeConfig.test.js` is restored by `afterEach` and
@@ -185,9 +190,9 @@ Every worker-start death occurred at `--maxWorkers=1`; default
 parallelism produced 0 worker-start failures in 13 runs across both
 drives and both commits, and it is also the fastest level. A
 `VITEST_MAX_WORKERS` value that lowered the worker count would therefore
-point away from the only configuration that has never failed. Default
-parallelism is therefore both the fastest and the only fault-free level
-measured. No cap of any kind is committed.
+point away from the only configuration that has never had a worker-start
+failure. Default parallelism is therefore the fastest level measured and the
+only one without worker-start failures. No cap of any kind is committed.
 
 The `test:` block in `vite.config.js` therefore keeps `maxWorkers`
 unset, keeps `exclude` as `[...configDefaults.exclude, '_tools/**',
@@ -233,8 +238,9 @@ side and is not reworded.
 - Run the suite with Node 22.23.3 (the CI-pinned version), not the shell
   default 25.6.0. The shell default is outside vitest 5.0.4's and jsdom's
   own engines ranges, even though the application's `engines` admits it.
-- Leave `maxWorkers` unset. Default parallelism is both the fastest and
-  the only fault-free level measured on the hub. `--maxWorkers=1` lowers
+- Leave `maxWorkers` unset. Default parallelism is the fastest level measured
+  on the hub and had no worker-start failure in this campaign (its three red
+  runs were the assertion flake above). `--maxWorkers=1` lowers
   per-worker startup time but has been the only configuration to produce
   worker-start deaths.
 - Read the process EXIT CODE, not the `Tests` line. `Errors` is counted

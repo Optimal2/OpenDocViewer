@@ -29,7 +29,7 @@ Before making changes:
 
 ## Release workflow — do not change the trigger
 
-Official OpenDocViewer releases go through `release.ps1` only. `release.ps1 -Publish` validates, runs `npm version` (creating the release commit and `vX.Y.Z` tag), and pushes; the GitHub Actions **Release** workflow then AUTO-runs on that tag push and publishes the GitHub release (body from `release-notes/<tag>.md`, which must have **no** top `#` heading — GitHub adds the title). **The single approval gate is a maintainer running `release.ps1 -Publish`** — never hand-bump `package.json`/`package-lock.json`, and never push a release tag or publish unasked.
+Official OpenDocViewer releases go through `release.ps1` only. `release.ps1 -Publish` validates, bumps the version with `npm version --no-git-tag-version`, regenerates `docs-agent/`, bumps the OMP component, creates the release commit and the `vX.Y.Z` tag with git, and pushes both (a release that an earlier run without `-Publish` prepared is pushed as it is, without a new bump or validation); the GitHub Actions **Release** workflow then AUTO-runs on that tag push and publishes the GitHub release (body from `release-notes/<tag>.md`, which must have **no** top `#` heading — GitHub adds the title). **The single approval gate is a maintainer running `release.ps1 -Publish`** — never hand-bump `package.json`/`package-lock.json`, and never push a release tag or publish unasked.
 
 Do NOT change `.github/workflows/release.yml` back to a `workflow_dispatch`-only / `approve_release` gate: an unintended AI change on 2026-06-28 (commit 964fa3f) did that and broke the "release.ps1 does everything" flow; it was reverted 2026-07-24. Update `SECURITY.md` before releasing (the script does not touch it). The OMP-component version (`omp-components.json`) is versioned separately from `package.json` and is never forced to match it; `release.ps1` bumps it inside the release commit (together with the regenerated `docs-agent/`), because the pre-push gate's lockstep and documentation-freshness checks require both to travel with a `package.json` change. The OMP artifact delivered after a release is therefore built from the release commit itself.
 
@@ -64,8 +64,8 @@ Follow these rules strictly:
 When running the vitest suite on the hub (`linus_hemma`): use Node 22.23.3
 (the CI-pinned version via fnm at
 `%APPDATA%\fnm\node-versions\v22.23.3\installation\`),
-not the shell default Node 25.6.0, which is outside vitest 5.0.4's and
-jsdom's own engines ranges. Leave `maxWorkers` unset in `vite.config.js`:
+not the shell default Node 25.6.0, which is outside the engines ranges of
+the installed vitest and jsdom (neither supports Node 25). Leave `maxWorkers` unset in `vite.config.js`:
 default parallelism is both the fastest and the only fault-free level
 measured on the hub, and `--maxWorkers=1` has been the only
 configuration to produce worker-start deaths. Read the process EXIT CODE,

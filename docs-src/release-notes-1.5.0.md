@@ -1,14 +1,15 @@
 # OpenDocViewer v1.5.0 release notes
 
-This document summarizes the effective change set between the shipped `1.4.1` baseline and the
-current `main` branch that is being prepared as **v1.5.0**.
+Historical document. It summarizes the change set between the shipped `1.4.1` baseline and
+**v1.5.0** as it was when v1.5.0 was prepared. v1.5.0 is no longer supported; see `SECURITY.md` for
+the supported versions and `release-notes/` for current releases.
 
 ## Release position
 
-v1.5.0 is the new recommended release line.
+At the time, v1.5.0 was the new recommended release line.
 
-It replaces earlier versions not only because of feature growth, but because it is the first release
-that combines:
+It replaced earlier versions not only because of feature growth, but because it was the first release
+that combined:
 
 - the current dependency/security baseline
 - the document-aware viewer model
@@ -116,7 +117,4 @@ The sample explicitly includes, among other current viewer settings:
 
 ## Operational notes
 
-- v1.5.0 should be the only production target going forward.
-- Older versions are not recommended for current deployments.
-- The repository version field may still read `1.4.1` before the final release script is run. The
-  actual release process is expected to bump the version to `1.5.0` and tag it.
+- v1.5.0 is no longer supported for production. Use a version listed as supported in `SECURITY.md`.

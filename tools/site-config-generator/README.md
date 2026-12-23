@@ -25,7 +25,8 @@ The generator splits the site file into two parts:
 it in memory and reports whether an existing site configuration still matches.
 
 The tool is a convenience for developers and operators. It lives in its own folder, has no
-dependencies besides Node.js, and is **not** part of the build output (`dist/`), the published
+dependencies besides Node.js (`--version` and `generate-all` also need `git` on `PATH`), and is
+**not** part of the build output (`dist/`), the published
 artifact, the OMP package or the release zip. Run it from a repository checkout. It can use the
 current files or read the sample and loader from any release tag already present in that checkout.
 
@@ -236,8 +237,9 @@ Every segment except the last must be a plain object literal in the sample.
   sample, `generate` fails, and the message suggests the `+` form. Nothing is ignored silently.
 - A `set` key with a `+` prefix, such as `"+theme.bridge"`, adds a key that the sample does not have.
   The parent block (`theme`) must exist in the sample, and the key itself must not. The key is
-  appended as the last entry of its parent block, after the comment
-  `// Added by the site profile: not present in the shipped sample.`
+  appended as the last entry of its parent block. In a block that spans several lines it follows the
+  comment `// Added by the site profile: not present in the shipped sample.` In a block written on
+  one line, such as `fineTune: { enabled: true }`, it is added on that line without a comment.
   Keys that the sample shows only as comments, such as `theme.bridge`, do not exist for the tool and
   need the `+` form.
 - An `unset` path comments the property out (`// key: value`), the way the sample marks
@@ -350,6 +352,8 @@ Config:  <work>\odv.site.config.js
 Keys that differ:
   changed   toolbar.largeButtons  regenerated: false  existing: true
 Line diff (- regenerated, + existing):
+  -    4 | // Built from:   <work>\next-release.sample.js (custom --sample; no version inferred)
+  +    4 | // Built from:   public/odv.site.config.sample.js of OpenDocViewer 2.11.0 (version from repository package.json)
   -   77 |     // New in this release: an example comment line added to the sample.
   -  100 |       largeButtons: false
   +   99 |       largeButtons: true
@@ -362,8 +366,10 @@ existing file. Here the new default is acceptable, so `generate` with the same `
 new file, and the next `check` exits 0. If the site must keep `true`, add
 `"toolbar.largeButtons": true` to the profile instead.
 
-When only the release version in the header differs, for example a file generated from 2.10.0 and
-checked with 2.11.0, the report says so:
+When only the release version in the header differs, the report says so. This illustration assumes
+two releases whose samples are otherwise identical; a file really generated from 2.10.0 also lacks
+keys that 2.11.0 added, such as `toolbar.largeButtons`, and those are listed under
+`Keys that differ` as `missing`:
 
 ```text
 > node tools/site-config-generator/site-config-generator.mjs check --profile <work>\example-hospital.profile.json --config <work>\older.site.config.js

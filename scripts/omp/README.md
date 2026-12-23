@@ -38,30 +38,34 @@ extra object files.
 
 `bump-version.ps1` updates the current repository's `omp-components.json`.
 It can bump repository, component, module-definition, and dashboard widget
-versions. When module definitions are selected it also updates the referenced
-module-definition JSON files. When widget files are selected it updates both the
+versions. When module definitions are selected, or changed by a component bump
+(see below), it also updates the referenced module-definition JSON files. When widget files are selected it updates both the
 manifest `widgetVersion` and the referenced widget package JSON
 `packageVersion`/`widgetVersion` values. Use the `.cmd` launcher for an
 interactive double-click flow.
 
 ```powershell
-.\scripts\omp\bump-version.ps1 -ComponentKey omp-portal-web
+.\scripts\omp\bump-version.ps1 -ComponentKey opendocviewer-web
 .\scripts\omp\bump-version.ps1 -AllComponents -Part minor
-.\scripts\omp\bump-version.ps1 -ModuleKey omp_portal -UpdateModuleMinimums
+.\scripts\omp\bump-version.ps1 -ModuleKey opendocviewer -UpdateModuleMinimums
+# Only in repositories whose manifest has widgetFiles (OpenDocViewer has none):
 .\scripts\omp\bump-version.ps1 -WidgetFile widgets/example-module-widgets.json
 .\scripts\omp\bump-version.ps1 -AllWidgets
 ```
 
 Double-click `bump-version.cmd` for an interactive version bump. The default
-interactive choice is all artifact components and patch version bump; module
-definition versions are bumped only when selected. This command changes files,
-so review `git diff` before building and committing.
+interactive choice is all artifact components and patch version bump. A component
+bump also raises `compatibleArtifacts.maxVersion` in the component's module
+definition when the new version exceeds it, and then bumps that definition's
+`definitionVersion` in both the manifest and the module-definition JSON file.
+Other module definitions are bumped only when selected. This command changes
+files, so review `git diff` before building and committing.
 
 When arguments are passed to `bump-version.cmd`, it runs the underlying
 PowerShell script non-interactively. This is useful for scripted version bumps:
 
 ```cmd
-scripts\omp\bump-version.cmd --no-pause -ComponentKey omp-portal-web
+scripts\omp\bump-version.cmd --no-pause -ComponentKey opendocviewer-web
 scripts\omp\bump-version.cmd --no-pause -AllComponents -Part patch
 ```
 
@@ -227,6 +231,7 @@ are below the current user's temp directory.
 | `test-check15-strict.ps1` | Yes | `pwsh -File scripts/omp/test-check15-strict.ps1` | Stub platform roots; the real-checkout case skips itself when no OpenModulePlatform checkout is present. |
 | `test-runtime-configuration-guard.ps1` | No | `pwsh -File scripts/omp/test-runtime-configuration-guard.ps1` (needs a sibling OpenModulePlatform checkout) | The parity section hard-requires the sibling checkout, which CI deliberately does not provide (same decision as Check 15 reporting NOT VERIFIED in the lockstep job). |
 | `test-cmd-wrappers.ps1` | No | `pwsh -File scripts/omp/test-cmd-wrappers.ps1 -RepositoryName <name>` (Windows) | Windows-only by design (`cmd.exe`/`taskkill.exe`); runs a full universal-package build per repository (60-3600 s each). |
+| `test-module-sql-import.ps1` | Yes, in its own job `module-sql-import` | `pwsh -File scripts/omp/test-module-sql-import.ps1 -PlatformRepositoryRoot <OpenModulePlatform checkout>` (also run by `scripts/local-ci.ps1`) | Uses the real embed tool and static SQL validator from an OpenModulePlatform checkout; needs .NET but no SQL Server. |
 
 ## Comparing Package Generation Paths
 

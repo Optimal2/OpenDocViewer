@@ -98,7 +98,8 @@ For release validation, prefer the existing release helper when the task is expl
 ```
 
 The release helper is release-only. Commit and push application changes, dependency updates,
-source documentation, and `SECURITY.md` release-context updates first. The working tree must be
+source documentation, `SECURITY.md` release-context updates, and the release notes file
+`release-notes/vX.Y.Z.md` first. The working tree must be
 clean and the local branch must match `origin/<branch>` before the helper creates the npm version
 commit and Git tag.
 
@@ -108,8 +109,10 @@ For AI-operated official releases:
    local OMP test artifact, do not run `release.ps1`.
 2. Inspect `package.json`, `SECURITY.md`, `release.ps1`, `.github/workflows/release.yml`, and
    the current Git status before making release-prep edits.
-3. Update `SECURITY.md` for the version that `release.ps1` is about to create. Do not manually
-   bump `package.json` or `package-lock.json`.
+3. Update `SECURITY.md` for the version that `release.ps1` is about to create, and create
+   `release-notes/vX.Y.Z.md` for the same version (no top `#` heading). The Release workflow
+   uses that file as the body of the GitHub release, and `release.ps1` neither creates it nor
+   checks for it. Do not manually bump `package.json` or `package-lock.json`.
 4. Run `npm run lint`, `npm run build`, `npm run doc`, and `git diff --check`.
    Run `npm run doc:agent` as well when source structure, JSDoc, package
    dependencies, or major module responsibilities changed.
@@ -239,7 +242,8 @@ support, and the files in the delivery.
 
 Check the repository before relying on any of these:
 
-- No `release/*` branch exists. The latest release is `v2.12.0`.
+- The latest release is `v2.13.0`; `2.12` is the older maintained line. When this list was
+  written no `release/*` branch existed; check with `git branch -r --list "origin/release/*"`.
 - The release-branch exemption in the version gate. On `main` a change to shipped files
   (`src/`, `public/`, `manual/`, the package files, the build scripts) must come with a raised OMP component version. Check
   13 (LOCKSTEP) of the validator shared with OpenModulePlatform

@@ -631,7 +631,7 @@ former constant 20 s budget was reached.
 
 Limits. The comparison proves what pdf.js shows, nothing more:
 
-- it describes pdf.js 6.4 as bundled; another reader (Acrobat, a printer driver, an archive
+- it describes pdf.js 6.5 as bundled; another reader (Acrobat, a printer driver, an archive
   tool) can resolve a crafted file differently and show content pdf.js does not. The
   verdict is "OpenDocViewer shows what was signed", not a statement about other software;
 - it compares the display intent the viewer renders. Print-only annotation appearances,
@@ -902,7 +902,8 @@ Notes:
 - Every field is `null` when it cannot be read; the parser never omits a key, so the UI can
   rely on the shape.
 - `signer` prefers the certificate subject CN because the PDF `/Name` string is
-  self-declared; `/Name` is only used when no certificate could be read.
+  self-declared; `/Name` is only used when no certificate could be read or the
+  certificate has no subject CN.
 - `integrityCode` drives the localized text (`signatures.integrityCode.<code>`); every
   non-intact signature carries one (tested as a guard). `integrityReason` stays a short
   English detail line that may carry OIDs or exception text for support staff.
@@ -1147,8 +1148,9 @@ Differential groups: skipping the pdf.js comparison, treating an incomplete comp
 `same`, dropping visible signature widgets from the comparison, not comparing resolved
 resources (a swapped image), and not comparing document-level data (an added `/OpenAction`).
 Each classifier content-change test also requires the classifier's own reason, so a
-mutation is caught even though the differential would still warn. `--only=<regex>` runs a
-subset of mutation ids; all 48 groups were killed at the commit that introduced the
+mutation is caught even though the differential would still warn. `--only=<text>` runs the
+subset of mutation ids that contain `<text>` as a literal, case-sensitive substring (not a
+regular expression); all 48 groups were killed at the commit that introduced the
 differential.
 
 For UI regression proofs, run `node scripts/test-signature-ui-mutations.mjs`.

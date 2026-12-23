@@ -29,8 +29,8 @@ in the whole set is the two physical copies of `definitionVersion`.
 | Official application/release version | `package.json` (and Git tags, release notes) | The public OpenDocViewer version shown in Help -> About and release notes. | Independent stream. Bumped only by the official release process. |
 | OMP deployable artifact version | `omp-components.json` `repositoryVersion` and component `opendocviewer-web.version` | The version OMP uses to tell deployable artifact packages apart. | Independent stream; may move faster than the release version and need not match it. |
 | Artifact pointers (`ArtifactId`, `DesiredArtifactId`) | `omp.AppInstances` / `omp.InstanceTemplateAppInstances` (platform-owned tables) | Which deployable artifact an app instance (or template) currently points at. | Not a version stream of this repository at all. The seed script never writes them (platform rule `OMP-MODULE-SQL-CONFIG-OWNERSHIP`); rows it inserts start with `NULL` and the platform's artifact auto-apply is the only writer. |
-| `definitionVersion` | `omp-components.json` `moduleDefinitions[].definitionVersion` AND `opendocviewer.module-definition.json` | The OMP module-definition version. | ONE logical version stored in TWO physical copies; the copies MUST be equal. Enforced by `scripts/omp/validate-component-versions.ps1` (Check 8). |
-| `minModuleDefinitionVersion` | `omp-components.json` component entry | The minimum module-definition version an artifact package requires. | A floor/constraint (Check 8b), not a copy; it must be at least the current `definitionVersion`. |
+| `definitionVersion` | `omp-components.json` `moduleDefinitions[].definitionVersion` AND `opendocviewer.module-definition.json` | The OMP module-definition version. | ONE logical version stored in TWO physical copies; the copies MUST be equal. Enforced by `scripts/omp/validate-component-versions.ps1` (Check 4). |
+| `minModuleDefinitionVersion` | `omp-components.json` component entry | The minimum module-definition version an artifact package requires. | A floor/constraint, not a copy. It must never be higher than the current `definitionVersion` (Check 6) and may be lower. When the module SQL changes, it must equal the new `definitionVersion` (Check 8b); run `bump-version.ps1` with `-UpdateModuleMinimums` then. |
 | `compatibleArtifacts` `minVersion`/`maxVersion` | `opendocviewer.module-definition.json` | The range of component artifact versions the module definition accepts. | A range constraint over the component version (Check 10), not a copy. |
 
 Artifact-pointer invariant: the seed script never writes
@@ -88,13 +88,14 @@ module-definition version together. The older `scripts/bump-component-version.ps
 wrapper is deprecated and refuses to run without an explicit opt-in because it does not maintain
 that whole version matrix.
 
-For an actual OpenDocViewer release, keep using `release.ps1` so `package.json`, tags, release notes,
-and `SECURITY.md` describe the official release. The two version streams remain independent; the OMP
-version does not have to equal `package.json`.
+For an actual OpenDocViewer release, keep using `release.ps1`, which updates `package.json`,
+`docs-agent/` and the OMP versions and creates the tag. It does not update `SECURITY.md` or write
+release notes: edit, commit and push those for the new version before you run it. The two version
+streams remain independent; the OMP version does not have to equal `package.json`.
 
 When an official release is going to be installed through OMP:
 
-1. Prepare, commit and push the release notes and other source changes.
+1. Prepare, commit and push the release notes, `SECURITY.md` and other source changes.
 2. Run `release.ps1`. It updates `package.json` / `package-lock.json`, regenerates `docs-agent/`,
    bumps the OMP component and module-definition versions, and includes all of those changes in the
    official release commit and tag.

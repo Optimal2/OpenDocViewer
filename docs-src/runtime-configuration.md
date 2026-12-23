@@ -664,8 +664,8 @@ IndexedDB and nothing is sent to any server. The source files are never modified
 
 Which pages are recognised, and when:
 
-- Raster pages (TIFF, JPEG, PNG and the other image formats the viewer shows) are always
-  recognised. A PDF page is first checked for its own text layer through pdf.js, from the bytes
+- Raster pages (TIFF, JPEG, PNG, BMP, GIF, WebP and AVIF) are always recognised. A JPEG XL page
+  is shown but not recognised (skipped as unsupported). A PDF page is first checked for its own text layer through pdf.js, from the bytes
   the viewer already holds. A page with a usable layer is not recognised: its own text becomes the
   page's text layer (the outcome's source is `pdf-text`), so it is selectable, searchable and
   readable aloud the way a recognised page is, and the engine never runs for it. The word boxes
@@ -692,8 +692,8 @@ Which pages are recognised, and when:
   The probe opens the PDF a second time in pdf.js from a copy of the bytes the viewer holds (the
   renderer keeps its own instance), at most two documents at a time, and closes them when the
   document leaves the viewer or the engine goes idle. Any other format is skipped.
-- Only the displayed page (both pages in the compare view) and a fixed number of neighbours are
-  queued by default, never the whole document: after each displayed page the next two pages,
+- Only the displayed page and a fixed number of neighbours are queued by default (the queue is
+  paused while two pages are compared, see "Compare modes" below), never the whole document: after each displayed page the next two pages,
   then the page before it, so at most four pages per displayed page however long the document
   is. A page joins the queue once the viewer has rendered it. Recognition starts after the first
   page is shown. With `ocr.recognizeWholeDocument: true` the rest of the document follows the
@@ -1010,7 +1010,10 @@ the logical threads, then to the maximum in three steps of equal size (the dista
 three, rounded up, the last step clipped to the maximum). The maximum is the thread count,
 bounded by the memory budget of `ocr.workerPolicy` (`memoryBudgetFraction` of the device
 memory over what one engine takes) and by `ocr.boost.maxWorkerCount`. On a 24-thread client
-with a cautious count of eight that is 12, 16, 20 and 24; on a four-core client with a cautious
+with a cautious count of eight that is 12, 16, 20 and 24 when the memory budget allows 24 engines.
+With the default `memoryBudgetFraction` (`0.25`), two languages and 8 GB of reported device memory
+(the most Chromium reports) the budget allows 15 engines, and the levels are 12, 13, 14 and 15; 18
+engines need a fraction of about `0.3` and 24 about `0.4`. On a four-core client with a cautious
 count of three it is a single step to four; on a dual-core client, from one to two.
 
 The yardstick: a small synthetic reference page (two lines of text on white, drawn on a canvas
@@ -1023,8 +1026,9 @@ throughput for a while (on the 24-thread client to 16, on the 18-core client to 
 would bring less (25 pages per minute per worker at eight, 17 at sixteen on the 24-thread
 client) and cost the same memory. A later idle period starts at the level found and confirms it
 with one probe; a level that has become too slow falls back one step. Against the measurements
-the climb settles at about twelve on the 24-thread client, eighteen on the 18-core client and
-three (no boost) on the four-core one.
+the climb settles at about twelve on the 24-thread client, eighteen on the 18-core client (when the
+memory budget allows eighteen engines: one language, or a `memoryBudgetFraction` of about `0.3` with
+two) and three (no boost) on the four-core one.
 
 With the boost on, the engine is always a pool (src/ocr/enginePool.js), even for a cautious
 count of one, so it can grow; the control itself is src/ocr/boost.js, the reference page
@@ -1146,10 +1150,9 @@ not a toolbar button, see below:
   the matches follow the page as it changes, and no other page's layer marks anything; on a page
   without searchable text the field shows the page's status instead of "No matches". Clicking
   the checkbox leaves the keyboard focus in the field, so Enter still walks the matches. The
-  choice is remembered while the viewer is open, not across reloads. The search follows the primary
-  page (in compare mode the compared page's layer still marks its matches, but the position and
-  the status are the primary page's; limited to a page, only that page's layer marks), and a
-  match on a page the print selection hides lands on the nearest shown page. The browser's own
+  choice is remembered while the viewer is open, not across reloads. The search follows the displayed
+  page; while two pages are compared it is off, because no page has a text layer then (see "Compare
+  modes" above). A match on a page the print selection hides lands on the nearest shown page. The browser's own
   find (Ctrl+F) keeps working on the layer. With `ocr.search.enabled: false` the button is a
   status-only indicator: never enabled, no field, the status as its name and tooltip.
 Read-aloud (`ocr.speech.enabled`) is not a toolbar button. It lives in two places:
@@ -1614,10 +1617,9 @@ parent payload and therefore the same expired document tickets.
 
 ## PDF Page Rendering Worker Mode
 
-PDF pages use an automatic PDF-to-image routing policy by default. The default policy now mirrors
-the normal raster/TIFF worker recommendation: use the browser-reported logical core count with a
-minimum/fallback of 4 workers, and cap the result by the number of PDF pages and any explicit site
-limit.
+PDF pages use an automatic PDF-to-image routing policy by default. The default policy uses the
+browser-reported logical core count with a minimum/fallback of 4 workers and a maximum of 32 (8 in
+Firefox), and caps the result by the number of PDF pages and any explicit site limit.
 
 ```js
 documentLoading: {
@@ -1647,12 +1649,13 @@ documentLoading: {
   to the main-thread path if worker-side rendering is unavailable or fails.
 
 The runtime-recommended worker count is `navigator.hardwareConcurrency` when available, but never
-less than 4 in normal auto/performance mode. `memory` mode still caps background workers more
-aggressively. `pdfWorkerMaxCount` and
+less than 4 and never more than 32 (8 in Firefox) in every loading mode. `memory` mode
+lowers the raster and TIFF workers to at most 2, but not the automatic PDF worker count. `pdfWorkerMaxCount` and
 `pdfWorkerPagePolicy.maxWorkerCount` default to `0`, meaning no static site cap; set either to a
 positive value only when a deployment needs an explicit safety ceiling. Raster images and TIFF files
-use the same worker recommendation through `documentLoading.render.workerCount`, while generated-PDF
-printing uses its own worker policy.
+use a similar recommendation through `documentLoading.render.workerCount`, with the same limits; outside
+Firefox it is higher on small clients (cores + 2 up to four reported cores, at least 8 from six cores).
+Generated-PDF printing uses its own worker policy.
 
 Set `pdfWorkerPagePolicy.mainThreadBelowPageCount` above `0` only for deployments that explicitly
 want very small PDFs to stay on the legacy main-thread route.

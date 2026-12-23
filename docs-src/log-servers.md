@@ -88,8 +88,11 @@ to the user log.
 - `print-YYYY-MM-DD.log`
 - `error-YYYY-MM-DD.log`
 
-The access log (`access-*.log`) has one line per HTTP request in the common "combined" shape:
-client address, user, time, request line, status, size, referrer and user agent. The client
+The access log (`access-*.log`) has one line per HTTP request that gets past the body parsers, in
+the common "combined" shape: client address, user, time, request line, status, size, referrer and
+user agent. A request whose body is malformed or too large is answered with `500` and leaves a line
+in `error-*.log` only. On the system log server, a CORS preflight to `/log` from an origin in
+`ALLOWED_ORIGINS` is answered before the access log and is not logged. The client
 address is written without the source port that IIS ARR adds. Referrer and user agent are
 decoded like the other log fields, and control characters and Unicode line separators in a field
 are written as escape sequences, so one request is always one line.
@@ -267,7 +270,7 @@ window.__ODV_SITE_CONFIG__ = {
 
 `ODV_STRICT_ORIGIN=true` is the standard in the recommended deployment.
 
-- **What it does.** The user log server always rejects a request whose `Origin` or `Referer` points to another host, and one whose `Sec-Fetch-Site` is not `same-origin`. A request that carries none of the three headers is a different case: with `ODV_STRICT_ORIGIN=true` it is rejected with `403`, without it the request is accepted. Browsers send `Origin` with the viewer's print record, so the viewer is not affected.
+- **What it does.** The user log server judges the first of these headers that the request has: `Origin`, then `Referer`, then `Sec-Fetch-Site`. It rejects the request with `403` when that `Origin` or `Referer` points to another host, or, when both are missing, when `Sec-Fetch-Site` is not `same-origin`. The headers after the first one present are not checked. A request that carries none of the three headers is a different case: with `ODV_STRICT_ORIGIN=true` it is rejected with `403`, without it the request is accepted. Browsers send `Origin` with the viewer's print record, so the viewer is not affected.
 - **When it may have to be off.** A caller that is not a browser and sends none of the three headers (a script, an older host application that posts the record itself, a monitoring probe) is rejected with strict origin. Either let that caller send an `Origin` header that matches the public host, or set `ODV_STRICT_ORIGIN=false` for that installation.
 - **Running the service script again switches it on.** `scripts/Manage-ODV-LogServers.ps1` writes the whole environment of the services each time it installs them. Running it against services that are already installed therefore overwrites their environment variables, `LOG_BIND_HOST` included, and restarts them, and the user log service then runs with `ODV_STRICT_ORIGIN=true`. An existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected from then on. Check for such callers before the script is run again, or set `$Script:STRICT_ORIGIN` to `'false'` first.
 - **Where it is set.** `scripts/Manage-ODV-LogServers.ps1` installs the user log service with `ODV_STRICT_ORIGIN=true`, from the constant `$Script:STRICT_ORIGIN` near the top of the script. The default in the server code is unchanged (`false`): changing it would change the behaviour of existing installations that start the server in another way, which then have to set the variable themselves.

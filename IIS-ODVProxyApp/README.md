@@ -41,5 +41,7 @@ Use the repository-root script `scripts/Setup-IIS-ODVProxy.ps1` (run from the re
 
 ## Test
 
-From the repository root, run `scripts/Test-ODV-IISProxy.ps1 -BaseUrl https://your-host/ODVProxy/`. It posts one
-system-log and one user-log request and exits 0 when both return HTTP 2xx, otherwise 1.
+From the repository root, run `scripts/Test-ODV-IISProxy.ps1 -BaseUrl https://your-host/ODVProxy/ -TokenFile <path-to-token-file>`,
+where the file holds the `LOG_TOKEN` value of the system log server (or pass it with `-Token`). It posts one
+system-log and one user-log request and exits 0 when both return HTTP 2xx, otherwise 1. Without a token the
+system log server answers `401` and the script exits 1.
