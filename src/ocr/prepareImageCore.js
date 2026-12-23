@@ -43,7 +43,7 @@
  * Part of the lazy OCR chunk, and of the preparation worker's own bundle.
  */
 import { removeRulingLinesAsync } from './lineRemoval.js';
-import { readImageOrientation } from './imageOrientation.js';
+import { readImageOrientation } from '../utils/imageOrientation.js';
 
 /** The copy is encoded losslessly: a JPEG round trip would add its own artefacts. */
 const CLEANED_IMAGE_TYPE = 'image/png';

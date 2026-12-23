@@ -239,6 +239,7 @@
     "summaryRange": "Prepare pages {from}–{to}.",
     "summaryCustom": "Prepare the pages listed in the Pages field under Pages and scope.",
     "allPagesValue": "All {count} session pages will be prepared.",
+    "unavailablePages": "These pages could not be loaded: {pages}. A sheet that says so takes their place.",
     "preparing": {
       "dismiss": "Close"
     },
@@ -274,7 +275,8 @@
   "print": {
     "alt": {
       "printableDocument": "Printable Document"
-    }
+    },
+    "unavailablePage": "Page {page} could not be loaded."
   },
   "printSelectionWorkspace": {
     "title": "Page selection",
@@ -352,7 +354,8 @@
     }
   },
   "bootstrapError": {
-    "noSources": "The document session contains no files that can be opened."
+    "noSources": "The document session contains no files that can be opened.",
+    "sessionUnavailable": "The document session could not be loaded. It may have expired. Close the viewer and open the document again from the source system."
   },
   "bootstrapLoading": {
     "title": "Preparing documents",
@@ -809,7 +812,7 @@
         "body": "Rotation, brightness, contrast, a higher resolution for a PDF page and the reset are in the ring in the page’s top-left corner: point at it and it unfolds. Brightness and contrast are in the Image panel that the ring’s Color settings button opens. In an installation with fine tuning turned off (fineTune.enabled: false) there is no ring, and the same controls are in the toolbar instead. The viewer keeps using fast image rendering until you actually apply a real adjustment. Only then does that pane switch to canvas rendering.",
         "primary": "Each page has a ring of its own, in compare mode too: a ring adjusts the page of its pane.",
         "compare": "The keyboard shortcuts target the active pane; hold Shift in compare mode to temporarily target the opposite pane.",
-        "reset": "Adjustments belong to the page. They stay when you move to another page, and the thumbnail shows the page turned and adjusted with a marker. When you print several pages and one of them is adjusted, the print dialog asks whether the adjustments follow; Active page always prints the page as shown. In compare mode it is the left pane's adjustments that the thumbnail shows and that follow when several pages are printed. Nothing is saved to the archive.",
+        "reset": "Adjustments belong to the page. They stay when you move to another page, and the thumbnail shows the page turned and adjusted with a marker. When you print and one of the pages is adjusted, the print dialog asks whether the adjustments follow, for Active page too. In compare mode it is the left pane's adjustments that the thumbnail shows and that follow when several pages are printed. Nothing is saved to the archive.",
         "shortcut": "Use Ctrl + Arrow Left and Ctrl + Arrow Right to rotate the targeted pane."
       },
       "settings": {

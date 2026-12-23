@@ -7,7 +7,8 @@
  * PURPOSE
  *   Safely construct the print iframe’s DOM using DOM APIs (no doc.write), wait until images reach
  *   a terminal state, then trigger window.print(). Header/footer templates are expanded per printed
- *   page so document-specific metadata can follow the actual printed page sequence.
+ *   page so document-specific metadata can follow the actual printed page sequence. A page without
+ *   an image keeps its place as a sheet that says which page could not be loaded.
  */
 
 import i18next from 'i18next';
@@ -17,6 +18,7 @@ import { applyTemplateTokensEscaped, makePageTokenContext, resolveCopyMarkerText
 import { isSafeImageSrc } from './printSanitize.js';
 import { resolveLocalizedValue } from './localizedValue.js';
 import { resolveWatermarkAssetSrc } from './printWatermark.js';
+import { getUnavailablePageText, resolvePrintedPageNumber } from './printUnavailablePage.js';
 
 const PRINT_TEMPLATE_ALLOWED_TAGS = ['b', 'br', 'div', 'em', 'i', 'p', 'small', 'span', 'strong', 'u'];
 const PRINT_TEMPLATE_ALLOWED_ATTR = ['class', 'style'];
@@ -149,6 +151,7 @@ function buildPrintCss(extraCss, pageOrientation, printFormatCfg) {
       'box-sizing:border-box;overflow:hidden;}' +
     '.page-content img{display:block;width:auto;height:auto;max-width:100vw;max-height:100%;object-fit:contain;' +
       'page-break-inside:avoid;break-inside:avoid;}' +
+    '.odv-print-unavailable{padding:20mm;text-align:center;font:16pt/1.4 Arial,Helvetica,sans-serif;color:#000;}' +
     '.odv-print-header,.odv-print-footer{flex:0 0 auto;pointer-events:none;z-index:2147483647;box-sizing:border-box;}' +
     '.odv-print-format-header{position:absolute;top:0;left:0;right:0;text-align:center;' +
       'font:bold 24px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.18em;color:#000;' +
@@ -277,7 +280,8 @@ function buildPrintFormatElements(doc, tokenContext, printFormatCfg) {
   if (!text) return { header: null, watermark: null };
 
   let header = null;
-  if (enabled(printFormatCfg?.headerMarker?.enabled)) {
+  // Off by default, unlike the watermark: only an explicit true turns it on, as in generated PDFs.
+  if (printFormatCfg?.headerMarker?.enabled === true) {
     header = doc.createElement('div');
     header.className = 'odv-print-format-header';
     header.textContent = text;
@@ -334,19 +338,34 @@ function waitForImagesToLoad(list, cb) {
 }
 
 /**
+ * Content of the sheet that stands in for a page without an image.
+ * @param {Document} doc
+ * @param {number} pageNumber
+ * @returns {HTMLElement}
+ */
+function buildUnavailablePageElement(doc, pageNumber) {
+  const element = doc.createElement('div');
+  element.className = 'odv-print-unavailable';
+  element.textContent = getUnavailablePageText(pageNumber);
+  return element;
+}
+
+/**
  * Attach pages and images into the (cleared) body, wait for image terminal states, then print.
  *
  * @param {Document} doc
- * @param {Array.<{src: string, alt: string}>} pages
+ * @param {Array.<{src: (string|null), alt: string, pageNumber: number}>} pages
  * @param {number} printDelayMs
  * @param {PrintOverlayCfg} printHeaderCfg
  * @param {PrintOverlayCfg} printFooterCfg
  * @param {*} printFormatCfg
  * @param {TokenContext} tokenContext
  * @param {Array<*>} pageContexts
+ * @param {(function((Error|null)): void)=} onPrinted Called once print() has returned, with the error if it failed.
+ * @param {(function(number): void)=} onUnavailablePage Called with the page number of each stand-in sheet.
  * @returns {void}
  */
-function populateBodyAndPrint(doc, pages, printDelayMs, printHeaderCfg, printFooterCfg, printFormatCfg, tokenContext, pageContexts) {
+function populateBodyAndPrint(doc, pages, printDelayMs, printHeaderCfg, printFooterCfg, printFormatCfg, tokenContext, pageContexts, onPrinted, onUnavailablePage) {
   const body = ensureBody(doc);
   const total = pages.length;
   const imgs = [];
@@ -367,13 +386,22 @@ function populateBodyAndPrint(doc, pages, printDelayMs, printHeaderCfg, printFoo
     const contentWrapper = doc.createElement('div');
     contentWrapper.className = 'page-content';
 
-    const safeSrc = isSafeImageSrc(pages[i].src) ? pages[i].src : '';
-    if (safeSrc) {
+    const { src, pageNumber } = pages[i];
+    if (src && isSafeImageSrc(src)) {
       const img = doc.createElement('img');
       img.setAttribute('alt', pages[i].alt || tr('viewer.pageAlt', 'Page {page}', { page: i + 1 }));
-      img.src = safeSrc;
+      img.addEventListener('error', () => {
+        logger.warn('A page image could not be loaded for printing', { page: pageNumber });
+        img.replaceWith(buildUnavailablePageElement(doc, pageNumber));
+        onUnavailablePage?.(pageNumber);
+      }, { once: true });
+      img.src = src;
       contentWrapper.appendChild(img);
       imgs.push(img);
+    } else {
+      logger.warn('A page without an image is printed as a stand-in sheet', { page: pageNumber });
+      contentWrapper.appendChild(buildUnavailablePageElement(doc, pageNumber));
+      onUnavailablePage?.(pageNumber);
     }
     pageWrapper.appendChild(contentWrapper);
 
@@ -386,11 +414,16 @@ function populateBodyAndPrint(doc, pages, printDelayMs, printHeaderCfg, printFoo
   const delay = normalizeNonNegativeNumber(printDelayMs);
   waitForImagesToLoad(imgs, () => {
     setTimeout(() => {
+      let failure = null;
       try {
-        doc.defaultView?.print();
+        // Without a window the iframe is gone and nothing can be printed.
+        if (!doc.defaultView) throw new Error('The print document is no longer open');
+        doc.defaultView.print();
       } catch (error) {
-        logger.warn('Print invocation failed', { error: String(error?.message || error) });
+        failure = error instanceof Error ? error : new Error(String(error?.message || error));
+        logger.warn('Print invocation failed', { error: failure.message });
       }
+      onPrinted?.(failure);
     }, delay);
   });
 }
@@ -419,21 +452,29 @@ function mergeOverlayCss(printHeaderCfg, printFooterCfg) {
  * @param {*=} opts.printFormatCfg
  * @param {TokenContext} opts.tokenContext
  * @param {Array<*>=} opts.pageContexts
+ * @param {(function(number): void)=} opts.onUnavailablePage Called with the page number of each stand-in sheet.
+ * @param {(function((Error|null)): void)=} onPrinted Called once print() has returned, with the error if it failed.
  * @returns {void}
  */
-export function renderSingleDocument(doc, opts) {
+export function renderSingleDocument(doc, opts, onPrinted) {
   const cssText = buildPrintCss(mergeOverlayCss(opts.printHeaderCfg, opts.printFooterCfg), opts.orientation, opts.printFormatCfg || {});
   ensureHead(doc, cssText);
 
   populateBodyAndPrint(
     doc,
-    [{ src: opts.dataUrl, alt: tr('print.alt.printableDocument', 'Printable Document') }],
+    [{
+      src: opts.dataUrl,
+      alt: tr('print.alt.printableDocument', 'Printable Document'),
+      pageNumber: resolvePrintedPageNumber(opts.pageContexts, undefined, 0),
+    }],
     opts.printDelayMs,
     opts.printHeaderCfg || {},
     opts.printFooterCfg || {},
     opts.printFormatCfg || {},
     opts.tokenContext,
-    opts.pageContexts || []
+    opts.pageContexts || [],
+    onPrinted,
+    opts.onUnavailablePage
   );
 }
 
@@ -441,22 +482,26 @@ export function renderSingleDocument(doc, opts) {
  * Render a multi-page print document in the given print iframe document.
  * @param {Document} doc
  * @param {Object} opts
- * @param {Array.<string>} opts.dataUrls
+ * @param {Array.<(string|null)>} opts.dataUrls One entry per printed page; null prints a stand-in sheet.
+ * @param {Array.<number>=} opts.pageNumbers Page numbers aligned with `dataUrls`, for the stand-in sheets.
  * @param {number} opts.printDelayMs
  * @param {PrintOverlayCfg} opts.printHeaderCfg
  * @param {PrintOverlayCfg=} opts.printFooterCfg
  * @param {*=} opts.printFormatCfg
  * @param {TokenContext} opts.tokenContext
  * @param {Array<*>=} opts.pageContexts
+ * @param {(function(number): void)=} opts.onUnavailablePage Called with the page number of each stand-in sheet.
+ * @param {(function((Error|null)): void)=} onPrinted Called once print() has returned, with the error if it failed.
  * @returns {void}
  */
-export function renderMultiDocument(doc, opts) {
+export function renderMultiDocument(doc, opts, onPrinted) {
   const cssText = buildPrintCss(mergeOverlayCss(opts.printHeaderCfg, opts.printFooterCfg), undefined, opts.printFormatCfg || {});
   ensureHead(doc, cssText);
 
   const pages = (opts.dataUrls || []).map((src, i) => ({
     src,
     alt: tr('viewer.pageAlt', 'Page {page}', { page: i + 1 }),
+    pageNumber: resolvePrintedPageNumber(opts.pageContexts, opts.pageNumbers, i),
   }));
 
   populateBodyAndPrint(
@@ -467,6 +512,8 @@ export function renderMultiDocument(doc, opts) {
     opts.printFooterCfg || {},
     opts.printFormatCfg || {},
     opts.tokenContext,
-    opts.pageContexts || []
+    opts.pageContexts || [],
+    onPrinted,
+    opts.onUnavailablePage
   );
 }

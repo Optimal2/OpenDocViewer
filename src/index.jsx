@@ -28,11 +28,11 @@ import { ThemeProvider } from './contexts/ThemeProvider.jsx';
 import { getEffectiveOdvThemeMode, resolveConcreteTheme, applyOdvThemeToDocument } from './utils/ompThemePreference.js';
 import { getEffectiveToolbarLargeButtons } from './utils/viewerPreferences.js';
 import { applyToolbarDensityToDocument } from './utils/toolbarDensity.js';
-import { getRuntimeConfig } from './utils/runtimeConfig.js';
+import { getRuntimeConfig, getThemeDefaultMode } from './utils/runtimeConfig.js';
 import { warnAboutOlderConfigNames } from './utils/olderConfigNameWarnings.js';
 
-// Apply the shared choice before React renders the viewer's first content.
-const initialThemeMode = getEffectiveOdvThemeMode();
+// Apply the shared choice, or the site's default, before React renders the viewer's first content.
+const initialThemeMode = getEffectiveOdvThemeMode(getThemeDefaultMode());
 applyOdvThemeToDocument(resolveConcreteTheme(initialThemeMode), initialThemeMode);
 applyToolbarDensityToDocument(getEffectiveToolbarLargeButtons());
 

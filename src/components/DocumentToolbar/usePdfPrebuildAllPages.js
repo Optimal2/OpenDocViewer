@@ -131,6 +131,8 @@ function createSessionPageNumbers(pageCount) {
  * @param {Object} args
  * @param {boolean} args.printEnabled
  * @param {boolean} args.isDocumentLoading
+ * @param {'normal'|'soft'|'hard'=} args.memoryPressureStage Under hard pressure nothing is prebuilt
+ *   and the prebuilt set is dropped.
  * @param {number} args.sessionTotalPages
  * @param {{current:*}} args.documentRenderRef
  * @param {function(Object): Object} args.makePrintOptions
@@ -144,6 +146,7 @@ function createSessionPageNumbers(pageCount) {
 export default function usePdfPrebuildAllPages({
   printEnabled,
   isDocumentLoading,
+  memoryPressureStage = 'normal',
   sessionTotalPages,
   documentRenderRef,
   makePrintOptions,
@@ -176,6 +179,7 @@ export default function usePdfPrebuildAllPages({
     () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits, pageEditsZoom }),
     [pageEdits, pageEditsZoom]
   );
+  const memoryAllowsPrebuild = String(memoryPressureStage || 'normal').toLowerCase() !== 'hard';
   const pageEditsKey = useMemo(() => pageEditsSignature(pageEdits, null, pageEditsZoom), [pageEdits, pageEditsZoom]);
 
   useEffect(() => {
@@ -214,6 +218,7 @@ export default function usePdfPrebuildAllPages({
     const plan = createPdfPrebuildAllPagesVariants(cfg, prebuildLanguageContext);
     const canPrebuild = !!printEnabled
       && !isDocumentLoading
+      && memoryAllowsPrebuild
       && !!documentRenderRef?.current
       && pageCount > 0
       && plan.enabled === true
@@ -280,19 +285,26 @@ export default function usePdfPrebuildAllPages({
             if (!Array.isArray(urls) || urls.length !== pageCount) {
               throw new Error(`Expected ${pageCount} printable page URLs for PDF prebuild, got ${Array.isArray(urls) ? urls.length : 0}.`);
             }
+            // A page that failed to load may load later: an incomplete PDF is never kept.
+            if (urls.some((url) => !url)) {
+              throw new Error('A page could not be loaded; the PDF is not built in advance.');
+            }
 
             const pendingVariants = plan.variants.filter((variant) => !(cacheRef.current.get(variant?.key)?.blob instanceof Blob));
             await runLimited(pendingVariants, plan.config.concurrency, async (variant) => {
               try {
                 const detail = createVariantDetail(variant);
+                let complete = true;
                 const options = {
                   ...makePrintOptionsRef.current(detail),
                   deferOutput: true,
                   signal,
+                  onUnavailablePage: () => { complete = false; },
                 };
                 const blob = await createPrintPdfBlob(urls, options);
                 throwIfAborted(signal);
                 if (!(blob instanceof Blob)) throw new Error('Prebuilt PDF generation did not return a Blob.');
+                if (!complete) throw new Error('A page image could not be read; the PDF is not built in advance.');
                 cacheRef.current.set(variant.key, {
                   blob,
                   variant,
@@ -355,6 +367,7 @@ export default function usePdfPrebuildAllPages({
   }, [
     documentRenderRef,
     isDocumentLoading,
+    memoryAllowsPrebuild,
     pageEditsKey,
     paused,
     pdfPrintCacheKeyOptions,

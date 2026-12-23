@@ -54,6 +54,7 @@ import {
  * @property {string=} pageCountHintSource
  * @property {string=} sourceKind
  * @property {number=} sourceSizeBytes
+ * @property {boolean=} missingSource
  */
 
 /**
@@ -102,7 +103,7 @@ import {
 
 /**
  * @typedef {Object} ResolvedEntry
- * @property {string} url
+ * @property {string} url  Empty when the host gave no URL; the entry then has inline bytes or fails.
  * @property {number} fileIndex
  * @property {string} ext
  * @property {string=} documentId
@@ -117,6 +118,7 @@ import {
  * @property {string=} pageCountHintSource
  * @property {string=} sourceKind
  * @property {number=} sourceSizeBytes
+ * @property {boolean=} missingSource
  */
 
 /**
@@ -520,6 +522,7 @@ function shouldDeferSourceWarmup({ fileExtension, pageCount, sourceCount }) {
 /**
  * Resolve multi-page source page counts inside the prefetch worker queue so many small PDF/TIFF
  * files do not create a second sequential analysis phase after all sources have been fetched.
+ * Returns undefined when the count fails; the load run then counts once more.
  *
  * @param {Object} input
  * @param {string} input.sourceKey
@@ -527,7 +530,7 @@ function shouldDeferSourceWarmup({ fileExtension, pageCount, sourceCount }) {
  * @param {Blob} input.blob
  * @param {string} input.fileExtension
  * @param {(function(string, number):void)=} input.recordLoaderPhaseTiming
- * @returns {Promise<number>}
+ * @returns {Promise<(number|undefined)>}
  */
 async function resolvePrefetchedPageCountHint({
   sourceKey,
@@ -547,12 +550,12 @@ async function resolvePrefetchedPageCountHint({
     recordLoaderPhaseTiming?.('analysis', nowMs() - analysisStartedAt);
     return pageCount;
   } catch (error) {
-    logger.warn('Failed to determine page count during prefetch; falling back to 1 page', {
+    logger.warn('Failed to determine page count during prefetch; counting once more later', {
       sourceKey,
-      url,
-      error: String(error?.message || error),
+      url: redactUrlForLog(url),
+      error: describeErrorForLog(error, url),
     });
-    return 1;
+    return undefined;
   }
 }
 
@@ -572,6 +575,19 @@ function redactUrlForLog(url) {
   } catch {
     return String(url || '').split('?')[0];
   }
+}
+
+/**
+ * Error text for a log record, with the URL in its short form.
+ *
+ * @param {*} error
+ * @param {string} url
+ * @returns {string}
+ */
+function describeErrorForLog(error, url) {
+  const text = String(error?.message || error);
+  const rawUrl = String(url || '');
+  return rawUrl ? text.split(rawUrl).join(redactUrlForLog(rawUrl)) : text;
 }
 
 /**
@@ -697,7 +713,7 @@ function sleep(ms) {
  * @returns {Error}
  */
 function createPrefetchHttpError(url, status) {
-  const error = new Error(`Failed to fetch ${url} (status ${status})`);
+  const error = new Error(`Failed to fetch ${redactUrlForLog(url)} (status ${status})`);
   error.status = Number(status) || 0;
   error.isHttpError = true;
   return error;
@@ -741,7 +757,7 @@ function createSourceUnavailableSessionError({ failureCount, sourceCount }) {
  * @returns {Error}
  */
 function createPrefetchTimeoutError(url, timeoutMs) {
-  const error = new Error(`Prefetch timed out for ${url} after ${timeoutMs} ms`);
+  const error = new Error(`Prefetch timed out for ${redactUrlForLog(url)} after ${timeoutMs} ms`);
   error.isTimeoutError = true;
   error.timeoutMs = Number(timeoutMs) || 0;
   return error;
@@ -811,7 +827,9 @@ async function validateFetchedSourceBlob({ entry, blob, detectedType, mimeType, 
     );
   }
 
-  if (looksLikeTextPayload(resolvedHeadBytes) || (isTextLikeSourceMime(mimeType) && !signatureExt)) {
+  // A verified signature outranks the text check: arbitrary header bytes, such as the length bytes
+  // after a JPEG marker, can look like the start of a JSON answer.
+  if (!signatureExt && (looksLikeTextPayload(resolvedHeadBytes) || isTextLikeSourceMime(mimeType))) {
     throw createInvalidSourcePayloadError(
       'Fetched source looked like text/HTML/JSON instead of document bytes. The upstream session or document endpoint may have expired or returned an error page.',
       { ...details, retryable: true }
@@ -896,11 +914,20 @@ function buildInlineSourceBlob(entry) {
 const SOURCE_PACK_MAGIC = 'ODVSP1\n';
 const SOURCE_PACK_HEADER_LIMIT_BYTES = 64 * 1024;
 const SOURCE_PACK_MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
+/** Longest silence accepted from a source pack. A server may prepare many files before it answers. */
+const SOURCE_PACK_STALL_LIMIT_MS = 60 * 1000;
 
 function getSourcePackUrl(entries) {
   if (!Array.isArray(entries) || entries.length <= 0) return '';
   const first = entries.find((entry) => typeof entry?.sourcePackUrl === 'string' && entry.sourcePackUrl.trim());
-  return first ? String(first.sourcePackUrl).trim() : '';
+  if (!first) return '';
+  // Frames are matched to entries by position. When the host left out a URL, its numbering of the
+  // files is not known, and a frame could end up in the wrong document.
+  if (entries.some((entry) => !entry?.url)) {
+    logger.warn('Source pack is not used because a file entry has no URL; fetching each file instead');
+    return '';
+  }
+  return String(first.sourcePackUrl).trim();
 }
 
 /**
@@ -1153,8 +1180,9 @@ function resolveEntries(sourceList, demoMode, demoStrategy, demoCount, demoForma
           : undefined,
         sourceKind: typeof item?.sourceKind === 'string' && item.sourceKind ? item.sourceKind : undefined,
         sourceSizeBytes: toPositiveIntOrUndefined(item?.sourceSizeBytes),
+        missingSource: item?.missingSource === true,
       }))
-      .filter((item) => !!item.url);
+      .filter((item) => !!item.url || !!item.inlineBase64 || item.missingSource);
   }
 
   if (demoMode) {
@@ -1314,7 +1342,8 @@ const DocumentLoader = ({
       });
     };
 
-    const prefetchLimiter = createLimiter(config.fetch.prefetchConcurrency);
+    const isSequentialFetch = String(config.fetch.strategy || 'parallel-limited').toLowerCase() === 'sequential';
+    const prefetchLimiter = createLimiter(isSequentialFetch ? 1 : config.fetch.prefetchConcurrency);
 
     /**
      * Fetch and persist one source blob with conservative retry behavior. The goal is not to mask
@@ -1467,6 +1496,16 @@ const DocumentLoader = ({
         }
       }
 
+      // An empty URL would resolve to the viewer page itself.
+      if (!entry.url) {
+        return {
+          ok: false,
+          error: new Error('The file has no URL and no usable inline bytes.'),
+          fileIndex: entry.fileIndex,
+          url: '',
+        };
+      }
+
       for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
         const controller = new AbortController();
         activeControllersRef.current.add(controller);
@@ -1491,7 +1530,7 @@ const DocumentLoader = ({
             type: String(responseMimeType || mimeForExtension(entry.ext) || 'application/octet-stream'),
           });
           if (!(blob instanceof Blob) || blob.size <= 0) {
-            throw new Error(`Fetched source ${entry.url} is empty or invalid.`);
+            throw new Error(`Fetched source ${redactUrlForLog(entry.url)} is empty or invalid.`);
           }
 
           const typeStartedAt = nowMs();
@@ -1561,13 +1600,13 @@ const DocumentLoader = ({
           const shouldRetry = attempt < maxAttempts && isTransientPrefetchError(normalizedError);
           if (!shouldRetry) {
             logger.error('Prefetch failed', {
-              url: entry.url,
+              url: redactUrlForLog(entry.url),
               fileIndex: entry.fileIndex,
               attempt,
               maxAttempts,
               requestTimeoutMs,
               details: normalizedError?.details || undefined,
-              error: String(normalizedError?.message || normalizedError),
+              error: describeErrorForLog(normalizedError, entry.url),
             });
             return {
               ok: false,
@@ -1579,14 +1618,14 @@ const DocumentLoader = ({
 
           const retryDelayMs = retryBaseDelayMs * attempt;
           logger.warn('Prefetch attempt failed; retrying conservatively', {
-            url: entry.url,
+            url: redactUrlForLog(entry.url),
             fileIndex: entry.fileIndex,
             attempt,
             maxAttempts,
             requestTimeoutMs,
             retryDelayMs,
             details: normalizedError?.details || undefined,
-            error: String(normalizedError?.message || normalizedError),
+            error: describeErrorForLog(normalizedError, entry.url),
           });
           if (retryDelayMs > 0) await sleep(retryDelayMs);
         } finally {
@@ -1598,7 +1637,7 @@ const DocumentLoader = ({
       // this runs only if that clamp is ever removed. It keeps callers from receiving undefined.
       return {
         ok: false,
-        error: new Error(`Prefetch exhausted retries for ${entry.url}`),
+        error: new Error(`Prefetch exhausted retries for ${redactUrlForLog(entry.url)}`),
         fileIndex: entry.fileIndex,
         url: entry.url,
       };
@@ -1619,15 +1658,33 @@ const DocumentLoader = ({
         target.resolve(result);
       };
 
-      const settleMissing = (error) => {
-        entries.forEach((entry, index) => {
-          settle(index, {
+      /** Positions that are being fetched from their own URL. */
+      const urlFallbacks = new Set();
+
+      /**
+       * Fetch a file that the source pack did not deliver from its own URL. Not awaited by the
+       * callers, so it never occupies a frame-processing slot. A stopped run settles as aborted.
+       *
+       * @param {number} index
+       * @returns {void}
+       */
+      const settleFromUrl = (index) => {
+        const entry = entries[index];
+        if (!entry || deferreds[index].settled || urlFallbacks.has(index)) return;
+        urlFallbacks.add(index);
+        prefetchSource(entry, index).then(
+          (result) => settle(index, result),
+          (error) => settle(index, {
             ok: false,
             error,
             fileIndex: entry.fileIndex,
             url: entry.url,
-          });
-        });
+          })
+        );
+      };
+
+      const settleRemainingFromUrls = () => {
+        entries.forEach((_entry, index) => settleFromUrl(index));
       };
 
       const sourcePackProcessConcurrency = Math.max(1, Math.min(8, Number(config.fetch.prefetchConcurrency) || 4));
@@ -1646,12 +1703,10 @@ const DocumentLoader = ({
         }
 
         if (header?.ok === false) {
-          settle(fileIndex, {
-            ok: false,
-            error: new Error(String(header?.error || 'Source pack frame failed.')),
+          logger.warn('Source pack reported a file as failed; fetching the file URL instead', {
             fileIndex: entry.fileIndex,
-            url: entry.url,
           });
+          settleFromUrl(fileIndex);
           return;
         }
 
@@ -1715,12 +1770,11 @@ const DocumentLoader = ({
             pageCountHint,
           });
         } catch (error) {
-          settle(fileIndex, {
-            ok: false,
-            error,
+          logger.warn('Source pack frame could not be used; fetching the file URL instead', {
             fileIndex: entry.fileIndex,
-            url: entry.url,
+            error: describeErrorForLog(error, entry.url),
           });
+          settleFromUrl(fileIndex);
         }
       };
 
@@ -1743,19 +1797,41 @@ const DocumentLoader = ({
         const controller = new AbortController();
         activeControllersRef.current.add(controller);
         const decoder = new TextDecoder();
+        const stallLimitMs = Math.max(
+          SOURCE_PACK_STALL_LIMIT_MS,
+          Number(config.fetch.prefetchRequestTimeoutMs) || 0
+        );
+        let stalled = false;
+
+        /**
+         * Wait for the next sign of life from the stream, but not longer than the stall limit.
+         * Only the waiting is timed, so a large pack may take as long as it needs in total.
+         *
+         * @param {function(): Promise<any>} operation
+         * @returns {Promise<any>}
+         */
+        const withStallLimit = (operation) => new Promise((resolve, reject) => {
+          const timerId = setTimeout(() => {
+            stalled = true;
+            reject(new Error(`Source pack stream sent nothing for ${stallLimitMs} ms.`));
+            controller.abort();
+          }, stallLimitMs);
+          operation().then(resolve, reject).finally(() => clearTimeout(timerId));
+        });
 
         try {
-          const response = await fetch(sourcePackUrl, {
+          const response = await withStallLimit(() => fetch(sourcePackUrl, {
             signal: controller.signal,
             cache: 'no-store',
             credentials: 'same-origin',
-          });
+          }));
           if (!response.ok) throw createPrefetchHttpError(sourcePackUrl, response.status);
           if (!response.body || typeof response.body.getReader !== 'function') {
             throw new Error('Source pack stream is not available in this browser.');
           }
 
-          const reader = response.body.getReader();
+          const streamReader = response.body.getReader();
+          const reader = { read: () => withStallLimit(() => streamReader.read()) };
           const state = { chunk: null, offset: 0 };
           const magicBytes = await readExactStreamBytes(reader, state, SOURCE_PACK_MAGIC.length);
           if (!magicBytes || decoder.decode(magicBytes) !== SOURCE_PACK_MAGIC) {
@@ -1796,17 +1872,9 @@ const DocumentLoader = ({
           }
 
           await waitForSourcePackProcessing();
-
-          entries.forEach((entry, index) => {
-            settle(index, {
-              ok: false,
-              error: new Error('Source pack stream ended before this source was received.'),
-              fileIndex: entry.fileIndex,
-              url: entry.url,
-            });
-          });
+          settleRemainingFromUrls();
         } catch (error) {
-          if (controller.signal.aborted || cancelled) {
+          if ((controller.signal.aborted && !stalled) || shouldStopRun()) {
             entries.forEach((entry, index) => {
               settle(index, {
                 ok: false,
@@ -1816,11 +1884,14 @@ const DocumentLoader = ({
               });
             });
           } else {
-            logger.error('Source pack prefetch failed', {
-              url: sourcePackUrl,
-              error: String(error?.message || error),
+            logger.error('Source pack prefetch failed; fetching the remaining files from their URLs', {
+              url: redactUrlForLog(sourcePackUrl),
+              error: describeErrorForLog(error, sourcePackUrl),
             });
-            settleMissing(error);
+            // Stop the transfer, then let the frames that did arrive finish before the rest is fetched.
+            controller.abort();
+            await waitForSourcePackProcessing();
+            settleRemainingFromUrls();
           }
         } finally {
           activeControllersRef.current.delete(controller);
@@ -1896,7 +1967,6 @@ const DocumentLoader = ({
       const pageEstimateStats = new Map();
       let activeTempStoreMode = getInitialTempStoreMode(config);
       const tempStoreProtected = config.sourceStore.protection === 'aes-gcm-session';
-      const isSequentialFetch = String(config.fetch.strategy || 'parallel-limited').toLowerCase() === 'sequential';
       const abortOnSourceUnavailableCount = Math.max(0, Number(config.fetch.abortOnSourceUnavailableCount) || 0);
       const sourcePackUrl = getSourcePackUrl(entries);
       const sourcePackTasks = sourcePackUrl
@@ -1924,9 +1994,35 @@ const DocumentLoader = ({
           initialUnavailableFailures = 0;
         } else if (initialSourceUnavailableCheckActive && successfulPrefetches <= 0 && isSourceUnavailableError(result.error)) {
           initialUnavailableFailures += 1;
-        } else {
+        } else if (entry.url) {
+          // A file without a URL says nothing about whether the host session is still valid.
           initialSourceUnavailableCheckActive = false;
         }
+
+        let pageCount = Math.max(1, Number(result.pageCountHint) || 1);
+        let pageCountFailed = false;
+        if (result.ok && !result.pageCountHint) {
+          try {
+            const analysisBlob = result.analysisBlob instanceof Blob ? result.analysisBlob : null;
+            const arrayBuffer = analysisBlob
+              ? await analysisBlob.arrayBuffer()
+              : null;
+            if (!arrayBuffer) throw new Error(`Prefetched source is missing analysis bytes for ${result.sourceKey}`);
+            const analysisStartedAt = nowMs();
+            pageCount = Math.max(1, Number(await getTotalPages(arrayBuffer, result.fileExtension)) || 1);
+            recordLoaderPhaseTiming?.('analysis', nowMs() - analysisStartedAt);
+          } catch (error) {
+            // One ordinary page would look like the whole document, so show a failed page instead.
+            pageCountFailed = true;
+            logger.error('Failed to determine page count; showing the file as a failed page', {
+              sourceKey: result.sourceKey,
+              url: redactUrlForLog(result.url),
+              error: describeErrorForLog(error, result.url),
+            });
+          }
+          if (shouldStopRun()) break;
+        }
+        result.analysisBlob = undefined;
 
         const documentContext = resolveDocumentSourceContext(entry);
         const documentKey = getDocumentProgressKey(entry);
@@ -1945,7 +2041,7 @@ const DocumentLoader = ({
           && !!documentContext.documentFileCount
           && documentContext.documentFileNumber >= documentContext.documentFileCount;
 
-        if (!result.ok) {
+        if (!result.ok || pageCountFailed) {
           const failedPages = createFailedPlaceholder({
             fileIndex: result.fileIndex,
             startIndex: nextPageIndex,
@@ -2002,28 +2098,6 @@ const DocumentLoader = ({
 
         prefetchedBytes += Number(result.sizeBytes || 0);
         if (result.stats?.mode) activeTempStoreMode = result.stats.mode;
-
-        let pageCount = Math.max(1, Number(result.pageCountHint) || 1);
-        if (!result.pageCountHint) {
-          try {
-            const analysisBlob = result.analysisBlob instanceof Blob ? result.analysisBlob : null;
-            const arrayBuffer = analysisBlob
-              ? await analysisBlob.arrayBuffer()
-              : null;
-            if (!arrayBuffer) throw new Error(`Prefetched source is missing analysis bytes for ${result.sourceKey}`);
-            const analysisStartedAt = nowMs();
-            pageCount = Math.max(1, Number(await getTotalPages(arrayBuffer, result.fileExtension)) || 1);
-            recordLoaderPhaseTiming?.('analysis', nowMs() - analysisStartedAt);
-          } catch (error) {
-            logger.warn('Failed to determine page count; falling back to 1 page', {
-              sourceKey: result.sourceKey,
-              url: result.url,
-              error: String(error?.message || error),
-            });
-            pageCount = 1;
-          }
-        }
-        result.analysisBlob = undefined;
 
         processedSourceCount += 1;
         updatePageEstimateStats(pageEstimateStats, result.fileExtension, pageCount);
@@ -2115,6 +2189,8 @@ const DocumentLoader = ({
           });
 
           if (!accepted || shouldStopRun()) {
+            // Also stops the queued and retrying fetches, which hold no controller yet.
+            cancelled = true;
             abortAllFetches();
             const msg = safeMessage(translateRef.current('viewer.loadPressure.stoppedMessage'));
             if (msg) addMessage(msg);

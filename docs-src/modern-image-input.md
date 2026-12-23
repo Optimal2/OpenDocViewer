@@ -23,8 +23,8 @@ The same metadata records `sourceSha256`, `outputFormat` and `outputSha256`
 for the original JPEG XL and its full-resolution PNG conversion. Thumbnail metadata
 refers to this full-resolution conversion, before scaling.
 
-AVIF uses the browser decoder and is converted to PNG for page assets. PNG
-assets feed thumbnails and generated PDFs. Both PDF backends embed PNG losslessly
+AVIF uses the browser decoder. The full page keeps the original AVIF bytes;
+thumbnails are PNG, and generated PDFs convert the page to PNG. Both PDF backends embed PNG losslessly
 and report an error if PNG insertion fails instead of converting it to JPEG.
 This viewer does not implement archival delivery or JPEG bitstream reconstruction;
 the original input bytes remain subject to the normal source-store lifecycle.

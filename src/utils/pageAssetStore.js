@@ -5,6 +5,9 @@
  * Stores rendered page blobs (full pages and thumbnails) so a page only needs to be rasterized once
  * per session. Object URLs can still be evicted aggressively from RAM, but the underlying rendered
  * blobs remain recoverable from memory or IndexedDB without re-rendering from the original source.
+ *
+ * The blobs stay in memory when the database cannot be opened, when a write fails, and when the
+ * requested protection needs Web Crypto and the browser does not offer it.
  */
 
 import logger from '../logging/systemLogger.js';
@@ -88,11 +91,14 @@ function requestToPromise(request) {
  * @returns {Promise<void>}
  */
 function transactionDone(tx) {
-  return new Promise((resolve, reject) => {
+  const done = new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
     tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
   });
+  // A failed request is reported to the caller first, and then nobody awaits this promise.
+  done.catch(() => {});
+  return done;
 }
 
 /**
@@ -247,6 +253,11 @@ export class PageAssetStore {
     this.indexedDbAvailable = hasIndexedDb();
     this.encryptionRequested = this.config.protection === 'aes-gcm-session';
     this.encryptionAvailable = this.encryptionRequested && hasWebCrypto();
+    /** Protection was requested but cannot be given, so nothing may be written to IndexedDB. */
+    this.persistenceBlocked = this.encryptionRequested && !this.encryptionAvailable;
+    /** A failed promotion is not repeated: the thresholds stay exceeded for every later asset. */
+    this.promotionFailed = false;
+    this.hasIndexedDbRecords = false;
     this.dbPromise = null;
     this.keyPromise = null;
     this.cleanupPromise = null;
@@ -259,11 +270,12 @@ export class PageAssetStore {
       this.requestedMode === 'indexeddb'
       || (this.requestedMode === 'adaptive' && countThreshold > 0 && expectedAssetCount >= countThreshold)
     ) {
-      this.mode = this.indexedDbAvailable ? 'indexeddb' : 'memory';
+      if (this.indexedDbAvailable) this.mode = 'indexeddb';
+      else logger.warn('IndexedDB page-asset store requested but unavailable; falling back to memory mode');
     }
 
-    if (this.mode === 'indexeddb' && !this.indexedDbAvailable) {
-      logger.warn('IndexedDB page-asset store requested but unavailable; falling back to memory mode');
+    if (this.persistenceBlocked && this.indexedDbAvailable) {
+      logger.warn('Page-asset store protection requires Web Crypto, which is unavailable; page images are kept in memory');
       this.mode = 'memory';
     }
   }
@@ -272,7 +284,17 @@ export class PageAssetStore {
    * @returns {Promise<PageAssetStore>}
    */
   async ready() {
-    if (this.mode === 'indexeddb') await this.ensureDb();
+    if (this.mode === 'indexeddb') {
+      try {
+        await this.ensureDb();
+      } catch (error) {
+        logger.warn('Failed to open IndexedDB page-asset store; continuing in memory mode', {
+          error: String(error?.message || error),
+        });
+        this.mode = 'memory';
+        return this;
+      }
+    }
     await this.cleanupStaleSessions();
     return this;
   }
@@ -317,13 +339,14 @@ export class PageAssetStore {
   }
 
   /**
-   * Force promotion to IndexedDB for the current session when supported.
+   * Force promotion to IndexedDB for the current session when supported. Runs in the write queue, so
+   * it never overlaps with a write or with a promotion that a new asset started.
    *
    * @returns {Promise<PageAssetStoreStats>}
    */
   async promoteToIndexedDb() {
     this.requestedMode = 'indexeddb';
-    await this.maybePromote();
+    await this.enqueueWrite(() => this.maybePromote());
     return this.getStats();
   }
 
@@ -381,7 +404,17 @@ export class PageAssetStore {
         return this.meta.get(assetKey) || meta;
       }
 
-      await this.putIndexedDbEntry(meta, blob);
+      try {
+        await this.putIndexedDbEntry(meta, blob);
+        this.memoryEntries.delete(assetKey);
+      } catch (error) {
+        logger.warn('Failed to write page asset to IndexedDB; keeping it in memory', {
+          sizeBytes: meta.sizeBytes,
+          error: String(error?.message || error),
+        });
+        meta.encrypted = false;
+        this.memoryEntries.set(assetKey, { blob, meta });
+      }
       this.meta.set(assetKey, meta);
       this.blobCache.set(assetKey, blob);
       if (!isUpdate) {
@@ -406,12 +439,13 @@ export class PageAssetStore {
     const cached = this.blobCache.get(key);
     if (meta && cached) return { meta, blob: cached };
 
-    if (this.mode === 'memory') {
-      const entry = this.memoryEntries.get(key) || null;
-      if (!entry) return null;
+    // In IndexedDB mode this holds the assets whose write failed.
+    const entry = this.memoryEntries.get(key);
+    if (entry) {
       this.blobCache.set(key, entry.blob);
       return entry;
     }
+    if (this.mode === 'memory') return null;
 
     const record = await this.getIndexedDbRecord(key);
     if (!record) {
@@ -468,32 +502,44 @@ export class PageAssetStore {
       this.lastCacheMissReason = '';
       this.lastCacheReadFailure = '';
 
-      if (this.mode !== 'indexeddb' || !this.indexedDbAvailable || this.reloadCacheTtlMs > 0) return;
-
-      try {
-        const db = await this.ensureDb();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const index = tx.objectStore(STORE_NAME).index('sessionId');
-        await new Promise((resolve, reject) => {
-          const req = index.openCursor(IDBKeyRange.only(this.sessionId));
-          req.onerror = () => reject(req.error || new Error('Failed to iterate page-asset session records'));
-          req.onsuccess = () => {
-            const cursor = req.result;
-            if (!cursor) {
-              resolve(undefined);
-              return;
-            }
-            cursor.delete();
-            cursor.continue();
-          };
-        });
-        await transactionDone(tx);
-      } catch (error) {
-        logger.warn('Failed to clean IndexedDB page-asset session', {
-          error: String(error?.message || error),
-        });
-      }
+      if (!this.indexedDbAvailable) return;
+      if (this.mode !== 'indexeddb' && !this.hasIndexedDbRecords) return;
+      await this.deleteSessionRecords();
     });
+  }
+
+  /**
+   * Remove this session's records from the database, except for a reload cache. Never throws. Call
+   * it from inside the write queue only.
+   * @returns {Promise<void>}
+   */
+  async deleteSessionRecords() {
+    if (this.reloadCacheTtlMs > 0) return;
+
+    try {
+      const db = await this.ensureDb();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const index = tx.objectStore(STORE_NAME).index('sessionId');
+      await new Promise((resolve, reject) => {
+        const req = index.openCursor(IDBKeyRange.only(this.sessionId));
+        req.onerror = () => reject(req.error || new Error('Failed to iterate page-asset session records'));
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (!cursor) {
+            resolve(undefined);
+            return;
+          }
+          cursor.delete();
+          cursor.continue();
+        };
+      });
+      await transactionDone(tx);
+      this.hasIndexedDbRecords = false;
+    } catch (error) {
+      logger.warn('Failed to clean IndexedDB page-asset session', {
+        error: String(error?.message || error),
+      });
+    }
   }
 
   /**
@@ -542,7 +588,14 @@ export class PageAssetStore {
    */
   async ensureDb() {
     if (!this.indexedDbAvailable) throw new Error('IndexedDB is not available');
-    if (!this.dbPromise) this.dbPromise = openAssetStoreDb();
+    if (!this.dbPromise) {
+      const opening = openAssetStoreDb();
+      this.dbPromise = opening;
+      // Do not keep a failed attempt: a later call may succeed.
+      opening.catch(() => {
+        if (this.dbPromise === opening) this.dbPromise = null;
+      });
+    }
     return this.dbPromise;
   }
 
@@ -571,10 +624,11 @@ export class PageAssetStore {
   }
 
   /**
+   * Call it from inside the write queue only.
    * @returns {Promise<void>}
    */
   async maybePromote() {
-    if (!this.indexedDbAvailable) return;
+    if (!this.indexedDbAvailable || this.persistenceBlocked || this.promotionFailed) return;
     if (this.mode !== 'memory') return;
     if (this.requestedMode === 'memory') return;
 
@@ -609,6 +663,15 @@ export class PageAssetStore {
         error: String(error?.message || error),
       });
       this.mode = 'memory';
+      this.promotionFailed = true;
+      for (const [assetKey, entry] of this.memoryEntries) {
+        if (!entry.meta.encrypted) continue;
+        const meta = { ...entry.meta, encrypted: false };
+        this.meta.set(assetKey, meta);
+        this.memoryEntries.set(assetKey, { blob: entry.blob, meta });
+      }
+      // The records written before the failure are not read again and would only hold the quota.
+      if (this.hasIndexedDbRecords) await this.deleteSessionRecords();
     }
   }
 
@@ -625,6 +688,7 @@ export class PageAssetStore {
     const request = tx.objectStore(STORE_NAME).put(record);
     await requestToPromise(request);
     await txDone;
+    this.hasIndexedDbRecords = true;
   }
 
   /**
@@ -655,7 +719,7 @@ export class PageAssetStore {
     if (!this.encryptionAvailable) return { ...base, payload: buffer };
 
     const key = await this.ensureKey();
-    if (!key) return { ...base, payload: buffer };
+    if (!key) throw new Error('Page-asset payload cannot be protected without a session key');
 
     const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
     const cipherBuffer = await globalThis.crypto.subtle.encrypt(

@@ -23,10 +23,10 @@ Source commit: not embedded
 
 ## Stats
 
-- Source files: 238
-- Source lines: 79261
-- JSDoc symbols: 2313
-- Files with JSDoc: 232
+- Source files: 240
+- Source lines: 80858
+- JSDoc symbols: 2382
+- Files with JSDoc: 235
 - Low-confidence summaries: 2
 - Parse errors: 0
 
@@ -38,8 +38,8 @@ Source commit: not embedded
 - `src/utils/viewerPreferences.js` - Lightweight persisted viewer preferences.
 - `src/utils/compareTransform.js` - File: src/utils/compareTransform.js Free per\-page transform for the compare view: stepless scale, free pan and 0.1 degree rotation, one transform per compared page \( primary \= lef...
 - `src/utils/compareOverlay.js` - File: src/utils/compareOverlay.js Overlay view of the compare mode: the two compared pages stacked in one coordinate space, the top page drawn semi\-transparent.
-- `src/utils/imageAdjustments.js` - File: src/utils/imageAdjustments.js Per\-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws.
 - `src/utils/pageEdits.js` - File: src/utils/pageEdits.js A page's session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90\-degree turns\) and its image adjustment \(u...
+- `src/utils/imageAdjustments.js` - File: src/utils/imageAdjustments.js Per\-pane pixel adjustments \(brightness, contrast, grayscale, invert\) and the quarter turn the canvas draws.
 - `src/logging/systemLogger.js` - src/logging/systemLogger.js OpenDocViewer — Frontend Logging Controller \(ESM\) \- Provide a small, dependency\-light logging facade for the browser app.
 - `src/utils/pdfSignatureStatus.js` - Signature UI status helpers for browser integrity.
 - `src/utils/pdfResolution.js` - Pure, per\-page PDF display resolution policy shared by browser and worker renderers.
@@ -47,6 +47,6 @@ Source commit: not embedded
 
 ## Agent Notes
 
-- 6 files have no JSDoc doclets; AgentDocMap uses source\-derived summaries for them.
+- 5 files have no JSDoc doclets; AgentDocMap uses source\-derived summaries for them.
 - 2 files have low\-confidence summaries; inspect REPORT.md before relying on them for task planning.
 - Use AGENT\_CONTEXT.md first, then SYMBOL\_INDEX.md by file path to avoid loading the whole symbol JSON.

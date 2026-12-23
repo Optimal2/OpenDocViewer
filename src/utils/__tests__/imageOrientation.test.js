@@ -1,4 +1,4 @@
-// File: src/ocr/__tests__/imageOrientation.test.js
+// File: src/utils/__tests__/imageOrientation.test.js
 /**
  * The EXIF orientation of a JPEG, read from the file's bytes in both byte orders (the engine's
  * own check finds only the big-endian one), and 1 for everything that carries no usable tag:

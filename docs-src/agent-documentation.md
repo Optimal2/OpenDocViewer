@@ -66,7 +66,9 @@ enforces it before AgentDocMap runs:
   with a visible `NOTE`. The checkout itself is never switched or installed
   into; a missing commit is fetched from its `origin`. The worktree is reused
   by later runs with the same pin, and worktrees of other revisions are removed
-  after a day without use. The resolved directory's
+  after a day without use. Only directories named after a commit, as the script
+  names them, are removed; other content in the location is left alone. The
+  resolved directory's
   `node_modules/.package-lock.json`
   metadata must match its `package-lock.json`. This does not hash installed
   package files: local patches, missing files or linked dependencies can pass

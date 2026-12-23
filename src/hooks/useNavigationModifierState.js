@@ -99,6 +99,7 @@ export function useNavigationModifierState() {
       window.removeEventListener('keyup', syncModifierState, true);
       window.removeEventListener('blur', clearState, true);
       document.removeEventListener('visibilitychange', handleVisibilityChange, true);
+      clearState();
     };
   }, []);
 

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 21. Line count: 8677. JSDoc symbol count: 113.
+File count: 21. Line count: 8735. JSDoc symbol count: 115.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -185,6 +185,7 @@ Local imports: `src/utils/publicAssetUrl.js`, `src/utils/localizedValue.js`, `sr
 Symbols:
 
 - `getBestIncreasingDocumentEntryIndexes` (function) - Find the document\-run entries that best preserve natural page order.
+- `mergeAdditionsIntoDocumentBlocks` (function) - Add pages to the documents they belong to.
 - `<anonymous>~handleKeyDown` (function) - No description.
 - `<anonymous>~handleKeyDown` (function) - No description.
 - `<anonymous>~handleMove` (function) - No description.

@@ -281,6 +281,7 @@ function createBatchJob(batch, args, workerPlan) {
     sourceFormats: Array.isArray(args.sourceFormats) ? args.sourceFormats.slice(start, end) : [],
     pagePlans: args.pagePlans.slice(start, end),
     pdfCfg: args.pdfCfg || {},
+    headerMarkerEnabled: args.headerMarkerEnabled === true,
     watermarkEnabled: args.watermarkEnabled !== false,
     watermarkAssetSrc: args.watermarkAssetSrc || '',
     workerPlan: {
@@ -374,6 +375,7 @@ async function mergePdfBlobs(initialParts, progressPlan, signal, onProgress) {
  * @param {Array<string>=} args.sourceFormats Original source MIME types, aligned with urls.
  * @param {Array<Object>} args.pagePlans
  * @param {Object} args.pdfCfg
+ * @param {boolean=} args.headerMarkerEnabled
  * @param {boolean} args.watermarkEnabled
  * @param {string} args.watermarkAssetSrc
  * @param {PdfWorkerPlan} args.workerPlan

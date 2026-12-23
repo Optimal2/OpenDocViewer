@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9619. JSDoc symbol count: 191.
+File count: 26. Line count: 9653. JSDoc symbol count: 191.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 
@@ -386,7 +386,7 @@ Local imports: `src/utils/compareTransform.js`
 
 Symbols:
 
-- `TransformNumberField` (function) - Numeric text field with locale\-aware parsing; keeps a draft while focused.
+- `TransformNumberField` (function) - Numeric text field with locale\-aware parsing; keeps a draft while it is being typed in.
 - `ResetButton` (function) - Icon\-only reset, named by its tooltip and accessible name.
 
 ## src/components/DocumentViewer/useDocumentViewer.js

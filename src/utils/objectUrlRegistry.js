@@ -17,12 +17,13 @@ let cleanupInstalled = false;
 function installTrackedUrlCleanup() {
   if (cleanupInstalled || typeof globalThis?.addEventListener !== 'function') return;
 
-  const cleanup = () => {
+  // Only a page that really ends gives up its URLs. `beforeunload` is a request to leave that can
+  // be cancelled, and a persisted `pagehide` puts the page in the back/forward cache, from where it
+  // can be shown again.
+  globalThis.addEventListener('pagehide', (event) => {
+    if (event?.persisted === true) return;
     revokeAllTrackedObjectUrls();
-  };
-
-  globalThis.addEventListener('beforeunload', cleanup, { once: true });
-  globalThis.addEventListener('pagehide', cleanup, { once: true });
+  });
   cleanupInstalled = true;
 }
 

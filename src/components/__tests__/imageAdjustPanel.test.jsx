@@ -108,6 +108,17 @@ describe('ImageAdjustPanel', () => {
     await cleanup();
   });
 
+  it('drops a number being typed when another page is shown', async () => {
+    const { panel, imageHandlers, rerender, cleanup } = await renderPanel({ pageKey: 1 });
+    const contrastField = () => panel.querySelector('[data-odv-image-row="contrast"] input[type="text"]');
+    await act(() => contrastField().focus());
+    await setInputValue(contrastField(), '160');
+    await rerender({ pageKey: 2 });
+    expect(contrastField().value).toBe('100');
+    expect(imageHandlers.onContrastChange).not.toHaveBeenCalled();
+    await cleanup();
+  });
+
   it('the reset is disabled on a neutral image and clears an adjusted one', async () => {
     const neutral = await renderPanel();
     const reset = neutral.panel.querySelector('[aria-label="Reset image (brightness, contrast, color)"]');

@@ -64,7 +64,8 @@ function getSameOriginOpener() {
 
 /**
  * Perform a safe, structured clone of serializable data.
- * Falls back to JSON round-trip when structuredClone is unavailable.
+ * Falls back to a JSON round-trip when structuredClone is unavailable or refuses the object, as it
+ * does when a member is a function. The round-trip drops such members and keeps the rest.
  *
  * @template T
  * @param {T} obj
@@ -73,6 +74,10 @@ function getSameOriginOpener() {
 function safeClone(obj) {
   try {
     if (typeof structuredClone === 'function') return structuredClone(obj);
+  } catch {
+    // not cloneable as it is: try the round-trip
+  }
+  try {
     return JSON.parse(JSON.stringify(obj)); // drops functions / non-serializables
   } catch {
     return null;

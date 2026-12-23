@@ -37,7 +37,8 @@
   --warning-color: #f44336;
   --border-radius: 4px;
   /* The two sides of a comparison. The left pane and layer 1 are blue, the right pane and
-     layer 2 orange. They are told apart by lightness too, not by hue alone, because a viewer
+     layer 2 orange, in the dark theme yellow.
+     They are told apart by lightness too, not by hue alone, because a viewer
      who sees no colour, a thin line and a grey print have only that. The blue is the darker
      of the two in every theme, and themeContrast.test.js holds the distance. The on-color
      token is the text on a solid field of either. No colon or semicolon in this comment,

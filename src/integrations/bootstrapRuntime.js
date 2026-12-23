@@ -62,6 +62,9 @@ export const ODV_BOOTSTRAP_MODES = Object.freeze({
  * @property {boolean=} diagnosticsEnabled
  */
 
+/** Callbacks of the app shell, told that a payload has been queued. @type {Set<function(): void>} */
+const hostStartListeners = new Set();
+
 // Expose a tiny host API on window.ODV
 (function exposeApi() {
   try {
@@ -70,16 +73,20 @@ export const ODV_BOOTSTRAP_MODES = Object.freeze({
 
     /** @type {ODVHostApi} */
     // @ts-ignore - allow assigning onto window
+    // A payload the host queued in `__pending` before this module was loaded is kept.
     const api = (window.ODV = window.ODV || /** @type {*} */ ({}));
-    api.__pending = undefined;
 
     /**
-     * Queue a start payload to be consumed by bootstrapDetect().
+     * Queue a start payload. The startup detection consumes it, or the app shell does when the
+     * detection has already finished (subscribeToHostStart).
      * @param {*} payload
      * @returns {void}
      */
     api.start = (payload = {}) => {
-      api.__pending = payload; // consumed once by bootstrapDetect
+      api.__pending = payload;
+      for (const listener of Array.from(hostStartListeners)) {
+        try { listener(); } catch {}
+      }
     };
   } catch {
     // ignore
@@ -228,6 +235,55 @@ function filterParentPayloadBySessionCaseIds(parentPayload, sessionData) {
       },
     },
   };
+}
+
+/**
+ * Be told when the host calls `window.ODV.start(...)`. The payload is only queued: the subscriber
+ * decides whether to read it with consumeHostStart(). Calls made while bootstrapDetect() is still
+ * running are read by the detection itself.
+ *
+ * @param {function(): void} listener
+ * @returns {function(): void} Unsubscribe.
+ */
+export function subscribeToHostStart(listener) {
+  hostStartListeners.add(listener);
+  return () => { hostStartListeners.delete(listener); };
+}
+
+/**
+ * Read and clear the payload queued by `window.ODV.start(...)`.
+ *
+ * @param {BootstrapDetectOptions=} options
+ * @returns {(BootstrapAny|null)} A result like the one from bootstrapDetect(), or null when nothing
+ *   is queued or the payload is neither a bundle with documents nor the pattern form.
+ */
+export function consumeHostStart(options = {}) {
+  const diagnosticsEnabled = !!options?.diagnosticsEnabled;
+  try {
+    if (typeof window === 'undefined' || !window.ODV?.__pending) return null;
+    const pending = window.ODV.__pending;
+    window.ODV.__pending = undefined; // consume once
+
+    const debugInfo = makeDebugInfo(ODV_BOOTSTRAP_MODES.JS_API, 'js-api', pending, diagnosticsEnabled);
+
+    // Try bundle first
+    const bundle = tryNormalizeBundle(pending?.bundle ?? pending);
+    if (bundle) return { mode: ODV_BOOTSTRAP_MODES.JS_API, bundle, debugInfo };
+
+    // Else minimal pattern config
+    if (pending.folder && pending.extension && pending.endNumber != null) {
+      return {
+        mode: ODV_BOOTSTRAP_MODES.JS_API,
+        urlConfig: {
+          folder: String(pending.folder),
+          extension: String(pending.extension),
+          endNumber: Number(pending.endNumber)
+        },
+        debugInfo,
+      };
+    }
+  } catch {}
+  return null;
 }
 
 /**
@@ -403,45 +459,8 @@ export async function bootstrapDetect(options = {}) {
   } catch {}
 
   // 5) JS API (window.ODV.start)
-  try {
-    if (typeof window !== 'undefined' && window.ODV?.__pending) {
-      const pending = window.ODV.__pending;
-      window.ODV.__pending = undefined; // consume once
-
-      // Try bundle first
-      const bundle = tryNormalizeBundle(pending?.bundle ?? pending);
-      if (bundle) {
-        return {
-          mode: ODV_BOOTSTRAP_MODES.JS_API,
-          bundle,
-          debugInfo: makeDebugInfo(
-            ODV_BOOTSTRAP_MODES.JS_API,
-            'js-api',
-            pending,
-            diagnosticsEnabled
-          ),
-        };
-      }
-
-      // Else minimal pattern config
-      if (pending && pending.folder && pending.extension && pending.endNumber != null) {
-        return {
-          mode: ODV_BOOTSTRAP_MODES.JS_API,
-          urlConfig: {
-            folder: String(pending.folder),
-            extension: String(pending.extension),
-            endNumber: Number(pending.endNumber)
-          },
-          debugInfo: makeDebugInfo(
-            ODV_BOOTSTRAP_MODES.JS_API,
-            'js-api',
-            pending,
-            diagnosticsEnabled
-          ),
-        };
-      }
-    }
-  } catch {}
+  const hostStart = consumeHostStart({ diagnosticsEnabled });
+  if (hostStart) return hostStart;
 
   // 6) Fallback: demo
   return {

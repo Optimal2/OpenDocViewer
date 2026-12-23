@@ -18,9 +18,11 @@
  */
 
 import React, {
+  Activity,
   useEffect,
   useContext,
   useRef,
+  useState,
   lazy,
   Suspense,
 } from 'react';
@@ -40,6 +42,7 @@ const DocumentThumbnailList = lazy(() => import('./DocumentThumbnailList'));
  * @property {string} url
  * @property {(string|undefined)} ext
  * @property {(number|undefined)} fileIndex
+ * @property {(boolean|undefined)} missingSource
  */
 
 /**
@@ -80,6 +83,10 @@ const DocumentConsumerWrapper = ({
   const { t } = useTranslation('common');
   const { allPages } = useContext(ViewerContext);
   const thumbnailsContainerRef = useRef(null);
+  // Once shown, the viewer stays mounted, so that a window that is narrow for a moment does not
+  // reset the page, the zoom and the comparison.
+  const [viewerShown, setViewerShown] = useState(!isMobileView);
+  if (!isMobileView && !viewerShown) setViewerShown(true);
 
   useEffect(() => {
     // Keep this lightweight; avoid logging large arrays.
@@ -118,7 +125,7 @@ const DocumentConsumerWrapper = ({
             demoCount={demoCount}
             demoFormats={demoFormats}
           >
-            {isMobileView ? (
+            {isMobileView && (
               <div className="thumbnail-only-view">
                 {Array.isArray(allPages) && allPages.length > 0 ? (
                   <DocumentThumbnailList
@@ -132,8 +139,12 @@ const DocumentConsumerWrapper = ({
                   <div className="initial-loading-text">{t('viewer.noDocuments')}</div>
                 )}
               </div>
-            ) : (
-              <DocumentViewer />
+            )}
+            {/* Hidden: state is kept, but effects (key handlers, print shortcut) are off. */}
+            {viewerShown && (
+              <Activity mode={isMobileView ? 'hidden' : 'visible'}>
+                <DocumentViewer />
+              </Activity>
             )}
           </DocumentLoader>
         )}
@@ -156,6 +167,7 @@ DocumentConsumerWrapper.propTypes = {
       documentId: PropTypes.string,
       documentVersion: PropTypes.string,
       fileId: PropTypes.string,
+      missingSource: PropTypes.bool,
     })
   ),
   reloadCacheSeed: PropTypes.string,

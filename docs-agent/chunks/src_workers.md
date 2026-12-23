@@ -1,6 +1,6 @@
 # OpenDocViewer / src/workers
 
-File count: 4. Line count: 1709. JSDoc symbol count: 4.
+File count: 4. Line count: 1762. JSDoc symbol count: 5.
 
 ## src/workers/imageWorker.js
 
@@ -37,4 +37,8 @@ Symbols:
 
 OpenDocViewer \- generated PDF worker.
 
-Local imports: `src/utils/pdfLayout.js`
+Local imports: `src/utils/pdfLayout.js`, `src/utils/imageOrientation.js`, `src/utils/pdfTextEncoding.js`
+
+Symbols:
+
+- `encodeUprightJpeg` (function) - Re\-encode a decoded image at full size.

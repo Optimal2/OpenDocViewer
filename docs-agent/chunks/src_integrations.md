@@ -1,12 +1,12 @@
 # OpenDocViewer / src/integrations
 
-File count: 8. Line count: 2360. JSDoc symbol count: 65.
+File count: 8. Line count: 2428. JSDoc symbol count: 73.
 
 ## src/integrations/bootstrapRuntime.js
 
 Startup mode detection and host\-integration entry point.
 
-Exports: `ODV_BOOTSTRAP_MODES`, `bootstrapDetect`
+Exports: `ODV_BOOTSTRAP_MODES`, `subscribeToHostStart`, `consumeHostStart`, `bootstrapDetect`
 
 Local imports: `src/integrations/parentBridge.js`, `src/integrations/sessionToken.js`, `src/integrations/sessionUrl.js`, `src/integrations/urlParams.js`, `src/integrations/normalizePortableBundle.js`
 
@@ -17,13 +17,13 @@ Symbols:
 - `BootstrapAny` (typedef) - No description.
 - `ODVHostApi` (typedef) - Host API shape exposed on window.ODV.
 - `BootstrapDetectOptions` (typedef) - Options controlling bootstrap diagnostics collection.
-- `<anonymous>~api.start` (function) - Queue a start payload to be consumed by bootstrapDetect\(\).
+- `hostStartListeners` (constant) - Callbacks of the app shell, told that a payload has been queued.
+- `<anonymous>~api.start` (function) - Queue a start payload.
 - `tryNormalizeBundle` (function) - Try to normalize a candidate payload into a bundle with documents.
 - `makeDebugInfo` (function) - Build the debug envelope returned to the app shell.
+- `subscribeToHostStart` (function) - Be told when the host calls window.ODV.start\(...\) .
+- `consumeHostStart` (function) - Read and clear the payload queued by window.ODV.start\(...\) .
 - `bootstrapDetect` (function) - Detect the best available bootstrap mode.
-- `bootstrapDetect~probeParent` (function) - No description.
-- `bootstrapDetect~probeSessionUrl` (function) - No description.
-- `bootstrapDetect~probeSessionToken` (function) - No description.
 
 ## src/integrations/integrationSettings.js
 
@@ -66,7 +66,10 @@ Symbols:
 - `PortableDocumentBundle` (typedef) - A portable bundle groups a session and an array of document entries.
 - `PortableBundleMetadataAliasMap` (typedef) - Runtime\-configurable mapping between semantic metadata aliases and metadata record identifiers used by a host\-specific object\-document payload.
 - `normalizeToPortableBundle` (function) - Normalize many incoming shapes to a neutral PortableDocumentBundle v1.
-- `spreadUnknown` (function) - Preserve unknown own enumerable properties from host input while excluding keys that were already normalized explicitly.
+- `absUrl` (function) - Resolve a file address against the page.
+- `DOCUMENT_EXTENSIONS` (constant) - File types a host can name \(docs\-src/integrations.md, &quot;File References&quot;\).
+- `trailingExtension` (function) - No description.
+- `extFromString` (function) - Infer an extension from a URL or path without its query string or fragment.
 
 ## src/integrations/ompThemeBridge.js
 
@@ -130,6 +133,7 @@ Symbols:
 - `MAX_RESPONSE_TEXT_LEN` (constant) - Fetch a host\-prepared Portable Document Bundle from a short URL query value.
 - `SessionUrlResult` (typedef) - No description.
 - `ALLOWED_PROTOCOLS` (constant) - Protocols a session URL may use.
+- `hasViewerOrigin` (function) - True when an absolute URL has the viewer's own origin.
 - `utf8ByteLength` (function) - UTF\-8 byte length of a string, without allocating an encoded copy.
 - `readFromSessionUrl` (function) - Read and fetch a session payload URL from the viewer query string.
 

@@ -298,8 +298,28 @@ export function getPdfPrebuildAllPagesLanguageDependency(runtimeConfig, i18nOrLa
   return getActiveLanguageKey(i18nOrLanguage);
 }
 
+/** `{{now}}`, `${date}`, `{{time||'-'}}`: the built-in tokens, not a path such as `{{metadata.date}}`. */
+const DATE_TIME_TOKEN_RE = /(?:\{\{|\$\{)\s*(?:now|date|time)\s*(?:\|\||\})/i;
+
+/**
+ * Whether an enabled header or footer prints the time of creation. Every language of a localized
+ * template counts, because the text is resolved in the UI language when the PDF is made.
+ * @param {*} cfg
+ * @returns {boolean}
+ */
+function printsDateTimeToken(cfg) {
+  return [cfg?.printHeader, cfg?.printFooter].some((overlay) => {
+    if (!overlay?.enabled) return false;
+    const template = overlay.template;
+    const texts = isNonEmptyObject(template) ? Object.values(template) : [template];
+    return texts.some((text) => typeof text === 'string' && DATE_TIME_TOKEN_RE.test(text));
+  });
+}
+
 /**
  * Create all cacheable all-pages PDF variant descriptors for a runtime config.
+ * With `allowDateTimeTokens: false` nothing is planned when the header or footer has a date or
+ * time token, since the PDF would show when it was prepared.
  * @param {*} runtimeConfig
  * @param {(string|Object|null)=} i18nOrLanguage
  * @returns {{enabled:boolean, config:Object, variants:Array<Object>}}
@@ -309,6 +329,9 @@ export function createPdfPrebuildAllPagesVariants(runtimeConfig, i18nOrLanguage 
   const pdfCfg = cfg?.print?.pdf || {};
   const prebuildCfg = normalizePdfPrebuildAllPagesConfig(pdfCfg?.prebuildAllPages || {});
   if (!prebuildCfg.enabled) return { enabled: false, config: prebuildCfg, variants: [] };
+  if (!prebuildCfg.allowDateTimeTokens && printsDateTimeToken(cfg)) {
+    return { enabled: true, config: prebuildCfg, variants: [] };
+  }
 
   const reasonCfg = cfg?.userLog?.ui?.fields?.reason || {};
   const printFormatCfg = cfg?.print?.format || {};

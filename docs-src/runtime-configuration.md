@@ -242,8 +242,9 @@ markup that carries the hash.
 When the OMP packaging scripts generate those hashes automatically, they inject the matching
 `data-odv-config-integrity` and optional `data-odv-site-config-integrity` attributes into the built
 `index.html`. Treat that as one deployment unit: do not edit `odv.site.config.js` directly on the
-IIS server after packaging, because a content change without a matching hash update will cause the
-browser to reject the file and OpenDocViewer will not start.
+IIS server after packaging. After a content change without a matching hash update the browser rejects
+the file, and OpenDocViewer starts without the site settings, with a warning in the browser console.
+A rejected `odv.config.js` stops the start.
 
 ## What belongs in runtime config
 
@@ -798,7 +799,7 @@ is shown upright; the engine decodes the file itself, and tesseract.js follows t
 when the EXIF block is big-endian. A JPEG with a little-endian block was therefore recognised
 lying on its side: its text was nonsense and its words lay in the wrong places over the page.
 The same preparation step reads the tag from the file's first 128 KB, in both byte orders
-(`src/ocr/imageOrientation.js`; a tag that lies further into the file is not found, and such a
+(`src/utils/imageOrientation.js`; a tag that lies further into the file is not found, and such a
 file is left to the engine's own check as before), and for a file whose orientation is anything
 but "as stored"
 the engine receives a PNG copy of the upright, decoded image instead of the file. That copy is
@@ -1742,6 +1743,11 @@ first-load performance investigations to isolate render throughput from IndexedD
 `documentLoading.assetStore.reloadCacheTtlMs` enable an opt-in IndexedDB cache for original source
 blobs and rendered page blobs. `0` disables this cache. A positive value keeps encrypted records for
 that many milliseconds, up to 24 hours.
+
+With `protection: 'aes-gcm-session'` (the default) both stores write to IndexedDB only when the
+browser offers Web Crypto, which requires a secure context (HTTPS or localhost). Without it the
+data stays in memory, a warning is logged and the reload cache has no effect. The data also stays in
+memory when the database cannot be opened or a write fails.
 
 When a host provides stable document metadata, OpenDocViewer keys the cache by document identity
 rather than by short-lived source URLs. For object-document payloads, the strongest built-in version

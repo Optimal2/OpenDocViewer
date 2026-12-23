@@ -324,21 +324,43 @@ export function buildDocumentMetadataView(bundle, documentId) {
 }
 
 /**
+ * Page count per document, taken from the viewer's pages. The loader sets `documentPageCount` when
+ * it knows where a document ends; a document without it is left out, since its count is unknown.
+ *
+ * @param {(Array<*>|null|undefined)} pages
+ * @returns {Map<string, number>}
+ */
+export function getPageCountsByDocumentId(pages) {
+  const counts = new Map();
+  for (const page of Array.isArray(pages) ? pages : []) {
+    const documentId = String(page?.documentId || '').trim();
+    const pageCount = Number(page?.documentPageCount);
+    if (!documentId || !Number.isFinite(pageCount) || pageCount <= 0) continue;
+    counts.set(documentId, pageCount);
+  }
+  return counts;
+}
+
+/**
  * Build a session-wide metadata matrix with one row per document and one column per metadata field.
+ * The values of a field that occurs more than once in a document share one cell.
  *
  * @param {*} bundle
+ * @param {(Map<string, number>|null)=} pageCountsByDocumentId Page counts from the viewer's pages
+ *   (getPageCountsByDocumentId). The bundle lists files, not pages, so a document missing here has
+ *   no page count.
  * @returns {(null|{
  *   columns:Array<{ fieldId:string, label:string }>,
  *   documents:Array<{
  *     documentId:string,
  *     documentNumber:number,
  *     totalDocuments:number,
- *     pageCount:number,
+ *     pageCount:(number|undefined),
  *     cells:Object<string, { displayValue:string, secondaryValue:(string|undefined), label:string, fieldId:string }>
  *   }>
  * })}
  */
-export function buildDocumentMetadataMatrixView(bundle) {
+export function buildDocumentMetadataMatrixView(bundle, pageCountsByDocumentId = null) {
   const documents = Array.isArray(bundle?.documents) ? bundle.documents : [];
   if (documents.length <= 0) return null;
 
@@ -354,11 +376,19 @@ export function buildDocumentMetadataMatrixView(bundle) {
 
     /** @type {Record<string, { displayValue:string, secondaryValue:(string|undefined), label:string, fieldId:string }>} */
     const cells = {};
+    /** Distinct values per field: a field can occur more than once in a document. */
+    const valuesByFieldId = new Map();
     rows.forEach((row, rowIndex) => {
       const fieldId = toOptionalText(row?.fieldId) || `field-${rowIndex + 1}`;
+      const values = valuesByFieldId.get(fieldId) || { display: new Set(), secondary: new Set() };
+      valuesByFieldId.set(fieldId, values);
+      const displayValue = toOptionalText(row?.displayValue);
+      const secondaryValue = toOptionalText(row?.secondaryValue);
+      if (displayValue && displayValue !== '—') values.display.add(displayValue);
+      if (secondaryValue) values.secondary.add(secondaryValue);
       cells[fieldId] = {
-        displayValue: String(row?.displayValue || '—'),
-        secondaryValue: toOptionalText(row?.secondaryValue),
+        displayValue: Array.from(values.display).join('; ') || '—',
+        secondaryValue: Array.from(values.secondary).join('; ') || undefined,
         label: String(row?.label || fieldId),
         fieldId,
       };
@@ -382,7 +412,7 @@ export function buildDocumentMetadataMatrixView(bundle) {
       documentId: String(bundleDocument?.documentId || ''),
       documentNumber: index + 1,
       totalDocuments: documents.length,
-      pageCount: Array.isArray(bundleDocument?.files) ? bundleDocument.files.length : 0,
+      pageCount: pageCountsByDocumentId?.get(String(bundleDocument?.documentId || '').trim()),
       cells,
     });
   });

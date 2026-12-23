@@ -252,7 +252,7 @@ export const ThemeProvider = ({ children }) => {
     // or apps on the same host sharing the cookie).
     const resync = () => {
       try {
-        applyExternalThemeMode(getEffectiveOdvThemeMode());
+        applyExternalThemeMode(getEffectiveOdvThemeMode(getThemeDefaultMode()));
       } catch {
         // ignore; the current theme simply stays active
       }
@@ -306,7 +306,7 @@ export const ThemeProvider = ({ children }) => {
         allowedOrigins: getOmpThemeBridgeAllowedOrigins(),
         onRemotePreference: (remote) => {
           mirrorSharedThemePreference(remote);
-          applyExternalThemeMode(getEffectiveOdvThemeMode());
+          applyExternalThemeMode(getEffectiveOdvThemeMode(getThemeDefaultMode()));
         },
         getCurrentRevision: () => {
           try {

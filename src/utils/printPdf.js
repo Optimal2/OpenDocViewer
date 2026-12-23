@@ -19,9 +19,12 @@ import { isSafeImageSrc } from './printSanitize.js';
 import { resolveWatermarkAssetSrc } from './printWatermark.js';
 import { resolveRecommendedWorkerCount } from './documentLoadingConfig.js';
 import { createPdfWithWorkerDispatcher, resolveAutoPdfWorkerBatchSize } from './pdfWorkerDispatcher.js';
-import { composeCompareCurtainCanvas, composeCompareOverlayCanvas, resolvePrintableSurface } from './printCore.js';
+import { composeCompareCurtainCanvas, composeCompareOverlayCanvas, isPageUnavailable, resolvePrintableSurface } from './printCore.js';
 import { getTrackedObjectUrlSourceFormat } from './objectUrlRegistry.js';
 import { normalizePdfLayoutValue } from './pdfLayout.js';
+import { drawPdfHeaderMarker, drawPdfText, drawUnavailablePdfPage, fitsBuiltInPdfFont, measurePdfText } from './pdfTextEncoding.js';
+import { getUnavailablePageText, resolvePrintedPageNumber } from './printUnavailablePage.js';
+import { ORIENTATION_PROBE_BYTES, readImageOrientation, readJpegOrientation } from './imageOrientation.js';
 
 /**
  * Escape regular-expression metacharacters in literal text.
@@ -59,6 +62,7 @@ const WATERMARK_IMAGE_MAX_HEIGHT_SCALE = 0.42;
 const JPEG_FALLBACK_DEFAULT_QUALITY = 0.9;
 const JPEG_FALLBACK_MIN_QUALITY = 0.6;
 const JPEG_FALLBACK_MAX_CANVAS_DIMENSION = 4096;
+const UPRIGHT_JPEG_QUALITY = 0.95;
 const PDF_COLUMN_GAP_PT = 12;
 const PDF_COLUMN_MIN_WIDTH_PT = 32;
 // Two-column flow rows reserve a little less than half the width for the left
@@ -133,7 +137,8 @@ const CSS_DECLARATION_SEPARATOR_RE = /;/;
 const RICH_TEXT_LINE_BREAK_RE = /\r\n|\r|\n/;
 const RICH_TEXT_COLLAPSIBLE_WHITESPACE_RE = /[ \t\f\v]+/g;
 const RICH_SEGMENT_WHITESPACE_RE = /\s+/g;
-const RICH_SEGMENT_WORD_TOKEN_RE = /\S+\s*/g;
+// Space before the first word is part of the token: it separates the segment from the one before.
+const RICH_SEGMENT_WORD_TOKEN_RE = /\s*\S+\s*|\s+/g;
 const IMAGE_SOURCE_DESCRIPTION_MAX_CHARS = 160;
 const IMAGE_SOURCE_DESCRIPTION_PREFIX_CHARS = 120;
 const DISALLOWED_TEMPLATE_ELEMENT_NAMES = Object.freeze([
@@ -165,6 +170,7 @@ const DISALLOWED_TEMPLATE_CLOSING_TAG_PATTERNS = Object.freeze(
  * @property {Object=} printFormatSelection
  * @property {Object=} bundle
  * @property {Array<*>=} pageContexts
+ * @property {Array<number>=} pageNumbers Page numbers aligned with the printed pages, for the stand-in sheets.
  * @property {Object=} printHeaderCfg
  * @property {Object=} printFooterCfg
  * @property {Object=} printFormatCfg
@@ -172,6 +178,7 @@ const DISALLOWED_TEMPLATE_CLOSING_TAG_PATTERNS = Object.freeze(
  * @property {'auto'|'portrait'|'landscape'=} pdfOrientation
  * @property {AbortSignal=} signal Optional AbortSignal to cancel PDF generation.
  * @property {function(Object): void=} onProgress
+ * @property {function(number): void=} onUnavailablePage Called with the page number of each stand-in sheet.
  * @property {boolean=} deferOutput When true, generate and return the PDF Blob without printing/downloading it.
  */
 
@@ -831,15 +838,18 @@ function describeValueType(value) {
 }
 
 /**
- * @param {Array<string>} urls
+ * @param {Array<(string|null)>} urls A page without a URL gives null.
  * @param {AbortSignal=} signal
  * @param {function(number): void} onLoaded Called with the number of images loaded so far.
  * @param {number=} concurrency
- * @returns {Promise<Array<HTMLImageElement>>}
+ * @returns {Promise<Array<(HTMLImageElement|null)>>} Null also for an image that could not be loaded.
+ * @throws {Error} When none of the requested images could be loaded.
  */
 async function loadImagesConcurrently(urls, signal, onLoaded, concurrency = 1) {
   const results = new Array(urls.length);
   const workerCount = Math.min(Math.max(1, Number(concurrency) || 1), urls.length);
+  /** @type {Error|null} */
+  let loadError = null;
   let completed = 0;
   // Build the array in reverse order so pop() claims indexes in natural 0..n order
   // while keeping each claim as a simple synchronous stack operation.
@@ -861,16 +871,19 @@ async function loadImagesConcurrently(urls, signal, onLoaded, concurrency = 1) {
     for (let index = takeNextIndex(); index !== null; index = takeNextIndex()) {
       throwIfAborted(signal);
       try {
-        results[index] = await loadImage(urls[index], signal);
+        results[index] = urls[index] ? await loadImage(urls[index], signal) : null;
       } catch (error) {
         throwIfAborted(signal);
-        throw new Error(`Failed to load image ${index + 1} for PDF generation: ${String(error?.message || error)}`, { cause: error });
+        results[index] = null;
+        loadError ??= new Error(`Failed to load image ${index + 1} for PDF generation: ${String(error?.message || error)}`, { cause: error });
+        logger.warn('A page image could not be loaded for PDF generation', { page: index + 1 });
       }
       reportImageLoaded();
     }
   }
 
   await Promise.all(Array.from({ length: workerCount }, loadNext));
+  if (loadError && !results.some(Boolean)) throw loadError;
   return results;
 }
 
@@ -913,12 +926,11 @@ function imageExtensionFromUrl(src) {
 }
 
 /**
- * Convert image to a JPEG data URL only as a last-resort fallback when jsPDF cannot consume the
- * original image element/format directly.
+ * Convert image to a PNG data URL when jsPDF cannot consume the original image element/format
+ * directly.
  * The image must already have passed loadImage/isSafeImageSrc. If the browser still taints the
  * canvas or rejects the source, conversion fails closed and the caller reports a controlled error.
  * @param {HTMLImageElement} img
- * @param {number} quality
  * @returns {string|null}
  */
 function imageToPngDataUrl(img) {
@@ -937,12 +949,18 @@ function imageToPngDataUrl(img) {
   }
 }
 
-function imageToJpegDataUrl(img, quality) {
+/**
+ * @param {HTMLImageElement} img
+ * @param {number} quality
+ * @param {number=} maxDimension Longest side in pixels; larger images are scaled down.
+ * @returns {string|null}
+ */
+function imageToJpegDataUrl(img, quality, maxDimension = JPEG_FALLBACK_MAX_CANVAS_DIMENSION) {
   try {
     const canvas = document.createElement('canvas');
     const sourceWidth = getImageDimension(img, 'width');
     const sourceHeight = getImageDimension(img, 'height');
-    const scale = Math.min(1, JPEG_FALLBACK_MAX_CANVAS_DIMENSION / Math.max(sourceWidth, sourceHeight));
+    const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
     canvas.width = Math.max(1, Math.round(sourceWidth * scale));
     canvas.height = Math.max(1, Math.round(sourceHeight * scale));
     const ctx = canvas.getContext('2d');
@@ -951,11 +969,54 @@ function imageToJpegDataUrl(img, quality) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const jpegQuality = normalizeQuality(quality, JPEG_FALLBACK_DEFAULT_QUALITY, JPEG_FALLBACK_MIN_QUALITY);
-    return canvas.toDataURL('image/jpeg', jpegQuality);
+    const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+    // A canvas above the browser's size limit gives an empty data URL instead of an error.
+    return dataUrl.startsWith('data:image/jpeg') ? dataUrl : null;
   } catch (error) {
     logger.warn('PDF image fallback conversion failed', { error: String(error?.message || error) });
     return null;
   }
+}
+
+/**
+ * The EXIF orientation of the file behind an image, decided by its bytes: the URL of a page image
+ * does not tell the format.
+ * @param {string} src
+ * @param {AbortSignal=} signal
+ * @returns {Promise<number>} 1 to 8; 1 for anything but a JPEG and when the bytes cannot be read.
+ */
+async function readSourceOrientation(src, signal) {
+  try {
+    if (/^data:/i.test(src)) {
+      // Decoded here, because the content security policy does not allow fetching data: URLs.
+      const match = /^data:image\/jpe?g[^,]*;base64,/i.exec(src);
+      if (!match) return 1;
+      const base64Length = Math.ceil(ORIENTATION_PROBE_BYTES / 3) * 4;
+      const binary = atob(src.slice(match[0].length, match[0].length + base64Length));
+      return readJpegOrientation(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
+    }
+    const response = await fetch(src, { signal });
+    return response.ok ? await readImageOrientation(await response.blob()) : 1;
+  } catch (error) {
+    logger.debug('PDF image orientation could not be read', { error: String(error?.name || 'Error') });
+    return 1;
+  }
+}
+
+/**
+ * An upright copy of a JPEG whose stored pixels are turned. The browser follows the EXIF tag, but
+ * jsPDF embeds the stored bytes and a PDF reader ignores the tag.
+ * @param {HTMLImageElement} img
+ * @param {AbortSignal=} signal
+ * @returns {Promise<string|null>} JPEG data URL, or null when the image can be embedded as it is.
+ */
+async function createUprightJpegDataUrl(img, signal) {
+  const orientation = await readSourceOrientation(String(img.currentSrc || img.src || ''), signal);
+  if (orientation === 1) return null;
+  const jpeg = imageToJpegDataUrl(img, UPRIGHT_JPEG_QUALITY, Infinity)
+    || imageToJpegDataUrl(img, UPRIGHT_JPEG_QUALITY);
+  if (!jpeg) throw new Error('Unable to turn a JPEG image upright for the generated PDF.');
+  return jpeg;
 }
 
 /**
@@ -1162,9 +1223,7 @@ function segmentFontStyle(segment) {
  * @returns {number}
  */
 function measureRichSegment(pdf, segment, fontSize) {
-  pdf.setFont('helvetica', segmentFontStyle(segment));
-  pdf.setFontSize(fontSize);
-  return pdf.getTextWidth(String(segment?.text || ''));
+  return measurePdfText(pdf, String(segment?.text || ''), segmentFontStyle(segment), fontSize);
 }
 
 /**
@@ -1369,13 +1428,18 @@ function wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines) {
     for (const segment of segments) {
       const tokens = String(segment.text || '').match(RICH_SEGMENT_WORD_TOKEN_RE) || [];
       for (const token of tokens) {
-        const nextSegment = { ...segment, text: token };
-        const tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
-        if (current.length && currentWidth + tokenWidth > maxWidth) {
+        const previous = current[current.length - 1];
+        const needsSpace = !!previous && !/\s$/.test(previous.text);
+        if (!needsSpace && !token.trim()) continue;
+        let nextSegment = { ...segment, text: needsSpace ? token : token.trimStart() };
+        let tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
+        if (current.length && token.trim() && currentWidth + tokenWidth > maxWidth) {
           out.push(current);
           if (out.length >= maxLines) return out;
           current = [];
           currentWidth = 0;
+          nextSegment = { ...segment, text: token.trimStart() };
+          tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
         }
         current.push(nextSegment);
         currentWidth += tokenWidth;
@@ -1392,21 +1456,36 @@ function wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines) {
 }
 
 /**
+ * @param {string} message
+ * @param {Object} details
+ * @returns {void}
+ */
+function warnPdfText(message, details) {
+  logger.warn(message, details);
+}
+
+/**
  * @param {*} pdf
  * @param {Array<PdfRichSegment>} segments
  * @param {number} x
  * @param {number} y
- * @returns {number}
+ * @param {number} fontSize
+ * @param {Array<number>} color
+ * @returns {Promise<number>}
  */
-function drawRichSegments(pdf, segments, x, y) {
+async function drawRichSegments(pdf, segments, x, y, fontSize, color) {
   let offset = 0;
-  (Array.isArray(segments) ? segments : []).forEach((segment) => {
-    const text = String(segment.text || '');
-    if (!text) return;
-    pdf.setFont('helvetica', segmentFontStyle(segment));
-    pdf.text(text, x + offset, y);
-    offset += pdf.getTextWidth(text);
-  });
+  for (const segment of Array.isArray(segments) ? segments : []) {
+    offset += await drawPdfText(pdf, {
+      text: String(segment.text || ''),
+      x: x + offset,
+      y,
+      style: segmentFontStyle(segment),
+      fontSize,
+      color,
+      warn: warnPdfText,
+    });
+  }
   return offset;
 }
 
@@ -1419,19 +1498,17 @@ function drawRichSegments(pdf, segments, x, y) {
  * @param {number} fontSize
  * @param {Array<number>} color
  * @param {number} maxLines
- * @returns {number} height consumed
+ * @returns {Promise<number>} height consumed
  */
-function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxLines) {
+async function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxLines) {
   const lines = wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines);
   if (!lines.length) return 0;
   const lineHeight = fontSize * HEADER_FOOTER_LINE_HEIGHT;
-  pdf.setFontSize(fontSize);
-  pdf.setTextColor(...color);
 
-  lines.forEach((line, index) => {
+  for (const [index, line] of lines.entries()) {
     const yPos = y + (index * lineHeight);
     const columns = getRichLineColumns(line);
-    columns.forEach((column) => {
+    for (const column of columns) {
       const width = Number.isFinite(column.width) ? Number(column.width) : maxWidth;
       const xOffset = Number.isFinite(column.xOffset) ? Number(column.xOffset) : 0;
       const textWidth = measureRichSegments(pdf, column.segments, fontSize);
@@ -1440,10 +1517,29 @@ function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxL
         : column.align === 'center'
           ? Math.max(0, (width - textWidth) / 2)
           : 0;
-      drawRichSegments(pdf, column.segments, x + xOffset + alignOffset, yPos);
-    });
-  });
+      await drawRichSegments(pdf, column.segments, x + xOffset + alignOffset, yPos, fontSize, color);
+    }
+  }
   return lines.length * lineHeight;
+}
+
+/**
+ * Draw one layer of the text watermark, centred on `x`.
+ * @param {*} pdf
+ * @param {string} text
+ * @param {number} x
+ * @param {number} y
+ * @param {number} fontSize
+ * @param {Array<number>} color
+ * @returns {Promise<void>}
+ */
+async function drawWatermarkText(pdf, text, x, y, fontSize, color) {
+  if (!fitsBuiltInPdfFont(text)) {
+    await drawPdfText(pdf, { text, x, y, style: 'bold', fontSize, color, align: 'center', warn: warnPdfText });
+    return;
+  }
+  pdf.setTextColor(...color);
+  pdf.text(text, x, y, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
 }
 
 /**
@@ -1451,9 +1547,9 @@ function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxL
  * @param {string} text
  * @param {number} pageWidth
  * @param {number} pageHeight
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function drawWatermark(pdf, text, pageWidth, pageHeight) {
+async function drawWatermark(pdf, text, pageWidth, pageHeight) {
   const clean = String(text || '').trim();
   if (!clean) return;
   const fontSize = Math.max(MIN_WATERMARK_FONT_SIZE, Math.min(pageWidth, pageHeight) * WATERMARK_FONT_SCALE);
@@ -1478,10 +1574,8 @@ function drawWatermark(pdf, text, pageWidth, pageHeight) {
 
   // Match the HTML print watermark as closely as jsPDF allows: large, centered, light fill
   // with a darker contrast layer so it remains visible on both bright and dark page images.
-  pdf.setTextColor(255, 255, 255);
-  pdf.text(clean, x, y, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(clean, x + WATERMARK_SHADOW_OFFSET, y + WATERMARK_SHADOW_OFFSET, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
+  await drawWatermarkText(pdf, clean, x, y, fontSize, [255, 255, 255]);
+  await drawWatermarkText(pdf, clean, x + WATERMARK_SHADOW_OFFSET, y + WATERMARK_SHADOW_OFFSET, fontSize, [0, 0, 0]);
 
   if (restoreGState) {
     try {
@@ -1595,25 +1689,36 @@ function resolvePdfWorkerPlan(pdfCfg = {}, pageCount = 0) {
 
 /**
  * @param {PdfPrintOptions} options
- * @param {number} total
+ * @param {number} index Position in the PDF.
+ * @returns {string}
+ */
+function getUnavailableTextAt(options, index) {
+  return getUnavailablePageText(resolvePrintedPageNumber(options.pageContexts, options.pageNumbers, index));
+}
+
+/**
+ * @param {PdfPrintOptions} options
+ * @param {Array<(string|null)>} urls
  * @returns {Array<Object>}
  */
-function buildPdfPagePlans(options, total) {
+function buildPdfPagePlans(options, urls) {
   const bundle = options.bundle || null;
   const baseContext = makeTokenContext(options);
-  return Array.from({ length: total }, (_, index) => {
+  const total = urls.length;
+  return urls.map((url, index) => {
     const pageInfo = Array.isArray(options.pageContexts) ? options.pageContexts[index] : null;
     const pageContext = makePageTokenContext(baseContext, pageInfo, bundle);
     return {
       headerLines: renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, index + 1, total),
       footerLines: renderOverlayRichLines(options.printFooterCfg || {}, pageContext, index + 1, total),
       copyText: resolveCopyMarkerText(pageContext),
+      ...(url ? {} : { unavailableText: getUnavailableTextAt(options, index) }),
     };
   });
 }
 
 /**
- * @param {Array<string>} urls
+ * @param {Array<(string|null)>} urls
  * @param {PdfPrintOptions} options
  * @param {{enabled:boolean, workerCount:number, desiredWorkerCount:number, batchSize:number, pageThreshold:number, imageLoadConcurrency:number, partialMergeEnabled:boolean, mergeMode:string}} workerPlan
  * @param {string|null} watermarkAssetSrc
@@ -1626,9 +1731,10 @@ function createPrintPdfBlobInWorker(urls, options, workerPlan, watermarkAssetSrc
   };
   return createPdfWithWorkerDispatcher({
     urls,
-    sourceFormats: urls.map((url) => getTrackedObjectUrlSourceFormat(url)),
-    pagePlans: buildPdfPagePlans(options, urls.length),
+    sourceFormats: urls.map((url) => (url ? getTrackedObjectUrlSourceFormat(url) : '')),
+    pagePlans: buildPdfPagePlans(options, urls),
     pdfCfg,
+    headerMarkerEnabled: options.printFormatCfg?.headerMarker?.enabled === true,
     watermarkEnabled: options.printFormatCfg?.watermark?.enabled !== false,
     watermarkAssetSrc: watermarkAssetSrc || '',
     workerPlan,
@@ -1698,26 +1804,27 @@ async function loadJsPdf() {
 
 /**
  * Build a PDF blob from page image URLs and print metadata.
- * @param {Array<string>} dataUrls
+ *
+ * Every entry becomes one page, in order, with the page context at the same index. An entry without
+ * a usable URL becomes a sheet that says which page could not be loaded.
+ * @param {Array<(string|null)>} dataUrls One entry per page; null for a page that could not be loaded.
  * @param {PdfPrintOptions=} options
  * @returns {Promise<Blob>}
  */
 export async function createPrintPdfBlob(dataUrls, options = {}) {
   throwIfAborted(options.signal);
   const providedUrls = Array.isArray(dataUrls) ? dataUrls : [];
-  const safeUrlEntries = providedUrls
-    .map((url, index) => ({ url, index }))
-    .filter(({ url }) => typeof url === 'string' && url && isSafeImageSrc(url));
-  const urls = safeUrlEntries.map(({ url }) => url);
-  if (!urls.length) {
+  const urls = providedUrls.map((url) => (typeof url === 'string' && url && isSafeImageSrc(url) ? url : null));
+  if (!urls.some(Boolean) && !providedUrls.includes(null)) {
     throw new Error(`No printable image URLs were available for PDF generation. Received ${providedUrls.length} URL value(s); 0 passed safety checks. Provided values were empty, invalid, or rejected by image source safety checks. ${SAFE_IMAGE_SOURCE_HINT}`);
   }
-  const filteredPageContexts = Array.isArray(options.pageContexts)
-    ? safeUrlEntries.map(({ index }) => options.pageContexts[index] ?? null)
-    : null;
-  const alignedOptions = filteredPageContexts
-    ? { ...options, pageContexts: filteredPageContexts }
-    : options;
+  const unavailableCount = urls.filter((url) => !url).length;
+  if (unavailableCount > 0) {
+    logger.warn('Pages without an image are printed as stand-in sheets', { count: unavailableCount, total: urls.length });
+    urls.forEach((url, index) => {
+      if (!url) options.onUnavailablePage?.(resolvePrintedPageNumber(options.pageContexts, options.pageNumbers, index));
+    });
+  }
 
   const pdfCfg = options.pdfCfg || {};
   const pdfOrientationMode = resolvePdfOrientationMode(options);
@@ -1733,7 +1840,7 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
   const watermarkAssetSrc = resolveWatermarkAssetSrc(options.printFormatCfg?.watermark || {}, i18next);
   if (workerPlan.enabled && typeof Worker !== 'undefined') {
     try {
-      return await createPrintPdfBlobInWorker(urls, alignedOptions, workerPlan, watermarkAssetSrc);
+      return await createPrintPdfBlobInWorker(urls, options, workerPlan, watermarkAssetSrc);
     } catch (error) {
       throwIfAborted(options.signal);
       logger.warn('PDF worker generation failed; falling back to main-thread PDF generation', {
@@ -1762,6 +1869,9 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
     reportProgress(options, { phase: 'loading-images', current, total });
   }, workerPlan.imageLoadConcurrency);
   throwIfAborted(options.signal);
+  images.forEach((image, index) => {
+    if (urls[index] && !image) options.onUnavailablePage?.(resolvePrintedPageNumber(options.pageContexts, options.pageNumbers, index));
+  });
   reportProgress(options, { phase: 'generating', current: 0, total });
   await yieldToBrowser(options.signal);
   /** @type {*|null} */
@@ -1779,8 +1889,8 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
     await yieldToBrowser(options.signal);
     const img = images[i];
     throwIfAborted(options.signal);
-    const naturalWidth = Math.max(1, img.naturalWidth || img.width || 1);
-    const naturalHeight = Math.max(1, img.naturalHeight || img.height || 1);
+    const naturalWidth = Math.max(1, img?.naturalWidth || img?.width || 1);
+    const naturalHeight = Math.max(1, img?.naturalHeight || img?.height || 1);
     const [pdfPageWidth, pdfPageHeight] = pageFormatForImage(naturalWidth, naturalHeight, pdfOrientationMode);
     const orientation = pdfPageWidth > pdfPageHeight ? 'landscape' : 'portrait';
 
@@ -1796,7 +1906,7 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
       pdf.addPage([pdfPageWidth, pdfPageHeight], orientation);
     }
 
-    const pageInfo = filteredPageContexts ? filteredPageContexts[i] : null;
+    const pageInfo = Array.isArray(options.pageContexts) ? options.pageContexts[i] ?? null : null;
     const pageContext = makePageTokenContext(baseContext, pageInfo, bundle);
     const headerLines = renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, i + 1, total);
     const footerLines = renderOverlayRichLines(options.printFooterCfg || {}, pageContext, i + 1, total);
@@ -1810,31 +1920,49 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
     const footerReserve = calculateOverlayReserve(hasFooter, footerReservePt, footerDrawLines.length, footerFontSize);
 
     if (hasHeader) {
-      drawRichTextBlock(pdf, headerDrawLines, marginPt, marginPt + textFontSize, pdfPageWidth - (marginPt * 2), textFontSize, HEADER_FOOTER_COLOR, MAX_HEADER_FOOTER_LINES);
+      await drawRichTextBlock(pdf, headerDrawLines, marginPt, marginPt + textFontSize, pdfPageWidth - (marginPt * 2), textFontSize, HEADER_FOOTER_COLOR, MAX_HEADER_FOOTER_LINES);
     }
     if (hasFooter) {
       const lineHeight = Math.max(5, footerFontSize * HEADER_FOOTER_LINE_HEIGHT);
       const firstY = pdfPageHeight - marginPt - footerFontSize - ((footerDrawLines.length - 1) * lineHeight);
-      drawRichTextBlock(pdf, footerDrawLines, marginPt, firstY, pdfPageWidth - (marginPt * 2), footerFontSize, FOOTER_COLOR, MAX_FOOTER_LINES);
+      await drawRichTextBlock(pdf, footerDrawLines, marginPt, firstY, pdfPageWidth - (marginPt * 2), footerFontSize, FOOTER_COLOR, MAX_FOOTER_LINES);
     }
 
     const imageBoxX = marginPt;
     const imageBoxY = marginPt + headerReserve;
     const imageBoxWidth = pdfPageWidth - (marginPt * 2);
     const imageBoxHeight = Math.max(1, pdfPageHeight - (marginPt * 2) - headerReserve - footerReserve);
-    const scale = Math.min(imageBoxWidth / naturalWidth, imageBoxHeight / naturalHeight);
-    const drawWidth = naturalWidth * scale;
-    const drawHeight = naturalHeight * scale;
-    const drawX = imageBoxX + ((imageBoxWidth - drawWidth) / 2);
-    const drawY = imageBoxY + ((imageBoxHeight - drawHeight) / 2);
-    addImageWithFallback(pdf, img, drawX, drawY, drawWidth, drawHeight, imageFallbackQuality);
+    if (img) {
+      const scale = Math.min(imageBoxWidth / naturalWidth, imageBoxHeight / naturalHeight);
+      const drawWidth = naturalWidth * scale;
+      const drawHeight = naturalHeight * scale;
+      const drawX = imageBoxX + ((imageBoxWidth - drawWidth) / 2);
+      const drawY = imageBoxY + ((imageBoxHeight - drawHeight) / 2);
+      const uprightJpeg = await createUprightJpegDataUrl(img, options.signal);
+      throwIfAborted(options.signal);
+      if (uprightJpeg) {
+        pdf.addImage(uprightJpeg, 'JPEG', drawX, drawY, drawWidth, drawHeight, undefined, 'FAST');
+      } else {
+        addImageWithFallback(pdf, img, drawX, drawY, drawWidth, drawHeight, imageFallbackQuality);
+      }
+    } else {
+      await drawUnavailablePdfPage(
+        pdf,
+        getUnavailableTextAt(options, i),
+        { x: imageBoxX, y: imageBoxY, width: imageBoxWidth, height: imageBoxHeight },
+        warnPdfText
+      );
+    }
 
+    if (copyText && options.printFormatCfg?.headerMarker?.enabled === true) {
+      await drawPdfHeaderMarker(pdf, copyText, { x: imageBoxX, y: imageBoxY, width: imageBoxWidth }, warnPdfText);
+    }
     if (copyText && options.printFormatCfg?.watermark?.enabled !== false) {
       if (watermarkImage && drawWatermarkImage(pdf, watermarkImage, pdfPageWidth, pdfPageHeight)) {
         reportProgress(options, { phase: 'generating', current: i + 1, total });
         continue;
       }
-      drawWatermark(pdf, copyText, pdfPageWidth, pdfPageHeight);
+      await drawWatermark(pdf, copyText, pdfPageWidth, pdfPageHeight);
     }
     reportProgress(options, { phase: 'generating', current: i + 1, total });
   }
@@ -2138,17 +2266,19 @@ function leaseSurfaceBlobUrls(documentRenderRef, node, url) {
 /**
  * Release print URL leases held through the document renderer. The provider revokes a
  * released URL once no live page state references it; DOM-derived URLs and foreign
- * handles without a release function are ignored.
+ * handles without a release function are ignored. A page that could not be loaded has no URL and no
+ * lease.
  *
  * @param {{ current: * }} documentRenderRef
- * @param {Array<string>} urls
+ * @param {Array<(string|null)>} urls
  * @returns {void}
  */
 function releasePrintableDataUrls(documentRenderRef, urls) {
   try {
     const release = documentRenderRef?.current?.releasePrintableDataUrls;
-    if (typeof release === 'function' && Array.isArray(urls) && urls.length > 0) {
-      release.call(documentRenderRef.current, urls);
+    const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
+    if (typeof release === 'function' && leased.length > 0) {
+      release.call(documentRenderRef.current, leased);
     }
   } catch (error) {
     logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
@@ -2164,8 +2294,9 @@ function releasePrintableDataUrls(documentRenderRef, urls) {
  * @param {AbortSignal=} signal
  * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
  *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
- * @returns {Promise<{ urls: Array<string>, leased: Array<string> }>} `urls` in PDF order and
- *   `leased`, the exact lease entries the flow now holds (release those, not `urls`).
+ * @returns {Promise<{ urls: Array<(string|null)>, leased: Array<(string|null)> }>} `urls` with one
+ *   entry per requested page in PDF order (null for a page that could not be loaded) and `leased`,
+ *   the exact lease entries the flow now holds (release those, not `urls`).
  */
 async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal, includePageEdits = true) {
   throwIfAborted(signal);
@@ -2188,6 +2319,10 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
         })
         .filter((index) => index !== null && index >= 0)
     : null;
+  // Leaving out an invalid number would pair the pages after it with the wrong page details.
+  if (requestedIndexes && requestedIndexes.length !== pageNumbers.length) {
+    throw new Error('The page selection contains an invalid page number.');
+  }
   const shouldRequestSelectedUrls = !!requestedIndexes && getUrls.length >= 1;
   try {
     allUrls = includePageEdits === false
@@ -2205,19 +2340,18 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
     // The handle leased once per returned entry: a request-selected handle leases
     // every occurrence of a duplicated index, so the lease list is allUrls as-is.
     if (!Array.isArray(pageNumbers) || !pageNumbers.length) return { urls: allUrls, leased: allUrls };
-    if (shouldRequestSelectedUrls) return { urls: allUrls, leased: allUrls };
-
-    const selected = [];
-    for (const pageNumber of pageNumbers) {
-      const index = pageNumberToIndex(pageNumber, allUrls.length);
-      if (index === null) {
-        logger.warn('Ignored invalid PDF page selection', { pageNumber });
-        continue;
+    if (shouldRequestSelectedUrls) {
+      if (allUrls.length !== requestedIndexes.length) {
+        throw new Error(`Expected ${requestedIndexes.length} printable page URLs, got ${allUrls.length}.`);
       }
-      selected.push(allUrls[index]);
+      return { urls: allUrls, leased: allUrls };
     }
 
-    if (!selected.length) throw new Error('No valid printable page numbers were selected.');
+    const selected = pageNumbers.map((pageNumber) => {
+      const index = pageNumberToIndex(pageNumber, allUrls.length);
+      if (index === null) throw new Error(`Page ${pageNumber} is not available for printing.`);
+      return allUrls[index];
+    });
     // A legacy handle returns (and leases) every URL once while the caller asked for a
     // subset: release the leases this flow does not hand out. A duplicated selection
     // still holds only the one lease its URL got, so `leased` keeps one entry per lease.
@@ -2234,7 +2368,7 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
 /**
  * Exact lease entries behind each array returned by collectPrintablePdfSources, so
  * releasePrintablePdfSources releases what was leased rather than one per occurrence.
- * @type {WeakMap<Array<string>, Array<string>>}
+ * @type {WeakMap<Array<(string|null)>, Array<(string|null)>>}
  */
 const collectedSourceLeases = new WeakMap();
 
@@ -2245,7 +2379,7 @@ const collectedSourceLeases = new WeakMap();
  * @param {{ current: * }} documentRenderRef
  * @param {Array<number>=} pageNumbers 1-based page numbers in desired PDF order.
  * @param {AbortSignal=} signal
- * @returns {Promise<Array<string>>}
+ * @returns {Promise<Array<(string|null)>>} One entry per page; null for a page that could not be loaded.
  */
 export async function collectPrintablePdfSources(documentRenderRef, pageNumbers, signal) {
   const { urls, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal);
@@ -2258,7 +2392,7 @@ export async function collectPrintablePdfSources(documentRenderRef, pageNumbers,
  * consumer is done with them (prebuild/benchmark keep the URLs only while rendering).
  * Unknown URLs and foreign handles without a release function are ignored.
  * @param {{ current: * }} documentRenderRef
- * @param {Array<string>} urls The array returned by collectPrintablePdfSources.
+ * @param {Array<(string|null)>} urls The array returned by collectPrintablePdfSources.
  * @returns {void}
  */
 export function releasePrintablePdfSources(documentRenderRef, urls) {
@@ -2290,7 +2424,7 @@ function pageNumberToIndex(pageNumber, pageCount) {
 export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers, options = {}) {
   const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   try {
-    return await createPrintPdfBlob(selected, options);
+    return await createPrintPdfBlob(selected, { ...options, pageNumbers });
   } finally {
     // Release exactly the leases taken: a legacy zero-arg handle leases a duplicated
     // page once, a request-selected handle once per occurrence.
@@ -2309,7 +2443,7 @@ export async function handlePdfOutput(documentRenderRef, pageNumbers, options = 
   const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   const selectedCount = selected.length;
   try {
-    const blob = await createPrintPdfBlob(selected, options);
+    const blob = await createPrintPdfBlob(selected, { ...options, pageNumbers });
     throwIfAborted(options.signal);
     if (options.deferOutput === true) return blob;
     await executeOutputAction(blob, options, selectedCount);
@@ -2414,8 +2548,9 @@ function blobToDataUrl(blob) {
  */
 export async function handlePdfCurrent(documentRenderRef, options = {}) {
   throwIfAborted(options.signal);
-  const node = resolvePrintableSurface(documentRenderRef);
-  if (!node) {
+  const failed = isPageUnavailable(documentRenderRef);
+  const node = failed ? null : resolvePrintableSurface(documentRenderRef);
+  if (!node && !failed) {
     throw new Error('Unable to generate PDF from the active surface: the document handle did not return an active canvas/image element.');
   }
   // Pin the live surface URL before the first await, in the same task that reads
@@ -2423,8 +2558,8 @@ export async function handlePdfCurrent(documentRenderRef, options = {}) {
   // cancel and failure alike.
   const leasedUrls = leaseSurfaceBlobUrls(documentRenderRef, node, imageElementUrl(node));
   try {
-    const src = await printableSourceFromElement(node);
-    if (!src) {
+    const src = failed ? null : await printableSourceFromElement(node);
+    if (!src && !failed) {
       throw new Error(`Unable to generate PDF from the active surface: active ${String(node?.tagName || 'element').toLowerCase()} could not be converted to a safe printable source. ${SAFE_IMAGE_SOURCE_HINT}`);
     }
     const blob = await createPrintPdfBlob([src], { ...options, pageContexts: selectPageContexts(options.pageContexts, 1) });
@@ -2445,22 +2580,25 @@ export async function handlePdfCurrent(documentRenderRef, options = {}) {
  */
 export async function handlePdfCurrentComparison(primaryRenderRef, compareRenderRef, options = {}) {
   throwIfAborted(options.signal);
-  const primaryNode = resolvePrintableSurface(primaryRenderRef);
-  const compareNode = resolvePrintableSurface(compareRenderRef);
+  // A page that failed to load keeps its position as null, which gives a stand-in sheet.
+  const primaryFailed = isPageUnavailable(primaryRenderRef);
+  const compareFailed = isPageUnavailable(compareRenderRef);
+  const primaryNode = primaryFailed ? null : resolvePrintableSurface(primaryRenderRef);
+  const compareNode = compareFailed ? null : resolvePrintableSurface(compareRenderRef);
   // Pin each live pane URL through its own handle before the first await (see
   // handlePdfCurrent); released on completion, cancel and failure alike.
   const leasedPrimaryUrls = leaseSurfaceBlobUrls(primaryRenderRef, primaryNode, imageElementUrl(primaryNode));
   const leasedCompareUrls = leaseSurfaceBlobUrls(compareRenderRef, compareNode, imageElementUrl(compareNode));
   try {
     const [primary, compare] = await Promise.all([
-      printableSourceFromElement(primaryNode),
-      printableSourceFromElement(compareNode),
+      primaryFailed ? null : printableSourceFromElement(primaryNode),
+      compareFailed ? null : printableSourceFromElement(compareNode),
     ]);
-    const urls = [primary, compare].filter(Boolean);
-    if (urls.length !== 2) {
-      const missing = [];
-      if (!primary) missing.push('primary');
-      if (!compare) missing.push('compare');
+    const urls = [primary || null, compare || null];
+    const missing = [];
+    if (!primary && !primaryFailed) missing.push('primary');
+    if (!compare && !compareFailed) missing.push('compare');
+    if (missing.length) {
       throw new Error(`Both comparison surfaces are required for generated PDF output. Missing surface(s): ${missing.join(', ')}.`);
     }
     const blob = await createPrintPdfBlob(urls, { ...options, pageContexts: selectPageContexts(options.pageContexts, urls.length) });

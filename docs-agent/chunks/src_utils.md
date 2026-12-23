@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 77. Line count: 25947. JSDoc symbol count: 1093.
+File count: 80. Line count: 27040. JSDoc symbol count: 1147.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -102,7 +102,7 @@ Symbols:
 
 Helpers for resolving document\-level metadata from the normalized portable bundle.
 
-Exports: `getBundleDocumentById`, `documentHasMetadata`, `bundleDocumentHasMetadata`, `buildDocumentMetadataView`, `buildDocumentMetadataMatrixView`
+Exports: `getBundleDocumentById`, `documentHasMetadata`, `bundleDocumentHasMetadata`, `buildDocumentMetadataView`, `getPageCountsByDocumentId`, `buildDocumentMetadataMatrixView`
 
 Symbols:
 
@@ -162,6 +162,19 @@ Symbols:
 - `module:imageAdjustments.pickStoredImageAdjustments` (function) - The stored image adjustment of one page, normalized: brightness, contrast, grayscale and invert.
 - `module:imageAdjustments.needsCanvas` (function) - Whether the page must be drawn on the canvas instead of the plain &lt;img&gt; .
 - `module:imageAdjustments.buildImageFilter` (function) - The canvas 2d filter for the adjustments, composed as brightness, contrast, grayscale, invert.
+
+## src/utils/imageOrientation.js
+
+The EXIF orientation of a JPEG file, read from the file's own bytes.
+
+Exports: `ORIENTATION_PROBE_BYTES`, `readJpegOrientation`, `readImageOrientation`
+
+Symbols:
+
+- `ORIENTATION_PROBE_BYTES` (constant) - How much of the file is read.
+- `orientationFromTiff` (function) - The orientation tag of the first image directory of a TIFF block, or 0 when it has none.
+- `readJpegOrientation` (function) - The EXIF orientation of a JPEG, from the start of its bytes.
+- `readImageOrientation` (function) - The EXIF orientation of an image file.
 
 ## src/utils/jxlDecode.js
 
@@ -527,6 +540,12 @@ Symbols:
 - `PageAssetRendererOptions` (typedef) - No description.
 - `PageAssetDescriptor` (typedef) - No description.
 - `RenderPageAssetOptions` (typedef) - No description.
+- `PageAssetRenderer#pdfReaders` (member) - Readers per source key; an evicted PDF document is closed when its last reader is done.
+- `PageAssetRenderer#evictedPdfEntries` (member) - Evicted PDF entries that still have readers, or are still being closed.
+- `PageAssetRenderer#rebuildWorkerPool` (function) - Build the worker pools from the effective config.
+- `PageAssetRenderer#getPdfDocument` (function) - Return the open PDF.js document of a source, opening it on first use.
+- `PageAssetRenderer#closePdfEntry` (function) - No description.
+- `PageAssetRenderer#withPdfDocument` (function) - Read from a PDF document that stays open until read has settled, also when other sources push it out of the cache in the meantime.
 - `PageAssetRenderer#renderPdfPageAssetBatch` (function) - Render a PDF page set through the PDF worker pool as one partitioned batch.
 - `PageAssetRenderer#renderPageAsset` (function) - Render one requested page asset.
 - `PageAssetRenderer#resolvePdfPageResolution` (function) - Read page geometry only when a persisted asset needs an exact resolution identity.
@@ -575,7 +594,7 @@ Symbols:
 - `PageAssetWorkerPool#canRender` (function) - No description.
 - `PageAssetWorkerPool#renderAsset` (function) - No description.
 - `PageAssetWorkerPool#allocateTaskId` (function) - No description.
-- `PageAssetWorkerPool#pump` (function) - No description.
+- `PageAssetWorkerPool#rejectQueuedWithFallback` (function) - Settle every queued task so that its caller renders the page on the main thread instead.
 
 ## src/utils/pageEditRaster.js
 
@@ -887,6 +906,27 @@ Symbols:
 - `module:utils/pdfSignatureStatus.getSignatureSeverity` (function) - Severity of one signature: the worse of its integrity and its signing\-time check.
 - `module:utils/pdfSignatureStatus.getReportSignatureSeverity` (function) - Worst severity across all signatures.
 
+## src/utils/pdfTextEncoding.js
+
+OpenDocViewer — Text in generated PDFs.
+
+Exports: `fitsBuiltInPdfFont`, `measurePdfText`, `drawPdfText`, `drawPdfHeaderMarker`, `drawUnavailablePdfPage`
+
+Symbols:
+
+- `WINDOWS_1252_EXTRA` (constant) - Characters of Windows\-1252 in 0x80\-0x9F.
+- `TEXT_IMAGE_SCALE` (constant) - Pixels per point: about 290 dpi.
+- `PdfTextState` (typedef) - No description.
+- `getState` (function) - No description.
+- `isBuiltInCharacter` (function) - No description.
+- `fitsBuiltInPdfFont` (function) - No description.
+- `splitTextRuns` (function) - Split text into runs of whole words that fit the built\-in fonts, and runs that do not.
+- `replaceMissingCharacters` (function) - No description.
+- `createCanvas` (function) - No description.
+- `getMeasuringContext` (function) - No description.
+- `canvasFont` (function) - No description.
+- `measureBuiltInText` (function) - No description.
+
 ## src/utils/pdfWorkerDispatcher.js
 
 OpenDocViewer \- generated PDF worker dispatcher.
@@ -938,24 +978,24 @@ Symbols:
 
 Core print coordinator for the frontend.
 
-Exports: `handlePrint`, `handlePrintCurrentComparison`, `composePagePrintCanvas`, `resolvePrintableSurface`, `composeCompareOverlayCanvas`, `composeCompareCurtainCanvas`, `handlePrintCompareOverlay`, `handlePrintCompareCurtain`, `handlePrintAll`, `handlePrintSequence`, `handlePrintRange`
+Exports: `handlePrint`, `handlePrintCurrentComparison`, `composePagePrintCanvas`, `isPageUnavailable`, `resolvePrintableSurface`, `composeCompareOverlayCanvas`, `composeCompareCurtainCanvas`, `handlePrintCompareOverlay`, `handlePrintCompareCurtain`, `handlePrintAll`, `handlePrintSequence`, `handlePrintRange`
 
 Local imports: `src/logging/systemLogger.js`, `src/utils/printDom.js`, `src/utils/printTemplate.js`, `src/utils/printSanitize.js`, `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`
 
 Symbols:
 
+- `createPrintError` (function) - Report a print that cannot be carried out.
 - `PrintOptions` (typedef) - Options for single\-page printing.
 - `PageRange` (typedef) - A 1\-based inclusive page range.
 - `PrintAllOptions` (typedef) - Options for printing multiple pages \(all/range/sequence\).
 - `PrintCandidate` (typedef) - Internal: candidate node for &quot;largest visible&quot; heuristics.
 - `PrintHeaderCfg` (typedef) - Print header config \(runtime\) consumed by the print overlay logic.
 - `HiddenIframe` (typedef) - Return type for the hidden\-iframe factory.
+- `HiddenPrintJob` (typedef) - One print through the hidden iframe.
 - `isVisiblyMeasurable` (function) - Check whether a candidate element is both present in layout and not hidden by basic CSS visibility.
 - `pickLargestVisibleElement` (function) - Best\-effort: pick the largest visible or inside a container \(or document\).
 - `getPrintableDataUrl` (function) - Safely derive a printable data URL from an element that is either a or an .
 - `resolveOrientation` (function) - Compute page orientation from dimensions when options.orientation \=\=\= 'auto'.
-- `getODVConfig` (function) - Read runtime configuration from the globals populated by public/odv.config.js .
-- `resolveActiveNode` (function) - Attempt to resolve the currently active visual node to print.
 
 ## src/utils/printDom.js
 
@@ -963,7 +1003,7 @@ OpenDocViewer — Print DOM Builder Safely construct the print iframe’s DOM us
 
 Exports: `renderSingleDocument`, `renderMultiDocument`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/printTemplate.js`, `src/utils/printSanitize.js`, `src/utils/localizedValue.js`, `src/utils/printWatermark.js`
+Local imports: `src/logging/systemLogger.js`, `src/utils/printTemplate.js`, `src/utils/printSanitize.js`, `src/utils/localizedValue.js`, `src/utils/printWatermark.js`, `src/utils/printUnavailablePage.js`
 
 Symbols:
 
@@ -998,7 +1038,7 @@ OpenDocViewer — Generated PDF print backend.
 
 Exports: `createPrintPdfBlob`, `downloadPdfBlob`, `printPdfBlob`, `collectPrintablePdfSources`, `releasePrintablePdfSources`, `createPdfFromDocumentHandle`, `handlePdfOutput`, `handlePdfCurrent`, `handlePdfCurrentComparison`, `handlePdfCompareOverlay`, `handlePdfCompareCurtain`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/printTemplate.js`, `src/utils/localizedValue.js`, `src/utils/printSanitize.js`, `src/utils/printWatermark.js`, `src/utils/documentLoadingConfig.js`, `src/utils/pdfWorkerDispatcher.js`, `src/utils/printCore.js`, `src/utils/objectUrlRegistry.js`, `src/utils/pdfLayout.js`
+Local imports: `src/logging/systemLogger.js`, `src/utils/printTemplate.js`, `src/utils/localizedValue.js`, `src/utils/printSanitize.js`, `src/utils/printWatermark.js`, `src/utils/documentLoadingConfig.js`, `src/utils/pdfWorkerDispatcher.js`, `src/utils/printCore.js`, `src/utils/objectUrlRegistry.js`, `src/utils/pdfLayout.js`, `src/utils/pdfTextEncoding.js`, `src/utils/printUnavailablePage.js`
 
 Symbols:
 
@@ -1045,6 +1085,17 @@ Symbols:
 - `isPresentText` (function) - Test whether optionalText returned a usable string.
 - `findFirstPresentText` (function) - Return the first present text value from an iterable collection.
 - `findCaseInsensitiveKey` (function) - No description.
+
+## src/utils/printUnavailablePage.js
+
+OpenDocViewer — Stand\-in sheet for a page that could not be loaded.
+
+Exports: `resolvePrintedPageNumber`, `getUnavailablePageText`
+
+Symbols:
+
+- `resolvePrintedPageNumber` (function) - Number the user knows the page by: its place in the session.
+- `getUnavailablePageText` (function) - No description.
 
 ## src/utils/printUtils.js
 
@@ -1102,6 +1153,7 @@ Exports: `getReloadCacheAesKeyStorageState`, `getReloadCacheAesKey`
 Symbols:
 
 - `STORAGE_PREFIX` (constant) - Short\-lived reload\-cache key helpers.
+- `removeExpiredKeyRecords` (function) - Remove expired and unreadable key records of every session; they are no longer used.
 - `getReloadCacheAesKeyStorageState` (function) - No description.
 - `getReloadCacheAesKey` (function) - No description.
 

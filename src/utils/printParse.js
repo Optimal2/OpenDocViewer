@@ -7,7 +7,8 @@
  * PURPOSE
  *   Parse a user-entered "Custom pages" string into a sequence of page indices.
  *   Supports ascending ranges (2-5) and descending ranges (5-2).
- *   Accepts spaces or commas as separators; ignores other characters.
+ *   Accepts whitespace, commas or semicolons as separators and typographic dashes in ranges.
+ *   Ignores other characters, except between digits: "1.3" is an error, never page 13.
  */
 
 import i18next from 'i18next';
@@ -38,7 +39,9 @@ function tr(key, defaultValue, options) {
 /**
  * Parse "Custom pages" into a sequence.
  * - Ranges may ascend (2-5) or descend (5-2)
- * - Separators are spaces or commas
+ * - Any dash or minus sign makes a range
+ * - Separators are whitespace (tabs, new lines and no-break spaces included), commas or semicolons
+ * - Another character between two digits is an error, so digits never join into another page
  * - Returns { ok:false, error:string } on failure
  *
  * @param {*} text
@@ -48,8 +51,16 @@ function tr(key, defaultValue, options) {
 export function parsePrintSequence(text, totalPages) {
   const max = Math.max(1, Number(totalPages) || 1);
 
-  const cleaned = String(text ?? '')
-    .replace(/,/g, ' ')
+  const separated = String(text ?? '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[,;\s]+/g, ' ');
+
+  const joined = separated.split(' ').find((token) => /\d[^0-9\- ]+\d/.test(token));
+  if (joined) {
+    return { ok: false, error: tr('printDialog.errors.invalidToken', 'Invalid token "{token}".', { token: joined }) };
+  }
+
+  const cleaned = separated
     .replace(/[^0-9\- ]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();

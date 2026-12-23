@@ -58,6 +58,8 @@ function clampToWindow(position, panel) {
 /**
  * @param {Object} props
  * @param {('primary'|'compare')} props.pane The pane whose page the panel adjusts.
+ * @param {(string|number)=} props.pageKey Identifies the page shown: a number being typed is dropped
+ *   when the page changes, instead of being applied to the next one.
  * @param {boolean=} props.showPaneName Two pages are shown: the title says which one.
  * @param {{ brightness:number, contrast:number, grayscale:number, invert:boolean }=} props.imageProperties
  * @param {{
@@ -71,7 +73,7 @@ function clampToWindow(position, panel) {
  * @param {function(): void} props.onClose
  * @returns {React.ReactElement}
  */
-const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHandlers, anchor, onClose }) => {
+const ImageAdjustPanel = ({ pane, pageKey = '', showPaneName = false, imageProperties, imageHandlers, anchor, onClose }) => {
   const { t, i18n } = useTranslation('common');
   const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
   const target = pane === 'compare' ? 'compare' : 'primary';
@@ -273,6 +275,7 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
               onChange={(value) => setImage(row.handler, value)}
             />
             <TransformNumberField
+              key={`${target}:${pageKey}`}
               className="is-image image-adjust-value"
               value={row.value}
               decimals={0}
@@ -310,6 +313,7 @@ const ImageAdjustPanel = ({ pane, showPaneName = false, imageProperties, imageHa
 
 ImageAdjustPanel.propTypes = {
   pane: PropTypes.oneOf(['primary', 'compare']).isRequired,
+  pageKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   showPaneName: PropTypes.bool,
   imageProperties: PropTypes.shape({
     brightness: PropTypes.number,

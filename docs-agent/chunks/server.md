@@ -1,6 +1,6 @@
 # OpenDocViewer / server
 
-File count: 10. Line count: 1200. JSDoc symbol count: 39.
+File count: 10. Line count: 1223. JSDoc symbol count: 39.
 
 ## server/accessLog.js
 
@@ -43,7 +43,7 @@ Exports: `LOG_RETENTION_SWEEP_INTERVAL_MS`, `PRINT_LOG_RETENTION_DEFAULT_DAYS`, 
 
 Symbols:
 
-- `PRINT_LOG_RETENTION_DEFAULT_DAYS` (constant) - Print records \( print\-\*.log \) are the audit trail of who printed what, and for whom.
+- `PRINT_LOG_RETENTION_DEFAULT_DAYS` (constant) - Print records \( print\-\*.log \) are the audit trail of when a print was made, by which user as far as the proxy names one, why and for whom.
 - `resolvePrintLogRetentionDays` (function) - Retention for the print records of the user log server.
 - `pruneRotatedLogs` (function) - Delete rotated log files whose modification time is beyond the retention period.
 - `scheduleLogRetention` (function) - Repeat retention while a long\-running service stays up.

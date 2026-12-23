@@ -162,10 +162,19 @@ function looksLikeObjectDocumentModel(obj) {
   );
 }
 
-function absUrl(u) {
+/**
+ * Resolve a file address against the page. A `url` resolves like any URL on the page. A `path`, and
+ * the address in a piped `id|ext|path` ticket, is relative to the viewer's folder also when it starts
+ * with a slash (`appRelative`), which is how object-document hosts write it.
+ *
+ * @param {*} u
+ * @param {{ appRelative:(boolean|undefined) }=} options
+ * @returns {string}
+ */
+function absUrl(u, { appRelative = false } = {}) {
   try {
     const s = String(u || '');
-    const coerced = s.startsWith('/') ? s.slice(1) : s;
+    const coerced = appRelative && s.startsWith('/') ? s.slice(1) : s;
     const base =
       (typeof document !== 'undefined' && document.baseURI) ||
       (typeof window !== 'undefined' && window.location && window.location.href) ||
@@ -176,16 +185,31 @@ function absUrl(u) {
   }
 }
 
+/** File types a host can name (docs-src/integrations.md, "File References"). */
+const DOCUMENT_EXTENSIONS = new Set(['pdf', 'tif', 'tiff', 'png', 'jpg', 'jpeg', 'jxl', 'avif']);
+
+/** @param {string} text @returns {(string|undefined)} */
+function trailingExtension(text) {
+  const lastSlash = Math.max(text.lastIndexOf('/'), text.lastIndexOf('\\'));
+  const lastDot = text.lastIndexOf('.');
+  if (lastDot <= lastSlash) return undefined;
+  const ext = text.slice(lastDot + 1);
+  return /^[a-z0-9]+$/i.test(ext) ? ext.toLowerCase() : undefined;
+}
+
+/**
+ * Infer an extension from a URL or path without its query string or fragment. An address whose path
+ * names no document type may still end with one, as in `GetStream?file=a.pdf`.
+ *
+ * @param {*} s
+ * @returns {(string|undefined)}
+ */
 function extFromString(s) {
-  try {
-    const q = String(s || '');
-    const lastSlash = Math.max(q.lastIndexOf('/'), q.lastIndexOf('\\'));
-    const lastDot = q.lastIndexOf('.');
-    if (lastDot > lastSlash && lastDot !== -1 && lastDot < q.length - 1) {
-      return q.slice(lastDot + 1).toLowerCase();
-    }
-  } catch {}
-  return undefined;
+  const text = String(s || '');
+  const fromPath = trailingExtension(text.split(/[?#]/)[0]);
+  if (fromPath && DOCUMENT_EXTENSIONS.has(fromPath)) return fromPath;
+  const fromWhole = trailingExtension(text);
+  return fromWhole && DOCUMENT_EXTENSIONS.has(fromWhole) ? fromWhole : fromPath;
 }
 
 function normalizeTicketExtension(value) {
@@ -200,7 +224,7 @@ function toTicket(objOrStr) {
       if (parts.length >= 3) {
         const [rawId, rawExt, ...rawLocationParts] = parts;
         const rawLocation = rawLocationParts.join('|');
-        const normalizedLocation = rawLocation ? absUrl(rawLocation) : undefined;
+        const normalizedLocation = rawLocation ? absUrl(rawLocation, { appRelative: true }) : undefined;
         return {
           id: rawId ? String(rawId) : undefined,
           ext: normalizeTicketExtension(rawExt),
@@ -214,7 +238,7 @@ function toTicket(objOrStr) {
 
   if (isObject(objOrStr)) {
     const { id, ext, path, url } = /** @type {Object.<string, *>} */ (objOrStr);
-    const resolved = url ? absUrl(url) : (path ? absUrl(path) : undefined);
+    const resolved = url ? absUrl(url) : (path ? absUrl(path, { appRelative: true }) : undefined);
     const sourceExt = ext || extFromString(resolved || path || '');
     return {
       id: id != null ? String(id) : undefined,
@@ -280,8 +304,8 @@ function fromObjectDocumentModel(model) {
       if (fileKey === '$id') continue;
       if (!isObject(f)) continue;
       const fileName = String(f.FileName || '');
-      const ext = (fileName.split('.').pop() || '').toLowerCase();
       const path = f.FilePath || f.Path || f.Url || '';
+      const ext = trailingExtension(fileName) || extFromString(path) || '';
       const ticket = `${f.FileId || ''}|${ext}|${path}`;
       files.push(toTicket(ticket));
     }

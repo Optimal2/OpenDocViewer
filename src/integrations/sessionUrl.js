@@ -3,8 +3,8 @@
  * Fetch a host-prepared Portable Document Bundle from a short URL query value.
  *
  * Hosts should use this for large or server-side prepared sessions instead of
- * embedding base64 JSON directly in the viewer URL. The URL may be http(s) or a
- * same-origin `blob:` URL created by the host page.
+ * embedding base64 JSON directly in the viewer URL. The URL must have the same origin as the
+ * viewer: http(s), or a `blob:` URL created by the host page.
  */
 
 const MAX_RESPONSE_TEXT_LEN = 256_000_000;
@@ -51,12 +51,26 @@ function nowMs() {
  */
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'blob:']);
 
+/**
+ * True when an absolute URL has the viewer's own origin. For a `blob:` URL this is the origin of
+ * the page that created it.
+ * @param {string} absoluteUrl
+ * @returns {boolean}
+ */
+function hasViewerOrigin(absoluteUrl) {
+  return new URL(absoluteUrl).origin === new URL(window.location.href).origin;
+}
+
 function resolveHttpUrl(rawUrl) {
   if (!rawUrl || typeof window === 'undefined') return null;
 
   try {
     const url = new URL(rawUrl, window.location.href);
     if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
+      return null;
+    }
+    if (!hasViewerOrigin(url.href)) {
+      warnSessionUrl('The session URL was not read: it must have the same origin as the viewer.');
       return null;
     }
 
@@ -109,7 +123,7 @@ function warnSessionUrl(message, detail) {
  *   ?bundleurl=<url>
  *   ?bundleUrl=<url>
  *
- * The endpoint must return JSON. Network errors, timeouts, unsupported URLs,
+ * The endpoint must return JSON. Network errors, timeouts, URLs of another origin,
  * non-2xx responses, oversized responses, empty responses, and invalid JSON
  * are reported as warnings and return null.
  *
@@ -149,6 +163,12 @@ export async function readFromSessionUrl() {
       return null;
     }
     fetchMs = nowMs() - startedMs;
+
+    // A redirect can end on another origin. `url` is empty only for responses built in code.
+    if (response.url && !hasViewerOrigin(response.url)) {
+      warnSessionUrl('The session URL response was not used: it was redirected to another origin.');
+      return null;
+    }
 
     if (!response.ok) {
       warnSessionUrl(`Session URL returned HTTP ${response.status} ${response.statusText}.`);

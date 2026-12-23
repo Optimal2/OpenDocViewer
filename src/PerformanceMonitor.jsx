@@ -802,6 +802,7 @@ const PerformancePanel = ({ bundle, bootstrapDebugInfo, onCollapse, toggleButton
     const fromSessionData = hostPayloadSource === 'sessiondata';
     const bundleBackedMode = [
       'session-token',
+      'session-url',
       'parent-page',
       'js-api',
     ].includes(String(bootstrapDebugInfo?.mode || ''));

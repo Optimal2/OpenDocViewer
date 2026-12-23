@@ -172,11 +172,30 @@ export class PageAssetWorkerPool {
   }
 
   /**
+   * Settle every queued task so that its caller renders the page on the main thread instead.
+   * A queued task that is only dropped would leave its page waiting for ever.
+   *
+   * @param {string} message
+   * @returns {void}
+   */
+  rejectQueuedWithFallback(message) {
+    for (const queued of this.queue.splice(0)) {
+      const error = new Error(message);
+      error.fallbackMainThread = true;
+      queued.reject(error);
+    }
+  }
+
+  /**
    * @returns {void}
    */
   pump() {
     this.pumpTimer = 0;
     if (this.disposed) return;
+    if (this.getWorkerCount() <= 0) {
+      this.rejectQueuedWithFallback('No page-asset worker is left');
+      return;
+    }
     while (this.queue.length > 0) {
       const slot = this.workers.findIndex((entry) => entry && !entry.dead && !entry.busy);
       if (slot < 0) return;
@@ -291,7 +310,8 @@ export class PageAssetWorkerPool {
       remainingWorkers: this.workerCount,
       error: String(errorLike?.message || errorLike || 'unknown'),
     });
-    this.schedulePump();
+    if (this.workerCount <= 0) this.rejectQueuedWithFallback('No page-asset worker is left');
+    else this.schedulePump();
   }
 
   /**
@@ -305,7 +325,7 @@ export class PageAssetWorkerPool {
       pending.reject(error);
     }
     this.pending.clear();
-    this.queue.length = 0;
+    this.rejectQueuedWithFallback('Page asset worker pool disposed');
     if (this.pumpTimer) {
       try { globalThis.clearTimeout?.(this.pumpTimer); } catch {}
       this.pumpTimer = 0;

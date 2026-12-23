@@ -1,4 +1,4 @@
-// File: src/ocr/imageOrientation.js
+// File: src/utils/imageOrientation.js
 /**
  * The EXIF orientation of a JPEG file, read from the file's own bytes.
  *
@@ -17,7 +17,9 @@
  * leaves such a file to the engine's own check, as before.
  * Needs nothing but the bytes, so it runs in the preparation worker as on the main thread.
  *
- * Part of the lazy OCR chunk, and of the preparation worker's own bundle.
+ * The generated PDF asks here too (utils/printPdf.js and workers/pdfWorker.js), because jsPDF embeds
+ * the stored bytes of a JPEG. It lies outside src/ocr/ because only utils/ocrLoader.js may reach in
+ * there; keep it free of imports.
  */
 
 /**

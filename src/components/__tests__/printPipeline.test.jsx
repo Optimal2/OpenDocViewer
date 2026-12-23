@@ -162,9 +162,10 @@ const curtainTarget = () => ({
   })),
 });
 
-/** The options builder's keys: identical for the side-by-side and the composed prints. */
+/** The direct print options: identical for the side-by-side and the composed prints. */
 const OPTION_KEYS = [
-  'action', 'bundle', 'documentRenderRef', 'filename', 'forWhom', 'pageContexts', 'pageNumbers',
+  'action', 'bundle', 'documentRenderRef', 'filename', 'forWhom', 'onPrintError', 'onUnavailablePage',
+  'pageContexts', 'pageNumbers',
   'pdfCfg', 'pdfOrientation', 'printFooterCfg', 'printFormat', 'printFormatCfg', 'printFormatSelection',
   'printHeaderCfg', 'reason', 'reasonSelection', 'viewerContainerRef',
 ];
@@ -365,6 +366,44 @@ describe('usePrintPipeline: overlay and curtain views through the same pipeline'
     await act(() => state.pipeline.openComposedPrintDialog(overlayTarget()));
     expect(state.dialogOpen).toBe(false);
     expect(state.pipeline.dialogProps.composedView).toBeNull();
+    await cleanup();
+  });
+});
+
+describe('usePrintPipeline: a generated PDF with stand-in sheets', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.clearAllMocks();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('names the pages and is not reused, while a complete PDF is', async () => {
+    const pdf = () => new Blob(['%PDF'], { type: 'application/pdf' });
+    printUtils.handlePdfOutput.mockImplementationOnce(async (_ref, _pages, options) => {
+      options.onUnavailablePage(6);
+      options.onUnavailablePage(4);
+      return pdf();
+    });
+    printUtils.handlePdfOutput.mockImplementationOnce(async () => pdf());
+    const { state, cleanup } = await mountPipeline();
+    const submit = async () => {
+      await act(() => state.pipeline.handlePrintSubmit({ ...DETAIL, mode: 'all', allScope: 'session', printBackend: 'pdf', printAction: 'print' }));
+      await flushPrint();
+    };
+
+    await submit();
+    expect(state.pipeline.unavailablePrintPages).toEqual([4, 6]);
+
+    // The incomplete PDF is generated anew, and the notice goes away with the complete one.
+    await submit();
+    expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
+    expect(state.pipeline.unavailablePrintPages).toEqual([]);
+
+    await submit();
+    expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
+    expect(printUtils.printPdfBlob).toHaveBeenCalledTimes(3);
     await cleanup();
   });
 });

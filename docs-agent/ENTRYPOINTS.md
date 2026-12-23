@@ -41,8 +41,8 @@
 
 ## Import Hubs
 
-- `src/logging/systemLogger.js`: 46 incoming local imports
-- `src/utils/runtimeConfig.js`: 38 incoming local imports
+- `src/logging/systemLogger.js`: 47 incoming local imports
+- `src/utils/runtimeConfig.js`: 39 incoming local imports
 - `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
@@ -50,7 +50,7 @@
 - `src/utils/compareOverlay.js`: 9 incoming local imports
 - `src/utils/viewerPreferences.js`: 9 incoming local imports
 - `src/utils/localizedValue.js`: 8 incoming local imports
-- `src/utils/pageEdits.js`: 7 incoming local imports
+- `src/utils/pageEdits.js`: 8 incoming local imports
 - `src/utils/pdfjsDocumentOptions.js`: 6 incoming local imports
 - `src/utils/pdfResolution.js`: 6 incoming local imports
 - `src/utils/pdfResolutionRuntime.js`: 6 incoming local imports

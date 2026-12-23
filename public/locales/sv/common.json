@@ -239,6 +239,7 @@
     "summaryRange": "Förbered sidorna {from}–{to}.",
     "summaryCustom": "Förbered sidorna som anges i fältet Sidor under Sidor och omfång.",
     "allPagesValue": "Alla {count} sidor i sessionen kommer att förberedas.",
+    "unavailablePages": "De här sidorna kunde inte laddas: {pages}. Ett blad som talar om det ligger på deras plats.",
     "preparing": {
       "dismiss": "Stäng"
     },
@@ -274,7 +275,8 @@
   "print": {
     "alt": {
       "printableDocument": "Utskrivbart dokument"
-    }
+    },
+    "unavailablePage": "Sida {page} kunde inte laddas."
   },
   "printSelectionWorkspace": {
     "title": "Sidurval",
@@ -352,7 +354,8 @@
     }
   },
   "bootstrapError": {
-    "noSources": "Dokumentsessionen innehåller inga filer som kan öppnas."
+    "noSources": "Dokumentsessionen innehåller inga filer som kan öppnas.",
+    "sessionUnavailable": "Dokumentsessionen kunde inte läsas in. Den kan ha gått ut. Stäng visaren och öppna dokumentet på nytt från källsystemet."
   },
   "bootstrapLoading": {
     "title": "Förbereder dokument",
@@ -629,7 +632,7 @@
     "layer2": "Lager 2",
     "layerPage": "sida {page}",
     "selectLayer": "{layer}, sida {page}: välj lagret för att flytta det med pekaren och piltangenterna",
-    "resetLayer": "Återställ {layer}: zoom, rotation, position och färg",
+    "resetLayer": "Återställ {layer}: zoom, rotation, läge och färg",
     "tabs": "Inställningar för {layer}",
     "tabBasic": "Grund",
     "tabColor": "Färg",
@@ -640,7 +643,7 @@
     "showPanel": "Visa lagerpanelen",
     "blend": "Blandning mellan {first} och {second}",
     "blendValue": "{layer} till {value} %",
-    "resetLayers": "Återställ båda lagren: zoom, rotation, position och färg",
+    "resetLayers": "Återställ båda lagren: zoom, rotation, läge och färg",
     "close": "Lämna överlagringsvyn och gå tillbaka till jämförelsevyn",
     "mode": "Jämförelsevy",
     "modeCard": "Vy",
@@ -809,7 +812,7 @@
         "body": "Rotation, ljus, kontrast, högre upplösning för en PDF-sida och återställning finns i ringen i sidans övre vänstra hörn: peka på den så fälls den ut. Ljus och kontrast finns i rutan Bild som ringens knapp Färginställningar öppnar. I en installation där finjusteringen är avstängd (fineTune.enabled: false) finns ingen ring, och samma kontroller ligger då i verktygsfältet. Viewern använder snabb bildrendering tills du gör en faktisk justering. Först då växlar den aktuella panelen över till canvas-rendering.",
         "primary": "Varje sida har sin egen ring, även i jämförelsevyn: ringen justerar sidan i sin vy.",
         "compare": "Kortkommandona avser den aktiva vyn; håll nere Shift i jämförelsevy för att tillfälligt rikta dem mot motsatt vy.",
-        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, och miniatyren visar sidan vriden och justerad med en markering. När du skriver ut flera sidor och någon av dem är justerad frågar utskriftsdialogen om justeringarna ska följa med; Aktiv sida skriver alltid ut sidan som den visas. I jämförelsevyn är det vänstra vyns justeringar som miniatyren visar och som följer med när flera sidor skrivs ut. Ingenting sparas i arkivet.",
+        "reset": "Justeringar hör till sidan. De finns kvar när du byter sida, och miniatyren visar sidan vriden och justerad med en markering. När du skriver ut och någon av sidorna är justerad frågar utskriftsdialogen om justeringarna ska följa med, även för Aktiv sida. I jämförelsevyn är det vänstra vyns justeringar som miniatyren visar och som följer med när flera sidor skrivs ut. Ingenting sparas i arkivet.",
         "shortcut": "Använd Ctrl + pil vänster och Ctrl + pil höger för att rotera den riktade vyn."
       },
       "settings": {

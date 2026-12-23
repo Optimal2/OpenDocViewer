@@ -76,7 +76,8 @@ function resolveProblemTrigger({ error, pageLoadState, loadingRunActive, config 
   if (!smallRunFullyFailed && (!countMatches || !ratioMatches)) return null;
 
   return {
-    key: `failed:${failedPages}:${expectedPages}`,
+    // Without the counts: they grow during a load, and a dismissed notice must not come back for each.
+    key: 'failed-pages',
     reason: 'failed-pages',
     failedPages,
     expectedPages,
@@ -165,15 +166,16 @@ function resetViewerSession(trigger, targetMode, config) {
 
   if (dispatchResetEvent(window, detail) === false) return;
 
-  const mode = String(targetMode || 'parent-or-current').toLowerCase();
-  if (mode === 'none') return;
-
   const parent = getSameOriginParentWindow();
   if (parent) {
     if (dispatchResetEvent(parent, detail) === false) return;
   } else {
     postResetMessageToParent(detail, config);
   }
+
+  const mode = String(targetMode || 'parent-or-current').toLowerCase();
+  // The host has been told and does the recovery itself.
+  if (mode === 'none') return;
 
   if ((mode === 'parent' || mode === 'parent-or-current') && parent) {
     try {
@@ -209,6 +211,11 @@ export default function ViewerProblemNotice({ error, pageLoadState, loadingRunAc
     if (!trigger?.key) return;
     if (dismissedKey && dismissedKey !== trigger.key) setDismissedKey('');
   }, [dismissedKey, trigger?.key]);
+
+  // A dismissal lasts for one load; the next one may fail on its own account.
+  useEffect(() => {
+    if (loadingRunActive) setDismissedKey('');
+  }, [loadingRunActive]);
 
   if (!trigger || dismissedKey === trigger.key) return null;
 

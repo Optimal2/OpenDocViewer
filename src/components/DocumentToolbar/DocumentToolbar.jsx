@@ -35,6 +35,7 @@ import {
   isPageTextEnabled,
 } from '../../utils/runtimeConfig.js';
 import { hasImageAdjustment } from '../../utils/imageAdjustments.js';
+import { snapToNeutral } from '../../utils/neutralSnap.js';
 import { isPdfPage, readPdfResolutionBoostStatus } from '../../utils/pdfResolutionBoost.js';
 import { isIdentityCompareTransform, selectCompareTransform } from '../../utils/compareTransform.js';
 import ViewerContext from '../../contexts/viewerContext.js';
@@ -148,8 +149,6 @@ import { loadOcrModule } from '../../utils/ocrLoader.js';
  * @property {function(): void=} openCompareCurtain Opens the curtain view of the calibrated pages.
  */
 
-/** Range (±) around 100% where sliders snap back to the neutral value. */
-const SLIDER_CENTER_RANGE = 20;
 /** Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer. */
 const OCR_BENCHMARK_KEEP_AROUND_SHOWN_PAGE = 2;
 /** Epsilon for considering zoom ≈ 100% (0.5%). */
@@ -551,8 +550,10 @@ const DocumentToolbar = ({
       : t('toolbar.lastPage'),
   }), [navigationScopeMode, t]);
 
-  const handleGoToPageInput = useCallback((nextVisiblePageNumber) => {
-    if (navigationTargetMode === 'compare' && compareTargetAvailable && typeof setVisibleComparePageNumber === 'function') {
+  // The page field names the pane its number was typed for. With the right pane closed since then,
+  // the number goes to the left one: setting a compare page would open compare mode again.
+  const handleGoToPageInput = useCallback((nextVisiblePageNumber, target = 'primary') => {
+    if (target === 'compare' && comparePaneVisible && typeof setVisibleComparePageNumber === 'function') {
       setVisibleComparePageNumber(nextVisiblePageNumber);
       return;
     }
@@ -561,13 +562,29 @@ const DocumentToolbar = ({
       return;
     }
     setPageNumber(nextVisiblePageNumber);
-  }, [compareTargetAvailable, navigationTargetMode, setPageNumber, setVisibleComparePageNumber, setVisiblePageNumber]);
+  }, [comparePaneVisible, setPageNumber, setVisibleComparePageNumber, setVisiblePageNumber]);
 
-  // Snap slider values near 100% to exactly 100% to make "neutral" easy to hit.
-  const snapToZero = useMemo(
-    () => (value) => (Math.abs(Number(value) - 100) <= SLIDER_CENTER_RANGE ? 100 : Number(value)),
-    []
-  );
+  // A value dragged to within a couple of pixels of 100% becomes 100% (utils/neutralSnap.js, as in
+  // AdjustSlider.jsx). Only the pointer is pulled: a pull on the arrow keys would hold the value at
+  // 100, where no step could leave it.
+  const sliderDraggingRef = useRef(false);
+  const sliderDragProps = useMemo(() => {
+    const begin = () => { sliderDraggingRef.current = true; };
+    const end = () => { sliderDraggingRef.current = false; };
+    return { onPointerDown: begin, onPointerUp: end, onPointerCancel: end, onKeyDown: end, onBlur: end };
+  }, []);
+
+  /**
+   * @param {*} event Change event of a 0-200 slider.
+   * @returns {number}
+   */
+  const readSliderValue = useCallback((event) => {
+    const raw = parseInt(event?.target?.value, 10);
+    if (!Number.isFinite(raw)) return 100;
+    if (!sliderDraggingRef.current) return raw;
+    const rect = event.target.getBoundingClientRect?.();
+    return snapToNeutral(raw, { min: 0, max: 200, neutral: 100, widthPx: Number(rect?.width) || 0 });
+  }, []);
 
   /**
    * Handle brightness slider changes with neutral snapping at 100.
@@ -576,11 +593,9 @@ const DocumentToolbar = ({
    */
   const handleBrightnessSliderChange = useCallback(
     (event) => {
-      const raw = parseInt(event?.target?.value, 10);
-      const value = Number.isFinite(raw) ? snapToZero(raw) : 100;
-      handleBrightnessChange({ target: { value } }, resolveEditingTarget(event));
+      handleBrightnessChange({ target: { value: readSliderValue(event) } }, resolveEditingTarget(event));
     },
-    [handleBrightnessChange, resolveEditingTarget, snapToZero]
+    [handleBrightnessChange, readSliderValue, resolveEditingTarget]
   );
 
   /**
@@ -590,11 +605,9 @@ const DocumentToolbar = ({
    */
   const handleContrastSliderChange = useCallback(
     (event) => {
-      const raw = parseInt(event?.target?.value, 10);
-      const value = Number.isFinite(raw) ? snapToZero(raw) : 100;
-      handleContrastChange({ target: { value } }, resolveEditingTarget(event));
+      handleContrastChange({ target: { value: readSliderValue(event) } }, resolveEditingTarget(event));
     },
-    [handleContrastChange, resolveEditingTarget, snapToZero]
+    [handleContrastChange, readSliderValue, resolveEditingTarget]
   );
 
   /**
@@ -1063,6 +1076,7 @@ const DocumentToolbar = ({
         totalPages={totalPages}
         totalPagesDisplay={totalPages}
         navigationTarget={navigationTargetMode}
+        pageFieldTarget={activeNavigationPane}
         navigationScope={navigationScopeMode}
         navigationGroupTitle={navigationModeTitle}
         firstButtonTitle={navigationButtonTitles.first}
@@ -1217,6 +1231,7 @@ const DocumentToolbar = ({
                 value={editingProperties.brightness}
                 onChange={handleBrightnessSliderChange}
                 onInput={handleBrightnessSliderChange}
+                {...sliderDragProps}
                 className="toolbar-adjustment-slider"
                 aria-valuemin={0}
                 aria-valuemax={200}
@@ -1283,6 +1298,7 @@ const DocumentToolbar = ({
                 value={editingProperties.contrast}
                 onChange={handleContrastSliderChange}
                 onInput={handleContrastSliderChange}
+                {...sliderDragProps}
                 className="toolbar-adjustment-slider"
                 aria-valuemin={0}
                 aria-valuemax={200}

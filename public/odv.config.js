@@ -913,10 +913,10 @@
         minStopRecommendationPages: 10000
       },
 
-      // Runtime memory heuristics. High-memory machines get more eager caching/warm-up,
-      // while lower-memory machines stay conservative. These application defaults are
-      // performance-oriented for stronger desktops (8 GB / 2048 MiB); site configs can override
-      // them with a more conservative profile such as 4 GB / 1024 MiB when needed.
+      // Runtime memory heuristics. The two preferPerformance thresholds and
+      // reuseFullImageThumbnailsBelowPageCount only decide whether raster pages reuse the full
+      // image as thumbnail, and only with render.thumbnailSourceStrategy 'auto'. They have no
+      // effect with the default strategy 'prefer-full-images'.
       adaptiveMemory: {
         enabled: true,
         preferPerformanceWhenDeviceMemoryAtLeastGb: 8,

@@ -60,8 +60,13 @@ function fitScale(width, height, maxWidth, maxHeight) {
 }
 
 function setLru(map, key, value, limit) {
+  const previous = map.get(key);
   map.delete(key);
   map.set(key, value);
+  // touchLru stores the same object again; only a value that is really replaced is closed.
+  if (previous !== undefined && previous !== value) {
+    try { previous?.dispose?.(); } catch {}
+  }
   while (map.size > Math.max(1, Number(limit) || 1)) {
     const oldestKey = map.keys().next().value;
     const oldest = map.get(oldestKey);
@@ -276,6 +281,10 @@ export class PageAssetRenderer {
     this.bufferCache = new Map();
     this.pdfCache = new Map();
     this.tiffCache = new Map();
+    /** Readers per source key; an evicted PDF document is closed when its last reader is done. */
+    this.pdfReaders = new Map();
+    /** Evicted PDF entries that still have readers, or are still being closed. */
+    this.evictedPdfEntries = new Set();
     this.workerPool = null;
     this.pdfWorkerPool = null;
     this.renderStats = {
@@ -315,13 +324,24 @@ export class PageAssetRenderer {
     };
   }
 
-  rebuildWorkerPool() {
-    const current = this.workerPool;
-    const currentPdf = this.pdfWorkerPool;
-    this.workerPool = null;
-    this.pdfWorkerPool = null;
-    if (current) void current.dispose?.();
-    if (currentPdf) void currentPdf.dispose?.();
+  /**
+   * Build the worker pools from the effective config. A pool that is not named keeps running, so
+   * that a change to the PDF workers does not interrupt queued image work, and the other way round.
+   *
+   * @param {{ images:(boolean|undefined), pdf:(boolean|undefined) }=} pools
+   * @returns {void}
+   */
+  rebuildWorkerPool({ images = true, pdf = true } = {}) {
+    if (images) {
+      const current = this.workerPool;
+      this.workerPool = null;
+      if (current) void current.dispose?.();
+    }
+    if (pdf) {
+      const currentPdf = this.pdfWorkerPool;
+      this.pdfWorkerPool = null;
+      if (currentPdf) void currentPdf.dispose?.();
+    }
 
     const effective = this.getEffectiveRenderConfig();
     const backend = String(effective.backend || 'hybrid-by-format').toLowerCase();
@@ -329,11 +349,10 @@ export class PageAssetRenderer {
 
     const workerCount = Math.max(0, Number(effective.workerCount) || 0);
     const pdfWorkerCount = Math.max(0, Number(effective.pdfWorkerCount) || 0);
-    if (workerCount <= 0 && pdfWorkerCount <= 0) return;
 
     const useForTiff = effective.useWorkersForTiff !== false;
     const useForRasterImages = effective.useWorkersForRasterImages !== false;
-    if (workerCount > 0 && (useForTiff || useForRasterImages)) {
+    if (images && workerCount > 0 && (useForTiff || useForRasterImages)) {
       this.workerPool = createPageAssetWorkerPool({
         enabled: true,
         workerCount,
@@ -342,7 +361,7 @@ export class PageAssetRenderer {
       });
     }
 
-    if (String(effective.pdfToImageMode || 'main-thread').toLowerCase() === 'worker' && pdfWorkerCount > 0) {
+    if (pdf && String(effective.pdfToImageMode || 'main-thread').toLowerCase() === 'worker' && pdfWorkerCount > 0) {
       this.pdfWorkerPool = createPdfPageWorkerPool({
         enabled: true,
         workerCount: pdfWorkerCount,
@@ -358,14 +377,16 @@ export class PageAssetRenderer {
       ...(nextConfig || {}),
     };
     const nextSignature = this.getWorkerPoolSignature();
-    const shouldRebuild = previousSignature.backend !== nextSignature.backend
+    const backendChanged = previousSignature.backend !== nextSignature.backend;
+    const images = backendChanged
       || previousSignature.workerCount !== nextSignature.workerCount
-      || previousSignature.pdfWorkerCount !== nextSignature.pdfWorkerCount
       || previousSignature.useWorkersForTiff !== nextSignature.useWorkersForTiff
-      || previousSignature.useWorkersForRasterImages !== nextSignature.useWorkersForRasterImages
+      || previousSignature.useWorkersForRasterImages !== nextSignature.useWorkersForRasterImages;
+    const pdf = backendChanged
+      || previousSignature.pdfWorkerCount !== nextSignature.pdfWorkerCount
       || previousSignature.pdfToImageMode !== nextSignature.pdfToImageMode
       || previousSignature.pdfWorkerTaskTimeoutMs !== nextSignature.pdfWorkerTaskTimeoutMs;
-    if (shouldRebuild) this.rebuildWorkerPool();
+    if (images || pdf) this.rebuildWorkerPool({ images, pdf });
   }
 
   getWorkerCount() {
@@ -411,14 +432,10 @@ export class PageAssetRenderer {
       this.pdfWorkerPool = null;
     }
 
-    for (const entry of this.pdfCache.values()) {
-      try {
-        const doc = await entry.promise;
-        await doc?.destroy?.();
-      } catch {}
-      try { await entry.loadingTask?.destroy?.(); } catch {}
-    }
+    // The viewer is going away, so documents are closed without waiting for their readers.
+    const openPdfEntries = [...this.pdfCache.values(), ...this.evictedPdfEntries];
     this.pdfCache.clear();
+    await Promise.all(openPdfEntries.map((entry) => this.closePdfEntry(entry)));
     for (const entry of this.tiffCache.values()) {
       try { entry?.dispose?.(); } catch {}
     }
@@ -428,59 +445,127 @@ export class PageAssetRenderer {
 
   async getSourceBuffer(sourceKey) {
     const key = String(sourceKey || '');
-    if (this.bufferCache.has(key)) {
+    const cached = this.bufferCache.get(key);
+    if (cached) {
       touchLru(this.bufferCache, key, this.getBufferCacheLimit());
-      return this.bufferCache.get(key);
+      return cached;
     }
 
-    const buffer = await this.tempStore.getArrayBuffer(key);
-    if (!buffer) throw new Error(`Missing temp-store bytes for source ${key}`);
-    setLru(this.bufferCache, key, buffer, this.getBufferCacheLimit());
-    return buffer;
+    // The promise is cached at once, so pages requested together share one read.
+    const pending = (async () => {
+      const buffer = await this.tempStore.getArrayBuffer(key);
+      if (!buffer) throw new Error(`Missing temp-store bytes for source ${key}`);
+      return buffer;
+    })();
+    setLru(this.bufferCache, key, pending, this.getBufferCacheLimit());
+    pending.catch(() => {
+      if (this.bufferCache.get(key) === pending) this.bufferCache.delete(key);
+    });
+    return pending;
   }
 
+  /**
+   * Return the open PDF.js document of a source, opening it on first use. Read it through
+   * `withPdfDocument`, which keeps the document open until the reading is done.
+   *
+   * @param {string} sourceKey
+   * @returns {Promise<*>}
+   */
   async getPdfDocument(sourceKey) {
     const key = String(sourceKey || '');
-    if (!this.pdfCache.has(key)) {
-      const buffer = await this.getSourceBuffer(key);
-      const loadingTask = pdfjsLib.getDocument(withPdfJsDocumentOptions({ data: buffer.slice(0) }));
-      const entry = {
-        loadingTask,
-        promise: loadingTask.promise,
-        async dispose() {
-          try {
-            const doc = await loadingTask.promise;
-            await doc?.destroy?.();
-          } catch {}
-          try { await loadingTask.destroy?.(); } catch {}
-        },
-      };
-      setLru(this.pdfCache, key, entry, this.config.maxOpenPdfDocuments);
+    const cached = this.pdfCache.get(key);
+    if (cached) {
+      touchLru(this.pdfCache, key, this.config.maxOpenPdfDocuments);
+      return cached.promise;
     }
-    touchLru(this.pdfCache, key, this.config.maxOpenPdfDocuments);
-    return this.pdfCache.get(key).promise;
+
+    // The entry is cached at once, so pages requested together share one document.
+    const entry = {
+      key,
+      loadingTask: null,
+      closed: false,
+      promise: null,
+      dispose: () => {
+        this.evictedPdfEntries.add(entry);
+        if (!this.pdfReaders.has(key)) void this.closePdfEntry(entry);
+      },
+    };
+    entry.promise = this.getSourceBuffer(key).then((buffer) => {
+      if (entry.closed) throw new Error('The PDF document was closed before it was opened');
+      entry.loadingTask = pdfjsLib.getDocument(withPdfJsDocumentOptions({ data: buffer.slice(0) }));
+      return entry.loadingTask.promise;
+    });
+    entry.promise.catch(() => {
+      if (this.pdfCache.get(key) === entry) this.pdfCache.delete(key);
+    });
+    setLru(this.pdfCache, key, entry, this.config.maxOpenPdfDocuments);
+    return entry.promise;
+  }
+
+  /**
+   * @param {{ closed:boolean, loadingTask:* }} entry
+   * @returns {Promise<void>}
+   */
+  async closePdfEntry(entry) {
+    this.evictedPdfEntries.delete(entry);
+    entry.closed = true;
+    // Destroying the loading task also closes the document it has opened.
+    try { await entry.loadingTask?.destroy?.(); } catch {}
+  }
+
+  /**
+   * Read from a PDF document that stays open until `read` has settled, also when other sources
+   * push it out of the cache in the meantime.
+   *
+   * @template T
+   * @param {string} sourceKey
+   * @param {function(*):Promise<T>} read
+   * @returns {Promise<T>}
+   */
+  async withPdfDocument(sourceKey, read) {
+    const key = String(sourceKey || '');
+    this.pdfReaders.set(key, (this.pdfReaders.get(key) || 0) + 1);
+    try {
+      return await read(await this.getPdfDocument(key));
+    } finally {
+      const remaining = (this.pdfReaders.get(key) || 1) - 1;
+      if (remaining > 0) {
+        this.pdfReaders.set(key, remaining);
+      } else {
+        this.pdfReaders.delete(key);
+        for (const entry of [...this.evictedPdfEntries]) {
+          if (entry.key === key) void this.closePdfEntry(entry);
+        }
+      }
+    }
   }
 
   async getTiffDocument(sourceKey) {
     const key = String(sourceKey || '');
-    if (!this.tiffCache.has(key)) {
-      const buffer = await this.getSourceBuffer(key);
-      const ifds = decodeUTIF(buffer);
-      setLru(this.tiffCache, key, {
-        buffer,
-        ifds,
-        dispose() {
-          for (const ifd of Array.isArray(this.ifds) ? this.ifds : []) {
-            releaseTiffIfdBuffers(ifd);
-          }
-          this.ifds = [];
-          this.buffer = null;
-        },
-      }, this.config.maxOpenTiffDocuments);
+    const cached = this.tiffCache.get(key);
+    if (cached) {
+      touchLru(this.tiffCache, key, this.config.maxOpenTiffDocuments);
+      return cached.promise;
     }
-    touchLru(this.tiffCache, key, this.config.maxOpenTiffDocuments);
-    const entry = this.tiffCache.get(key);
-    return { buffer: entry.buffer, ifds: entry.ifds };
+
+    const entry = {
+      ifds: [],
+      promise: null,
+      dispose() {
+        for (const ifd of entry.ifds) releaseTiffIfdBuffers(ifd);
+        entry.ifds = [];
+      },
+    };
+    entry.promise = this.getSourceBuffer(key).then((buffer) => {
+      const ifds = decodeUTIF(buffer);
+      entry.ifds = Array.isArray(ifds) ? ifds : [];
+      return { buffer, ifds: entry.ifds };
+    });
+    entry.promise.catch(() => {
+      if (this.tiffCache.get(key) === entry) this.tiffCache.delete(key);
+    });
+    setLru(this.tiffCache, key, entry, this.config.maxOpenTiffDocuments);
+    return entry.promise;
   }
 
   shouldTryWorker(fileExtension, variant) {
@@ -673,10 +758,12 @@ export class PageAssetRenderer {
     const ext = String(descriptor?.fileExtension || '').toLowerCase();
 
     if (this.shouldTryWorker(ext, variant)) {
+      // A pool that is replaced during the read below rejects with the main-thread fallback.
+      const { workerPool } = this;
       try {
         const sourceBlob = await this.tempStore.getBlob(descriptor.sourceKey);
         if (!sourceBlob) throw new Error(`Missing source blob for worker render ${descriptor.sourceKey}`);
-        return await this.workerPool.renderAsset({
+        return await workerPool.renderAsset({
           sourceBlob,
           fileExtension: ext,
           pageIndex: Math.max(0, Number(descriptor?.pageIndex) || 0),
@@ -791,14 +878,18 @@ export class PageAssetRenderer {
 
   /** Read page geometry only when a persisted asset needs an exact resolution identity. */
   async resolvePdfPageResolution(descriptor, options = {}) {
-    const pdf = await this.getPdfDocument(descriptor.sourceKey);
-    const page = await pdf.getPage(Number(descriptor.pageIndex || 0) + 1);
-    // Do not cleanup here: another render may share this PDF.js page proxy.
-    return resolvePdfViewportResolution(page.getViewport({ scale: 1 }), getPdfResolutionInputs(this.config, options));
+    return this.withPdfDocument(descriptor.sourceKey, async (pdf) => {
+      const page = await pdf.getPage(Number(descriptor.pageIndex || 0) + 1);
+      // Do not cleanup here: another render may share this PDF.js page proxy.
+      return resolvePdfViewportResolution(page.getViewport({ scale: 1 }), getPdfResolutionInputs(this.config, options));
+    });
   }
 
   async renderPdfPage(descriptor, options) {
-    const pdf = await this.getPdfDocument(descriptor.sourceKey);
+    return this.withPdfDocument(descriptor.sourceKey, (pdf) => this.renderOpenPdfPage(pdf, descriptor, options));
+  }
+
+  async renderOpenPdfPage(pdf, descriptor, options) {
     const pageNumber = Number(descriptor.pageIndex || 0) + 1;
     const page = await pdf.getPage(pageNumber);
     let canvas = null;

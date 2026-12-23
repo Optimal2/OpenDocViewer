@@ -1394,7 +1394,8 @@ const DocumentThumbnailList = React.memo(function DocumentThumbnailList({
       : null;
     rows.push(
       <ThumbnailRow
-        key={String(allPages[index]?.sourceKey || index)}
+        // All pages of one file share the sourceKey, so the page's session index is part of the key.
+        key={`${rowSourceKey || 'page'}:${originalPageNumber}`}
         page={allPages[index] || null}
         index={index}
         rowHeight={layout.rowHeight}

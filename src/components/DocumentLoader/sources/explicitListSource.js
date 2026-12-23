@@ -29,11 +29,14 @@
  *   @property {(string|undefined)} pageCountHintSource
  *   @property {(string|undefined)} sourceKind
  *   @property {(number|undefined)} sourceSizeBytes
+ *   @property {(boolean|undefined)} missingSource  No URL and no inline bytes; shown as a failed page
  *
  *   @typedef {Object} ExplicitSourceList
  *   @property {number} total
  *   @property {Array.<ExplicitSourceItem>} items
  */
+
+import logger from '../../../logging/systemLogger.js';
 
 /**
  * A single file reference in a portable document.
@@ -176,6 +179,9 @@ function resolveDocumentVersion(doc) {
  * The source list also keeps just enough document context for the loader to rebuild document-aware
  * page numbering after multi-page TIFF/PDF analysis has completed.
  *
+ * A file without a URL and without inline bytes stays in the list, marked `missingSource`, so the
+ * loader can show a failed page in its position instead of leaving the file out unnoticed.
+ *
  * @param {(PortableDocumentBundle|null|undefined)} bundle
  * @returns {ExplicitSourceList}
  */
@@ -186,6 +192,7 @@ export function makeExplicitSource(bundle) {
   /** @type {Array.<ExplicitSourceItem>} */
   const items = [];
   let idx = 0;
+  let missingSourceCount = 0;
   const totalDocuments = docs.length;
   const sourcePackUrl = optionalText(bundle?.integration?.sourcePackUrl);
   const sourcePackFormat = optionalText(bundle?.integration?.sourcePackFormat);
@@ -199,9 +206,11 @@ export function makeExplicitSource(bundle) {
     for (let fileIndex = 0; fileIndex < files.length; fileIndex += 1) {
       const file = files[fileIndex];
       const url = typeof file?.url === 'string' && file.url.trim() ? file.url : '';
-      if (!url) continue;
+      const inlineBase64 = optionalText(file?.inlineBase64);
+      const missingSource = !url && !inlineBase64;
+      if (missingSource) missingSourceCount += 1;
 
-      const ext = (typeof file.ext === 'string' && file.ext.trim()) ? file.ext : inferExtFromUrl(url);
+      const ext = (typeof file?.ext === 'string' && file.ext.trim()) ? file.ext : inferExtFromUrl(url);
       items.push({
         url,
         ext,
@@ -213,7 +222,7 @@ export function makeExplicitSource(bundle) {
         fileId: optionalText(file?.id),
         documentFileNumber: fileIndex + 1,
         documentFileCount: files.length,
-        inlineBase64: optionalText(file?.inlineBase64),
+        inlineBase64,
         inlineMimeType: optionalText(file?.inlineMimeType || file?.contentType),
         inlineSizeBytes: Number.isFinite(file?.inlineSizeBytes) ? Number(file.inlineSizeBytes) : undefined,
         sourcePackUrl,
@@ -222,8 +231,16 @@ export function makeExplicitSource(bundle) {
         pageCountHintSource: optionalText(file?.pageCountHintSource),
         sourceKind: optionalText(file?.sourceKind),
         sourceSizeBytes: Number.isFinite(file?.sourceSizeBytes) ? Number(file.sourceSizeBytes) : undefined,
+        missingSource: missingSource || undefined,
       });
     }
+  }
+
+  if (missingSourceCount > 0) {
+    logger.warn('Files without a URL are shown as pages that could not be loaded', {
+      missingSourceCount,
+      fileCount: items.length,
+    });
   }
 
   return { total: items.length, items };

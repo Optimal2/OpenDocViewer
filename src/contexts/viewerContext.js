@@ -12,6 +12,8 @@ import { createContext } from 'react';
  * @property {string} thumbnailUrl
  * @property {number} status
  * @property {number} fullSizeStatus
+ * @property {boolean=} fullSizeRenderedOnce True once the full image has been shown in this session,
+ *   also after it has been evicted from the cache.
  * @property {number} thumbnailStatus
  * @property {boolean=} thumbnailUsesFullAsset
  * @property {boolean} loaded
@@ -183,8 +185,9 @@ import { createContext } from 'react';
  * @property {function(number, ('full'|'thumbnail')): void} touchPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} pinPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} unpinPageAsset
- * @property {function(Array.<number>=, { pageEdits:(Map<number, Object>|undefined), zoom:(number|undefined) }=): Promise<Array.<string>>} getPrintablePageUrls
- *   Every returned URL is leased: the caller must pass it to releasePrintablePageUrls
+ * @property {function(Array.<number>=, { pageEdits:(Map<number, Object>|undefined), zoom:(number|undefined) }=): Promise<Array.<(string|null)>>} getPrintablePageUrls
+ *   One entry per requested page, in the requested order; `null` for a page that is missing,
+ *   failed to load or could not be rendered. Every returned URL is leased: the caller must pass it to releasePrintablePageUrls
  *   when the print flow ends, or superseded blobs are never revoked. With `pageEdits`
  *   (utils/pageEdits.js) an edited page comes back as a raster with its edits.
  * @property {function((Array.<string>|string)): void} releasePrintablePageUrls

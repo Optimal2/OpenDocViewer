@@ -46,7 +46,11 @@ import DocumentMetadataMatrixOverlayDialog from '../DocumentMetadataMatrixOverla
 import SignatureDetailsDialog from '../SignatureDetailsDialog.jsx';
 import SignatureOverviewDialog from '../SignatureOverviewDialog.jsx';
 import ViewerProblemNotice from '../ViewerProblemNotice.jsx';
-import { buildDocumentMetadataMatrixView, buildDocumentMetadataView } from '../../utils/documentMetadata.js';
+import {
+  buildDocumentMetadataMatrixView,
+  buildDocumentMetadataView,
+  getPageCountsByDocumentId,
+} from '../../utils/documentMetadata.js';
 import {
   buildSignatureDocuments,
   findSignatureDocumentBySourceKey,
@@ -235,9 +239,14 @@ const DocumentViewer = () => {
   const edgeScrollPageTurnConfig = useMemo(() => getViewerEdgeScrollPageTurnConfig(getRuntimeConfig()), []);
   const printSelectionWorkspaceConfig = useMemo(() => getPrintSelectionWorkspaceConfig(getRuntimeConfig()), []);
 
+  // The page counts are read only while the table is open; the pages change with every render.
+  const metadataPageCounts = useMemo(
+    () => (metadataUiEnabled && isMetadataMatrixOpen ? getPageCountsByDocumentId(allPages) : null),
+    [allPages, isMetadataMatrixOpen, metadataUiEnabled]
+  );
   const metadataMatrixView = useMemo(
-    () => (metadataUiEnabled ? buildDocumentMetadataMatrixView(bundle) : null),
-    [bundle, metadataUiEnabled]
+    () => (metadataUiEnabled ? buildDocumentMetadataMatrixView(bundle, metadataPageCounts) : null),
+    [bundle, metadataPageCounts, metadataUiEnabled]
   );
   const canOpenMetadataMatrix = metadataUiEnabled
     && !!metadataMatrixView

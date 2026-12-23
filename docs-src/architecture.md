@@ -199,8 +199,9 @@ Step by step:
     `src/utils/pageAssetStore.js`.
 
 When no source yields a document, the demo launcher in `src/app/AppBootstrap.jsx` opens instead.
-An explicit `?sessionurl=` that fails does not fall through. It stays in demo mode with the
-diagnosis `session-url-unavailable` (`src/integrations/bootstrapRuntime.js`).
+An explicit `?sessionurl=` that fails does not fall through. Detection returns demo mode with the
+diagnosis `session-url-unavailable` (`src/integrations/bootstrapRuntime.js`), and the shell then
+shows a message that the document session could not be loaded instead of the demo launcher.
 
 ### Flow 2: a user prints
 
@@ -242,7 +243,7 @@ files.
 | System log | `server/logs/ingestion-YYYY-MM-DD.log` | NDJSON, one record per line | Operator. Pruned after `LOG_RETENTION_DAYS` (default 14). |
 | Print log | `server/logs/print-YYYY-MM-DD.log` | NDJSON | Operator. Same retention. |
 | Access and error logs | `server/logs/access-*.log`, `server/logs/error-*.log` | Apache combined format (morgan) and NDJSON | Operator. Same retention. |
-| OMP registration | Platform tables `omp.Modules`, `omp.Apps`, `omp.ModuleInstances`, `omp.InstanceTemplateModuleInstances`, `omp.AppInstances`, `omp.InstanceTemplateAppInstances`, and an empty schema `omp_opendocviewer` (`sql/3-initialize-opendocviewer.sql`) | SQL Server rows | OpenModulePlatform owns the tables. The script is idempotent and never writes artifact pointers. |
+| OMP registration | Platform tables `omp.Modules`, `omp.Apps`, `omp.ModuleInstances`, `omp.InstanceTemplateModuleInstances`, `omp.AppInstances`, `omp.InstanceTemplateAppInstances`, and an empty schema `omp_opendocviewer` (`sql/3-initialize-opendocviewer.sql`) | SQL Server rows | OpenModulePlatform owns the tables. The script is idempotent and never writes artifact pointers. A repeated run does not reset operator settings (enabled, allowed, desired state, public URL, install path). |
 
 ## 5. Integration points
 
@@ -261,7 +262,8 @@ Ports and protocols:
 
 - The viewer is served over the static host's HTTP or HTTPS port.
 - The system log server listens on `PORT`, default 3001. The user log server listens on `PORT`,
-  default 3002. Both bind through `app.listen(PORT)` without a host argument (`server/*.js`).
+  default 3002. Both listen on `127.0.0.1` unless `LOG_BIND_HOST` names another address
+  (`server/*.js`).
 - The IIS proxy app exposes `/ODVProxy/log` and `/ODVProxy/userlog/record`
   (`docs-src/deploy-ops.md`, "IIS proxy app").
 - No outbound call leaves the viewer origin unless the host or site configuration points at another
@@ -368,7 +370,8 @@ flowchart LR
 one record per print: timestamp, `userId`, IP address, user agent, referer, `action: 'print'`, reason
 and recipient (`server/user-log-server.js`, `POST /userlog/record`). `userId` comes from
 `req.user`, then from the headers `x-user-id`, `x-remote-user` or `remote-user`, then `anonymous`.
-The body never sets it. The host owns any access audit for the documents themselves.
+The body never sets it. The record does not say which document or pages were printed. The host owns
+any access audit for the documents themselves.
 
 ## 8. Build, packaging, versioning and deployment
 
@@ -448,8 +451,10 @@ Delivery:
     `wrong-content-type` or `script-error-or-integrity` (`docs-src/deploy-ops.md`).
   - Viewer does not start after a site-file edit: the Subresource Integrity hash no longer matches
     (`docs-src/runtime-configuration.md`).
-  - Demo launcher instead of documents: the session URL failed (`session-url-unavailable`) or the
-    parent was cross-origin (`src/integrations/bootstrapRuntime.js`).
+  - "The document session could not be loaded": the session URL failed
+    (`session-url-unavailable`) or startup detection threw (`src/app/AppBootstrap.jsx`).
+  - Demo launcher instead of documents: no host payload was found, for example because the parent
+    was cross-origin (`src/integrations/bootstrapRuntime.js`).
   - A document shows as an error page: the source answered with text, for example an expired
     login (`DocumentLoader.js`).
   - System logging stops for the session after 401, 403 or 404 (`src/logging/systemLogger.js`).
@@ -520,7 +525,8 @@ The sections below describe the code inside the browser in more detail.
 7. `src/components/DocumentConsumerWrapper.jsx`
    - lazy-loads `DocumentLoader`, `DocumentViewer` and `DocumentThumbnailList`
    - bridges loader state into viewer state; below the mobile breakpoint it renders the
-     thumbnail-only view instead of the full viewer
+     thumbnail-only view instead of the full viewer. A viewer that has been shown stays mounted
+     but hidden meanwhile (React `Activity`: state kept, effects and key handlers off)
 
 All runtime configuration is read through `src/utils/runtimeConfig.js` (`getRuntimeConfig()`);
 document-loading, rendering and memory policies are normalized once by
@@ -532,8 +538,8 @@ document-loading, rendering and memory policies are normalized once by
 priority order and takes the first source that yields a bundle with at least one document:
 
 1. `sessionUrl.js` - `?sessionurl=` / `?bundleUrl=`: a same-origin JSON fetch (http, https or a
-   same-origin `blob:` URL created by the host page; 180 s timeout, 256 MB response limit). An explicit session URL that fails leaves the viewer in
-   demo mode with the diagnosis `session-url-unavailable` instead of falling through.
+   same-origin `blob:` URL created by the host page; 180 s timeout, 256 MB response limit). An explicit session URL that fails does not fall
+   through: the diagnosis is `session-url-unavailable` and the user gets a message.
 2. `parentBridge.js` - `window.parent.ODV_BOOTSTRAP` / `window.opener.ODV_BOOTSTRAP`, read only
    when the parent is same-origin, cloned before use, and filtered by `sessiondata.caseIds` when
    the URL carries them.
@@ -541,7 +547,8 @@ priority order and takes the first source that yields a bundle with at least one
    150 000 decoded characters), parsed with `JSON.parse` only.
 4. `urlParams.js` - legacy pattern mode (`folder`, `extension`, `endNumber` and their aliases).
 5. `window.ODV.start(payload)` - the JS host API, consumed once from `window.ODV.__pending`. The
-   payload is a bundle, or the pattern form `{ folder, extension, endNumber }`.
+   payload is a bundle, or the pattern form `{ folder, extension, endNumber }`. A call after the
+   detection has ended in demo mode reaches the app shell through `subscribeToHostStart()`.
 6. Demo mode - sample files from `public/`. A host payload that yields no openable file shows a
    message instead of the demo launcher.
 
@@ -568,12 +575,13 @@ High-level flow:
 3. original source files are prefetched into `src/utils/sourceTempStore.js` (memory, IndexedDB,
    or adaptive promotion; IndexedDB payloads are AES-GCM wrapped with a per-session key), using a
    deliberately conservative concurrency level and limited retry/backoff. Entries with a
-   `sourcePackUrl` are fetched as one `ODVSP1` stream instead of one request per file
+   `sourcePackUrl` are fetched as one `ODVSP1` stream instead of one request per file; a file the
+   stream does not deliver is fetched from its own URL
 4. every fetched blob is type-detected from its bytes (`file-type`) and text-like responses such as
    login pages or JSON errors are rejected before they can be cached as a corrupt document
 5. page counts are analyzed from the temp store (pdf.js / utif2) while prefetch continues
-6. lightweight page placeholders are inserted into `ViewerContext`; failed sources keep their
-   position as error placeholders
+6. lightweight page placeholders are inserted into `ViewerContext`; failed sources, files without
+   a URL and files whose pages cannot be counted keep their position as error placeholders
 7. thumbnails and full pages are rendered lazily when the UI requests them and evicted through
    provider-managed LRU caches
 

@@ -1032,7 +1032,13 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     getActiveCanvas() {
       return isCanvasEnabled ? canvasRef.current : imgRef.current;
     },
+    /** True when the requested page failed to load and is not on screen: print gives a stand-in sheet. */
+    isPageUnavailable() {
+      return showErrorState && !(displayedAsset.pageIndex === currentIndex && displayedAsset.url && imageLoaded);
+    },
     getPrintableSurface() {
+      // During a page switch the previous page is still on screen; it must not be printed as this one.
+      if (displayedAsset.url && displayedAsset.pageIndex !== currentIndex) return null;
       const node = isCanvasEnabled ? canvasRef.current : imgRef.current;
       return node && pageTransform && !isIdentityCompareTransform(pageTransform)
         ? composePagePrintCanvas(node, pageTransform, zoom) : node;
@@ -1079,6 +1085,9 @@ const DocumentRender = React.forwardRef(function DocumentRender(
       return getPrintablePageUrls(pageIndexes, options?.includePageEdits === false ? undefined : printEditOptions);
     },
   }), [
+    currentIndex,
+    displayedAsset.pageIndex,
+    displayedAsset.url,
     drawImageOnCanvas,
     fitToScreen,
     fitToCustomWidth,
@@ -1086,11 +1095,13 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     getPrintablePageUrls,
     releasePrintablePageUrls,
     leasePrintablePageUrl,
+    imageLoaded,
     isCanvasEnabled,
     onRender,
     pageTransform,
     printEditOptions,
     setZoom,
+    showErrorState,
     zoom,
   ]);
 

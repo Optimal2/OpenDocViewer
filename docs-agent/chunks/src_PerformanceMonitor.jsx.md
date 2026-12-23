@@ -1,6 +1,6 @@
 # OpenDocViewer / src/PerformanceMonitor.jsx
 
-File count: 1. Line count: 1421. JSDoc symbol count: 21.
+File count: 1. Line count: 1422. JSDoc symbol count: 21.
 
 ## src/PerformanceMonitor.jsx
 

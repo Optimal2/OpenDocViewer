@@ -554,9 +554,11 @@ const DocumentViewerRender = ({
       return;
     }
 
+    // 0 is a valid value: the progress then starts to fall back at once.
+    const quietMs = Number(edgeScrollPageTurnConfig?.quietMs ?? 140);
     edgeScrollQuietTimerRef.current = window.setTimeout(
       startEdgeScrollDecay,
-      Math.max(0, Number(edgeScrollPageTurnConfig?.quietMs) || 140)
+      Number.isFinite(quietMs) ? Math.max(0, quietMs) : 140
     );
   }, [
     canTurnFromPaneEdge,
@@ -1282,6 +1284,7 @@ const DocumentViewerRender = ({
       {imagePanelPane && compareImageHandlers ? (
         <ImageAdjustPanel
           pane={imagePanelPane}
+          pageKey={(imagePanelPane === 'compare' ? comparePageNumber : pageNumber) ?? ''}
           showPaneName={hasComparePane}
           imageProperties={imagePanelPane === 'compare' ? compareImageProperties : primaryImageProperties}
           imageHandlers={compareImageHandlers}

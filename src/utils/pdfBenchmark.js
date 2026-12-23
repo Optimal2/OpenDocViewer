@@ -788,18 +788,21 @@ function delay(ms, signal) {
 }
 
 /**
- * @param {Array<string>} urls
+ * Pages to measure. A page that could not be loaded has no image to measure and is left out,
+ * together with its context.
+ * @param {Array<(string|null)>} urls
  * @param {Object} baseOptions
  * @param {Object} config
  * @returns {{urls:Array<string>,pageContexts:Array<*>}}
  */
 function selectBenchmarkPages(urls, baseOptions, config) {
-  const count = Math.min(urls.length, config.pageLimit);
+  const entries = urls
+    .map((url, index) => ({ url, context: baseOptions?.pageContexts?.[index] ?? null }))
+    .filter(({ url }) => !!url)
+    .slice(0, config.pageLimit);
   return {
-    urls: urls.slice(0, count),
-    pageContexts: Array.isArray(baseOptions?.pageContexts)
-      ? baseOptions.pageContexts.slice(0, count)
-      : [],
+    urls: entries.map(({ url }) => url),
+    pageContexts: Array.isArray(baseOptions?.pageContexts) ? entries.map(({ context }) => context) : [],
   };
 }
 

@@ -20,7 +20,8 @@ OpenDocViewer should stay a generic viewer:
   - decodes `?sessiondata=<base64-json>` payloads
 - `src/integrations/sessionUrl.js`
   - fetches host-prepared JSON from `?sessionurl=<url>` or `?bundleUrl=<url>` (http, https or a
-    same-origin `blob:` URL the host page created with `URL.createObjectURL`)
+    `blob:` URL the host page created with `URL.createObjectURL`). The URL, and the address a
+    redirect ends on, must have the viewer's own origin (scheme, host and port)
 - `src/integrations/urlParams.js`
   - supports legacy pattern mode from URL query parameters
 - `src/integrations/normalizePortableBundle.js`
@@ -92,6 +93,15 @@ window.ODV.start({
 });
 ```
 
+When to call `window.ODV.start(...)`:
+
+- `window.ODV.start` exists once the viewer's script has loaded, so an ordinary inline script runs too
+  early. Wait until the function exists, or put the payload in `window.ODV = { __pending: payload }`
+  before the viewer's script loads.
+- A call opens the viewer both before and after the startup detection has finished, as long as no
+  document is open and the detection found no other startup source.
+- A call while a document is open is ignored.
+
 ## File References
 
 For hosted browser integrations, each file entry should provide a browser-reachable `url`.
@@ -107,7 +117,11 @@ For hosted browser integrations, each file entry should provide a browser-reacha
 
 File reference rules:
 
-- `url` should be an absolute URL or a same-origin relative URL.
+- `url` should be an absolute URL or a same-origin relative URL. It resolves like any URL on the
+  viewer page: `/example-module/...` starts at the site root, also when the viewer is hosted in a
+  virtual directory, and `files/...` starts at the viewer's folder.
+- In the object document model and in `id|ext|path` tickets, a path that starts with a slash is read
+  relative to the viewer's folder.
 - `ext` should be supplied when known: `pdf`, `tif`, `tiff`, `png`, `jpg`, `jpeg`, `jxl`, or `avif`.
 - `id` should be stable for the physical file or file ticket.
 - File order must be deterministic because the loader preserves document order and file order.
@@ -140,6 +154,16 @@ same-origin endpoint that returns an `ODVSP1` stream. Each file entry still need
 diagnostics, and fallback behavior. The source-pack stream is treated as a transport optimization:
 OpenDocViewer validates each frame before storing it in the temporary in-memory source cache, then
 renders from that cache like any other explicit source list.
+
+A file that the stream does not deliver (the request fails, the stream ends early or stays silent
+for too long, a frame reports `ok: false`, is too large or fails validation) is requested from its
+own `url`. That URL must therefore still work after a source-pack attempt. The silence limit is 60
+seconds between received chunks, or `documentLoading.fetch.prefetchRequestTimeoutMs` when that is
+longer. If any file entry in the bundle has no `url`, the source pack is not used at all, because
+its frames are matched to the entries by position.
+
+A file entry without `url` and without `inlineBase64` keeps its position in the session as a page
+that could not be loaded.
 
 ## Host iframe preparation flow
 

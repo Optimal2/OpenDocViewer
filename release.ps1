@@ -438,7 +438,7 @@ Remote HEAD: $remoteHead
 if (-not $preparedRelease) {
 Write-Host "=== OpenDocViewer Release Helper ===`n"
 Write-Host 'Release-only mode: application code must already be committed and pushed.' -ForegroundColor Yellow
-Write-Host 'This script will not run git add, will not commit application changes, and will not stash.' -ForegroundColor Yellow
+Write-Host 'This script will not commit application changes and will not stash. After validation it runs git add --all for the generated release outputs only.' -ForegroundColor Yellow
 if ($Publish) {
   Write-Host 'It will validate, run npm version, create the release commit/tag, and push to origin.' -ForegroundColor Yellow
 } else {

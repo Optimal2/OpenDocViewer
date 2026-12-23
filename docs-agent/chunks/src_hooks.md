@@ -1,6 +1,6 @@
 # OpenDocViewer / src/hooks
 
-File count: 11. Line count: 1869. JSDoc symbol count: 60.
+File count: 11. Line count: 1871. JSDoc symbol count: 60.
 
 ## src/hooks/useAcceleratingHoldRepeat.js
 

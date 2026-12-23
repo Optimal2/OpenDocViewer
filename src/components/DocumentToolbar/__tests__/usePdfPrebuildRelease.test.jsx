@@ -57,7 +57,7 @@ beforeEach(() => {
   });
 });
 
-async function renderPrebuild() {
+async function renderPrebuild(overrides = {}) {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -70,6 +70,7 @@ async function renderPrebuild() {
       documentRenderRef: { current: {} },
       makePrintOptions: () => ({}),
       paused: false,
+      ...overrides,
     });
     return null;
   }
@@ -113,5 +114,28 @@ describe('usePdfPrebuildAllPages lease release', () => {
     expect(createPrintPdfBlob).not.toHaveBeenCalled();
     expect(releasePrintablePdfSources).toHaveBeenCalledTimes(1);
     expect(releasePrintablePdfSources).toHaveBeenCalledWith({ current: {} }, ['blob:pre-only']);
+  });
+
+  it('keeps no PDF in which a page got a stand-in sheet', async () => {
+    collectPrintablePdfSources.mockResolvedValue(['blob:pre-a', 'blob:pre-b']);
+    createPrintPdfBlob.mockImplementation(async (_urls, options) => {
+      options.onUnavailablePage?.(2);
+      return new Blob(['x'], { type: 'application/pdf' });
+    });
+
+    const probe = await renderPrebuild();
+    await runPrebuildTimers();
+
+    expect(createPrintPdfBlob).toHaveBeenCalledTimes(1);
+    expect(probe.api.status.state).toBe('error');
+    expect(probe.api.status.completed).toBe(0);
+  });
+
+  it('builds nothing in advance under hard memory pressure', async () => {
+    await renderPrebuild({ memoryPressureStage: 'hard' });
+    await runPrebuildTimers();
+
+    expect(collectPrintablePdfSources).not.toHaveBeenCalled();
+    expect(createPrintPdfBlob).not.toHaveBeenCalled();
   });
 });

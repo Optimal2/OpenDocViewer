@@ -22,15 +22,33 @@ import { normalizeCompareTransform, selectCompareTransform, splitTransformRotati
 import { clampOverlayOpacity } from './compareOverlay.js';
 import { clampCurtainPosition } from './compareCurtain.js';
 
-// Hidden print-iframe cleanup timing (milliseconds). Kept near the top so maintainers can tune print cleanup without hunting for call-site literals.
-const DEFAULT_IFRAME_CLEANUP_MS = 2000;
-const MIN_MULTI_PAGE_CLEANUP_MS = 2500;
-const BASE_MULTI_PAGE_CLEANUP_MS = 1000;
+// Hidden print-iframe timing (milliseconds). Kept near the top so maintainers can tune print cleanup without hunting for call-site literals.
+// Fallback cleanup, counted from the moment print() has returned.
+const DEFAULT_IFRAME_CLEANUP_MS = 2500;
+const MIN_MULTI_PAGE_CLEANUP_MS = 3000;
+const BASE_MULTI_PAGE_CLEANUP_MS = 1500;
 const PER_PAGE_CLEANUP_MS = 5;
+// Limit for the page images to load, counted from the start. A print that has not started by then has failed.
+const BASE_LOAD_LIMIT_MS = 60000;
+const PER_PAGE_LOAD_LIMIT_MS = 1000;
 
-function resolveIframeCleanupDelay(baseMs, printDelayMs = 0) {
-  const delayMs = Number(printDelayMs) || 0;
-  return Math.max(baseMs, baseMs + delayMs + 500);
+function resolveMultiPageCleanupDelay(pageCount) {
+  return Math.max(MIN_MULTI_PAGE_CLEANUP_MS, BASE_MULTI_PAGE_CLEANUP_MS + pageCount * PER_PAGE_CLEANUP_MS);
+}
+
+/**
+ * Report a print that cannot be carried out. The print helpers throw it, so that the caller can
+ * tell the user; the log has the technical line.
+ *
+ * @param {string} userMessage
+ * @param {string} logMessage
+ * @param {Object=} details
+ * @returns {Error}
+ */
+function createPrintError(userMessage, logMessage, details) {
+  if (details) logger.error(logMessage, details);
+  else logger.error(logMessage);
+  return new Error(userMessage);
 }
 
 function normalizePageContexts(value) {
@@ -48,6 +66,8 @@ function normalizePageContexts(value) {
  * @property {string} [printFormat]                                 Optional print format marker text for header/watermark output.
  * @property {Object} [reasonSelection]                              Structured details for the selected print reason.
  * @property {Object} [printFormatSelection]                         Structured details for the selected print format marker.
+ * @property {function(Error): void} [onPrintError]                  Called when the print fails after the helper has returned.
+ * @property {function(number): void} [onUnavailablePage]            Called with the page number of each stand-in sheet, before print().
  */
 
 /**
@@ -68,6 +88,8 @@ function normalizePageContexts(value) {
  * @property {string} [printFormat]                                 Optional print format marker text for header/watermark output.
  * @property {Object} [reasonSelection]                              Structured details for the selected print reason.
  * @property {Object} [printFormatSelection]                         Structured details for the selected print format marker.
+ * @property {function(Error): void} [onPrintError]                  Called when the print fails after the helper has returned.
+ * @property {function(number): void} [onUnavailablePage]            Called with the page number of each stand-in sheet, before print().
  */
 
 /**
@@ -94,6 +116,18 @@ function normalizePageContexts(value) {
  * @typedef {Object} HiddenIframe
  * @property {HTMLIFrameElement} frame
  * @property {function(): void} cleanup
+ */
+
+/**
+ * One print through the hidden iframe.
+ * @typedef {Object} HiddenPrintJob
+ * @property {string} name                              Kind of print, for the log lines.
+ * @property {number} pageCount
+ * @property {number} cleanupDelayMs                    Fallback cleanup, counted from print().
+ * @property {number} [printDelayMs]
+ * @property {function(): void} [onCleanup]             Releases what the print holds; run exactly once.
+ * @property {function(Error): void} [onPrintError]
+ * @property {function(Document, function((Error|null)): void): void} render
  */
 
 /**
@@ -231,14 +265,12 @@ function resolveActiveNode(documentRenderRef, viewerContainerRef) {
 /**
  * Create the temporary hidden iframe used as the print document host.
  *
- * The iframe is removed on `afterprint` when possible and also via a timeout fallback so abandoned
- * print dialogs do not leave detached iframes behind.
+ * The iframe is removed on `afterprint` when possible. The caller owns the fallback timers.
  *
- * @param {number} [cleanupDelayMs=DEFAULT_IFRAME_CLEANUP_MS]
- * @param {function(): void} [onCleanup] Optional hook run when the iframe is cleaned up (afterprint or timeout fallback).
+ * @param {function(): void} [onCleanup] Optional hook run when the iframe is cleaned up.
  * @returns {HiddenIframe}
  */
-function createHiddenIframe(cleanupDelayMs = DEFAULT_IFRAME_CLEANUP_MS, onCleanup) {
+function createHiddenIframe(onCleanup) {
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   Object.assign(f.style, {
@@ -261,9 +293,65 @@ function createHiddenIframe(cleanupDelayMs = DEFAULT_IFRAME_CLEANUP_MS, onCleanu
   };
 
   try { f.contentWindow?.addEventListener('afterprint', cleanup, { once: true }); } catch {}
-  setTimeout(cleanup, Math.max(1000, cleanupDelayMs));
 
   return { frame: f, cleanup };
+}
+
+/**
+ * Render a print document in a hidden iframe and print it.
+ *
+ * The iframe stays until its images have loaded, however long that takes within the load limit, and
+ * is removed on `afterprint` or shortly after print() has returned. A failure before this function
+ * returns is thrown, a later one goes to `onPrintError`. `onCleanup` runs in every case.
+ *
+ * @param {HiddenPrintJob} job
+ * @returns {void}
+ */
+function printInHiddenIframe({ name, pageCount, cleanupDelayMs, printDelayMs = 0, onCleanup, onPrintError, render }) {
+  let installed = false;
+  let frameCleanup = null;
+  try {
+    let loadLimitTimer = 0;
+    const { frame, cleanup } = createHiddenIframe(() => {
+      clearTimeout(loadLimitTimer);
+      onCleanup?.();
+    });
+    installed = true;
+    frameCleanup = cleanup;
+
+    const doc = frame.contentDocument || frame.contentWindow?.document;
+    if (!doc) {
+      throw createPrintError('The print document could not be opened.', 'Failed to get iframe document for printing', { name });
+    }
+
+    let settled = false;
+    const failLate = (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      try { onPrintError?.(error); } catch {}
+    };
+    const loadLimitMs = BASE_LOAD_LIMIT_MS + pageCount * PER_PAGE_LOAD_LIMIT_MS + (Number(printDelayMs) || 0);
+    loadLimitTimer = setTimeout(() => failLate(createPrintError(
+      'The pages took too long to load for printing.',
+      'Print images did not load within the time limit',
+      { name, pageCount, loadLimitMs }
+    )), loadLimitMs);
+
+    render(doc, (error) => {
+      clearTimeout(loadLimitTimer);
+      if (error) {
+        failLate(error);
+        return;
+      }
+      settled = true;
+      setTimeout(cleanup, cleanupDelayMs);
+    });
+  } catch (error) {
+    if (installed) frameCleanup();
+    else onCleanup?.();
+    throw error;
+  }
 }
 
 /**
@@ -273,22 +361,26 @@ function createHiddenIframe(cleanupDelayMs = DEFAULT_IFRAME_CLEANUP_MS, onCleanu
  * @param {{ current: (DocumentRenderHandle|null) }} documentRenderRef
  * @param {PrintOptions} [options]
  * @returns {void}
+ * @throws {Error} When the page cannot be printed.
  */
 export function handlePrint(documentRenderRef, options = {}) {
   logger.info('handlePrint invoked');
 
-  const { orientation = 'auto', printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [] } = options;
+  const { orientation = 'auto', printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], onPrintError, onUnavailablePage } = options;
+
+  if (isPageUnavailable(documentRenderRef)) {
+    printSurfaceUrls('handlePrint', documentRenderRef, [null], options);
+    return;
+  }
 
   const active = resolveActiveNode(documentRenderRef, viewerContainerRef);
   if (!active) {
-    logger.error('Active element is not available for printing');
-    return;
+    throw createPrintError('The page is not available for printing.', 'Active element is not available for printing');
   }
 
   const { dataUrl, isCanvas } = getPrintableDataUrl(active);
   if (!dataUrl) {
-    logger.error('Unable to derive printable data URL', { isCanvas });
-    return;
+    throw createPrintError('The page image could not be read for printing.', 'Unable to derive printable data URL', { isCanvas });
   }
 
   // A live <img> blob URL can be superseded (and revoked) while the print is
@@ -321,27 +413,25 @@ export function handlePrint(documentRenderRef, options = {}) {
     const anyHandle = /** @type {*} */ (documentRenderRef?.current);
     const tokenContext = makeBaseTokenContext(anyHandle, reason, forWhom, printFormat, { bundle, reasonSelection, printFormatSelection });
 
-    const { frame, cleanup } = createHiddenIframe(
-      resolveIframeCleanupDelay(DEFAULT_IFRAME_CLEANUP_MS, printDelayMs),
-      leasedSurfaceUrl ? () => releasePrintableDataUrls(documentRenderRef, [leasedSurfaceUrl]) : undefined
-    );
     iframeOwnsLease = true;
-    const doc = frame.contentDocument || frame.contentWindow?.document;
-    if (!doc) {
-      logger.error('Failed to get iframe document for printing');
-      cleanup();
-      return;
-    }
-
-    renderSingleDocument(doc, {
-      dataUrl,
-      orientation: pageOrientation,
+    printInHiddenIframe({
+      name: 'handlePrint',
+      pageCount: 1,
+      cleanupDelayMs: DEFAULT_IFRAME_CLEANUP_MS,
       printDelayMs,
-      printHeaderCfg: odv.printHeader || {},
-      printFooterCfg: odv.printFooter || {},
-      printFormatCfg: odv.print?.format || {},
-      tokenContext,
-      pageContexts: normalizePageContexts(pageContexts).slice(0, 1)
+      onCleanup: leasedSurfaceUrl ? () => releasePrintableDataUrls(documentRenderRef, [leasedSurfaceUrl]) : undefined,
+      onPrintError,
+      render: (doc, onPrinted) => renderSingleDocument(doc, {
+        dataUrl,
+        orientation: pageOrientation,
+        printDelayMs,
+        printHeaderCfg: odv.printHeader || {},
+        printFooterCfg: odv.printFooter || {},
+        printFormatCfg: odv.print?.format || {},
+        tokenContext,
+        pageContexts: normalizePageContexts(pageContexts).slice(0, 1),
+        onUnavailablePage
+      }, onPrinted),
     });
   } finally {
     if (leasedSurfaceUrl && !iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, [leasedSurfaceUrl]);
@@ -358,73 +448,82 @@ export function handlePrint(documentRenderRef, options = {}) {
  * @param {{ current: (DocumentRenderHandle|null) }} compareRenderRef
  * @param {PrintOptions} [options]
  * @returns {void}
+ * @throws {Error} When the pages cannot be printed.
  */
 export function handlePrintCurrentComparison(primaryRenderRef, compareRenderRef, options = {}) {
   logger.info('handlePrintCurrentComparison invoked');
 
-  const { printDelayMs = 0, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [] } = options;
-  const primaryNode = resolvePrintableSurface(primaryRenderRef);
-  const compareNode = resolvePrintableSurface(compareRenderRef);
-  if (!primaryNode || !compareNode) {
-    logger.error('Compare print requested without two active render surfaces');
-    return;
+  // A page that failed to load keeps its position as null, which prints a stand-in sheet.
+  const primaryFailed = isPageUnavailable(primaryRenderRef);
+  const compareFailed = isPageUnavailable(compareRenderRef);
+  const primaryNode = primaryFailed ? null : resolvePrintableSurface(primaryRenderRef);
+  const compareNode = compareFailed ? null : resolvePrintableSurface(compareRenderRef);
+  if ((!primaryNode && !primaryFailed) || (!compareNode && !compareFailed)) {
+    throw createPrintError('Both compared pages must be available for printing.', 'Compare print requested without two active render surfaces');
   }
 
-  const primaryData = getPrintableDataUrl(primaryNode);
-  const compareData = getPrintableDataUrl(compareNode);
-  const dataUrls = [primaryData.dataUrl, compareData.dataUrl].filter((value) => typeof value === 'string' && value);
-  if (dataUrls.length !== 2) {
-    logger.error('Unable to derive printable data URLs for both compare panes');
-    return;
+  const primaryData = primaryNode ? getPrintableDataUrl(primaryNode) : { dataUrl: null, isCanvas: false };
+  const compareData = compareNode ? getPrintableDataUrl(compareNode) : { dataUrl: null, isCanvas: false };
+  if ((!primaryData.dataUrl && !primaryFailed) || (!compareData.dataUrl && !compareFailed)) {
+    throw createPrintError('The page images could not be read for printing.', 'Unable to derive printable data URLs for both compare panes');
   }
 
   // Lease each live pane blob URL for the duration of the print (see handlePrint).
-  const leasedPrimaryUrl = !primaryData.isCanvas && leaseSurfaceBlobUrl(primaryRenderRef, primaryData.dataUrl)
+  const leasedPrimaryUrl = primaryData.dataUrl && !primaryData.isCanvas && leaseSurfaceBlobUrl(primaryRenderRef, primaryData.dataUrl)
     ? primaryData.dataUrl
     : null;
-  const leasedCompareUrl = !compareData.isCanvas && leaseSurfaceBlobUrl(compareRenderRef, compareData.dataUrl)
+  const leasedCompareUrl = compareData.dataUrl && !compareData.isCanvas && leaseSurfaceBlobUrl(compareRenderRef, compareData.dataUrl)
     ? compareData.dataUrl
     : null;
 
-  // The iframe cleanup owns the pane leases once installed. Until then a throw
-  // (for example from makeBaseTokenContext) must release them here.
+  printSurfaceUrls('handlePrintCurrentComparison', primaryRenderRef, [primaryData.dataUrl || null, compareData.dataUrl || null], options, () => {
+    if (leasedPrimaryUrl) releasePrintableDataUrls(primaryRenderRef, [leasedPrimaryUrl]);
+    if (leasedCompareUrl) releasePrintableDataUrls(compareRenderRef, [leasedCompareUrl]);
+  });
+}
+
+/**
+ * Print page surfaces that are already read from the screen; null prints a stand-in sheet.
+ *
+ * @param {string} name Calling helper, for the log.
+ * @param {{ current: (DocumentRenderHandle|null) }} renderRef
+ * @param {Array<(string|null)>} dataUrls
+ * @param {PrintOptions} options
+ * @param {function(): void} [releaseLeases] Called once when the print no longer needs the URLs.
+ * @returns {void}
+ * @throws {Error} When the pages cannot be printed.
+ */
+function printSurfaceUrls(name, renderRef, dataUrls, options, releaseLeases) {
+  const { printDelayMs = 0, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], onPrintError, onUnavailablePage } = options;
+  // The iframe cleanup owns the leases once installed. Until then a throw (for example from
+  // makeBaseTokenContext) must release them here.
   let iframeOwnsLease = false;
   try {
     const odv = getODVConfig();
-    const anyHandle = /** @type {*} */ (primaryRenderRef?.current);
+    const anyHandle = /** @type {*} */ (renderRef?.current);
     const tokenContext = makeBaseTokenContext(anyHandle, reason, forWhom, printFormat, { bundle, reasonSelection, printFormatSelection });
 
-    const { frame, cleanup } = createHiddenIframe(
-      resolveIframeCleanupDelay(MIN_MULTI_PAGE_CLEANUP_MS, printDelayMs),
-      leasedPrimaryUrl || leasedCompareUrl
-        ? () => {
-          if (leasedPrimaryUrl) releasePrintableDataUrls(primaryRenderRef, [leasedPrimaryUrl]);
-          if (leasedCompareUrl) releasePrintableDataUrls(compareRenderRef, [leasedCompareUrl]);
-        }
-        : undefined
-    );
     iframeOwnsLease = true;
-    const doc = frame.contentDocument || frame.contentWindow?.document;
-    if (!doc) {
-      logger.error('Failed to get iframe document for compare printing');
-      cleanup();
-      return;
-    }
-
-    renderMultiDocument(doc, {
-      dataUrls,
+    printInHiddenIframe({
+      name,
+      pageCount: dataUrls.length,
+      cleanupDelayMs: MIN_MULTI_PAGE_CLEANUP_MS,
       printDelayMs,
-      printHeaderCfg: odv.printHeader || {},
-      printFooterCfg: odv.printFooter || {},
-      printFormatCfg: odv.print?.format || {},
-      tokenContext,
-      pageContexts: normalizePageContexts(pageContexts).slice(0, dataUrls.length),
+      onCleanup: releaseLeases,
+      onPrintError,
+      render: (doc, onPrinted) => renderMultiDocument(doc, {
+        dataUrls,
+        printDelayMs,
+        printHeaderCfg: odv.printHeader || {},
+        printFooterCfg: odv.printFooter || {},
+        printFormatCfg: odv.print?.format || {},
+        tokenContext,
+        pageContexts: normalizePageContexts(pageContexts).slice(0, dataUrls.length),
+        onUnavailablePage,
+      }, onPrinted),
     });
   } finally {
-    if (!iframeOwnsLease) {
-      if (leasedPrimaryUrl) releasePrintableDataUrls(primaryRenderRef, [leasedPrimaryUrl]);
-      if (leasedCompareUrl) releasePrintableDataUrls(compareRenderRef, [leasedCompareUrl]);
-    }
+    if (!iframeOwnsLease) releaseLeases?.();
   }
 }
 
@@ -594,6 +693,15 @@ export function composePagePrintCanvas(node, transform, zoom) {
   return canvas;
 }
 
+/**
+ * The requested page failed to load, as opposed to being on screen or still loading.
+ * @param {{ current: * }} renderRef
+ * @returns {boolean}
+ */
+export function isPageUnavailable(renderRef) {
+  return renderRef?.current?.isPageUnavailable?.() === true;
+}
+
 /** Active print/export preserves fine geometry; composed views explicitly use raw surfaces. */
 export function resolvePrintableSurface(renderRef) {
   const handle = renderRef?.current;
@@ -695,51 +803,46 @@ export function composeCompareCurtainCanvas(primaryNode, compareNode, view) {
  * @param {Object} view
  * @param {PrintOptions} options
  * @returns {void}
+ * @throws {Error} When the composed page cannot be printed.
  */
 function printComposedComparison(name, compose, primaryRenderRef, compareRenderRef, view, options) {
-  const { printDelayMs = 0, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [] } = options;
+  const { printDelayMs = 0, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], onPrintError } = options;
   const primaryNode = primaryRenderRef?.current?.getActiveCanvas?.();
   const compareNode = compareRenderRef?.current?.getActiveCanvas?.();
   if (!primaryNode || !compareNode) {
-    logger.error('Compare view print requested without two active render surfaces', { name });
-    return;
+    throw createPrintError('Both compared pages must be available for printing.', 'Compare view print requested without two active render surfaces', { name });
   }
 
   if (!getPrintableDataUrl(primaryNode).dataUrl || !getPrintableDataUrl(compareNode).dataUrl) {
-    logger.error('Unable to derive printable data URLs for both compared pages', { name });
-    return;
+    throw createPrintError('The page images could not be read for printing.', 'Unable to derive printable data URLs for both compared pages', { name });
   }
 
   const composed = compose(primaryNode, compareNode, view);
   const { dataUrl } = composed ? getPrintableDataUrl(composed) : { dataUrl: null };
   if (!dataUrl) {
-    logger.error('Unable to compose the compared pages into one printable page', { name });
-    return;
+    throw createPrintError('The compared pages could not be combined for printing.', 'Unable to compose the compared pages into one printable page', { name });
   }
 
   const odv = getODVConfig();
   const anyHandle = /** @type {*} */ (primaryRenderRef?.current);
   const tokenContext = makeBaseTokenContext(anyHandle, reason, forWhom, printFormat, { bundle, reasonSelection, printFormatSelection });
 
-  const { frame, cleanup } = createHiddenIframe(
-    resolveIframeCleanupDelay(DEFAULT_IFRAME_CLEANUP_MS, printDelayMs)
-  );
-  const doc = frame.contentDocument || frame.contentWindow?.document;
-  if (!doc) {
-    logger.error('Failed to get iframe document for compare view printing', { name });
-    cleanup();
-    return;
-  }
-
-  renderSingleDocument(doc, {
-    dataUrl,
-    orientation: resolveOrientation(composed.width, composed.height, options.orientation || 'auto'),
+  printInHiddenIframe({
+    name,
+    pageCount: 1,
+    cleanupDelayMs: DEFAULT_IFRAME_CLEANUP_MS,
     printDelayMs,
-    printHeaderCfg: odv.printHeader || {},
-    printFooterCfg: odv.printFooter || {},
-    printFormatCfg: odv.print?.format || {},
-    tokenContext,
-    pageContexts: normalizePageContexts(pageContexts).slice(0, 1),
+    onPrintError,
+    render: (doc, onPrinted) => renderSingleDocument(doc, {
+      dataUrl,
+      orientation: resolveOrientation(composed.width, composed.height, options.orientation || 'auto'),
+      printDelayMs,
+      printHeaderCfg: odv.printHeader || {},
+      printFooterCfg: odv.printFooter || {},
+      printFormatCfg: odv.print?.format || {},
+      tokenContext,
+      pageContexts: normalizePageContexts(pageContexts).slice(0, 1),
+    }, onPrinted),
   });
 }
 
@@ -830,17 +933,19 @@ function leaseSurfaceBlobUrl(documentRenderRef, url) {
 /**
  * Release print URL leases held through the document renderer. The provider revokes a
  * released URL once no live page state references it; DOM-derived URLs and foreign
- * handles without a release function are ignored.
+ * handles without a release function are ignored. A page that could not be loaded has no URL and no
+ * lease.
  *
  * @param {{ current: * }} documentRenderRef
- * @param {Array<string>} urls
+ * @param {Array<(string|null)>} urls
  * @returns {void}
  */
 function releasePrintableDataUrls(documentRenderRef, urls) {
   try {
     const release = documentRenderRef?.current?.releasePrintableDataUrls;
-    if (typeof release === 'function' && Array.isArray(urls) && urls.length > 0) {
-      release.call(documentRenderRef.current, urls);
+    const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
+    if (typeof release === 'function' && leased.length > 0) {
+      release.call(documentRenderRef.current, leased);
     }
   } catch (error) {
     logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
@@ -850,20 +955,24 @@ function releasePrintableDataUrls(documentRenderRef, urls) {
 /**
  * Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.
  *
+ * A list from the renderer has one entry per page, in page order. A page that could not be loaded
+ * keeps its place as null, so that page numbers still point at the right pages.
+ *
  * @param {{ current: (DocumentRenderHandle|null) }} documentRenderRef
  * @param {{ current: HTMLElement|null }|undefined} viewerContainerRef
  * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
  *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
- * @returns {Promise<Array<string>>}
+ * @returns {Promise<Array<(string|null)>>}
  */
 async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits = true) {
+  const keepPositions = (list) => list.map((url) => (typeof url === 'string' && url ? url : null));
   const anyHandle = /** @type {*} */ (documentRenderRef?.current);
   const urlArgs = includePageEdits === false ? [undefined, { includePageEdits: false }] : [];
 
   try {
     if (anyHandle && typeof anyHandle.exportAllPagesAsDataUrls === 'function') {
       const arr = await anyHandle.exportAllPagesAsDataUrls(...urlArgs);
-      if (Array.isArray(arr) && arr.length) return arr.filter((s) => typeof s === 'string' && s);
+      if (Array.isArray(arr) && arr.length) return keepPositions(arr);
     }
   } catch (e) {
     logger.warn('exportAllPagesAsDataUrls() failed; falling back to DOM', { error: String(e?.message || e) });
@@ -872,7 +981,7 @@ async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, inc
   try {
     if (anyHandle && typeof anyHandle.getAllPrintableDataUrls === 'function') {
       const arr = await anyHandle.getAllPrintableDataUrls(...urlArgs);
-      if (Array.isArray(arr) && arr.length) return arr.filter((s) => typeof s === 'string' && s);
+      if (Array.isArray(arr) && arr.length) return keepPositions(arr);
     }
   } catch (e) {
     logger.warn('getAllPrintableDataUrls() failed; falling back to DOM', { error: String(e?.message || e) });
@@ -889,21 +998,21 @@ async function resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, inc
  *
  * @param {{ current: (DocumentRenderHandle|null) }} documentRenderRef
  * @param {PrintAllOptions} [options]
- * @returns {Promise<void>}
+ * @returns {Promise<void>} Rejects when nothing can be printed.
  */
 export async function handlePrintAll(documentRenderRef, options = {}) {
   logger.info('handlePrintAll invoked');
 
-  const { printDelayMs = 0, viewerContainerRef, pageRange, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true } = options;
+  const { printDelayMs = 0, viewerContainerRef, pageRange, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true, onPrintError, onUnavailablePage } = options;
 
   const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!dataUrls.length) {
-    logger.error('No printable pages found for Print All');
-    return;
+    throw createPrintError('No printable pages were found.', 'No printable pages found for Print All');
   }
 
-  /** @type {Array.<string>} */
+  /** @type {Array.<(string|null)>} */
   let toPrint = dataUrls;
+  let pageNumbers = dataUrls.map((_url, index) => index + 1);
 
   if (pageRange && Number.isFinite(pageRange.from) && Number.isFinite(pageRange.to)) {
     const total = dataUrls.length;
@@ -914,13 +1023,12 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
 
     if (from <= to) {
       toPrint = dataUrls.slice(from - 1, to);
+      pageNumbers = pageNumbers.slice(from - 1, to);
       logger.info('Printing selected page range (ascending)', { from, to, count: toPrint.length, total });
     } else {
-      const seq = [];
-      for (let n = from; n >= to; n -= 1) {
-        seq.push(dataUrls[n - 1]);
-      }
-      toPrint = seq;
+      pageNumbers = [];
+      for (let n = from; n >= to; n -= 1) pageNumbers.push(n);
+      toPrint = pageNumbers.map((n) => dataUrls[n - 1]);
       logger.info('Printing selected page range (descending)', { from, to, count: toPrint.length, total });
     }
   }
@@ -933,32 +1041,25 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
     const anyHandle = /** @type {*} */ (documentRenderRef?.current);
     const tokenContext = makeBaseTokenContext(anyHandle, reason, forWhom, printFormat, { bundle, reasonSelection, printFormatSelection });
 
-    const { frame, cleanup } = createHiddenIframe(
-      resolveIframeCleanupDelay(
-        Math.max(
-          MIN_MULTI_PAGE_CLEANUP_MS,
-          BASE_MULTI_PAGE_CLEANUP_MS + toPrint.length * PER_PAGE_CLEANUP_MS
-        ),
-        printDelayMs
-      ),
-      () => releasePrintableDataUrls(documentRenderRef, dataUrls)
-    );
     iframeOwnsLease = true;
-    const doc = frame.contentDocument || frame.contentWindow?.document;
-    if (!doc) {
-      logger.error('Failed to get iframe document for printing');
-      cleanup();
-      return;
-    }
-
-    renderMultiDocument(doc, {
-      dataUrls: toPrint,
+    printInHiddenIframe({
+      name: 'handlePrintAll',
+      pageCount: toPrint.length,
+      cleanupDelayMs: resolveMultiPageCleanupDelay(toPrint.length),
       printDelayMs,
-      printHeaderCfg: odv.printHeader || {},
-      printFooterCfg: odv.printFooter || {},
-      printFormatCfg: odv.print?.format || {},
-      tokenContext,
-      pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length)
+      onCleanup: () => releasePrintableDataUrls(documentRenderRef, dataUrls),
+      onPrintError,
+      render: (doc, onPrinted) => renderMultiDocument(doc, {
+        dataUrls: toPrint,
+        pageNumbers,
+        printDelayMs,
+        printHeaderCfg: odv.printHeader || {},
+        printFooterCfg: odv.printFooter || {},
+        printFormatCfg: odv.print?.format || {},
+        tokenContext,
+        pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length),
+        onUnavailablePage
+      }, onPrinted),
     });
   } finally {
     if (!iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, dataUrls);
@@ -971,31 +1072,28 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
  * @param {{ current: (DocumentRenderHandle|null) }} documentRenderRef
  * @param {Array<number>} sequence
  * @param {PrintAllOptions} [options]
- * @returns {Promise<void>}
+ * @returns {Promise<void>} Rejects when the sequence cannot be printed.
  */
 export async function handlePrintSequence(documentRenderRef, sequence, options = {}) {
-  const { printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true } = options || {};
+  const { printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true, onPrintError, onUnavailablePage } = options || {};
 
   const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!Array.isArray(sequence) || !sequence.length) {
-    logger.error('handlePrintSequence: empty sequence');
     releasePrintableDataUrls(documentRenderRef, dataUrls);
-    return;
+    throw createPrintError('No pages were selected for printing.', 'handlePrintSequence: empty sequence');
   }
   if (!dataUrls.length) {
-    logger.error('No printable pages found for sequence');
-    return;
+    throw createPrintError('No printable pages were found.', 'No printable pages found for sequence');
   }
 
   const total = dataUrls.length;
-  /** @type {Array.<string>} */
+  /** @type {Array.<(string|null)>} */
   const toPrint = [];
   for (const n of sequence) {
     const idx = Math.floor(n) - 1;
     if (!Number.isFinite(n) || idx < 0 || idx >= total) {
-      logger.error('handlePrintSequence: page out of range', { n, total });
       releasePrintableDataUrls(documentRenderRef, dataUrls);
-      return;
+      throw createPrintError(`Page ${n} is not available for printing.`, 'handlePrintSequence: page out of range', { n, total });
     }
     toPrint.push(dataUrls[idx]);
   }
@@ -1008,32 +1106,25 @@ export async function handlePrintSequence(documentRenderRef, sequence, options =
     const anyHandle = /** @type {*} */ (documentRenderRef?.current);
     const tokenContext = makeBaseTokenContext(anyHandle, reason, forWhom, printFormat, { bundle, reasonSelection, printFormatSelection });
 
-    const { frame, cleanup } = createHiddenIframe(
-      resolveIframeCleanupDelay(
-        Math.max(
-          MIN_MULTI_PAGE_CLEANUP_MS,
-          BASE_MULTI_PAGE_CLEANUP_MS + toPrint.length * PER_PAGE_CLEANUP_MS
-        ),
-        printDelayMs
-      ),
-      () => releasePrintableDataUrls(documentRenderRef, dataUrls)
-    );
     iframeOwnsLease = true;
-    const doc = frame.contentDocument || frame.contentWindow?.document;
-    if (!doc) {
-      logger.error('Failed to get iframe document for printing');
-      cleanup();
-      return;
-    }
-
-    renderMultiDocument(doc, {
-      dataUrls: toPrint,
+    printInHiddenIframe({
+      name: 'handlePrintSequence',
+      pageCount: toPrint.length,
+      cleanupDelayMs: resolveMultiPageCleanupDelay(toPrint.length),
       printDelayMs,
-      printHeaderCfg: odv.printHeader || {},
-      printFooterCfg: odv.printFooter || {},
-      printFormatCfg: odv.print?.format || {},
-      tokenContext,
-      pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length)
+      onCleanup: () => releasePrintableDataUrls(documentRenderRef, dataUrls),
+      onPrintError,
+      render: (doc, onPrinted) => renderMultiDocument(doc, {
+        dataUrls: toPrint,
+        pageNumbers: sequence.map((n) => Math.floor(n)),
+        printDelayMs,
+        printHeaderCfg: odv.printHeader || {},
+        printFooterCfg: odv.printFooter || {},
+        printFormatCfg: odv.print?.format || {},
+        tokenContext,
+        pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length),
+        onUnavailablePage
+      }, onPrinted),
     });
   } finally {
     if (!iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, dataUrls);

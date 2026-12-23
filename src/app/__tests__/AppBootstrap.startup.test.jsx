@@ -91,9 +91,9 @@ describe('AppBootstrap startup selection', () => {
     await cleanup();
   });
 
-  it('has the message in English and Swedish', () => {
-    expect(typeof en.bootstrapError.noSources).toBe('string');
-    expect(typeof sv.bootstrapError.noSources).toBe('string');
-    expect(sv.bootstrapError.noSources).not.toBe(en.bootstrapError.noSources);
+  it.each(['noSources', 'sessionUnavailable'])('has the message %s in English and Swedish', (key) => {
+    expect(typeof en.bootstrapError[key]).toBe('string');
+    expect(typeof sv.bootstrapError[key]).toBe('string');
+    expect(sv.bootstrapError[key]).not.toBe(en.bootstrapError[key]);
   });
 });

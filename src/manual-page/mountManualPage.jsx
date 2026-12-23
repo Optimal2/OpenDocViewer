@@ -10,6 +10,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../contexts/ThemeProvider.jsx';
 import { getEffectiveOdvThemeMode, resolveConcreteTheme, applyOdvThemeToDocument } from '../utils/ompThemePreference.js';
+import { getThemeDefaultMode } from '../utils/runtimeConfig.js';
 import { getEffectiveToolbarLargeButtons } from '../utils/viewerPreferences.js';
 import { applyToolbarDensityToDocument } from '../utils/toolbarDensity.js';
 import ManualPage from './ManualPage.jsx';
@@ -21,7 +22,7 @@ import ManualPage from './ManualPage.jsx';
 export function mountManualPage(container) {
   if (!container) return null;
 
-  const initialThemeMode = getEffectiveOdvThemeMode();
+  const initialThemeMode = getEffectiveOdvThemeMode(getThemeDefaultMode());
   applyOdvThemeToDocument(resolveConcreteTheme(initialThemeMode), initialThemeMode);
   applyToolbarDensityToDocument(getEffectiveToolbarLargeButtons());
 

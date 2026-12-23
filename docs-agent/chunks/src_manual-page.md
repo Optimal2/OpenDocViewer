@@ -1,6 +1,6 @@
 # OpenDocViewer / src/manual\-page
 
-File count: 3. Line count: 178. JSDoc symbol count: 4.
+File count: 3. Line count: 179. JSDoc symbol count: 4.
 
 ## src/manual\-page/main.jsx
 
@@ -28,7 +28,7 @@ Mount the stand\-alone manual page into a container, the way src/index.jsx mount
 
 Exports: `mountManualPage`, `mountManualPage`
 
-Local imports: `src/contexts/ThemeProvider.jsx`, `src/utils/ompThemePreference.js`, `src/utils/viewerPreferences.js`, `src/utils/toolbarDensity.js`, `src/manual-page/ManualPage.jsx`
+Local imports: `src/contexts/ThemeProvider.jsx`, `src/utils/ompThemePreference.js`, `src/utils/runtimeConfig.js`, `src/utils/viewerPreferences.js`, `src/utils/toolbarDensity.js`, `src/manual-page/ManualPage.jsx`
 
 Symbols:
 

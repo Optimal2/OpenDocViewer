@@ -79,6 +79,28 @@ function writeKeyRecord(storageKey, record) {
   return persisted;
 }
 
+/**
+ * Remove expired and unreadable key records of every session; they are no longer used.
+ * @param {Array<{ kind:string, storage:Storage }>} storages
+ * @param {number} now
+ * @returns {void}
+ */
+function removeExpiredKeyRecords(storages, now) {
+  for (const { storage } of storages) {
+    try {
+      const names = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+        .filter((name) => String(name || '').startsWith(`${STORAGE_PREFIX}:`));
+      for (const name of names) {
+        let expiresAt = 0;
+        try { expiresAt = Number(JSON.parse(storage.getItem(name))?.expiresAt) || 0; } catch {}
+        if (expiresAt <= now) storage.removeItem(name);
+      }
+    } catch {
+      // Blocked storage must not break document loading.
+    }
+  }
+}
+
 async function importRawAesKey(rawBytes) {
   return globalThis.crypto.subtle.importKey(
     'raw',
@@ -131,6 +153,7 @@ export async function getReloadCacheAesKey(sessionId, ttlMs, scope = 'default') 
   }
 
   const now = Date.now();
+  removeExpiredKeyRecords(storages, now);
 
   for (const entry of storages) {
     try {
@@ -140,6 +163,8 @@ export async function getReloadCacheAesKey(sessionId, ttlMs, scope = 'default') 
       const expiresAt = Number(parsed?.expiresAt || 0);
       const key = String(parsed?.key || '');
       if (expiresAt > now && key) {
+        // The key keeps its first expiresAt, so the TTL is a hard limit. The stores renew a record's
+        // createdAt when they read it: a record can outlive its key, and is then a cache miss.
         const persisted = writeKeyRecord(storageKey, parsed);
         rememberStorageState(storageKey, `hit:${entry.kind}->${persisted.join('+') || 'memory'}`);
         return importRawAesKey(base64ToBytes(key));

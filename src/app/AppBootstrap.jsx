@@ -18,13 +18,18 @@
  * bundle normalization rules, or viewer interaction state.
  */
 
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n.js'; // initialize i18n before any components render
 import logger from '../logging/systemLogger.js';
 import ErrorBoundary from '../ErrorBoundary.jsx';
 import OpenDocViewer from './OpenDocViewer.jsx';
-import { bootstrapDetect, ODV_BOOTSTRAP_MODES } from '../integrations/bootstrapRuntime.js';
+import {
+  bootstrapDetect,
+  consumeHostStart,
+  ODV_BOOTSTRAP_MODES,
+  subscribeToHostStart,
+} from '../integrations/bootstrapRuntime.js';
 import { applyIntegrationSettings } from '../integrations/integrationSettings.js';
 import { makeExplicitSource } from '../components/DocumentLoader/sources/explicitListSource.js';
 import { isPerformanceOverlayEnabled } from '../utils/performanceOverlayFlag.js';
@@ -43,6 +48,7 @@ import { isPerformanceOverlayEnabled } from '../utils/performanceOverlayFlag.js'
  * @property {string} url
  * @property {string} [ext]
  * @property {number} [fileIndex]
+ * @property {boolean} [missingSource]
  */
 
 /**
@@ -256,6 +262,8 @@ export default function AppBootstrap() {
   const [urlConfig, setUrlConfig] = useState(/** @type {(UrlConfig|null)} */ (null));
   const [bootstrapDebugInfo, setBootstrapDebugInfo] = useState(/** @type {(BootstrapDebugInfo|null)} */ (null));
   const [bootstrapPending, setBootstrapPending] = useState(true);
+  // Documents were requested but startup failed: the user gets a message, not the demo launcher.
+  const [startupFailed, setStartupFailed] = useState(false);
 
   const perfOverlayEnabled = useMemo(() => isPerformanceOverlayEnabled(), []);
 
@@ -264,38 +272,79 @@ export default function AppBootstrap() {
   const [format, setFormat] = useState('png'); // 'jpg'|'png'|'tif'|'pdf'
   const [mix, setMix] = useState(false);
   const [start, setStart] = useState(false);
+  const demoStartedRef = useRef(false);
 
-  // Detect startup mode once on mount and cache the resulting input shape.
+  // Detect startup mode once on mount and cache the resulting input shape. When nothing was
+  // requested, a later window.ODV.start(...) from the host may still open documents.
   useEffect(() => {
     let mounted = true;
+    let detectionFinished = false;
+    let waitingForHost = false;
+
+    const applyResult = (res) => {
+      setMode(res.mode);
+      setBootstrapDebugInfo(perfOverlayEnabled ? (res.debugInfo || null) : null);
+      // Before the bundle reaches any component: settings the opening integration is allowed
+      // to carry (see integrationSettings.js). No bundle clears an earlier overlay.
+      applyIntegrationSettings(res.bundle || null, res.mode);
+      if (res.bundle) setBundle(res.bundle);
+      if (res.urlConfig) setUrlConfig(res.urlConfig);
+
+      // Auto-start in non-demo modes
+      if (res.bundle || res.urlConfig) {
+        setStart(true);
+      } else if (res.debugInfo?.hostPayloadSource === 'session-url-unavailable') {
+        setStartupFailed(true);
+        logger.warn('The requested document session could not be loaded');
+      }
+
+      logger.info('Bootstrap detection', {
+        mode: res.mode,
+        hasBundle: !!res.bundle,
+        hasUrlConfig: !!res.urlConfig,
+        debugSource: res.debugInfo?.hostPayloadSource || null,
+      });
+    };
+
+    const openFromHost = () => {
+      // While the detection runs it reads the queued payload itself.
+      if (!mounted || !detectionFinished) return;
+      const res = consumeHostStart({ diagnosticsEnabled: perfOverlayEnabled });
+      if (!waitingForHost || demoStartedRef.current) {
+        logger.warn('window.ODV.start() was ignored: startup has already been decided');
+        return;
+      }
+      if (!res) {
+        logger.warn('window.ODV.start() was ignored: the payload cannot be opened');
+        return;
+      }
+      waitingForHost = false;
+      applyResult(res);
+    };
+    const unsubscribe = subscribeToHostStart(openFromHost);
+
     (async () => {
       try {
         const res = await bootstrapDetect({ diagnosticsEnabled: perfOverlayEnabled });
         if (!mounted) return;
-        setMode(res.mode);
-        setBootstrapDebugInfo(perfOverlayEnabled ? (res.debugInfo || null) : null);
-        // Before the bundle reaches any component: settings the opening integration is allowed
-        // to carry (see integrationSettings.js). No bundle clears an earlier overlay.
-        applyIntegrationSettings(res.bundle || null, res.mode);
-        if (res.bundle) setBundle(res.bundle);
-        if (res.urlConfig) setUrlConfig(res.urlConfig);
-
-        // Auto-start in non-demo modes
-        if (res.bundle || res.urlConfig) setStart(true);
-
-        logger.info('Bootstrap detection', {
-          mode: res.mode,
-          hasBundle: !!res.bundle,
-          hasUrlConfig: !!res.urlConfig,
-          debugSource: res.debugInfo?.hostPayloadSource || null,
-        });
+        applyResult(res);
+        detectionFinished = true;
+        // A session that was requested but failed is not replaced by a later call.
+        waitingForHost = res.mode === ODV_BOOTSTRAP_MODES.DEMO
+          && res.debugInfo?.hostPayloadSource !== 'session-url-unavailable';
+        if (waitingForHost && window.ODV?.__pending) openFromHost();
       } catch (error) {
         logger.error('Bootstrap detection failed', { error: String(error?.message || error) });
+        detectionFinished = true;
+        if (mounted) setStartupFailed(true);
       } finally {
         if (mounted) setBootstrapPending(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, [perfOverlayEnabled]);
 
   const onEndChange = useCallback((e) => {
@@ -305,6 +354,7 @@ export default function AppBootstrap() {
   }, []);
 
   const onSelectFormat = useCallback((fmt) => {
+    demoStartedRef.current = true;
     setFormat(fmt);
     setMix(false);
     setStart(true);
@@ -312,6 +362,7 @@ export default function AppBootstrap() {
   }, []);
 
   const onMix = useCallback(() => {
+    demoStartedRef.current = true;
     setMix(true);
     setStart(true);
     logger.info('Demo mix selected');
@@ -348,7 +399,8 @@ export default function AppBootstrap() {
         mode === ODV_BOOTSTRAP_MODES.SESSION_TOKEN ||
         mode === ODV_BOOTSTRAP_MODES.JS_API) &&
       Array.isArray(sourceListFromBundle) &&
-      sourceListFromBundle.length > 0
+      // Files without any source keep their place as failed pages, but open nothing on their own.
+      sourceListFromBundle.some((item) => !item.missingSource)
     ) {
       return {
         sourceList: sourceListFromBundle,
@@ -391,6 +443,14 @@ export default function AppBootstrap() {
       return (
         <div className="button-container" role="alert">
           {t('bootstrapError.noSources', { defaultValue: 'The document session contains no files that can be opened.' })}
+        </div>
+      );
+    }
+
+    if (startupFailed) {
+      return (
+        <div className="button-container" role="alert">
+          {t('bootstrapError.sessionUnavailable', { defaultValue: 'The document session could not be loaded. It may have expired. Close the viewer and open the document again from the source system.' })}
         </div>
       );
     }

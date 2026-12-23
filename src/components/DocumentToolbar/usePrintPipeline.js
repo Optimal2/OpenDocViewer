@@ -35,6 +35,9 @@ import {
 
 export const EMPTY_PDF_PROGRESS = Object.freeze({ open: false, action: '', phase: '', current: 0, progressValue: 0, page: 0, total: 0, error: '', minimized: false });
 
+/** @type {ReadonlyArray<number>} */
+const NO_PAGES = Object.freeze([]);
+
 /**
  * Compare views that print as one composed page, with their print helpers.
  * @type {Readonly<Record<string, { print: Function, pdf: Function }>>}
@@ -56,6 +59,27 @@ function canPrintComposedView(view) {
  */
 function isPdfAbortError(error) {
   return String(error?.name || '') === 'AbortError';
+}
+
+/**
+ * @param {Set<number>} pages
+ * @returns {Array<number>} Ascending.
+ */
+function sortPageNumbers(pages) {
+  return Array.from(pages).sort((a, b) => a - b);
+}
+
+/**
+ * Key of a kept PDF. In strict language mode the active language is part of it, since the printed
+ * header and footer follow it. The prebuilt set has its own language handling and keeps the shared key.
+ * @param {*} detail
+ * @param {Array<number>} pageNumbers
+ * @param {Object} options `getPdfPrintCacheKey` options and `activeLanguage`.
+ * @returns {string}
+ */
+function getSessionPdfCacheKey(detail, pageNumbers, options) {
+  const language = options?.languageMode === 'ignore' ? '' : String(options?.activeLanguage || '');
+  return `${language}|${getPdfPrintCacheKey(detail, pageNumbers, options)}`;
 }
 
 /**
@@ -182,9 +206,14 @@ export default function usePrintPipeline({
   const [pdfProgress, setPdfProgress] = useState(/** @type {{ open:boolean, action:string, phase:string, current:number, progressValue:number, page:number, total:number, error:string, minimized:boolean }} */ (EMPTY_PDF_PROGRESS));
   const pdfAbortControllerRef = useRef(/** @type {AbortController|null} */ (null));
   const pdfStartTimeoutRef = useRef(/** @type {number|null} */ (null));
+  const pdfResetTimeoutRef = useRef(/** @type {number|null} */ (null));
   const pdfRunSeqRef = useRef(0);
+  // Counts every output that takes over the progress state, also the ones served from a kept PDF.
+  const outputSeqRef = useRef(0);
+  // Pages of the latest print or PDF that got a stand-in sheet (original page numbers).
+  const [unavailablePrintPages, setUnavailablePrintPages] = useState(/** @type {ReadonlyArray<number>} */ (NO_PAGES));
   const pdfBackgroundModeRef = useRef(false);
-  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, cacheKeyOptions:Object }|null} */ (null));
+  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, unavailablePages:ReadonlyArray<number>, cacheKeyOptions:Object }|null} */ (null));
   // Generated PDF blobs are kept for the current loaded document session, keyed with the edits of
   // their pages. Active-page output is excluded: it is a capture of the surface on screen.
   const pdfPrintCacheRef = useRef(/** @type {Map<string, { blob:Blob, detail:Object, filename:string, total:number, createdAt:number }>} */ (new Map()));
@@ -393,37 +422,42 @@ export default function usePrintPipeline({
     setLastPdfPrintInfo(null);
   }, [pdfPrintSessionKey]);
 
+  // Under hard memory pressure the kept PDFs are dropped and no new ones are kept.
+  const keepPdfBlobsRef = useRef(true);
   useEffect(() => {
-    if (String(memoryPressureStage || 'normal').toLowerCase() === 'hard') {
-      pdfPrintCacheRef.current = new Map();
-    }
+    const isHard = String(memoryPressureStage || 'normal').toLowerCase() === 'hard';
+    keepPdfBlobsRef.current = !isHard;
+    if (isHard) pdfPrintCacheRef.current = new Map();
   }, [memoryPressureStage]);
 
   // The zoom only counts while a page is moved; otherwise it stays out, so zooming an unedited
   // or merely turned document changes neither the cache keys nor the prebuilt set.
   const cacheKeyZoom = pageEditsDependOnZoom(pageEdits) ? pageEditsZoom : null;
+  const activeLanguage = i18n?.language || '';
   const pdfPrintCacheKeyOptions = useMemo(
-    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits, pageEditsZoom: cacheKeyZoom }),
-    [cacheKeyZoom, pageEdits]
+    () => ({ ...getPdfPrintCacheKeyOptions(getRuntimeConfig()), pageEdits, pageEditsZoom: cacheKeyZoom, activeLanguage }),
+    [activeLanguage, cacheKeyZoom, pageEdits]
   );
 
   // `cacheKeyOptions` are the options of the moment the PDF was started: a page edited while a
-  // minimized generation runs must not file the finished PDF under the newer edits.
-  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null, cacheKeyOptions = pdfPrintCacheKeyOptions) => {
+  // minimized generation runs must not file the finished PDF under the newer edits. An incomplete
+  // PDF is not kept: the next print tries to load the missing pages again.
+  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null, cacheKeyOptions = pdfPrintCacheKeyOptions, complete = true) => {
     if (!(blob instanceof Blob) || detail?.printBackend !== 'pdf') return;
     const pageTotal = Math.max(1, Math.floor(Number(total) || resolvePrintPageCount(detail) || 1));
     const createdAt = Date.now();
     const settingsDetail = { ...(detail || {}) };
     if (canReuseGeneratedPdfPrint(detail)) {
       const cachePageNumbers = Array.isArray(pageNumbers) ? pageNumbers : resolvePrintPageNumbers(detail);
-      const cacheKey = getPdfPrintCacheKey(detail, cachePageNumbers, cacheKeyOptions);
-      pdfPrintCacheRef.current.set(cacheKey, {
-        blob,
-        detail: settingsDetail,
-        filename: filename || 'opendocviewer-print.pdf',
-        total: pageTotal,
-        createdAt,
-      });
+      if (complete && keepPdfBlobsRef.current) {
+        pdfPrintCacheRef.current.set(getSessionPdfCacheKey(detail, cachePageNumbers, cacheKeyOptions), {
+          blob,
+          detail: settingsDetail,
+          filename: filename || 'opendocviewer-print.pdf',
+          total: pageTotal,
+          createdAt,
+        });
+      }
       settingsDetail.restoredPageNumbers = cachePageNumbers.slice();
     }
     setLastPdfPrintInfo({
@@ -435,7 +469,7 @@ export default function usePrintPipeline({
 
   const getLastPdfPrintBlob = useCallback((detail, pageNumbers) => {
     if (!canReuseGeneratedPdfPrint(detail)) return null;
-    const cacheKey = getPdfPrintCacheKey(detail, pageNumbers, pdfPrintCacheKeyOptions);
+    const cacheKey = getSessionPdfCacheKey(detail, pageNumbers, pdfPrintCacheKeyOptions);
     const entry = pdfPrintCacheRef.current.get(cacheKey);
     return entry?.blob instanceof Blob ? entry.blob : null;
   }, [pdfPrintCacheKeyOptions]);
@@ -447,6 +481,7 @@ export default function usePrintPipeline({
   } = usePdfPrebuildAllPages({
     printEnabled,
     isDocumentLoading,
+    memoryPressureStage,
     sessionTotalPages,
     documentRenderRef,
     makePrintOptions,
@@ -458,11 +493,26 @@ export default function usePrintPipeline({
 
   const toolbarPrintEnabled = printEnabled && !isDocumentLoading;
 
+  const cancelScheduledReset = useCallback(() => {
+    if (pdfResetTimeoutRef.current === null) return;
+    window.clearTimeout(pdfResetTimeoutRef.current);
+    pdfResetTimeoutRef.current = null;
+  }, []);
+
   const resetPdfProgress = useCallback(() => {
+    cancelScheduledReset();
     pendingPdfOutputRef.current = null;
     pdfBackgroundModeRef.current = false;
     setPdfProgress(EMPTY_PDF_PROGRESS);
-  }, []);
+  }, [cancelScheduledReset]);
+
+  // Clears a finished state after a moment. A new output cancels it, so it never clears a later job.
+  const scheduleProgressReset = useCallback((delayMs) => {
+    cancelScheduledReset();
+    pdfResetTimeoutRef.current = window.setTimeout(resetPdfProgress, delayMs);
+  }, [cancelScheduledReset, resetPdfProgress]);
+
+  const dismissUnavailablePrintPages = useCallback(() => setUnavailablePrintPages(NO_PAGES), []);
 
   const minimizePdfProgress = useCallback(() => {
     pdfBackgroundModeRef.current = true;
@@ -479,26 +529,37 @@ export default function usePrintPipeline({
     pageNumbers,
     total,
     minimized = false,
+    unavailablePages = NO_PAGES,
     cacheKeyOptions = undefined,
   }) => {
+    const complete = unavailablePages.length === 0;
+    cancelScheduledReset();
+    outputSeqRef.current += 1;
+    const outputSeq = outputSeqRef.current;
     try {
       if (action === 'download') {
         setPdfProgress({ open: true, action, phase: 'downloading', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete);
         downloadPdfBlob(blob, filename);
       } else {
         setPdfProgress({ open: true, action, phase: 'opening-preview', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete);
         await printPdfBlob(blob);
       }
-      window.setTimeout(resetPdfProgress, 1800);
+      // Opening the preview takes time: a job started meanwhile owns the progress state.
+      if (outputSeqRef.current === outputSeq) {
+        scheduleProgressReset(1800);
+        if (!complete) setUnavailablePrintPages(unavailablePages);
+      }
       return true;
     } catch (error) {
       logger.warn('Prepared PDF output failed', { error: String(error?.message || error) });
+      // The job was stopped or a newer one owns the progress state.
+      if (outputSeqRef.current !== outputSeq) return false;
       setPdfProgress({ open: true, action, phase: 'error', current: 0, progressValue: 0, page: 0, total, error: String(error?.message || error), minimized });
       return false;
     }
-  }, [rememberLastPdfPrint, resetPdfProgress]);
+  }, [cancelScheduledReset, rememberLastPdfPrint, scheduleProgressReset]);
 
   const finishPendingPdfOutput = useCallback(() => {
     const pending = pendingPdfOutputRef.current;
@@ -528,8 +589,8 @@ export default function usePrintPipeline({
     setPdfProgress((current) => current.open
       ? { ...current, phase: hadPendingStart ? 'cancelled' : 'cancelling', error: '' }
       : current);
-    if (hadPendingStart) window.setTimeout(resetPdfProgress, 900);
-  }, [pdfProgress.error, pdfProgress.open, pdfProgress.phase, resetPdfProgress, t]);
+    if (hadPendingStart) scheduleProgressReset(900);
+  }, [pdfProgress.error, pdfProgress.open, pdfProgress.phase, resetPdfProgress, scheduleProgressReset, t]);
 
   useEffect(() => {
     if (!pdfProgress.open || pdfProgress.minimized || pdfProgress.error || pdfProgress.phase === 'cancelled' || pdfProgress.phase === 'cancelling') return undefined;
@@ -549,8 +610,12 @@ export default function usePrintPipeline({
       pdfStartTimeoutRef.current = null;
     }
     try { pdfAbortControllerRef.current?.abort(); } catch {}
-    pendingPdfOutputRef.current = null;
-  }, []);
+    // The viewer can be hidden instead of unmounted, and its state then survives: a job that is
+    // stopped here must not leave its progress open, nor report back later.
+    pdfRunSeqRef.current += 1;
+    outputSeqRef.current += 1;
+    resetPdfProgress();
+  }, [resetPdfProgress]);
 
   const isPdfProgressTerminal = !!pdfProgress.error
     || pdfProgress.phase === 'cancelled'
@@ -570,6 +635,7 @@ export default function usePrintPipeline({
     const commonOpts = makePrintOptions(detail);
     const pageNumbers = Array.isArray(commonOpts.pageNumbers) ? commonOpts.pageNumbers : resolvePrintPageNumbers(detail);
     const composedPrinter = composed ? COMPOSED_VIEW_PRINTERS[composed.target.view] : null;
+    setUnavailablePrintPages(NO_PAGES);
 
     if (detail?.printBackend === 'pdf') {
       const total = composedPrinter
@@ -604,16 +670,20 @@ export default function usePrintPipeline({
       const cacheKeyOptions = pdfPrintCacheKeyOptions;
       const runSeq = pdfRunSeqRef.current + 1;
       pdfRunSeqRef.current = runSeq;
+      outputSeqRef.current += 1;
+      cancelScheduledReset();
       pendingPdfOutputRef.current = null;
       pdfBackgroundModeRef.current = false;
       try { pdfAbortControllerRef.current?.abort(); } catch {}
       const abortController = new AbortController();
       pdfAbortControllerRef.current = abortController;
       setPdfProgress({ open: true, action, phase: 'starting', current: 0, progressValue: 0, page: 0, total, error: '', minimized: false });
+      const missingPages = new Set();
       const pdfOpts = {
         ...commonOpts,
         deferOutput: true,
         signal: abortController.signal,
+        onUnavailablePage: (page) => { missingPages.add(page); },
         onProgress: (event) => {
           if (pdfRunSeqRef.current !== runSeq) return;
           const nextTotal = Math.max(1, Math.floor(Number(event?.total) || total));
@@ -658,6 +728,7 @@ export default function usePrintPipeline({
             if (!(blob instanceof Blob)) {
               throw new Error('PDF generation completed without a printable PDF file.');
             }
+            const unavailablePages = sortPageNumbers(missingPages);
             if (pdfBackgroundModeRef.current) {
               pendingPdfOutputRef.current = {
                 blob,
@@ -666,6 +737,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                unavailablePages,
                 cacheKeyOptions,
               };
               setPdfProgress({
@@ -689,6 +761,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                unavailablePages,
                 cacheKeyOptions,
               });
             } else {
@@ -699,6 +772,7 @@ export default function usePrintPipeline({
                 filename: commonOpts.filename || 'opendocviewer-print.pdf',
                 pageNumbers,
                 total,
+                unavailablePages,
                 cacheKeyOptions,
               });
             }
@@ -708,7 +782,7 @@ export default function usePrintPipeline({
             if (isPdfAbortError(error)) {
               pendingPdfOutputRef.current = null;
               setPdfProgress((currentProgress) => ({ open: true, action, phase: 'cancelled', current: 0, progressValue: 0, page: 0, total, error: '', minimized: !!currentProgress.minimized }));
-              window.setTimeout(resetPdfProgress, 900);
+              scheduleProgressReset(900);
               return;
             }
             logger.warn('Generated PDF print failed', { error: String(error?.message || error) });
@@ -718,40 +792,62 @@ export default function usePrintPipeline({
       return;
     }
 
-    if (composedPrinter) {
-      composedPrinter.print(composed.target.primaryRenderRef, composed.target.compareRenderRef, composed.view, commonOpts);
-      return;
-    }
-    if (!detail || detail.mode === 'active') {
-      if (detail?.activeScope === 'compare-both' && isComparing) {
-        handlePrintCurrentComparison(documentRenderRef, compareRef, commonOpts);
-        return;
+    // The dialog is closed when a print fails, so the failure is shown the way a failed PDF is.
+    const missingPages = new Set();
+    let shownPages = NO_PAGES;
+    const showDirectPrintError = (error) => {
+      const message = String(error?.message || error);
+      logger.warn('Direct print failed', { error: message });
+      outputSeqRef.current += 1;
+      cancelScheduledReset();
+      // Nothing was printed, so there are no stand-in sheets to tell about.
+      setUnavailablePrintPages((current) => (current === shownPages ? NO_PAGES : current));
+      setPdfProgress({ ...EMPTY_PDF_PROGRESS, open: true, action: 'print', phase: 'error', total: Math.max(1, pageNumbers.length), error: message });
+    };
+    // The page images load after the helper has returned: both callbacks may come later.
+    const directOpts = {
+      ...commonOpts,
+      onPrintError: showDirectPrintError,
+      onUnavailablePage: (page) => {
+        missingPages.add(page);
+        shownPages = sortPageNumbers(missingPages);
+        setUnavailablePrintPages(shownPages);
+      },
+    };
+
+    const startDirectPrint = () => {
+      if (composedPrinter) {
+        return composedPrinter.print(composed.target.primaryRenderRef, composed.target.compareRenderRef, composed.view, directOpts);
       }
-      // "Adjusted pages" unticked for the one active page: its source page is printed, through
-      // the page-list path, instead of the surface on screen.
-      if (detail?.includePageEdits === false && Array.isArray(pageNumbers) && pageNumbers.length === 1) {
-        handlePrintSequence(documentRenderRef, pageNumbers, commonOpts);
-        return;
+      if (!detail || detail.mode === 'active') {
+        if (detail?.activeScope === 'compare-both' && isComparing) {
+          return handlePrintCurrentComparison(documentRenderRef, compareRef, directOpts);
+        }
+        // "Adjusted pages" unticked for the one active page: its source page is printed, through
+        // the page-list path, instead of the surface on screen.
+        if (detail?.includePageEdits === false && Array.isArray(pageNumbers) && pageNumbers.length === 1) {
+          return handlePrintSequence(documentRenderRef, pageNumbers, directOpts);
+        }
+        return handlePrint(documentRenderRef, directOpts);
       }
-      handlePrint(documentRenderRef, commonOpts);
-      return;
-    }
-    if (detail.mode === 'all') {
-      if (detail.allScope === 'selection' && Array.isArray(visibleOriginalPageNumbers) && visibleOriginalPageNumbers.length) {
-        handlePrintSequence(documentRenderRef, visibleOriginalPageNumbers, commonOpts);
-        return;
+      if (detail.mode === 'all') {
+        if (detail.allScope === 'selection' && Array.isArray(visibleOriginalPageNumbers) && visibleOriginalPageNumbers.length) {
+          return handlePrintSequence(documentRenderRef, visibleOriginalPageNumbers, directOpts);
+        }
+        return handlePrintAll(documentRenderRef, directOpts);
       }
-      handlePrintAll(documentRenderRef, commonOpts);
-      return;
-    }
-    if (detail.mode === 'range' && Number.isFinite(detail.from) && Number.isFinite(detail.to)) {
-      handlePrintRange(documentRenderRef, detail.from, detail.to, commonOpts);
-      return;
-    }
-    if (detail.mode === 'advanced' && Array.isArray(detail.sequence) && detail.sequence.length) {
-      handlePrintSequence(documentRenderRef, detail.sequence, commonOpts);
-    }
-  }, [compareRef, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, resetPdfProgress, resolvePrintPageCount, resolvePrintPageNumbers, sessionTotalPages, visibleOriginalPageNumbers]);
+      if (detail.mode === 'range' && Number.isFinite(detail.from) && Number.isFinite(detail.to)) {
+        return handlePrintRange(documentRenderRef, detail.from, detail.to, directOpts);
+      }
+      if (detail.mode === 'advanced' && Array.isArray(detail.sequence) && detail.sequence.length) {
+        return handlePrintSequence(documentRenderRef, detail.sequence, directOpts);
+      }
+      throw new Error('No pages were selected for printing.');
+    };
+
+    // A helper that cannot start the print throws or rejects; a later failure goes to onPrintError.
+    new Promise((resolve) => { resolve(startDirectPrint()); }).catch(showDirectPrintError);
+  }, [cancelScheduledReset, compareRef, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, visibleOriginalPageNumbers]);
 
   const clearComposedTarget = useCallback(() => {
     composedTargetRef.current = null;
@@ -854,5 +950,7 @@ export default function usePrintPipeline({
     minimizePdfProgress,
     requestCancelPdfProgress,
     finishPendingPdfOutput,
+    unavailablePrintPages,
+    dismissUnavailablePrintPages,
   };
 }

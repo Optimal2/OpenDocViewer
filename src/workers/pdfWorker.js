@@ -7,6 +7,8 @@
  */
 
 import { normalizePdfLayoutValue } from '../utils/pdfLayout.js';
+import { readImageOrientation } from '../utils/imageOrientation.js';
+import { drawPdfHeaderMarker, drawPdfText, drawUnavailablePdfPage, fitsBuiltInPdfFont, measurePdfText } from '../utils/pdfTextEncoding.js';
 
 const workerScope = self;
 
@@ -29,16 +31,22 @@ const WATERMARK_IMAGE_MAX_HEIGHT_SCALE = 0.42;
 const JPEG_FALLBACK_DEFAULT_QUALITY = 0.9;
 const JPEG_FALLBACK_MIN_QUALITY = 0.6;
 const JPEG_FALLBACK_MAX_CANVAS_DIMENSION = 4096;
+const UPRIGHT_JPEG_QUALITY = 0.95;
 const PDF_COLUMN_GAP_PT = 12;
 const PDF_COLUMN_MIN_WIDTH_PT = 32;
 const TWO_COLUMN_LEFT_WIDTH_RATIO = 0.42;
 const PDF_PROGRESS_PAGE_START_FRACTION = 0.35;
 const ELLIPSIS = '...';
 const RICH_SEGMENT_WHITESPACE_RE = /\s+/g;
-const RICH_SEGMENT_WORD_TOKEN_RE = /\S+\s*/g;
+// Space before the first word is part of the token: it separates the segment from the one before.
+const RICH_SEGMENT_WORD_TOKEN_RE = /\s*\S+\s*|\s+/g;
 
 function postProgress(event) {
   workerScope.postMessage({ type: 'progress', event });
+}
+
+function warnPdfText(message, details) {
+  console.warn(message, details);
 }
 
 function clamp01(value) {
@@ -120,12 +128,32 @@ function blobToDataUrl(blob) {
   });
 }
 
+/**
+ * Re-encode a decoded image at full size. Throws when that is impossible; the job then falls back
+ * to the main thread.
+ * @param {ImageBitmap} bitmap
+ * @returns {Promise<Blob>}
+ */
+async function encodeUprightJpeg(bitmap) {
+  if (typeof OffscreenCanvas !== 'function') throw new Error('No canvas is available to turn a JPEG upright.');
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No canvas context is available to turn a JPEG upright.');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, bitmap.width, bitmap.height);
+  ctx.drawImage(bitmap, 0, 0);
+  return canvas.convertToBlob({ type: 'image/jpeg', quality: UPRIGHT_JPEG_QUALITY });
+}
+
 async function loadImageData(src, sourceFormat = '') {
   const response = await fetch(src);
   if (!response.ok) throw new Error(`Failed to fetch image for PDF worker: ${response.status}`);
-  const blob = await response.blob();
+  let blob = await response.blob();
   const bitmap = await createImageBitmap(blob);
   try {
+    // The bitmap follows the EXIF orientation of a JPEG, but jsPDF embeds the stored bytes and a
+    // PDF reader ignores the tag.
+    if (await readImageOrientation(blob) !== 1) blob = await encodeUprightJpeg(bitmap);
     return {
       dataUrl: await blobToDataUrl(blob),
       blob,
@@ -147,7 +175,8 @@ async function loadImagesConcurrently(urls, concurrency, sourceFormats = []) {
 
   async function loadNext() {
     for (let index = takeNextIndex(); index !== null; index = takeNextIndex()) {
-      results[index] = await loadImageData(urls[index], sourceFormats[index]);
+      // A page that could not be loaded has no URL and is drawn as a stand-in sheet.
+      results[index] = urls[index] ? await loadImageData(urls[index], sourceFormats[index]) : null;
       completed += 1;
       postProgress({ phase: 'loading-images', current: completed, total: urls.length });
     }
@@ -229,9 +258,7 @@ function segmentFontStyle(segment) {
 }
 
 function measureRichSegment(pdf, segment, fontSize) {
-  pdf.setFont('helvetica', segmentFontStyle(segment));
-  pdf.setFontSize(fontSize);
-  return pdf.getTextWidth(String(segment?.text || ''));
+  return measurePdfText(pdf, String(segment?.text || ''), segmentFontStyle(segment), fontSize);
 }
 
 function measureRichSegments(pdf, segments, fontSize) {
@@ -378,13 +405,18 @@ function wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines) {
     for (const segment of segments) {
       const tokens = String(segment.text || '').match(RICH_SEGMENT_WORD_TOKEN_RE) || [];
       for (const token of tokens) {
-        const nextSegment = { ...segment, text: token };
-        const tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
-        if (current.length && currentWidth + tokenWidth > maxWidth) {
+        const previous = current[current.length - 1];
+        const needsSpace = !!previous && !/\s$/.test(previous.text);
+        if (!needsSpace && !token.trim()) continue;
+        let nextSegment = { ...segment, text: needsSpace ? token : token.trimStart() };
+        let tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
+        if (current.length && token.trim() && currentWidth + tokenWidth > maxWidth) {
           out.push(current);
           if (out.length >= maxLines) return out;
           current = [];
           currentWidth = 0;
+          nextSegment = { ...segment, text: token.trimStart() };
+          tokenWidth = measureRichSegment(pdf, nextSegment, fontSize);
         }
         current.push(nextSegment);
         currentWidth += tokenWidth;
@@ -400,29 +432,31 @@ function wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines) {
   return out.slice(0, maxLines);
 }
 
-function drawRichSegments(pdf, segments, x, y) {
+async function drawRichSegments(pdf, segments, x, y, fontSize, color) {
   let offset = 0;
-  (Array.isArray(segments) ? segments : []).forEach((segment) => {
-    const text = String(segment.text || '');
-    if (!text) return;
-    pdf.setFont('helvetica', segmentFontStyle(segment));
-    pdf.text(text, x + offset, y);
-    offset += pdf.getTextWidth(text);
-  });
+  for (const segment of Array.isArray(segments) ? segments : []) {
+    offset += await drawPdfText(pdf, {
+      text: String(segment.text || ''),
+      x: x + offset,
+      y,
+      style: segmentFontStyle(segment),
+      fontSize,
+      color,
+      warn: warnPdfText,
+    });
+  }
   return offset;
 }
 
-function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxLines) {
+async function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxLines) {
   const lines = wrapRichLines(pdf, richLines, maxWidth, fontSize, maxLines);
   if (!lines.length) return 0;
   const lineHeight = fontSize * HEADER_FOOTER_LINE_HEIGHT;
-  pdf.setFontSize(fontSize);
-  pdf.setTextColor(...color);
 
-  lines.forEach((line, index) => {
+  for (const [index, line] of lines.entries()) {
     const yPos = y + (index * lineHeight);
     const columns = getRichLineColumns(line);
-    columns.forEach((column) => {
+    for (const column of columns) {
       const width = Number.isFinite(column.width) ? Number(column.width) : maxWidth;
       const xOffset = Number.isFinite(column.xOffset) ? Number(column.xOffset) : 0;
       const textWidth = measureRichSegments(pdf, column.segments, fontSize);
@@ -431,9 +465,9 @@ function drawRichTextBlock(pdf, richLines, x, y, maxWidth, fontSize, color, maxL
         : column.align === 'center'
           ? Math.max(0, (width - textWidth) / 2)
           : 0;
-      drawRichSegments(pdf, column.segments, x + xOffset + alignOffset, yPos);
-    });
-  });
+      await drawRichSegments(pdf, column.segments, x + xOffset + alignOffset, yPos, fontSize, color);
+    }
+  }
   return lines.length * lineHeight;
 }
 
@@ -527,7 +561,16 @@ async function addImageWithFallback(pdf, image, x, y, width, height, fallbackQua
   pdf.addImage(jpeg, 'JPEG', x, y, width, height, undefined, 'FAST');
 }
 
-function drawWatermark(pdf, text, pageWidth, pageHeight) {
+async function drawWatermarkText(pdf, text, x, y, fontSize, color) {
+  if (!fitsBuiltInPdfFont(text)) {
+    await drawPdfText(pdf, { text, x, y, style: 'bold', fontSize, color, align: 'center', warn: warnPdfText });
+    return;
+  }
+  pdf.setTextColor(...color);
+  pdf.text(text, x, y, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
+}
+
+async function drawWatermark(pdf, text, pageWidth, pageHeight) {
   const clean = String(text || '').trim();
   if (!clean) return;
   const fontSize = Math.max(MIN_WATERMARK_FONT_SIZE, Math.min(pageWidth, pageHeight) * WATERMARK_FONT_SCALE);
@@ -546,10 +589,8 @@ function drawWatermark(pdf, text, pageWidth, pageHeight) {
     // Keep watermark rendering best-effort for jsPDF builds without GState support.
   }
 
-  pdf.setTextColor(255, 255, 255);
-  pdf.text(clean, x, y, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(clean, x + WATERMARK_SHADOW_OFFSET, y + WATERMARK_SHADOW_OFFSET, { align: 'center', angle: WATERMARK_ROTATION_ANGLE });
+  await drawWatermarkText(pdf, clean, x, y, fontSize, [255, 255, 255]);
+  await drawWatermarkText(pdf, clean, x + WATERMARK_SHADOW_OFFSET, y + WATERMARK_SHADOW_OFFSET, fontSize, [0, 0, 0]);
 
   if (restoreGState) {
     try { pdf.setGState(new pdf.GState({ opacity: 1 })); } catch {}
@@ -610,7 +651,7 @@ async function createPdf(job) {
     });
 
     const image = images[i];
-    const [pdfPageWidth, pdfPageHeight] = pageFormatForImage(image.width, image.height, orientationMode);
+    const [pdfPageWidth, pdfPageHeight] = pageFormatForImage(image?.width || 1, image?.height || 1, orientationMode);
     const orientation = pdfPageWidth > pdfPageHeight ? 'landscape' : 'portrait';
     if (!pdf) pdf = new jsPDF(createJsPdfOptions(pdfPageWidth, pdfPageHeight, orientation));
     else pdf.addPage([pdfPageWidth, pdfPageHeight], orientation);
@@ -627,29 +668,41 @@ async function createPdf(job) {
     const footerReserve = calculateOverlayReserve(hasFooter, footerReservePt, footerDrawLines.length, footerFontSize);
 
     if (hasHeader) {
-      drawRichTextBlock(pdf, headerDrawLines, marginPt, marginPt + textFontSize, pdfPageWidth - (marginPt * 2), textFontSize, HEADER_FOOTER_COLOR, MAX_HEADER_FOOTER_LINES);
+      await drawRichTextBlock(pdf, headerDrawLines, marginPt, marginPt + textFontSize, pdfPageWidth - (marginPt * 2), textFontSize, HEADER_FOOTER_COLOR, MAX_HEADER_FOOTER_LINES);
     }
     if (hasFooter) {
       const lineHeight = Math.max(5, footerFontSize * HEADER_FOOTER_LINE_HEIGHT);
       const firstY = pdfPageHeight - marginPt - footerFontSize - ((footerDrawLines.length - 1) * lineHeight);
-      drawRichTextBlock(pdf, footerDrawLines, marginPt, firstY, pdfPageWidth - (marginPt * 2), footerFontSize, FOOTER_COLOR, MAX_FOOTER_LINES);
+      await drawRichTextBlock(pdf, footerDrawLines, marginPt, firstY, pdfPageWidth - (marginPt * 2), footerFontSize, FOOTER_COLOR, MAX_FOOTER_LINES);
     }
 
     const imageBoxX = marginPt;
     const imageBoxY = marginPt + headerReserve;
     const imageBoxWidth = pdfPageWidth - (marginPt * 2);
     const imageBoxHeight = Math.max(1, pdfPageHeight - (marginPt * 2) - headerReserve - footerReserve);
-    const scale = Math.min(imageBoxWidth / image.width, imageBoxHeight / image.height);
-    const drawWidth = image.width * scale;
-    const drawHeight = image.height * scale;
-    const drawX = imageBoxX + ((imageBoxWidth - drawWidth) / 2);
-    const drawY = imageBoxY + ((imageBoxHeight - drawHeight) / 2);
-    await addImageWithFallback(pdf, image, drawX, drawY, drawWidth, drawHeight, imageFallbackQuality);
+    if (image) {
+      const scale = Math.min(imageBoxWidth / image.width, imageBoxHeight / image.height);
+      const drawWidth = image.width * scale;
+      const drawHeight = image.height * scale;
+      const drawX = imageBoxX + ((imageBoxWidth - drawWidth) / 2);
+      const drawY = imageBoxY + ((imageBoxHeight - drawHeight) / 2);
+      await addImageWithFallback(pdf, image, drawX, drawY, drawWidth, drawHeight, imageFallbackQuality);
+    } else {
+      await drawUnavailablePdfPage(
+        pdf,
+        String(pagePlan.unavailableText || ''),
+        { x: imageBoxX, y: imageBoxY, width: imageBoxWidth, height: imageBoxHeight },
+        warnPdfText
+      );
+    }
 
     const copyText = String(pagePlan.copyText || '').trim();
+    if (copyText && job?.headerMarkerEnabled === true) {
+      await drawPdfHeaderMarker(pdf, copyText, { x: imageBoxX, y: imageBoxY, width: imageBoxWidth }, warnPdfText);
+    }
     if (copyText && job?.watermarkEnabled !== false) {
       if (!watermarkImage || !drawWatermarkImage(pdf, watermarkImage, pdfPageWidth, pdfPageHeight)) {
-        drawWatermark(pdf, copyText, pdfPageWidth, pdfPageHeight);
+        await drawWatermark(pdf, copyText, pdfPageWidth, pdfPageHeight);
       }
     }
     postProgress({ phase: 'generating', current: i + 1, total });

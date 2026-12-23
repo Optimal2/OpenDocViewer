@@ -603,7 +603,20 @@ function analyzeDraftDocumentOrder(indexes, itemByIndex) {
   return { warnings, hasBoundaryViolation };
 }
 
+/**
+ * Add pages to the documents they belong to. A page goes before its document's first page with a
+ * higher natural position, otherwise after the document's last page. Pages already in the draft
+ * keep the order the user gave them.
+ *
+ * @param {Array<number>} current
+ * @param {Array<number>} additions
+ * @param {Map<number, Object>} itemByIndex
+ * @param {Array<number>} naturalIndexes
+ * @returns {Array<number>}
+ */
 function mergeAdditionsIntoDocumentBlocks(current, additions, itemByIndex, naturalIndexes) {
+  const orderPosition = new Map(naturalIndexes.map((index, position) => [index, position]));
+  const naturalPositionOf = (index) => orderPosition.get(index) ?? DEFAULT_ORDER_POSITION;
   let next = [...current];
   const additionKeys = [];
   for (const index of sortByOrder(additions, naturalIndexes)) {
@@ -618,25 +631,21 @@ function mergeAdditionsIntoDocumentBlocks(current, additions, itemByIndex, natur
     );
     if (documentAdditions.length <= 0) continue;
 
-    const positions = next
-      .map((index, position) => ({ index, position }))
-      .filter((entry) => getDocumentKeyForIndex(entry.index, itemByIndex) === key)
-      .map((entry) => entry.position);
-
-    if (positions.length <= 0) {
+    const belongsToDocument = (index) => getDocumentKeyForIndex(index, itemByIndex) === key;
+    if (!next.some(belongsToDocument)) {
       next = insertByNaturalOrder(next, documentAdditions, naturalIndexes);
       continue;
     }
 
-    const start = Math.min(...positions);
-    const end = Math.max(...positions) + 1;
-    const block = next.slice(start, end);
-    const merged = sortByOrder([...new Set([...block, ...documentAdditions])], naturalIndexes);
-    next = [
-      ...next.slice(0, start),
-      ...merged,
-      ...next.slice(end),
-    ];
+    for (const addition of documentAdditions) {
+      const higherPosition = next.findIndex((index) => (
+        belongsToDocument(index) && naturalPositionOf(index) > naturalPositionOf(addition)
+      ));
+      const insertIndex = higherPosition >= 0
+        ? higherPosition
+        : next.reduce((last, index, position) => (belongsToDocument(index) ? position : last), -1) + 1;
+      next = insertUnique(next, [addition], insertIndex);
+    }
   }
 
   return next;
@@ -849,7 +858,11 @@ const PrintSelectionWorkspace = ({
   const [draftIndexes, setDraftIndexes] = useState(initialIndexes);
   const [leftSelected, setLeftSelected] = useState([]);
   const [rightSelected, setRightSelected] = useState([]);
-  const [workspaceMode, setWorkspaceMode] = useState(() => (documentModeAvailable ? 'documents' : 'pages'));
+  const [workspaceMode, setWorkspaceMode] = useState(() => (
+    documentModeAvailable && !analyzeDraftDocumentOrder(initialIndexes, itemByIndex).hasBoundaryViolation
+      ? 'documents'
+      : 'pages'
+  ));
   const [panelMode, setPanelMode] = useState('both');
   const [hideIncludedLeftPages, setHideIncludedLeftPages] = useState(false);
   const [lightboxState, setLightboxState] = useState(null);
@@ -880,15 +893,6 @@ const PrintSelectionWorkspace = ({
   }, [initialIndexes, initialIndexesSignature]);
 
   useEffect(() => {
-    if (documentModeAvailable || workspaceMode !== 'documents') return;
-    setWorkspaceMode('pages');
-    setLeftSelected([]);
-    setRightSelected([]);
-    leftSelectionAnchorRef.current = null;
-    rightSelectionAnchorRef.current = null;
-  }, [documentModeAvailable, workspaceMode]);
-
-  useEffect(() => {
     if (panelMode !== 'left') return;
     setPanelMode('both');
   }, [panelMode]);
@@ -905,6 +909,18 @@ const PrintSelectionWorkspace = ({
     [draftIndexes, itemByIndex]
   );
   const documentModeCompatible = !draftDocumentOrderAnalysis.hasBoundaryViolation;
+
+  // Documents mode moves whole documents, so an order that mixes them is only shown in Pages mode,
+  // also when undo, redo, a reset or a new saved selection brings it back.
+  useEffect(() => {
+    if (workspaceMode !== 'documents' || (documentModeAvailable && documentModeCompatible)) return;
+    setWorkspaceMode('pages');
+    setLeftSelected([]);
+    setRightSelected([]);
+    leftSelectionAnchorRef.current = null;
+    rightSelectionAnchorRef.current = null;
+  }, [documentModeAvailable, documentModeCompatible, workspaceMode]);
+
   const availableLeftIndexes = useMemo(
     () => naturalIndexes.filter((index) => !draftSet.has(index)),
     [draftSet, naturalIndexes]
@@ -1358,6 +1374,14 @@ const PrintSelectionWorkspace = ({
     const panelNode = event.currentTarget;
     if (!(panelNode instanceof HTMLElement)) return;
 
+    // A press on the panel's own scrollbar scrolls; it starts no selection.
+    if (event.target === panelNode && panelNode.clientWidth > 0) {
+      const panelRect = panelNode.getBoundingClientRect();
+      const x = event.clientX - panelRect.left - panelNode.clientLeft;
+      const y = event.clientY - panelRect.top - panelNode.clientTop;
+      if (x < 0 || x >= panelNode.clientWidth || y >= panelNode.clientHeight) return;
+    }
+
     event.preventDefault();
     event.stopPropagation();
 
@@ -1691,7 +1715,8 @@ const PrintSelectionWorkspace = ({
         defaultValue: 'The current page order crosses document boundaries. Reset to the original document/page order and switch to document mode?',
       }));
       if (!reset) return;
-      applyDraftChange(naturalIndexes);
+      // Only the order is reset: pages the user has removed stay out.
+      applyDraftChange((current) => sortByOrder(current, naturalIndexes));
     }
     setWorkspaceMode(normalizedMode);
     setLeftSelected([]);

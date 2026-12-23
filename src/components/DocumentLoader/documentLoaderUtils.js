@@ -160,6 +160,16 @@ function parseContentLength(response) {
 }
 
 /**
+ * Short form of a URL for a log record: without query string and fragment.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+function urlForLog(url) {
+  return String(url || '').split(/[?#]/, 1)[0];
+}
+
+/**
  * Fetch a resource and return its ArrayBuffer.
  *
  * @param {string} url                 Resource URL.
@@ -168,7 +178,7 @@ function parseContentLength(response) {
  * @throws {Error} On non-2xx responses.
  */
 export const fetchAndArrayBuffer = async (url, opts = {}) => {
-  logger.debug('Fetching array buffer', { url });
+  logger.debug('Fetching array buffer', { url: urlForLog(url) });
   const timeoutMs = Math.max(0, Number(opts.timeoutMs) || 0);
   const maxBytes = Math.max(0, Number(opts.maxBytes) || 0);
   const controller = new AbortController();
@@ -335,14 +345,14 @@ export const getTiffMetadata = (arrayBuffer) => {
  * @returns {Promise.<string>} Data URL (PNG) for the thumbnail (or a transparent fallback).
  */
 export const generateThumbnail = (imageUrl, maxWidth, maxHeight) => {
-  logger.debug('Generating thumbnail', { imageUrl });
+  logger.debug('Generating thumbnail', { imageUrl: urlForLog(imageUrl) });
 
   return new Promise((resolve) => {
     const img = new Image();
     try { img.decoding = 'async'; } catch {}
 
     const resolveFallback = () => {
-      logger.debug('Thumbnail generation fallback used', { imageUrl });
+      logger.debug('Thumbnail generation fallback used', { imageUrl: urlForLog(imageUrl) });
       resolve(TRANSPARENT_1x1);
     };
 

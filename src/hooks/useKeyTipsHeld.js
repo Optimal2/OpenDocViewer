@@ -58,6 +58,7 @@ export function useKeyTipsHeld() {
       window.removeEventListener('pointerdown', release, true);
       window.removeEventListener('blur', release);
       document.removeEventListener('visibilitychange', onVisibility);
+      release();
     };
   }, []);
   return held;

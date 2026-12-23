@@ -1729,6 +1729,15 @@ a.odv-help-close-icon {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A notice is read in full, unlike the one-line progress text above. */
+.odv-pdf-progress-dock-copy p {
+  margin: 0;
+  max-height: 30vh;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
 .odv-pdf-progress-dock .odv-pdf-progress-track {
   height: 6px;
   margin-top: 2px;

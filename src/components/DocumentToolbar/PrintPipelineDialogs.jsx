@@ -3,7 +3,8 @@
  * File: src/components/DocumentToolbar/PrintPipelineDialogs.jsx
  *
  * The dialogs of the ONE print pipeline (usePrintPipeline.js): the print dialog and the generated-PDF
- * progress (modal, or a dock while working in the background).
+ * progress (modal, or a dock while working in the background). A notice in the same dock names the
+ * pages of the latest print that could not be loaded.
  *
  * DocumentViewer.jsx supplies this host to the compare views, and DocumentToolbar.jsx renders it
  * for the normal toolbar, so the dialog and progress stay available when a compare view replaces the toolbar.
@@ -12,6 +13,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
+import { formatPageNumberList } from '../../utils/pageEdits.js';
 import PrintRangeDialog from './PrintRangeDialog.jsx';
 
 /**
@@ -57,6 +59,8 @@ export default function PrintPipelineDialogs({ pipeline }) {
     minimizePdfProgress,
     requestCancelPdfProgress,
     finishPendingPdfOutput,
+    unavailablePrintPages = [],
+    dismissUnavailablePrintPages,
   } = pipeline;
   const isPdfProgressCancelling = pdfProgress.phase === 'cancelling';
   const isPdfProgressCancelled = pdfProgress.phase === 'cancelled';
@@ -66,6 +70,29 @@ export default function PrintPipelineDialogs({ pipeline }) {
     <>
       {/* Modal for print selection + reason/forWhom */}
       <PrintRangeDialog {...dialogProps} />
+
+      {unavailablePrintPages.length > 0 && !pdfProgress.open ? (
+        <div className="odv-pdf-progress-dock" role="alert">
+          <div className="odv-pdf-progress-dock-icon" aria-hidden="true">
+            <span className="material-icons">warning</span>
+          </div>
+          <div className="odv-pdf-progress-dock-copy">
+            <p>{t('printDialog.unavailablePages', {
+              pages: formatPageNumberList(unavailablePrintPages).full,
+              defaultValue: 'These pages could not be loaded: {pages}. A sheet that says so takes their place.',
+            })}</p>
+          </div>
+          <div className="odv-pdf-progress-dock-actions">
+            <button
+              type="button"
+              className="odv-print-preparing-close"
+              onClick={dismissUnavailablePrintPages}
+            >
+              {t('printDialog.preparing.dismiss', { defaultValue: 'Close' })}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {pdfProgress.open && pdfProgress.minimized ? (
         <div
@@ -215,5 +242,7 @@ PrintPipelineDialogs.propTypes = {
     minimizePdfProgress: PropTypes.func.isRequired,
     requestCancelPdfProgress: PropTypes.func.isRequired,
     finishPendingPdfOutput: PropTypes.func.isRequired,
+    unavailablePrintPages: PropTypes.arrayOf(PropTypes.number),
+    dismissUnavailablePrintPages: PropTypes.func,
   }).isRequired,
 };

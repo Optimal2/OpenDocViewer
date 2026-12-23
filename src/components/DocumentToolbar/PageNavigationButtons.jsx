@@ -6,6 +6,10 @@
  * synthetic click is then consumed so a normal mouse press produces exactly one step instead of
  * two. The group can also expose the currently active navigation target/scope so the toolbar may
  * visually indicate whether actions affect the primary pane, the compare pane, pages, or documents.
+ *
+ * The page field commits only what was typed in it. While it has focus without having been typed in,
+ * it follows the page shown, and leaving it changes nothing. A typed number goes to the pane that was
+ * active when the typing began.
  */
 
 import React, { useRef, useState, useEffect, useCallback, useId, useMemo } from 'react';
@@ -30,10 +34,12 @@ import useAcceleratingHoldRepeat from '../../hooks/useAcceleratingHoldRepeat.js'
  * @param {number} [props.pageNumberDisplay]
  * @param {number} props.totalPages
  * @param {number} [props.totalPagesDisplay]
- * @param {function(number):void} [props.onGoToPage]
+ * @param {function(number, ('primary'|'compare')):void} [props.onGoToPage] Gets the typed page and its pane.
  * @param {boolean} [props.isDocumentLoading=false]
  * @param {Object=} [props.pageLoadState]
  * @param {'primary'|'compare'} [props.navigationTarget='primary']
+ * @param {'primary'|'compare'} [props.pageFieldTarget] The active pane, whatever modifier key is held;
+ *   defaults to `navigationTarget`.
  * @param {'page'|'document'} [props.navigationScope='page']
  * @param {string} [props.navigationGroupTitle]
  * @param {string} [props.firstButtonTitle]
@@ -67,6 +73,7 @@ const PageNavigationButtons = ({
   isDocumentLoading = false,
   pageLoadState = null,
   navigationTarget = 'primary',
+  pageFieldTarget = navigationTarget,
   navigationScope = 'page',
   navigationGroupTitle = '',
   firstButtonTitle,
@@ -78,6 +85,9 @@ const PageNavigationButtons = ({
   const groupId = useId();
 
   const inputRef = useRef(null);
+  // Refs, since blur can follow in the same event as the key that ends the editing.
+  const editedRef = useRef(false);
+  const editTargetRef = useRef(pageFieldTarget);
   const [isFocused, setIsFocused] = useState(false);
   const hasPages = Math.max(0, Number(totalPagesDisplay) || 0) > 0;
   const [draft, setDraft] = useState(hasPages ? String(pageNumberDisplay) : '0');
@@ -93,10 +103,17 @@ const PageNavigationButtons = ({
   useEffect(() => {
     const el = inputRef.current;
     const focused = !!(el && document.activeElement === el) || isFocused;
-    if (!focused) setDraft(hasPages ? String(pageNumberDisplay) : '0');
+    if (!focused || !editedRef.current) setDraft(hasPages ? String(pageNumberDisplay) : '0');
   }, [hasPages, pageNumberDisplay, isFocused]);
 
+  // Keep the whole number selected while nothing is typed, so that typing replaces it.
+  useEffect(() => {
+    if (isFocused && !editedRef.current) inputRef.current?.select();
+  }, [draft, isFocused]);
+
   const applyDraft = useCallback(() => {
+    if (!editedRef.current) return;
+    editedRef.current = false;
     if (!hasPages) {
       setDraft('0');
       return;
@@ -106,11 +123,12 @@ const PageNavigationButtons = ({
       setDraft(String(pageNumberDisplay));
       return;
     }
-    if (typeof onGoToPage === 'function') onGoToPage(next);
+    if (typeof onGoToPage === 'function') onGoToPage(next, editTargetRef.current);
     setDraft(String(next));
   }, [draft, hasPages, onGoToPage, pageNumberDisplay, totalPagesDisplay]);
 
   const cancelDraft = useCallback(() => {
+    editedRef.current = false;
     setDraft(hasPages ? String(pageNumberDisplay) : '0');
   }, [hasPages, pageNumberDisplay]);
 
@@ -237,11 +255,18 @@ const PageNavigationButtons = ({
         value={displayValue}
         disabled={!hasPages}
         onFocus={(event) => {
+          editedRef.current = false;
           setIsFocused(true);
           setDraft(hasPages ? String(pageNumberDisplay) : '0');
           event.currentTarget.setSelectionRange(0, String(hasPages ? pageNumberDisplay : 0).length);
         }}
-        onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, ''))}
+        onChange={(event) => {
+          if (!editedRef.current) {
+            editedRef.current = true;
+            editTargetRef.current = pageFieldTarget;
+          }
+          setDraft(event.target.value.replace(/[^\d]/g, ''));
+        }}
         onBlur={() => { applyDraft(); setIsFocused(false); }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
@@ -321,6 +346,7 @@ PageNavigationButtons.propTypes = {
     pendingPages: PropTypes.number,
   }),
   navigationTarget: PropTypes.oneOf(['primary', 'compare']),
+  pageFieldTarget: PropTypes.oneOf(['primary', 'compare']),
   navigationScope: PropTypes.oneOf(['page', 'document']),
   navigationGroupTitle: PropTypes.string,
   firstButtonTitle: PropTypes.string,

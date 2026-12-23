@@ -286,8 +286,9 @@ Required for the log servers in a deployment (details in `log-servers.md`):
   and leave a `log-write-failed` line in `error-*.log`. Do not let an outside tool rotate or
   remove the log files; the servers do that themselves.
 - **Running `scripts/Manage-ODV-LogServers.ps1` again overwrites the environment of installed
-  services.** The user log service then starts with `ODV_STRICT_ORIGIN=true` the next time, and
-  an existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected.
+  services and restarts them.** The new token, ports and limits apply at once, and records sent
+  during the short restart fail. The user log service then runs with `ODV_STRICT_ORIGIN=true`,
+  and an existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected.
   Check for such callers first, or set `$Script:STRICT_ORIGIN` to `'false'` in the script.
 
 Main responsibilities of that script:

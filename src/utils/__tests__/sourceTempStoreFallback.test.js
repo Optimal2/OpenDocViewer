@@ -1,0 +1,274 @@
+// File: src/utils/__tests__/sourceTempStoreFallback.test.js
+// @vitest-environment node
+/**
+ * The source temp store when browser storage fails: a source that was fetched stays readable, a
+ * session starts without a database, and a failed promotion is neither repeated in full for every
+ * later source nor left behind on disk.
+ *
+ * The database is a small in-memory stand-in with the parts the store uses. Writes are applied
+ * when the transaction commits, and a commit above the record quota aborts the transaction with a
+ * QuotaExceededError, which is how browsers report a full disk.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../logging/systemLogger.js', () => ({
+  default: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
+}));
+vi.mock('../documentLoadingConfig.js', () => ({
+  MAX_RELOAD_CACHE_TTL_MS: 24 * 60 * 60 * 1000,
+  getDocumentLoadingConfig: () => ({
+    sourceStore: {
+      mode: 'adaptive',
+      switchToIndexedDbAboveSourceCount: 0,
+      switchToIndexedDbAboveTotalMiB: 0,
+      protection: 'none',
+      staleSessionTtlMs: 24 * 60 * 60 * 1000,
+      reloadCacheTtlMs: 0,
+      blobCacheEntries: 1,
+    },
+  }),
+}));
+
+import { createSourceTempStore } from '../sourceTempStore.js';
+
+class FakeTransaction {
+  constructor(database) {
+    this.database = database;
+    this.pending = 0;
+    this.finished = false;
+    this.error = null;
+    this.writes = [];
+  }
+
+  /** Run one request and call its handler; `run` gives the request's result. */
+  fire(request, run) {
+    this.pending += 1;
+    queueMicrotask(() => {
+      request.result = run();
+      request.onsuccess?.();
+      this.pending -= 1;
+      // A macrotask later, so that promise continuations can still add requests or handlers.
+      setTimeout(() => this.commitWhenIdle(), 0);
+    });
+    return request;
+  }
+
+  commitWhenIdle() {
+    if (this.finished || this.pending > 0) return;
+    this.finished = true;
+    const next = new Map(this.database.records);
+    let added = false;
+    for (const write of this.writes) {
+      if (write.record) {
+        next.set(write.id, write.record);
+        added = true;
+      } else {
+        next.delete(write.id);
+      }
+    }
+    if (added && next.size > this.database.maxRecords) {
+      this.error = new DOMException('Quota exceeded', 'QuotaExceededError');
+      this.onabort?.();
+      return;
+    }
+    this.database.records = next;
+    this.oncomplete?.();
+  }
+
+  objectStore() {
+    return {
+      put: (record) => {
+        this.database.putCount += 1;
+        this.writes.push({ id: record.id, record });
+        return this.fire({}, () => record.id);
+      },
+      get: (id) => this.fire({}, () => this.database.records.get(id)),
+      delete: (id) => {
+        this.writes.push({ id });
+        return this.fire({}, () => undefined);
+      },
+      index: (field) => ({ openCursor: (range) => this.openCursor(field, range) }),
+    };
+  }
+
+  openCursor(field, range) {
+    const matches = [...this.database.records.values()].filter((record) => range.includes(record[field]));
+    const request = {};
+    let position = 0;
+    const step = () => this.fire(request, () => {
+      const value = matches[position];
+      if (!value) return null;
+      return {
+        value,
+        delete: () => { this.writes.push({ id: value.id }); },
+        continue: () => { position += 1; step(); },
+      };
+    });
+    return step();
+  }
+}
+
+class FakeDatabase {
+  constructor() {
+    this.records = new Map();
+    this.maxRecords = Infinity;
+    this.putCount = 0;
+    this.canOpen = true;
+  }
+
+  transaction() { return new FakeTransaction(this); }
+
+  open() {
+    const request = {};
+    queueMicrotask(() => {
+      if (this.canOpen) {
+        request.result = this;
+        request.onsuccess?.();
+      } else {
+        request.error = new DOMException('Storage is blocked', 'SecurityError');
+        request.onerror?.();
+      }
+    });
+    return request;
+  }
+}
+
+let database;
+
+beforeEach(() => {
+  database = new FakeDatabase();
+  vi.stubGlobal('indexedDB', { open: () => database.open() });
+  vi.stubGlobal('IDBKeyRange', {
+    only: (value) => ({ includes: (candidate) => candidate === value }),
+    upperBound: (value) => ({ includes: (candidate) => candidate <= value }),
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const put = (store, name) => store.putSource({
+  sourceKey: name,
+  blob: new Blob([`content of ${name}`], { type: 'text/plain' }),
+});
+
+async function readText(store, name) {
+  const blob = await store.getBlob(name);
+  return blob ? blob.text() : null;
+}
+
+describe('source temp store in IndexedDB mode', () => {
+  it('stores and reads sources through the database while it works', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb' }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+
+    expect(store.getStats().mode).toBe('indexeddb');
+    expect(database.records.size).toBe(2);
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'b')).toBe('content of b');
+  });
+
+  it('keeps a source readable when the write to the database fails', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb' }).ready();
+    await put(store, 'a');
+    database.maxRecords = 1;
+
+    await expect(put(store, 'b')).resolves.toMatchObject({ sourceKey: 'b' });
+    await expect(put(store, 'c')).resolves.toMatchObject({ sourceKey: 'c' });
+
+    // The blob cache holds one entry, so these reads need the store itself.
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'b')).toBe('content of b');
+    expect(await readText(store, 'c')).toBe('content of c');
+    expect(store.getStats().sourceCount).toBe(3);
+  });
+
+  it('starts and keeps sources in memory when the database cannot be opened', async () => {
+    database.canOpen = false;
+    const store = createSourceTempStore({ mode: 'indexeddb' });
+
+    await expect(store.ready()).resolves.toBe(store);
+    await put(store, 'a');
+    await put(store, 'b');
+
+    expect(store.getStats().mode).toBe('memory');
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'b')).toBe('content of b');
+  });
+});
+
+describe('source temp store without Web Crypto', () => {
+  beforeEach(() => {
+    // A plain-http page has randomness but no `subtle`.
+    vi.stubGlobal('crypto', { getRandomValues: (bytes) => bytes });
+  });
+
+  it('keeps sources in memory when protection is requested', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb', protection: 'aes-gcm-session' }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+    await store.promoteToIndexedDb();
+
+    expect(store.getStats().mode).toBe('memory');
+    expect(database.putCount).toBe(0);
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'b')).toBe('content of b');
+  });
+
+  it('still uses the database when the site has chosen protection none', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb', protection: 'none' }).ready();
+    await put(store, 'a');
+
+    expect(database.records.size).toBe(1);
+  });
+});
+
+describe('source temp store promotion', () => {
+  it('writes every source once when a promotion and a new source arrive together', async () => {
+    const store = await createSourceTempStore({ mode: 'adaptive' }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+
+    await Promise.all([store.promoteToIndexedDb(), put(store, 'c')]);
+
+    expect(store.getStats().mode).toBe('indexeddb');
+    expect(database.putCount).toBe(3);
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'c')).toBe('content of c');
+  });
+});
+
+describe('source temp store after a failed promotion', () => {
+  /** Two sources reach the threshold; the first is written, the second exceeds the quota. */
+  async function storeWithFailedPromotion() {
+    database.maxRecords = 1;
+    const store = await createSourceTempStore({
+      mode: 'adaptive',
+      switchToIndexedDbAboveSourceCount: 2,
+    }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+    expect(store.getStats().mode).toBe('memory');
+    expect(database.putCount).toBe(2);
+    return store;
+  }
+
+  it('does not write the earlier sources again for every later source', async () => {
+    const store = await storeWithFailedPromotion();
+
+    await put(store, 'c');
+    await put(store, 'd');
+    await put(store, 'e');
+
+    expect(database.putCount).toBe(2);
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'e')).toBe('content of e');
+  });
+
+  it('leaves no records of the session in the database after cleanup', async () => {
+    const store = await storeWithFailedPromotion();
+
+    await store.cleanup();
+
+    expect([...database.records.keys()]).toEqual([]);
+  });
+});

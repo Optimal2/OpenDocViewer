@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 23. Line count: 8743. JSDoc symbol count: 125.
+File count: 23. Line count: 8925. JSDoc symbol count: 127.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -33,7 +33,7 @@ Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, 
 
 Exports: `DocumentToolbar`
 
-Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/ToolbarEndActions.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/utils/runtimeConfig.js`, `src/utils/imageAdjustments.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/compareTransform.js`
+Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/components/DocumentToolbar/PageNavigationButtons.jsx`, `src/components/DocumentToolbar/ZoomButtons.jsx`, `src/components/DocumentToolbar/PrintPipelineDialogs.jsx`, `src/components/DocumentToolbar/usePrintPipeline.js`, `src/components/DocumentToolbar/ToolbarEndActions.jsx`, `src/components/DocumentToolbar/OcrToolbarActions.jsx`, `src/utils/runtimeConfig.js`, `src/utils/imageAdjustments.js`, `src/utils/neutralSnap.js`, `src/utils/pdfResolutionBoost.js`
 
 Symbols:
 
@@ -42,12 +42,12 @@ Symbols:
 - `PageNumberSetter` (typedef) - React\-like numeric page setter used by the toolbar.
 - `ZoomState` (typedef) - Zoom display state used by the newer toolbar UX paths.
 - `DocumentToolbarProps` (typedef) - Props for \{@link DocumentToolbar\}.
-- `SLIDER_CENTER_RANGE` (constant) - Range \(±\) around 100% where sliders snap back to the neutral value.
 - `OCR_BENCHMARK_KEEP_AROUND_SHOWN_PAGE` (constant) - Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.
 - `ONE_TO_ONE_EPS` (constant) - Epsilon for considering zoom ≈ 100% \(0.5%\).
 - `DocumentToolbar` (function) - Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.
 - `<anonymous>~handlePointerDown` (function) - No description.
 - `<anonymous>~handleEscape` (function) - No description.
+- `DocumentToolbar~readSliderValue` (constant) - No description.
 - `DocumentToolbar~handleBrightnessSliderChange` (constant) - Handle brightness slider changes with neutral snapping at 100.
 
 ## src/components/DocumentToolbar/HelpMenuButton.jsx
@@ -177,7 +177,7 @@ The dialogs of the ONE print pipeline \(usePrintPipeline.js\): the print dialog 
 
 Exports: `PrintPipelineDialogs`
 
-Local imports: `src/components/DocumentToolbar/PrintRangeDialog.jsx`
+Local imports: `src/utils/pageEdits.js`, `src/components/DocumentToolbar/PrintRangeDialog.jsx`
 
 Symbols:
 
@@ -310,14 +310,14 @@ Symbols:
 - `module:usePrintPipeline~COMPOSED_VIEW_PRINTERS` (constant) - Compare views that print as one composed page, with their print helpers.
 - `module:usePrintPipeline~canPrintComposedView` (function) - Read capability at use time, including delayed submits from a stale dialog.
 - `module:usePrintPipeline~isPdfAbortError` (function) - No description.
+- `module:usePrintPipeline~sortPageNumbers` (function) - No description.
+- `module:usePrintPipeline~getSessionPdfCacheKey` (function) - Key of a kept PDF.
 - `module:usePrintPipeline.isComposedCompareDetail` (function) - True for the dialog detail of a compare\-view print \( activeScope compare\-overlay / compare\-curtain \): both compared pages composed onto one page.
 - `module:usePrintPipeline.normalizeToolbarPageNumber` (function) - Clamp a page number to the visible page range.
 - `module:usePrintPipeline~PrintSubmitDetail` (typedef) - Detail payload emitted by the print dialog.
 - `module:usePrintPipeline~ComposedPrintTarget` (typedef) - A compare view asking the shared dialog to print it as one page.
 - `module:usePrintPipeline~PrintPipelineParams` (typedef) - No description.
 - `module:usePrintPipeline` (function) - The single print pipeline shared by the toolbar and the compare views.
-- `module:usePrintPipeline~usePrintPipeline~toPagesString` (constant) - Build a compact &quot;pages&quot; descriptor for logging.
-- `module:usePrintPipeline~usePrintPipeline~resolvePrintPageCount` (constant) - Estimate the number of pages the user is about to print.
 
 ## src/components/DocumentToolbar/usePrintRangeDialog.js
 

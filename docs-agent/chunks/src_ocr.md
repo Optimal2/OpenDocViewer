@@ -1,6 +1,6 @@
 # OpenDocViewer / src/ocr
 
-File count: 24. Line count: 5114. JSDoc symbol count: 213.
+File count: 23. Line count: 4998. JSDoc symbol count: 209.
 
 ## src/ocr/assetUrls.js
 
@@ -164,19 +164,6 @@ Symbols:
 - `createOcrEnginePool~shrink` (function) - Terminate idle engines above the ceiling, newest first; the busy ones go as they finish.
 - `createOcrEnginePool~drop` (function) - Terminate one engine and forget it; the next acquisition creates a fresh one in its place.
 
-## src/ocr/imageOrientation.js
-
-The EXIF orientation of a JPEG file, read from the file's own bytes.
-
-Exports: `ORIENTATION_PROBE_BYTES`, `readJpegOrientation`, `readImageOrientation`
-
-Symbols:
-
-- `ORIENTATION_PROBE_BYTES` (constant) - How much of the file is read.
-- `orientationFromTiff` (function) - The orientation tag of the first image directory of a TIFF block, or 0 when it has none.
-- `readJpegOrientation` (function) - The EXIF orientation of a JPEG, from the start of its bytes.
-- `readImageOrientation` (function) - The EXIF orientation of an image file.
-
 ## src/ocr/imagePreparer.js
 
 Hands page images to the preparation worker \(src/ocr/prepareWorker.js\) and falls back to the main thread where it cannot.
@@ -302,7 +289,7 @@ The image preparation itself, written for both threads: the dedicated worker \(s
 
 Exports: `OCR_LINE_REMOVAL_MAX_PIXELS`, `defaultDecode`, `defaultCreateCanvas`, `canPrepareImagesHere`, `prepareOcrImageCore`
 
-Local imports: `src/ocr/lineRemoval.js`, `src/ocr/imageOrientation.js`
+Local imports: `src/ocr/lineRemoval.js`, `src/utils/imageOrientation.js`
 
 Symbols:
 

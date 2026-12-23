@@ -199,11 +199,19 @@ function isReusableAssetUrl(url) {
 }
 
 /**
+ * Rendered at full size at least once in this session, or failed. A page whose image has since been
+ * evicted from the cache stays ready: it is restored or rendered again when it is shown or printed.
+ *
  * @param {*} page
  * @returns {boolean}
  */
 function isPageReadyForSession(page) {
-  return !!page && (Number(page.fullSizeStatus) === 1 || Number(page.fullSizeStatus) === -1 || Number(page.status) === -1);
+  return !!page && (
+    page.fullSizeRenderedOnce === true
+    || Number(page.fullSizeStatus) === 1
+    || Number(page.fullSizeStatus) === -1
+    || Number(page.status) === -1
+  );
 }
 
 /**
@@ -1753,6 +1761,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
       : {
           fullSizeUrl: url,
           fullSizeStatus: 1,
+          fullSizeRenderedOnce: true,
           loaded: true,
           realWidth: stored.meta.width,
           realHeight: stored.meta.height,
@@ -1846,6 +1855,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
       : {
           fullSizeUrl: url,
           fullSizeStatus: 1,
+          fullSizeRenderedOnce: true,
           loaded: true,
           realWidth: rendered.width,
           realHeight: rendered.height,
@@ -2030,7 +2040,13 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
 
         return url;
       } catch (e) {
-        if (sessionEpochRef.current === sessionEpoch) {
+        // A failed resolution boost leaves the page as it was: the raster it was to replace is still
+        // displayed and printable, so the page has not failed.
+        const pageAfterFailure = getPageAt(allPagesRef.current, safeIndex);
+        const keepsVisibleAsset = replaceVisibleOnCommit
+          && Number(pageAfterFailure?.fullSizeStatus) === 1
+          && isReusableAssetUrl(pageAfterFailure?.fullSizeUrl);
+        if (sessionEpochRef.current === sessionEpoch && !keepsVisibleAsset) {
           patchPageAtIndex(safeIndex, variant === 'thumbnail'
             ? { thumbnailStatus: -1, thumbnailUsesFullAsset: false }
             : { fullSizeStatus: -1, status: -1 }
@@ -2334,6 +2350,14 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
 
     try {
       while (warmupQueueRef.current.length > 0) {
+        // A page can be queued for readiness again while its render is under way. Drop the task once
+        // the page is ready, or a page evicted in the meantime would be rendered a second time.
+        warmupQueueRef.current = warmupQueueRef.current.filter((task) => (
+          String(task?.reason || '') !== 'readiness'
+          || !isPageReadyForSession(getPageAt(allPagesRef.current, task?.pageIndex))
+        ));
+        if (warmupQueueRef.current.length <= 0) break;
+
         const renderStrategy = String(sessionConfigRef.current?.render?.strategy || 'lazy-viewport').toLowerCase();
         if (renderStrategy === 'lazy-viewport') {
           const readinessTasks = warmupQueueRef.current.filter((task) => String(task?.reason || '') === 'readiness');
@@ -2459,13 +2483,17 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   }, [memoryPressureStage, pumpWarmupQueue, shouldReuseFullAssetForThumbnail]);
 
   /**
-   * @param {Array<number>=} pageIndexes
+   * Collect one leased image URL per requested page. The result has one entry per requested index,
+   * in the same order: a page that is missing, failed to load or could not be rendered is `null`,
+   * so a caller can always match an entry to its page number.
+   *
+   * @param {Array<number>=} pageIndexes Default: every page of the session.
    * @param {Object=} options
    * @param {Map<number, Object>=} options.pageEdits Session edits by original page number
    *   (utils/pageEdits.js). An edited page comes back as a raster with its edits instead of its
    *   source image; without the option, or with an empty map, nothing differs from before.
    * @param {number=} options.zoom Base zoom of the view the edits were made in.
-   * @returns {Promise<Array<string>>}
+   * @returns {Promise<Array<(string|null)>>}
    */
   const getPrintablePageUrls = useCallback(async (pageIndexes, options) => {
     const indexes = Array.isArray(pageIndexes) && pageIndexes.length > 0
@@ -2499,7 +2527,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
       }
     };
 
-    /** @type {Array<string>} */
+    /** @type {Array<(string|null)>} */
     const urls = [];
     printPreparationsRef.current += 1;
     syncPrintActivity();
@@ -2507,7 +2535,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
       for (const rawIndex of indexes) {
         const pageIndex = Math.max(0, Number(rawIndex) || 0);
         const page = getPageAt(allPagesRef.current, pageIndex);
-        if (!page || page.status === -1) continue;
+        if (!page || page.status === -1) {
+          urls.push(null);
+          continue;
+        }
 
         if (page.fullSizeUrl && page.fullSizeStatus === 1) {
           touchPageAsset(pageIndex, 'full');
@@ -2516,6 +2547,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
           continue;
         }
 
+        let printableUrl = null;
         try {
           let blob = null;
           let imageMetadata;
@@ -2536,7 +2568,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
             const url = createTrackedObjectUrl(blob, { sourceFormat: imageMetadata?.sourceFormat });
             ephemeralPrintUrlsRef.current.add(url);
             leasePrintablePageUrl(url);
-            urls.push(await withPageEdit(pageIndex, url));
+            printableUrl = await withPageEdit(pageIndex, url);
           }
         } catch (e) {
           logger.warn('Failed to resolve print asset for page', {
@@ -2544,6 +2576,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
             error: String(e?.message || e),
           });
         }
+        urls.push(printableUrl);
       }
     } finally {
       printPreparationsRef.current = Math.max(0, printPreparationsRef.current - 1);
@@ -2815,10 +2848,9 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     searchOpen: Boolean(ocrSearch?.term) && !ocrSearch?.onlyPageKey,
     // Loading comes before recognising: until the load is settled, OCR starts nothing and the
     // boost stays out, so the loader's and renderer's workers have the machine and the user
-    // sees the document first. Settled is the run over and every page rendered once; neither
-    // `allPagesReady` nor `pendingPages` could say it, since in the memory modes full-size
-    // images are evicted and rendered again for as long as the viewer is open, and a planned
-    // page count that is never discovered never arrives.
+    // sees the document first. Settled is the run over and every page rendered once.
+    // `allPagesReady` cannot say it: a planned page count that is never discovered never
+    // arrives, and a page that never renders would hold OCR back for good.
     loading: !ocrLoadSettled,
   });
   /**

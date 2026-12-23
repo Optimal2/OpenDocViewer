@@ -249,7 +249,9 @@ describe('handlePrintCompareOverlay', () => {
     ['primary', null, B],
     ['compare', A, null],
   ])('refuses safely when the %s canvas is missing', (_side, nodeA, nodeB) => {
-    handlePrintCompareOverlay(renderRef(nodeA), renderRef(nodeB), { opacity: 50, transforms: IDENTITY_TRANSFORMS });
+    expect(() => handlePrintCompareOverlay(renderRef(nodeA), renderRef(nodeB), {
+      opacity: 50, transforms: IDENTITY_TRANSFORMS,
+    })).toThrow();
 
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(created).toHaveLength(0);
@@ -312,7 +314,9 @@ describe('handlePrintCompareCurtain', () => {
   });
 
   it('refuses safely when a canvas is missing', () => {
-    handlePrintCompareCurtain(renderRef(A), renderRef(null), { mode: 'vertical', position: 50, transforms: IDENTITY_TRANSFORMS });
+    expect(() => handlePrintCompareCurtain(renderRef(A), renderRef(null), {
+      mode: 'vertical', position: 50, transforms: IDENTITY_TRANSFORMS,
+    })).toThrow();
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(created).toHaveLength(0);
     expect(renderSingleDocument).not.toHaveBeenCalled();

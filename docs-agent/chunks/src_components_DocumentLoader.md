@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentLoader
 
-File count: 8. Line count: 4135. JSDoc symbol count: 106.
+File count: 8. Line count: 4238. JSDoc symbol count: 112.
 
 ## src/components/DocumentLoader/batchHandler.js
 
@@ -69,6 +69,7 @@ Symbols:
 - `generateDocumentList` (constant) - Generate a list of document URLs using a simple pattern: 001..NNN \+ extension.
 - `generateDemoList` (constant) - Generate a list of demo document URLs by repeating or mixing sample files.
 - `FetchOptions` (typedef) - Options for fetchAndArrayBuffer.
+- `urlForLog` (function) - Short form of a URL for a log record: without query string and fragment.
 - `fetchAndArrayBuffer` (constant) - Fetch a resource and return its ArrayBuffer.
 - `getTotalPages` (constant) - Determine total pages for a given document by inspecting its buffer and type.
 - `getTiffMetadata` (constant) - Extract light\-weight metadata from a TIFF buffer \(best\-effort\).
@@ -114,6 +115,8 @@ Symbols:
 OpenDocViewer — Explicit Source List Normalizer Convert a PortableDocumentBundle into a flat, ordered list of file entries that the loader can process deterministically.
 
 Exports: `makeExplicitSource`
+
+Local imports: `src/logging/systemLogger.js`
 
 Symbols:
 

@@ -129,7 +129,7 @@ On startup, `src/integrations/bootstrapRuntime.js` probes the available startup 
 
 | Priority | Mode | Transport | Source module |
 | --- | --- | --- | --- |
-| 1 | Session URL | `?sessionurl=` / `?bundleUrl=` — same-origin JSON fetch over http(s) or a same-origin `blob:` URL (180 s timeout, 256 MB cap). An explicit session URL that fails leaves the viewer in demo mode with the diagnosis `session-url-unavailable` instead of falling through. | `src/integrations/sessionUrl.js` |
+| 1 | Session URL | `?sessionurl=` / `?bundleUrl=` — same-origin JSON fetch over http(s) or a same-origin `blob:` URL (180 s timeout, 256 MB cap). An explicit session URL that fails does not fall through: the user gets a message that the document session could not be loaded, and the diagnosis is `session-url-unavailable`. | `src/integrations/sessionUrl.js` |
 | 2 | Parent page | `window.parent.ODV_BOOTSTRAP` / `window.opener.ODV_BOOTSTRAP`, same-origin only; filtered by `sessiondata.caseIds` when present. | `src/integrations/parentBridge.js` |
 | 3 | Session token | `?sessiondata=` — Base64 JSON with hard size limits (200 000 encoded / 150 000 decoded characters). | `src/integrations/sessionToken.js` |
 | 4 | URL parameters | Legacy pattern mode: `folder` + `extension` + `endNumber`. | `src/integrations/urlParams.js` |
@@ -320,7 +320,7 @@ The print pipeline lives mainly under:
 Key design points:
 
 - Browser HTML printing uses a hidden iframe instead of popups; generated-PDF printing assembles the PDF with jsPDF, splits work across web workers above `print.pdf.workerPageThreshold` pages, and merges partial PDFs with pdf-lib.
-- The active page prints the rendered canvas (image adjustments included); every other scope uses the archived page image without adjustments.
+- The active page prints the rendered canvas; every other scope uses the archived page images. Pages that the user has rotated or adjusted are printed with their edits in every scope, unless the user unticks **Adjusted pages** in the print dialog.
 - Current page, all pages, ranges, and explicit page sequences are supported, with configurable/user-default page scope.
 - Optional headers, footers, watermarks, orientation controls, and print/export button labels are controlled by runtime configuration.
 - Printing stays unavailable until every page has reached a terminal loaded/failed state, so the print dialog and page ranges do not change while the document is loading.

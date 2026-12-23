@@ -241,7 +241,7 @@ Check the repository before relying on any of these:
 
 - No `release/*` branch exists. The latest release is `v2.12.0`.
 - The release-branch exemption in the version gate. On `main` a change to shipped files
-  (`src/`, `public/`, the package files) must come with a raised OMP component version. Check
+  (`src/`, `public/`, `manual/`, the package files, the build scripts) must come with a raised OMP component version. Check
   13 (LOCKSTEP) of the validator shared with OpenModulePlatform
   (`scripts/omp/validate-component-versions.ps1`) enforces it. The version step of `scripts/local-ci.ps1`,
   which `.githooks/pre-push` runs, and the `lockstep` job in `.github/workflows/ci.yml` run

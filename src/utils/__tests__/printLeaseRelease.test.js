@@ -50,7 +50,7 @@ function makeHandle(urls, onCollect) {
 describe('handlePrintSequence lease release', () => {
   it('releases leased URLs when the sequence is empty', async () => {
     const ref = makeHandle(['blob:seq-a', 'blob:seq-b']);
-    await handlePrintSequence(ref, [], {});
+    await expect(handlePrintSequence(ref, [], {})).rejects.toThrow();
     expect(ref.getAllPrintableDataUrls).toHaveBeenCalledTimes(1);
     expect(ref.releasePrintableDataUrls).toHaveBeenCalledTimes(1);
     expect(ref.releasePrintableDataUrls).toHaveBeenCalledWith(['blob:seq-a', 'blob:seq-b']);
@@ -58,7 +58,7 @@ describe('handlePrintSequence lease release', () => {
 
   it('releases leased URLs when a page number is out of range', async () => {
     const ref = makeHandle(['blob:seq-a', 'blob:seq-b']);
-    await handlePrintSequence(ref, [1, 99], {});
+    await expect(handlePrintSequence(ref, [1, 99], {})).rejects.toThrow();
     expect(ref.releasePrintableDataUrls).toHaveBeenCalledTimes(1);
     expect(ref.releasePrintableDataUrls).toHaveBeenCalledWith(['blob:seq-a', 'blob:seq-b']);
   });

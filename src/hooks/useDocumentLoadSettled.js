@@ -11,8 +11,8 @@
  *   the pages that were not rendered during the run are rendered right after it, by the same
  *   workers. That tail belongs to the load.
  * - "Every page is rendered" cannot be the test either. In the memory modes full-size images
- *   are evicted and rendered again for as long as the viewer is open, so at any moment some
- *   page is not rendered, and a test on the current state would never pass.
+ *   are evicted when others are rendered, so at any moment some page has no image, and a test
+ *   on the images present right now would never pass.
  *
  * So the load is settled when the run is over and every page has been rendered (or has failed)
  * at least once: the first pass. What is evicted afterwards does not unsettle it. A pass that

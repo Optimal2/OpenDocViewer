@@ -309,8 +309,9 @@ export function normalizeCustomPrintSelectionState(sequence, total) {
 
 /**
  * Resolve the nearest visible page number for a requested original page index.
- * Exact matches win. Otherwise the function prefers the first visible page after the requested
- * original index and falls back to the nearest visible page before it.
+ * Exact matches win. Otherwise the function prefers the next visible page in original order and
+ * falls back to the nearest one before the requested page. The visible pages may stand in any order:
+ * a saved selection keeps the order the user gave it.
  *
  * @param {Array<number>} visibleOriginalIndexes
  * @param {number} originalIndex
@@ -320,16 +321,20 @@ function findNearestVisiblePageNumber(visibleOriginalIndexes, originalIndex) {
   if (!Array.isArray(visibleOriginalIndexes) || visibleOriginalIndexes.length <= 0) return 1;
 
   const safeOriginalIndex = Math.max(0, Math.floor(Number(originalIndex) || 0));
-  let fallbackBefore = -1;
+  let after = { originalIndex: Infinity, visibleIndex: -1 };
+  let before = { originalIndex: -1, visibleIndex: -1 };
 
   for (let visibleIndex = 0; visibleIndex < visibleOriginalIndexes.length; visibleIndex += 1) {
     const currentOriginalIndex = Math.max(0, Math.floor(Number(visibleOriginalIndexes[visibleIndex]) || 0));
     if (currentOriginalIndex === safeOriginalIndex) return visibleIndex + 1;
-    if (currentOriginalIndex > safeOriginalIndex) return visibleIndex + 1;
-    fallbackBefore = visibleIndex;
+    if (currentOriginalIndex > safeOriginalIndex) {
+      if (currentOriginalIndex < after.originalIndex) after = { originalIndex: currentOriginalIndex, visibleIndex };
+    } else if (currentOriginalIndex > before.originalIndex) {
+      before = { originalIndex: currentOriginalIndex, visibleIndex };
+    }
   }
 
-  return fallbackBefore >= 0 ? fallbackBefore + 1 : 1;
+  return (after.visibleIndex >= 0 ? after.visibleIndex : before.visibleIndex) + 1;
 }
 
 /**
@@ -586,7 +591,12 @@ export function useDocumentViewer() {
     ].join('|');
   }, [allPages]);
 
+  // Effects also run when a hidden viewer is shown again; only another document clears the selection.
+  const selectionStructureRef = useRef(/** @type {(string|null)} */ (null));
   useEffect(() => {
+    const structure = `${pageStructureSignature}|${totalSessionPages}`;
+    if (selectionStructureRef.current === structure) return;
+    selectionStructureRef.current = structure;
     const nextMask = Array(totalSessionPages).fill(true);
     setAppliedSelectionMask(null);
     setDraftSelectionMask(nextMask);

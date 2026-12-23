@@ -118,12 +118,14 @@ export default function DocumentMetadataMatrixOverlayDialog({
                         defaultValue: `Document ${document.documentNumber}`,
                       })}
                     </div>
-                    <div className="odv-metadata-secondary">
-                      {t('metadataMatrix.documentMeta', {
-                        pages: Number(document.pageCount) || 0,
-                        defaultValue: `${Number(document.pageCount) || 0} pages`,
-                      })}
-                    </div>
+                    {Number(document.pageCount) > 0 ? (
+                      <div className="odv-metadata-secondary">
+                        {t('metadataMatrix.documentMeta', {
+                          pages: Number(document.pageCount),
+                          defaultValue: `${Number(document.pageCount)} pages`,
+                        })}
+                      </div>
+                    ) : null}
                   </th>
                   {matrixView.columns.map((column) => {
                     const cell = document.cells?.[column.fieldId] || null;

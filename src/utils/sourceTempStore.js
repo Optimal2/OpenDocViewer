@@ -12,10 +12,14 @@
  *   - indexeddb: keep payloads in browser disk-backed storage
  *   - adaptive: start in memory, promote to IndexedDB above configured thresholds
  *
+ *   A source that was fetched always stays readable: when the database cannot be opened or a write
+ *   fails, the bytes are kept in memory instead.
+ *
  * SECURITY MODEL
  *   Optional AES-GCM wraps IndexedDB payloads with a per-session key. Normal temp sessions keep that
  *   key in memory; opt-in reload cache sessions persist the key for the configured short TTL so the
- *   same-origin viewer can decrypt cached blobs after a reload or a new host handoff.
+ *   same-origin viewer can decrypt cached blobs after a reload or a new host handoff. When the
+ *   wrapping is requested but Web Crypto is missing, nothing is written to IndexedDB.
  */
 
 import logger from '../logging/systemLogger.js';
@@ -132,11 +136,14 @@ function requestToPromise(request) {
  * @returns {Promise<void>}
  */
 function transactionDone(tx) {
-  return new Promise((resolve, reject) => {
+  const done = new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
     tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
   });
+  // A failed request is reported to the caller first, and then nobody awaits this promise.
+  done.catch(() => {});
+  return done;
 }
 
 /**
@@ -304,6 +311,11 @@ export class SourceTempStore {
     this.indexedDbAvailable = hasIndexedDb();
     this.encryptionRequested = this.config.protection === 'aes-gcm-session';
     this.encryptionAvailable = this.encryptionRequested && hasWebCrypto();
+    /** Protection was requested but cannot be given, so nothing may be written to IndexedDB. */
+    this.persistenceBlocked = this.encryptionRequested && !this.encryptionAvailable;
+    /** A failed promotion is not repeated: the thresholds stay exceeded for every later source. */
+    this.promotionFailed = false;
+    this.hasIndexedDbRecords = false;
     this.dbPromise = null;
     this.keyPromise = null;
     this.cleanupPromise = null;
@@ -316,11 +328,12 @@ export class SourceTempStore {
       || this.requestedMode === 'indexeddb'
       || (this.requestedMode === 'adaptive' && countThreshold > 0 && expectedSourceCount >= countThreshold)
     ) {
-      this.mode = this.indexedDbAvailable ? 'indexeddb' : 'memory';
+      if (this.indexedDbAvailable) this.mode = 'indexeddb';
+      else logger.warn('IndexedDB temp store requested but unavailable; falling back to memory mode');
     }
 
-    if (this.mode === 'indexeddb' && !this.indexedDbAvailable) {
-      logger.warn('IndexedDB temp store requested but unavailable; falling back to memory mode');
+    if (this.persistenceBlocked && this.indexedDbAvailable) {
+      logger.warn('Temp store protection requires Web Crypto, which is unavailable; sources are kept in memory');
       this.mode = 'memory';
     }
   }
@@ -329,7 +342,17 @@ export class SourceTempStore {
    * @returns {Promise<SourceTempStore>}
    */
   async ready() {
-    if (this.mode === 'indexeddb') await this.ensureDb();
+    if (this.mode === 'indexeddb') {
+      try {
+        await this.ensureDb();
+      } catch (error) {
+        logger.warn('Failed to open IndexedDB temp store; continuing in memory mode', {
+          error: String(error?.message || error),
+        });
+        this.mode = 'memory';
+        return this;
+      }
+    }
     await this.cleanupStaleSessions();
     return this;
   }
@@ -392,13 +415,14 @@ export class SourceTempStore {
   }
 
   /**
-   * Force promotion to IndexedDB for the current session when supported.
+   * Force promotion to IndexedDB for the current session when supported. Runs in the write queue, so
+   * it never overlaps with a write or with a promotion that a new source started.
    *
    * @returns {Promise<SourceStoreStats>}
    */
   async promoteToIndexedDb() {
     this.requestedMode = 'indexeddb';
-    await this.maybePromote();
+    await this.enqueueWrite(() => this.maybePromote());
     return this.getStats();
   }
 
@@ -455,7 +479,17 @@ export class SourceTempStore {
         return this.meta.get(sourceKey) || meta;
       }
 
-      await this.putIndexedDbEntry(meta, blob);
+      try {
+        await this.putIndexedDbEntry(meta, blob);
+        this.memoryEntries.delete(sourceKey);
+      } catch (error) {
+        logger.warn('Failed to write source to IndexedDB temp store; keeping it in memory', {
+          sizeBytes: meta.sizeBytes,
+          error: String(error?.message || error),
+        });
+        meta.encrypted = false;
+        this.memoryEntries.set(sourceKey, { blob, meta });
+      }
       this.meta.set(sourceKey, meta);
       this.blobCache.set(sourceKey, blob);
       if (!isUpdate) {
@@ -487,12 +521,13 @@ export class SourceTempStore {
     const cached = this.blobCache.get(key);
     if (cached) return cached;
 
-    if (this.mode === 'memory') {
-      const entry = this.memoryEntries.get(key);
-      const blob = entry?.blob || null;
-      if (blob) this.blobCache.set(key, blob);
-      return blob;
+    // In IndexedDB mode this holds the sources whose write failed.
+    const entry = this.memoryEntries.get(key);
+    if (entry) {
+      this.blobCache.set(key, entry.blob);
+      return entry.blob;
     }
+    if (this.mode === 'memory') return null;
 
     const record = await this.getIndexedDbRecord(key);
     if (!record) {
@@ -563,6 +598,7 @@ export class SourceTempStore {
         return;
       }
 
+      this.memoryEntries.delete(key);
       const db = await this.ensureDb();
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const txDone = transactionDone(tx);
@@ -596,38 +632,47 @@ export class SourceTempStore {
       this.lastCacheMissReason = '';
       this.lastCacheReadFailure = '';
 
-      if (this.mode !== 'indexeddb' || !this.indexedDbAvailable) return;
-      if (this.reloadCacheTtlMs > 0) {
-        // Reload-cache sessions intentionally survive explicit viewer cleanup
-        // so a short follow-up launch can reuse fetched source blobs.
-        return;
-      }
-
-      try {
-        const db = await this.ensureDb();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const index = store.index('sessionId');
-        await new Promise((resolve, reject) => {
-          const req = index.openCursor(IDBKeyRange.only(this.sessionId));
-          req.onerror = () => reject(req.error || new Error('Failed to iterate temp store session records'));
-          req.onsuccess = () => {
-            const cursor = req.result;
-            if (!cursor) {
-              resolve(undefined);
-              return;
-            }
-            cursor.delete();
-            cursor.continue();
-          };
-        });
-        await transactionDone(tx);
-      } catch (error) {
-        logger.warn('Failed to clean IndexedDB temp store session', {
-          error: String(error?.message || error),
-        });
-      }
+      if (!this.indexedDbAvailable) return;
+      if (this.mode !== 'indexeddb' && !this.hasIndexedDbRecords) return;
+      await this.deleteSessionRecords();
     });
+  }
+
+  /**
+   * Remove this session's records from the database. Never throws. Call it from inside the write
+   * queue only.
+   * @returns {Promise<void>}
+   */
+  async deleteSessionRecords() {
+    // Reload-cache sessions intentionally survive explicit viewer cleanup
+    // so a short follow-up launch can reuse fetched source blobs.
+    if (this.reloadCacheTtlMs > 0) return;
+
+    try {
+      const db = await this.ensureDb();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const index = store.index('sessionId');
+      await new Promise((resolve, reject) => {
+        const req = index.openCursor(IDBKeyRange.only(this.sessionId));
+        req.onerror = () => reject(req.error || new Error('Failed to iterate temp store session records'));
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (!cursor) {
+            resolve(undefined);
+            return;
+          }
+          cursor.delete();
+          cursor.continue();
+        };
+      });
+      await transactionDone(tx);
+      this.hasIndexedDbRecords = false;
+    } catch (error) {
+      logger.warn('Failed to clean IndexedDB temp store session', {
+        error: String(error?.message || error),
+      });
+    }
   }
 
   /**
@@ -697,7 +742,14 @@ export class SourceTempStore {
    */
   async ensureDb() {
     if (!this.indexedDbAvailable) throw new Error('IndexedDB is not available');
-    if (!this.dbPromise) this.dbPromise = openTempStoreDb();
+    if (!this.dbPromise) {
+      const opening = openTempStoreDb();
+      this.dbPromise = opening;
+      // Do not keep a failed attempt: a later call may succeed.
+      opening.catch(() => {
+        if (this.dbPromise === opening) this.dbPromise = null;
+      });
+    }
     return this.dbPromise;
   }
 
@@ -726,10 +778,11 @@ export class SourceTempStore {
   }
 
   /**
+   * Call it from inside the write queue only.
    * @returns {Promise<void>}
    */
   async maybePromote() {
-    if (!this.indexedDbAvailable) return;
+    if (!this.indexedDbAvailable || this.persistenceBlocked || this.promotionFailed) return;
     if (this.mode !== 'memory') return;
     if (this.requestedMode === 'memory') return;
 
@@ -766,6 +819,15 @@ export class SourceTempStore {
         error: String(error?.message || error),
       });
       this.mode = 'memory';
+      this.promotionFailed = true;
+      for (const [sourceKey, entry] of this.memoryEntries) {
+        if (!entry.meta.encrypted) continue;
+        const meta = { ...entry.meta, encrypted: false };
+        this.meta.set(sourceKey, meta);
+        this.memoryEntries.set(sourceKey, { blob: entry.blob, meta });
+      }
+      // The records written before the failure are not read again and would only hold the quota.
+      if (this.hasIndexedDbRecords) await this.deleteSessionRecords();
     }
   }
 
@@ -783,6 +845,7 @@ export class SourceTempStore {
     const request = store.put(record);
     await requestToPromise(request);
     await txDone;
+    this.hasIndexedDbRecords = true;
   }
 
   /**
@@ -815,12 +878,7 @@ export class SourceTempStore {
     }
 
     const key = await this.ensureKey();
-    if (!key) {
-      return {
-        ...base,
-        payload: buffer,
-      };
-    }
+    if (!key) throw new Error('Temp-store payload cannot be protected without a session key');
 
     const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
     const cipherBuffer = await globalThis.crypto.subtle.encrypt(

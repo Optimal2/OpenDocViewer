@@ -7,9 +7,10 @@
  * (ImageAdjustPanel.jsx).
  *
  * The field accepts both decimal comma and point. Enter or blur commits, Escape reverts what
- * was typed, and ArrowUp/ArrowDown step (Shift: ten steps). Text that is not a number is
- * refused: the field is flagged and keeps its value. A field that was not edited commits
- * nothing, so the stored value is never rounded to the decimals shown.
+ * was typed, and ArrowUp/ArrowDown step (Shift: ten steps), from the typed number when there is
+ * one. Text that is not a number is refused: the field is flagged and keeps its value. A field
+ * that was not typed in follows its value, also while it has focus, and commits nothing, so the
+ * stored value is never rounded to the decimals shown.
  *
  * The unit stands after the input and an optional prefix (the X of an offset) before it. Both
  * are decoration: the input is named by its label. Where they stand, beside the field or
@@ -23,7 +24,7 @@ import PropTypes from 'prop-types';
 import { formatTransformNumber, parseLocaleNumber } from '../../utils/compareTransform.js';
 
 /**
- * Numeric text field with locale-aware parsing; keeps a draft while focused.
+ * Numeric text field with locale-aware parsing; keeps a draft while it is being typed in.
  *
  * @param {Object} props
  * @param {number} props.value
@@ -46,6 +47,7 @@ function TransformNumberField({
 }) {
   const formatted = formatTransformNumber(value, decimals, language);
   const [draft, setDraft] = useState(formatted);
+  // True from the first typed character until the text is committed or dropped; focus alone is not editing.
   const [editing, setEditing] = useState(false);
   const [invalid, setInvalid] = useState(false);
 
@@ -55,7 +57,7 @@ function TransformNumberField({
 
   const commit = useCallback(() => {
     // An untouched field must not round the stored value to the displayed decimals.
-    if (draft === formatted) {
+    if (!editing || draft === formatted) {
       setInvalid(false);
       return;
     }
@@ -67,7 +69,7 @@ function TransformNumberField({
     }
     setInvalid(false);
     onCommit(parsed);
-  }, [draft, formatted, onCommit]);
+  }, [draft, editing, formatted, onCommit]);
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
@@ -87,8 +89,13 @@ function TransformNumberField({
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       const sign = event.key === 'ArrowUp' ? 1 : -1;
+      const delta = sign * step * (event.shiftKey ? 10 : 1);
+      // The caller steps from the stored value, so a typed number is added as its distance from
+      // it: the caller's own limits and rounding then apply to the whole step.
+      const typed = editing && draft !== formatted ? parseLocaleNumber(draft) : Number.NaN;
+      setInvalid(false);
       setEditing(false);
-      onStep(sign * step * (event.shiftKey ? 10 : 1));
+      onStep(Number.isNaN(typed) ? delta : typed - value + delta);
     }
   };
 
@@ -110,7 +117,7 @@ function TransformNumberField({
         title={invalid ? invalidMessage : label}
         spellCheck={false}
         autoComplete="off"
-        onFocus={(event) => { setEditing(true); event.target.select(); }}
+        onFocus={(event) => { event.target.select(); }}
         onChange={(event) => { setEditing(true); setDraft(event.target.value); }}
         onBlur={() => { commit(); setEditing(false); }}
         onKeyDown={handleKeyDown}

@@ -75,7 +75,30 @@ submissions while the browser is still discovering new pages.
 2. optionally filter those URLs by range or explicit sequence
 3. compute a cleanup delay that scales with the page count
 4. render a multi-page document into the hidden iframe
-5. call `print()` and remove the iframe afterwards
+5. call `print()` when the images have loaded, and remove the iframe afterwards
+
+The iframe is kept until `print()` has been called, within a load limit of 60 seconds plus 1 second
+per page. A print that reaches the limit is a failed print.
+
+A page that could not be loaded keeps its position, in direct print and in the generated PDF. A
+sheet that names the page number and says that the page could not be loaded is printed in its place,
+with the page's own header and footer. No other page takes its place. In direct print this also
+covers a page image that fails while the print document is being built, and a PDF does the same
+unless no image at all can be read, which is an error. The active page and "print both" in a
+comparison follow the same rule; the overlay and curtain views need both pages and give an error. A
+page that is still loading is an error, not a sheet. The all-pages prebuild keeps
+no PDF of a session where a page could not be loaded.
+
+A notice names the pages that got such a sheet and stays until the user closes it or prints again.
+A generated PDF with such a sheet is not kept for reuse: the next print tries to load the pages
+again.
+
+Custom pages are separated by spaces, commas, semicolons, tabs or line breaks. A range may use a
+hyphen or a typographic dash. Any other character makes the input invalid.
+
+A direct print that cannot be carried out is shown to the user in the same error state as a failed
+generated PDF, also when it fails after the page images have started to load. The user print log row is written when the dialog is submitted, so it records the
+request and not the outcome.
 
 ### Overlay and curtain print
 
@@ -85,8 +108,8 @@ hidden. The shared options (reason, for-whom, configured header/footer metadata,
 and PDF orientation) and the same **direct print / Print via PDF / Save PDF** decision remain.
 The normal loading and PDF-in-progress locks apply to these buttons too.
 
-- **Overlay:** `handlePrintCompareOverlay` composes both rendered pages with the current top
-  page and opacity, preserving each page's zoom, pan and rotation.
+- **Overlay:** `handlePrintCompareOverlay` composes both rendered pages, page B over page A at the
+  current opacity, preserving each page's zoom, pan and rotation.
 - **Curtain:** `handlePrintCompareCurtain` composes both rendered pages with the current
   horizontal/vertical border and its position, preserving both pages' transforms. Page B is
   visible below a horizontal border or to the right of a vertical border.
@@ -184,6 +207,7 @@ print: {
 
 Behavior:
 
+- `headerMarker.enabled: true` prints the marker text at the top of every page, in HTML print and in generated PDFs, with or without the watermark. Only the value `true` turns it on. `headerMarker.css` can append trusted CSS for the HTML print; it does not apply to generated PDFs.
 - `watermark.showOption: true` shows the checkbox to the user.
 - `watermark.defaultChecked: false` makes normal print the default.
 - `watermark.mode: 'auto'` uses the bundled transparent PNG watermark matching the current UI language: COPY for English and KOPIA for Swedish.
@@ -207,6 +231,14 @@ footers: line breaks, block breaks, `<b>`, `<strong>`, `<bold>`, `<i>`, `<em>`, 
 `font-weight`/`font-style` declarations, `text-align: left|right|center`, and simple two-column
 header/footer rows using `display:flex` with `justify-content:space-between`. More advanced CSS
 layout should stay in the HTML print path.
+
+jsPDF's built-in fonts hold the Windows-1252 characters only. Words with other characters, such as
+Polish or Cyrillic names, are drawn as images in the generated PDF: they look right on paper but
+cannot be searched or copied. Where no canvas is available, such characters are replaced with `?`
+and a warning is logged without the text.
+
+A JPEG page with an EXIF orientation is re-encoded upright for the generated PDF, because PDF readers
+ignore the tag. Other JPEG pages are embedded as they are.
 
 Supported token forms:
 
@@ -322,9 +354,9 @@ print: {
 
 If `allowDownload` is `true`, the dialog also shows a **Save PDF** action unless `print.actions.downloadPdf.enabled` is `false`. The HTML and PDF print buttons can likewise be hidden with `print.actions.printHtml.enabled` and `print.actions.printPdf.enabled`, and each action can use localized `label` and `tooltip` values. Active-page PDF output uses the currently rendered active surface so transient image edits are preserved. Multi-page output, HTML and PDF, uses the original page image blobs in the requested print order, except for pages the user has edited in the session (rotation, image adjustment, fine tuning): those are rastered with their edits, so a page prints the same whichever print scope includes it, unless the user unticks **Adjusted pages: …**, the checkbox that lists them and that the dialog shows only when the job has an adjusted page (see `docs-src/compare-transform.md`, "Where the adjustment travels").
 
-Generated PDF blobs are kept in a session-scoped in-memory cache so repeated prints or downloads with the same content-affecting settings do not need to regenerate the PDF. The key includes the session edits of the pages in the job, so a PDF built before an edit is not handed out after it, while an edit to a page outside the job leaves the entry valid. Active-page output is intentionally not keyed for reuse because it is a capture of the surface on screen. If the runtime enters hard memory protection, OpenDocViewer drops the generated-PDF cache while keeping the latest dialog settings available for restore.
+Generated PDF blobs are kept in a session-scoped in-memory cache so repeated prints or downloads with the same content-affecting settings do not need to regenerate the PDF. The key includes the session edits of the pages in the job, so a PDF built before an edit is not handed out after it, while an edit to a page outside the job leaves the entry valid. Active-page output is intentionally not keyed for reuse because it is a capture of the surface on screen. If the runtime enters hard memory protection, OpenDocViewer drops the generated-PDF cache and the prebuilt PDFs, builds none in advance and keeps no new PDFs, while keeping the latest dialog settings available for restore.
 
-`print.pdf.cacheLanguageMode` controls whether localized print text participates in this generated-PDF cache key. The default, `strict`, treats resolved reason and copy-marker text as content-affecting. Set it to `ignore` only when the deployment guarantees that generated PDF headers, footers and fixed option output are language-independent for the same stable option values. In `ignore` mode, the cache key still includes page numbers, recipient text, selected option values, free-text reason content and PDF orientation, but it does not reject a cached PDF only because the active UI language changed.
+`print.pdf.cacheLanguageMode` controls whether localized print text participates in this generated-PDF cache key. The default, `strict`, treats resolved reason and copy-marker text as content-affecting, and a PDF kept from an earlier print is only reused in the UI language it was generated in. Set it to `ignore` only when the deployment guarantees that generated PDF headers, footers and fixed option output are language-independent for the same stable option values. In `ignore` mode, the cache key still includes page numbers, recipient text, selected option values, free-text reason content and PDF orientation, but it does not reject a cached PDF only because the active UI language changed.
 
 PDF benchmark execution is controlled separately by `print.pdf.benchmark.enabled` and defaults to `false`. Keep it disabled in normal production use; enable it temporarily only when support needs to measure PDF generation on a specific client. The normal support diagnostics JSON download remains available even when benchmark execution is disabled.
 
@@ -352,6 +384,6 @@ print: {
 }
 ```
 
-When the print dialog shows no reason field (`userLog.ui.showReasonWhen` is `auto` with both the user log and the print header off, or is `never`), one variant without a reason is planned per language and copy-marker state. When the reason field is shown, only fixed reason options are planned by default; a reason field with free text only plans nothing. Options that require free text, such as "Other reason", are excluded unless `includeFreeTextReasons` is explicitly enabled. `copyMarker: 'both'` plans both the normal and copy-watermark state. Date/time tokens are treated as PDF creation time, so prebuilt PDFs may show the time they were prepared rather than the time the browser print dialog was opened. If the user starts a PDF print or PDF download while this background work is still running, the prebuild run pauses, keeps already cached variants, and resumes the remaining variants after the active PDF job leaves the progress dialog.
+When the print dialog shows no reason field (`userLog.ui.showReasonWhen` is `auto` with both the user log and the print header off, or is `never`), one variant without a reason is planned per language and copy-marker state. When the reason field is shown, only fixed reason options are planned by default; a reason field with free text only plans nothing. Options that require free text, such as "Other reason", are excluded unless `includeFreeTextReasons` is explicitly enabled. `copyMarker: 'both'` plans both the normal and copy-watermark state. Date/time tokens are treated as PDF creation time, so prebuilt PDFs may show the time they were prepared rather than the time the browser print dialog was opened. With `allowDateTimeTokens: false` nothing is prepared in advance when the enabled `printHeader` or `printFooter` template has a `now`, `date` or `time` token in any language; the PDF is then generated when the user prints. If the user starts a PDF print or PDF download while this background work is still running, the prebuild run pauses, keeps already cached variants, and resumes the remaining variants after the active PDF job leaves the progress dialog.
 
 `languages: ['current']` makes the planned PDF output follow the active UI language, so changing language intentionally invalidates the prebuild run. Explicit languages such as `['sv']` describe fixed print output and are independent of the active UI language. This is useful for deployments where generated PDF headers, footers and print reason output stay the same even when the OpenDocViewer interface is switched between languages.

@@ -76,10 +76,10 @@ describe('separators and whitespace', () => {
     expectOk('  1,  2   3  ', TOTAL, [1, 2, 3]);
   });
 
-  it('strips tabs and newlines instead of treating them as separators', () => {
-    // Only literal spaces and commas separate: other characters are removed,
-    // so adjacent digits fuse.
-    expectOk('1\t2', 30, [12]);
+  it('treats tabs and newlines as separators', () => {
+    // The digits must never join: page 12 is not what was typed.
+    expectOk('1\t2', 30, [1, 2]);
+    expectOk('1\n2', 30, [1, 2]);
   });
 
   it('ignores other characters', () => {
