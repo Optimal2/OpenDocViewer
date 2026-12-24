@@ -31,10 +31,39 @@ import { useTranslation } from 'react-i18next';
 import ViewerContext from '../contexts/viewerContext.js';
 import logger from '../logging/systemLogger.js';
 
+/**
+ * Shown in place of a part whose script could not be loaded. It offers a reload only: React keeps
+ * a failed import, so rendering the part again would fail in the same way.
+ *
+ * @returns {React.ReactElement}
+ */
+const PartLoadFailed = () => {
+  const { t } = useTranslation('common');
+  return (
+    <div className="initial-loading-text" role="alert">
+      <p>{t('errorBoundary.generic', { defaultValue: 'The application encountered an unexpected error.' })}</p>
+      <button type="button" onClick={() => window.location.reload()}>
+        {t('errorBoundary.reload', { defaultValue: 'Reload' })}
+      </button>
+    </div>
+  );
+};
+
+/**
+ * A lazily loaded part of the viewer that says so when its script cannot be loaded.
+ *
+ * @param {function(): Promise<{ default: React.ComponentType<*> }>} load
+ * @returns {React.LazyExoticComponent<React.ComponentType<*>>}
+ */
+const lazyPart = (load) => lazy(() => load().catch((error) => {
+  logger.error('A part of the viewer could not be loaded', { error: String(error?.message || error) });
+  return { default: PartLoadFailed };
+}));
+
 // Lazy-load heavy subtrees to keep initial bundle small
-const DocumentViewer = lazy(() => import('./DocumentViewer/DocumentViewer'));
-const DocumentLoader = lazy(() => import('./DocumentLoader/DocumentLoader'));
-const DocumentThumbnailList = lazy(() => import('./DocumentThumbnailList'));
+const DocumentViewer = lazyPart(() => import('./DocumentViewer/DocumentViewer'));
+const DocumentLoader = lazyPart(() => import('./DocumentLoader/DocumentLoader'));
+const DocumentThumbnailList = lazyPart(() => import('./DocumentThumbnailList'));
 
 /**
  * An item for explicit-list mode.

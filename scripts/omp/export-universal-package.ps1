@@ -615,6 +615,11 @@ if ([string]::IsNullOrWhiteSpace($OutputPath)) {
 }
 
 $outputPath = [System.IO.Path]::GetFullPath($OutputPath)
+# Moving the finished package to a folder would put it inside that folder under its temporary name.
+if (Test-Path -LiteralPath $outputPath -PathType Container) {
+    throw "The output path is a folder, not a package file: $outputPath"
+}
+
 $outputDirectory = Split-Path -Parent $outputPath
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 
@@ -736,21 +741,28 @@ try {
         items = $manifestItems
     }
 
-    if (Test-Path -LiteralPath $outputPath -PathType Leaf) {
-        Remove-Item -LiteralPath $outputPath -Force
-    }
-
-    $archive = [System.IO.Compression.ZipFile]::Open($outputPath, [System.IO.Compression.ZipArchiveMode]::Create)
+    # The package gets its final name only when it is complete, so a failed
+    # export leaves an earlier package with that name as it was. The temporary
+    # name does not end with .zip, so nothing takes it for a package.
+    $partialPath = '{0}.{1}.partial' -f $outputPath, [Guid]::NewGuid().ToString('N')
     try {
-        foreach ($file in $files) {
-            Add-ZipEntryFromFile -Archive $archive -SourcePath $file.FullName -EntryName $file.Path
+        $archive = [System.IO.Compression.ZipFile]::Open($partialPath, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($file in $files) {
+                Add-ZipEntryFromFile -Archive $archive -SourcePath $file.FullName -EntryName $file.Path
+            }
+
+            $manifestJson = $manifest | ConvertTo-Json -Depth 20
+            Add-ZipEntryFromText -Archive $archive -EntryName 'omp-universal-package.json' -Text $manifestJson
+        }
+        finally {
+            $archive.Dispose()
         }
 
-        $manifestJson = $manifest | ConvertTo-Json -Depth 20
-        Add-ZipEntryFromText -Archive $archive -EntryName 'omp-universal-package.json' -Text $manifestJson
+        Move-Item -LiteralPath $partialPath -Destination $outputPath -Force
     }
     finally {
-        $archive.Dispose()
+        Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue
     }
 
     Write-Host "OMP universal package: $outputPath"

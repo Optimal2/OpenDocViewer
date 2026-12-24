@@ -236,6 +236,8 @@ async function getPdfDocumentEntry(sourceBlob, sourceKey, maxOpenPdfDocuments) {
       return loadingTask.promise;
     }).catch((error) => {
       if (pdfCache.get(key) === entry) pdfCache.delete(key);
+      // Out of reach for the cache from here on; pdf.js keeps what it holds until it is destroyed.
+      Promise.resolve(entry.loadingTask?.destroy?.()).catch(() => {});
       throw error;
     });
 

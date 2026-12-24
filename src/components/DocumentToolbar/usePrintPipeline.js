@@ -62,6 +62,22 @@ function isPdfAbortError(error) {
 }
 
 /**
+ * The text a failed PDF shows. A PDF library that could not be fetched has its own: the usual
+ * causes are an upgraded viewer whose old files are gone, and a server that does not answer.
+ * @param {*} error
+ * @param {function(string, Object=): string} t
+ * @returns {string}
+ */
+function getPdfErrorText(error, t) {
+  if (error?.code === 'pdf-library-load-failed') {
+    return t('printDialog.pdfProgress.libraryLoadFailed', {
+      defaultValue: 'The PDF function could not be loaded. The viewer may have been updated, or the server cannot be reached. Try again, or reload the viewer.',
+    });
+  }
+  return String(error?.message || error);
+}
+
+/**
  * @param {Set<number>} pages
  * @returns {Array<number>} Ascending.
  */
@@ -205,6 +221,8 @@ export default function usePrintPipeline({
   const { t, i18n } = useTranslation('common');
   const [pdfProgress, setPdfProgress] = useState(/** @type {{ open:boolean, action:string, phase:string, current:number, progressValue:number, page:number, total:number, error:string, minimized:boolean }} */ (EMPTY_PDF_PROGRESS));
   const pdfAbortControllerRef = useRef(/** @type {AbortController|null} */ (null));
+  // Set while a finished PDF is on its way to the print preview: until then it can be stopped.
+  const previewAbortControllerRef = useRef(/** @type {AbortController|null} */ (null));
   const pdfStartTimeoutRef = useRef(/** @type {number|null} */ (null));
   const pdfResetTimeoutRef = useRef(/** @type {number|null} */ (null));
   const pdfRunSeqRef = useRef(0);
@@ -565,7 +583,13 @@ export default function usePrintPipeline({
       } else {
         setPdfProgress({ open: true, action, phase: 'opening-preview', current: total, progressValue: total, page: 0, total, error: '', minimized });
         rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete);
-        await printPdfBlob(blob);
+        const previewAbortController = new AbortController();
+        previewAbortControllerRef.current = previewAbortController;
+        try {
+          await printPdfBlob(blob, { signal: previewAbortController.signal });
+        } finally {
+          if (previewAbortControllerRef.current === previewAbortController) previewAbortControllerRef.current = null;
+        }
       }
       // Opening the preview takes time: a job started meanwhile owns the progress state.
       if (outputSeqRef.current === outputSeq) {
@@ -574,9 +598,15 @@ export default function usePrintPipeline({
       }
       return true;
     } catch (error) {
-      logger.warn('Prepared PDF output failed', { error: String(error?.message || error) });
+      const cancelled = isPdfAbortError(error);
+      if (!cancelled) logger.warn('Prepared PDF output failed', { error: String(error?.message || error) });
       // The job was stopped or a newer one owns the progress state.
       if (outputSeqRef.current !== outputSeq) return false;
+      if (cancelled) {
+        setPdfProgress({ open: true, action, phase: 'cancelled', current: 0, progressValue: 0, page: 0, total, error: '', minimized });
+        scheduleProgressReset(900);
+        return false;
+      }
       setPdfProgress({ open: true, action, phase: 'error', current: 0, progressValue: 0, page: 0, total, error: String(error?.message || error), minimized });
       return false;
     }
@@ -592,7 +622,10 @@ export default function usePrintPipeline({
 
   const requestCancelPdfProgress = useCallback(() => {
     if (!pdfProgress.open || pdfProgress.error || pdfProgress.phase === 'cancelled' || pdfProgress.phase === 'cancelling') return;
-    if (pdfProgress.phase === 'ready') {
+    // The browser already has the file or the preview: only the notice is left to close.
+    const isHandedOver = pdfProgress.phase === 'downloading'
+      || (pdfProgress.phase === 'opening-preview' && previewAbortControllerRef.current === null);
+    if (pdfProgress.phase === 'ready' || isHandedOver) {
       resetPdfProgress();
       return;
     }
@@ -606,7 +639,8 @@ export default function usePrintPipeline({
       window.clearTimeout(pdfStartTimeoutRef.current);
       pdfStartTimeoutRef.current = null;
     }
-    try { pdfAbortControllerRef.current?.abort(); } catch {}
+    const abortControllerRef = pdfProgress.phase === 'opening-preview' ? previewAbortControllerRef : pdfAbortControllerRef;
+    try { abortControllerRef.current?.abort(); } catch {}
     setPdfProgress((current) => current.open
       ? { ...current, phase: hadPendingStart ? 'cancelled' : 'cancelling', error: '' }
       : current);
@@ -619,6 +653,8 @@ export default function usePrintPipeline({
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
+      // The question is asked once per press: a held key would close it and ask it again.
+      if (event.repeat) return;
       requestCancelPdfProgress();
     };
     window.addEventListener('keydown', onKeyDown, true);
@@ -807,7 +843,7 @@ export default function usePrintPipeline({
               return;
             }
             logger.warn('Generated PDF print failed', { error: String(error?.message || error) });
-            setPdfProgress((currentProgress) => ({ open: true, action, phase: 'error', current: 0, progressValue: 0, page: 0, total, error: String(error?.message || error), minimized: !!currentProgress.minimized }));
+            setPdfProgress((currentProgress) => ({ open: true, action, phase: 'error', current: 0, progressValue: 0, page: 0, total, error: getPdfErrorText(error, t), minimized: !!currentProgress.minimized }));
           });
       }, 50);
       return;
@@ -866,7 +902,7 @@ export default function usePrintPipeline({
 
     // A helper that cannot start the print throws or rejects; a later failure goes to onPrintError.
     new Promise((resolve) => { resolve(startDirectPrint()); }).catch(showDirectPrintError);
-  }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, visibleOriginalPageNumbers]);
+  }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, t, visibleOriginalPageNumbers]);
 
   const clearComposedTarget = useCallback(() => {
     composedTargetRef.current = null;
@@ -878,6 +914,12 @@ export default function usePrintPipeline({
     if (isPrintDialogOpen) closePrintDialog?.();
   }, [closePrintDialog, isDocumentLoading, isPrintDialogOpen]);
 
+  // The print shortcut opens the dialog without asking the pipeline. While a PDF is being made or
+  // waits to be opened it is closed again, like the disabled print button.
+  useEffect(() => {
+    if (isPdfOutputLocked && isPrintDialogOpen) closePrintDialog?.();
+  }, [closePrintDialog, isPdfOutputLocked, isPrintDialogOpen]);
+
   // Whichever way the dialog closes, the next open starts without a compare-view target.
   useEffect(() => {
     if (!isPrintDialogOpen) clearComposedTarget();
@@ -886,10 +928,15 @@ export default function usePrintPipeline({
   /**
    * Handle the dialog submit event and dispatch the correct print action. A compare-view print is
    * tagged as one composed page and its view state is read now, while the view is still open.
+   * Nothing is printed or logged while an earlier PDF is being made or waits to be opened.
    * @param {PrintSubmitDetail} detail
    * @returns {void}
    */
   const handlePrintSubmit = useCallback((detail) => {
+    if (isPdfOutputLocked) {
+      closePrintDialog?.();
+      return;
+    }
     const target = composedTargetRef.current;
     if (target && !canPrintComposedView(target.view)) {
       closePrintDialog?.();
@@ -906,7 +953,7 @@ export default function usePrintPipeline({
     window.setTimeout(() => {
       dispatchPrintRequest(submitted, composed);
     }, 30);
-  }, [closePrintDialog, dispatchPrintRequest, submitUserPrintLog]);
+  }, [closePrintDialog, dispatchPrintRequest, isPdfOutputLocked, submitUserPrintLog]);
 
   /** Toolbar entry: the dialog for the viewer's own pages. */
   const openToolbarPrintDialog = useCallback(() => {
@@ -934,7 +981,7 @@ export default function usePrintPipeline({
   }, [closePrintDialog]);
 
   const dialogProps = useMemo(() => ({
-    isOpen: !!isPrintDialogOpen,
+    isOpen: !!isPrintDialogOpen && !isPdfOutputLocked,
     onClose: closeDialog,
     onSubmit: handlePrintSubmit,
     composedView,
@@ -952,7 +999,7 @@ export default function usePrintPipeline({
     selectionIncludedCount,
     sessionTotalPages,
     listAdjustedPages,
-  }), [closeDialog, compareNavigationPageDisplay, comparePaneVisible, composedView, listAdjustedPages, handlePrintSubmit, hasActiveSelection, isComparing, isDocumentLoading, isPrintDialogOpen, lastPdfPrintInfo, pageNumberDisplay, printSelectionSequenceLocked, selectionIncludedCount, sessionTotalPages, totalPagesDisplay]);
+  }), [closeDialog, compareNavigationPageDisplay, comparePaneVisible, composedView, listAdjustedPages, handlePrintSubmit, hasActiveSelection, isComparing, isDocumentLoading, isPdfOutputLocked, isPrintDialogOpen, lastPdfPrintInfo, pageNumberDisplay, printSelectionSequenceLocked, selectionIncludedCount, sessionTotalPages, totalPagesDisplay]);
 
   return {
     dialogProps,

@@ -307,6 +307,8 @@ export function usePrintRangeController({
   }, [fromValue, toValue, totalPages, t]);
 
   /**
+   * Check the reason and recipient fields. A configured format applies only to text that was
+   * entered; whether a field may be left empty is decided by its `required` setting alone.
    * @returns {{ok:true} | {ok:false, msg:string}}
    */
   const validateUserFields = useCallback(() => {
@@ -319,13 +321,14 @@ export function usePrintRangeController({
           const txt = String(extraText || '');
           if (extraCfg?.required && !txt.trim()) return { ok: false, msg: t('printDialog.errors.enterExtra') };
           if (extraMax && txt.length > extraMax) return { ok: false, msg: t('printDialog.errors.extraTooLong', { max: extraMax }) };
-          if (extraRegex && !extraRegex.test(txt)) return { ok: false, msg: t('printDialog.errors.extraFormat') };
+          // Tested as typed, spaces included, since that is how the text is printed.
+          if (txt && extraRegex && !extraRegex.test(txt)) return { ok: false, msg: t('printDialog.errors.extraFormat') };
         }
       } else {
         const val = String(freeReason || '').trim();
         if (reasonCfg?.required && !val) return { ok: false, msg: t('printDialog.errors.enterReason') };
         if (reasonMax && val.length > reasonMax) return { ok: false, msg: t('printDialog.errors.reasonTooLong', { max: reasonMax }) };
-        if (reasonRegex && !reasonRegex.test(val)) return { ok: false, msg: t('printDialog.errors.reasonFormat') };
+        if (val && reasonRegex && !reasonRegex.test(val)) return { ok: false, msg: t('printDialog.errors.reasonFormat') };
       }
     }
 
@@ -333,7 +336,7 @@ export function usePrintRangeController({
       const val = String(forWhomText || '').trim();
       if (forWhomCfg?.required && !val) return { ok: false, msg: t('printDialog.errors.enterForWhom') };
       if (forWhomMax && val.length > forWhomMax) return { ok: false, msg: t('printDialog.errors.forWhomTooLong', { max: forWhomMax }) };
-      if (forWhomRegex && !forWhomRegex.test(val)) return { ok: false, msg: t('printDialog.errors.forWhomFormat') };
+      if (val && forWhomRegex && !forWhomRegex.test(val)) return { ok: false, msg: t('printDialog.errors.forWhomFormat') };
     }
 
     return { ok: true };

@@ -21,6 +21,7 @@ import {
   createBoostEnginePool,
   describeOcrBoostCapacity,
   judgeOcrBoostScenario,
+  loadOcrBoostDependencies,
   normalizeOcrBoostBenchmarkConfig,
   readJsHeap,
   runOcrBoostBenchmark,
@@ -596,6 +597,42 @@ describe('runOcrBoostBenchmark', () => {
     // Only the first scenario's three engines were made, and all three were terminated.
     expect(created).toHaveLength(3);
     expect(created.every((engine) => engine.terminated === 1)).toBe(true);
+  });
+
+  it('does not recognise a page that was still being prepared when the engines were terminated', async () => {
+    // Loaded before the clock is faked: advancing the fake clock does not wait for an import.
+    const helpers = await loadOcrBoostDependencies();
+    vi.useFakeTimers();
+    const { created, createEngine } = makeEngineFactory({ msPerPage: 10 });
+    const controller = new AbortController();
+    // The first page stays in its preparation until the test lets it go; the other lane goes on.
+    let releaseHeld;
+    const held = new Promise((resolve) => { releaseHeld = resolve; });
+    const prepareImage = vi.fn(async (blob) => {
+      if (prepareImage.mock.calls.length === 1) await held;
+      return { blob, width: 1000, height: 1400 };
+    });
+    const settled = vi.fn();
+    runOcrBoostBenchmark({
+      config: enabled({ workerCounts: [2], pageLimit: 6, delayBetweenRunsMs: 0 }),
+      allPages: pages,
+      ensurePageAsset: async (index) => `/pages/${index}.png`,
+      signal: controller.signal,
+      onProgress: (event) => { if (event.completedPages === 1) controller.abort(); },
+      inject: { ...baseInject, helpers, prepareImage, createEngine, cores: 24, deviceMemoryGiB: 16, save: vi.fn() },
+    }).then(() => settled(null), settled);
+    const recognitions = () => created.reduce((total, engine) => total + engine.recognize.mock.calls.length, 0);
+
+    await vi.advanceTimersByTimeAsync(100);
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(settled.mock.calls[0][0]?.name).toBe('AbortError');
+    expect(created.map((engine) => engine.terminated)).toEqual([1, 1]);
+    expect(prepareImage).toHaveBeenCalledTimes(2);
+    expect(recognitions()).toBe(1);
+
+    releaseHeld();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(recognitions()).toBe(1);
   });
 });
 

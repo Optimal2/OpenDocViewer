@@ -188,15 +188,34 @@ function Ensure-NodeDeps {
   $npmPath = Resolve-NpmPath
   Write-Host "Using npm at: $npmPath" -ForegroundColor DarkCyan
 
+  # npm ci removes node_modules before it installs. Installed services load their packages from
+  # there at every start, so the folder is set aside and put back when the installation fails.
+  $modules = Join-Path $RepoRoot 'node_modules'
+  $backup = $null
+  $succeeded = $false
+
   $old = Get-Location
   try {
     Set-Location $RepoRoot
+
+    $existing = Get-Item -LiteralPath $modules -Force -ErrorAction SilentlyContinue
+    if ($existing -and -not ($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+      $backupPath = "$modules.earlier-" + [Guid]::NewGuid().ToString('N')
+      try {
+        [System.IO.Directory]::Move($modules, $backupPath)
+        $backup = $backupPath
+      } catch {
+        Write-Error ("npm was not started, because '{0}' could not be set aside: {1}" -f $modules, $_.Exception.Message)
+        return $false
+      }
+    }
 
     # 1) Try reproducible install
     $ciOutput = & "$npmPath" ci 2>&1
     $ciCode   = $LASTEXITCODE
     if ($ciCode -eq 0) {
       Write-Host "npm ci succeeded." -ForegroundColor Green
+      $succeeded = $true
       return $true
     }
 
@@ -211,6 +230,7 @@ function Ensure-NodeDeps {
       $installCode   = $LASTEXITCODE
       if ($installCode -eq 0) {
         Write-Host "npm install succeeded." -ForegroundColor Green
+        $succeeded = $true
         return $true
       } else {
         Write-Error ("npm install failed with exit code {0}.`n{1}" -f $installCode, ($installOutput | Out-String))
@@ -224,9 +244,72 @@ function Ensure-NodeDeps {
   }
   finally {
     Set-Location $old
+    if ($backup -and $succeeded) {
+      Remove-Item -LiteralPath $backup -Recurse -Force -ErrorAction SilentlyContinue
+      if (Test-Path -LiteralPath $backup) { Write-Warning "The earlier Node dependencies could not be removed. Delete the folder '$backup'." }
+    } elseif ($backup) {
+      try {
+        if (Test-Path -LiteralPath $modules) { Remove-Item -LiteralPath $modules -Recurse -Force -ErrorAction Stop }
+        [System.IO.Directory]::Move($backup, $modules)
+        Write-Host "The earlier Node dependencies were put back." -ForegroundColor Yellow
+      } catch {
+        Write-Warning "The earlier Node dependencies could not be put back and are in '$backup'. Installed services cannot start again until 'npm ci' has succeeded or that folder is named node_modules again."
+      }
+    }
   }
 }
 # --------------------------- SERVICE HELPERS -------------------------------
+# The environment a service has now, as a table that is empty when there is no such service.
+# Returns $null when NSSM could not read it. The values include the token: never print them all.
+function Get-ServiceEnv([string]$Nssm,[string]$Service) {
+  $values = @{}
+  if (-not (Get-Service -Name $Service -ErrorAction SilentlyContinue)) { return $values }
+  $global:LASTEXITCODE = 0
+  # NSSM writes UTF-16, which can arrive here with a NUL after every character.
+  $text = ((& $Nssm get $Service AppEnvironmentExtra 2>$null) -join "`n") -replace "`0", ''
+  if ($LASTEXITCODE -ne 0) { return $null }
+  foreach ($pair in [regex]::Matches($text, '([A-Za-z_][A-Za-z0-9_]*)=([^\r\n]*)')) {
+    $values[$pair.Groups[1].Value] = $pair.Groups[2].Value.Trim()
+  }
+  return $values
+}
+
+# The retention to install. A service that keeps its files longer than the standard is never
+# shortened without a question: it deletes the older files when it starts.
+function Resolve-RetentionDays([string]$Service,[string]$Label,[string]$Current,[int]$Standard) {
+  $style = [System.Globalization.NumberStyles]::Float
+  $culture = [System.Globalization.CultureInfo]::InvariantCulture
+  $days = 0.0
+  if (-not [double]::TryParse($Current, $style, $culture, [ref]$days) -or $days -le $Standard) { return $Standard }
+  Write-Warning "Service '$Service' keeps the $Label for $Current days. This script installs $Standard days. A lower value deletes the older files for good when the service restarts."
+  $answer = Read-Host "Days to keep the $Label [default: $Current]"
+  if ([string]::IsNullOrWhiteSpace($answer)) { return $Current }
+  if ([double]::TryParse($answer, $style, $culture, [ref]$days) -and $days -gt 0) { return $answer.Trim() }
+  Write-Warning "'$answer' is not a number of days. The $Label are kept for $Current days."
+  return $Current
+}
+
+# The print record retention to install when no earlier setting is known, for example after an
+# uninstall. The log files outlive the service, and the user log server deletes the ones beyond
+# its retention when it starts, by modification time.
+function Resolve-PrintRetentionFromFiles([string]$LogDir,[int]$Standard) {
+  $now = (Get-Date).ToUniversalTime()
+  $older = @(Get-ChildItem -LiteralPath $LogDir -File |
+      Where-Object { $_.Name -cmatch '^print-\d{4}-\d{2}-\d{2}\.log$' -and $_.LastWriteTimeUtc -lt $now.AddDays(-$Standard) } |
+      Sort-Object LastWriteTimeUtc)
+  if ($older.Count -eq 0) { return $Standard }
+  # One day of margin, so that no file passes the limit before the service has started.
+  $keepAll = [int][Math]::Ceiling(($now - $older[0].LastWriteTimeUtc).TotalDays) + 1
+  $oldest = $older[0].LastWriteTimeUtc.ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
+  Write-Warning "'$LogDir' has $($older.Count) print record files older than $Standard days, the oldest from $oldest, and no earlier retention setting was found. A value below $keepAll days deletes the older files for good when the service starts. If the site keeps print records longer than that, enter its number of days."
+  $answer = Read-Host "Days to keep the print records [default: $keepAll]"
+  if ([string]::IsNullOrWhiteSpace($answer)) { return $keepAll }
+  $days = 0
+  if ([int]::TryParse($answer.Trim(), [ref]$days) -and $days -gt 0) { return $days }
+  Write-Warning "'$answer' is not a whole number of days. The print records are kept for $keepAll days."
+  return $keepAll
+}
+
 function Set-ServiceEnv([string]$Nssm,[string]$Service,[hashtable]$EnvVars) {
   # NSSM expects REG_MULTI_SZ; pass newline-separated pairs.
   $pairs = @()
@@ -256,6 +339,10 @@ function Install-ServiceNodeApp {
 
   # Install node.exe as the application
   & $NssmExe install $ServiceName $NodeExe | Out-Null
+  # NSSM refuses to install a service that exists, which then keeps its earlier program path.
+  $global:LASTEXITCODE = 0
+  & $NssmExe set $ServiceName Application $NodeExe | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "NSSM could not store the program path of service '$ServiceName' (exit code $LASTEXITCODE)." }
 
   # Work from the server folder, and pass a *relative* script to avoid spaces/quoting issues
   $scriptLeaf = Split-Path $ScriptPath -Leaf
@@ -317,11 +404,11 @@ function Show-ServiceLastLogs([string]$ServiceName, [int]$Lines=100) {
 
   $hadContent = $false
   if (Test-Path $out) {
-    $o = Get-Content $out -Tail $Lines
+    $o = Get-Content $out -Tail $Lines -Encoding UTF8
     if ($o) { Write-Host "`n[out]" -ForegroundColor DarkGray; $o; $hadContent = $true }
   }
   if (Test-Path $err) {
-    $e = Get-Content $err -Tail $Lines
+    $e = Get-Content $err -Tail $Lines -Encoding UTF8
     if ($e) { Write-Host "`n[err]" -ForegroundColor DarkGray; $e; $hadContent = $true }
   }
 
@@ -489,6 +576,17 @@ function Install-Flow {
     return
   }
 
+  $earlierEnv = @{}
+  foreach ($name in @($SERVICE_SYS, $SERVICE_USR)) {
+    $earlierEnv[$name] = Get-ServiceEnv -Nssm $nssm -Service $name
+    if ($null -eq $earlierEnv[$name]) {
+      Write-Warning "The settings of service '$name' could not be read. If it keeps its log files longer than $RETENTION_DAYS days (print records $PRINT_RETENTION_DAYS days), the older files are deleted for good when it restarts."
+      $cont = Read-Host "Continue anyway? [y/N]"
+      if ($cont -notmatch '^(y|yes)$') { return }
+      $earlierEnv[$name] = @{}
+    }
+  }
+
   $token = Read-Host "System Log token (x-log-token) [leave blank to auto-generate]"
   if ([string]::IsNullOrWhiteSpace($token)) {
     $token = New-RandomToken 32
@@ -514,6 +612,25 @@ function Install-Flow {
     PRINT_LOG_RETENTION_DAYS = $PRINT_RETENTION_DAYS
     USER_LOG_RATE_LIMIT_PER_MINUTE = $USER_LOG_RATE_LIMIT_PER_MINUTE
     ODV_STRICT_ORIGIN  = $STRICT_ORIGIN
+  }
+
+  $earlierSys = $earlierEnv[$SERVICE_SYS]
+  $earlierUsr = $earlierEnv[$SERVICE_USR]
+  # Without a positive value of their own the print records follow LOG_RETENTION_DAYS.
+  $earlierPrint = $earlierUsr.PRINT_LOG_RETENTION_DAYS
+  if ($earlierPrint -notmatch '[1-9]') { $earlierPrint = $earlierUsr.LOG_RETENTION_DAYS }
+  $envSys.LOG_RETENTION_DAYS = Resolve-RetentionDays -Service $SERVICE_SYS -Label 'system log files (with the access and error logs that both services share)' -Current $earlierSys.LOG_RETENTION_DAYS -Standard $RETENTION_DAYS
+  $envUsr.LOG_RETENTION_DAYS = Resolve-RetentionDays -Service $SERVICE_USR -Label 'access and error logs' -Current $earlierUsr.LOG_RETENTION_DAYS -Standard $RETENTION_DAYS
+  # Both services delete the access and error logs in the same folder, each by its own value.
+  $daysSys = [double]$envSys.LOG_RETENTION_DAYS
+  $daysUsr = [double]$envUsr.LOG_RETENTION_DAYS
+  if ($daysSys -ne $daysUsr) {
+    Write-Warning "The two services have different retentions ('$SERVICE_SYS' $daysSys days, '$SERVICE_USR' $daysUsr days) but share the access and error logs. The lower value applies to those logs: they are kept for $([Math]::Min($daysSys, $daysUsr)) days."
+  }
+  if ($earlierPrint -match '[1-9]') {
+    $envUsr.PRINT_LOG_RETENTION_DAYS = Resolve-RetentionDays -Service $SERVICE_USR -Label 'print records' -Current $earlierPrint -Standard $PRINT_RETENTION_DAYS
+  } else {
+    $envUsr.PRINT_LOG_RETENTION_DAYS = Resolve-PrintRetentionFromFiles -LogDir $LOG_DIR -Standard $PRINT_RETENTION_DAYS
   }
 
   try {
@@ -583,6 +700,7 @@ function Uninstall-Flow {
   }
   Remove-ServiceSafe -Nssm $nssm -ServiceName $SERVICE_SYS
   Remove-ServiceSafe -Nssm $nssm -ServiceName $SERVICE_USR
+  Write-Host "The log files stay in '$LOG_DIR'. The retention settings are removed with the services. The next installation asks for a retention only when print records older than $PRINT_RETENTION_DAYS days remain, and otherwise uses the standard values. If the site had a raised retention, change the standard values at the top of this script before that installation." -ForegroundColor Yellow
 }
 
 # --------------------------- LOG ACTIONS -----------------------------------
@@ -612,7 +730,8 @@ function Tail-Logs {
   $file = $files[[int]$pick - 1]
   if (-not (Test-Path $file)) { New-Item -ItemType File -Path $file -Force | Out-Null }
   Write-Host "Press Ctrl+C to stop tailing." -ForegroundColor DarkCyan
-  Get-Content -Path $file -Tail 10 -Wait
+  # The servers write UTF-8 without a byte order mark, which Windows PowerShell reads as ANSI.
+  Get-Content -Path $file -Tail 10 -Wait -Encoding UTF8
 }
 
 # --------------------------- SERVICE CONTROL -------------------------------

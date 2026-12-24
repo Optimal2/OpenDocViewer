@@ -143,11 +143,11 @@ export default function useReadAloud() {
 
   // Escape stops a reading (the context menu that started it has long closed). Listened to in
   // the bubble phase and only when nothing else took the key: an Escape that closes a dialog or
-  // a menu (they cancel the event) leaves the reading alone.
+  // a menu (they cancel the event) leaves the reading alone, also while the key is held.
   useEffect(() => {
     if (!speaking || typeof window === 'undefined') return undefined;
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) stop();
+      if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented) stop();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => { window.removeEventListener('keydown', onKeyDown); };

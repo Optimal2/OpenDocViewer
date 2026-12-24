@@ -1,6 +1,6 @@
 # OpenDocViewer / src/hooks
 
-File count: 11. Line count: 1875. JSDoc symbol count: 60.
+File count: 11. Line count: 1886. JSDoc symbol count: 61.
 
 ## src/hooks/useAcceleratingHoldRepeat.js
 
@@ -79,13 +79,14 @@ Symbols:
 
 Loads the OCR module once a page can have a text layer: \`ocr.enabled\` is the literal true, or \`pdfTextLayer.enabled\` is \(a PDF page's own text without OCR\).
 
-Exports: `useOcrModule`
+Exports: `useOcrModule`, `useOcrModuleLoad`
 
 Local imports: `src/logging/systemLogger.js`, `src/utils/ocrLoader.js`, `src/utils/runtimeConfig.js`
 
 Symbols:
 
 - `module.exports` (function) - No description.
+- `useOcrModuleLoad` (function) - The module as above, and whether its load has failed: a module that is null because it is still on its way and one that will not come in this session look the same otherwise.
 
 ## src/hooks/useOcrTextLayers.js
 

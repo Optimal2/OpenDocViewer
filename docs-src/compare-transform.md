@@ -303,7 +303,10 @@ one shown page has an adjustment the whole frame is filled, folded and unfolded:
   such control at all. Where a page's boost stands is read through
   `utils/pdfResolutionBoost.js` (`readPdfResolutionBoostStatus`): available, pending, done or
   maxed; in the last three the control says so and does nothing, and it is filled while pending
-  or done;
+  or done. While the shared zoom is a free zoom (`CUSTOM`), the page keeps its size on screen
+  with the larger raster, and so does the page in the other pane: the correction is kept per page
+  (`rasterScale` in `DocumentRender.jsx`) until a fit mode or actual size is chosen, and the
+  shared zoom is not changed;
 - the reset, always the last control: `onResetShown` for that pane's page, which is
   `resetImageProperties`. In compare mode that is `resetPane`: it takes back the page's own
   zoom, its rotation and its image. With one page shown it is the rotation and the image

@@ -246,6 +246,7 @@ ignore the tag. Other JPEG pages are embedded as they are.
 Supported token forms:
 
 ```text
+{{now}}
 {{date}}
 {{time}}
 {{page}}
@@ -272,6 +273,9 @@ Supported token forms:
 {{metadataAlias.patientId.value}}
 {{metadataAlias.patientId.lookupValue}}
 ```
+
+`date` is written as `yyyy-MM-dd`, `time` as `HH:mm`, and `now` as both with a space between. The
+format does not depend on the language of the viewer or the browser.
 
 `doc.title` is a derived convenience value. It comes from the normalized bundle document `title`,
 then `name`, then `documentId` as fallback. It is not expected to exist as a literal `doc.title`
@@ -311,7 +315,7 @@ The print dialog can optionally offer two separate print actions:
 - **Print via HTML** uses the normal browser HTML/iframe print pipeline.
 - **Print via PDF** generates a PDF inside OpenDocViewer from the selected page images, applies configured header/footer text and copy watermark text, then sends that PDF to the browser's PDF print flow.
 
-This is intended as an alternative for browsers that are slow to create print previews from large HTML documents with many image pages. It is configurable and direct print remains the default primary action. PDF generation shows an OpenDocViewer progress indicator before the browser PDF print preview opens. The progress dialog can be cancelled with the visible cancel button or Escape; OpenDocViewer asks for confirmation before aborting the generation run.
+This is intended as an alternative for browsers that are slow to create print previews from large HTML documents with many image pages. It is configurable and direct print remains the default primary action. PDF generation shows an OpenDocViewer progress indicator before the browser PDF print preview opens. The progress dialog can be cancelled with the visible cancel button or Escape; OpenDocViewer asks for confirmation before aborting the generation run. While the finished PDF is being opened, cancelling stops the print preview. Once the preview has opened, or the file has been handed to the browser, the same button only closes the notice.
 
 Configuration surface:
 
@@ -387,6 +391,6 @@ print: {
 }
 ```
 
-When the print dialog shows no reason field (`userLog.ui.showReasonWhen` is `auto` with both the user log and the print header off, or is `never`), one variant without a reason is planned per language and copy-marker state. When the reason field is shown, only fixed reason options are planned by default; a reason field with free text only plans nothing. Options that require free text, such as "Other reason", are excluded unless `includeFreeTextReasons` is explicitly enabled. `copyMarker: 'both'` plans both the normal and copy-watermark state. Date/time tokens are treated as PDF creation time, so prebuilt PDFs may show the time they were prepared rather than the time the browser print dialog was opened. With `allowDateTimeTokens: false` nothing is prepared in advance when the enabled `printHeader` or `printFooter` template has a `now`, `date` or `time` token in any language; the PDF is then generated when the user prints. If the user starts a PDF print or PDF download while this background work is still running, the prebuild run pauses, keeps already cached variants, and resumes the remaining variants after the active PDF job leaves the progress dialog.
+When the print dialog shows no reason field (`userLog.ui.showReasonWhen` is `auto` with both the user log and the print header off, or is `never`), one variant without a reason is planned per language and copy-marker state. When the reason field is shown, only fixed reason options are planned by default; a reason field with free text only plans nothing. Options that require free text, such as "Other reason", are excluded unless `includeFreeTextReasons` is explicitly enabled. `copyMarker: 'both'` plans both the normal and copy-watermark state. With `print.format.watermark.enabled: false` the dialog offers no marker, so only the normal state is planned. Date/time tokens are treated as PDF creation time, so prebuilt PDFs may show the time they were prepared rather than the time the browser print dialog was opened. With `allowDateTimeTokens: false` nothing is prepared in advance when the enabled `printHeader` or `printFooter` template has a `now`, `date` or `time` token in any language; the PDF is then generated when the user prints. If the user starts a PDF print or PDF download while this background work is still running, the prebuild run pauses, keeps already cached variants, and resumes the remaining variants after the active PDF job leaves the progress dialog.
 
 `languages: ['current']` makes the planned PDF output follow the active UI language, so changing language intentionally invalidates the prebuild run. Explicit languages such as `['sv']` describe fixed print output and are independent of the active UI language. This is useful for deployments where generated PDF headers, footers and print reason output stay the same even when the OpenDocViewer interface is switched between languages.

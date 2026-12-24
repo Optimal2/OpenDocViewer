@@ -16,6 +16,7 @@ import { getDocumentLoadingConfig, resolvePdfRenderConfigForPageCount } from './
 import { createPageAssetWorkerPool } from './pageAssetWorkerPool.js';
 import { createPdfPageWorkerPool } from './pdfPageWorkerPool.js';
 import { withPdfJsDocumentOptions } from './pdfjsDocumentOptions.js';
+import { ensurePdfWorkerScript } from './pdfjsWorkerScript.js';
 import { normalizePdfResolution, resolvePdfViewportResolution } from './pdfResolution.js';
 import { getPdfResolutionInputs, recordPdfResolution } from './pdfResolutionRuntime.js';
 
@@ -533,13 +534,16 @@ export class PageAssetRenderer {
         if (!this.pdfReaders.has(key)) void this.closePdfEntry(entry);
       },
     };
-    entry.promise = this.getSourceBuffer(key).then((buffer) => {
+    entry.promise = this.getSourceBuffer(key).then(async (buffer) => {
+      await ensurePdfWorkerScript();
       if (entry.closed) throw new Error('The PDF document was closed before it was opened');
       entry.loadingTask = pdfjsLib.getDocument(withPdfJsDocumentOptions({ data: buffer.slice(0) }));
       return entry.loadingTask.promise;
     });
     entry.promise.catch(() => {
       if (this.pdfCache.get(key) === entry) this.pdfCache.delete(key);
+      // Out of reach for dispose() from here on, and its pdf.js worker is running.
+      void this.closePdfEntry(entry);
     });
     setLru(this.pdfCache, key, entry, this.config.maxOpenPdfDocuments);
     return entry.promise;
@@ -661,8 +665,8 @@ export class PageAssetRenderer {
    *
    * The caller owns page-state commits. This method only turns descriptors into worker payloads,
    * reports each item as soon as its worker finishes, and returns an aggregate summary. Missing
-   * source blobs and worker-side failures are surfaced as item failures so the caller can fall back
-   * to the normal per-page path without losing page order.
+   * source blobs and worker-side failures, a stopped worker included, are surfaced as item failures
+   * so the caller can fall back to the normal per-page path without losing page order.
    *
    * @param {Array<*>} descriptors
    * @param {Object=} options
@@ -772,10 +776,27 @@ export class PageAssetRenderer {
 
     const runnableItems = batchItems.filter((item) => !item.missingSource);
     const partitions = partitionContiguous(runnableItems, workerCount);
-    const summaries = await Promise.all(partitions.map((partition) => this.pdfWorkerPool.renderBatch(partition, {
-      concurrency: rendersPerWorker,
-      onItemResult,
-    })));
+    // A partition that fails does not end the others: their pages are still being rendered, and only
+    // the pages it did not deliver are reported as failed.
+    const { pdfWorkerPool } = this;
+    const summaries = await Promise.all(partitions.map(async (partition) => {
+      try {
+        return await pdfWorkerPool.renderBatch(partition, { concurrency: rendersPerWorker, onItemResult });
+      } catch (error) {
+        for (const { itemId } of partition) {
+          if (results[itemId]) continue;
+          onItemResult({
+            itemId,
+            ok: false,
+            error: String(error?.message || error),
+            errorDetails: normalizeFallbackDetails(error),
+            fallbackMainThread: true,
+          }, -1);
+        }
+        const successCount = partition.filter(({ itemId }) => results[itemId]?.ok).length;
+        return { itemCount: partition.length, successCount, errorCount: partition.length - successCount };
+      }
+    }));
 
     return {
       results,

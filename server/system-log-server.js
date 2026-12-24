@@ -114,7 +114,9 @@ function safeString(str, max = 4000) {
 }
 function safeJson(obj) {
   const seen = new WeakSet();
-  const MAX_STR = 1000;
+  // Above the message limit of safeString, with room for the component stack of a viewer error.
+  // JSON_LIMIT bounds the request as a whole.
+  const MAX_STR = 8000;
   const json = JSON.stringify(obj, (k, v) => {
     if (typeof v === 'string') return truncate(sanitizeString(v), MAX_STR);
     if (typeof v === 'bigint') return v.toString();

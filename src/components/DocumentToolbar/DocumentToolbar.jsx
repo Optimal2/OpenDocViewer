@@ -151,6 +151,31 @@ import { loadOcrModule } from '../../utils/ocrLoader.js';
 
 /** Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer. */
 const OCR_BENCHMARK_KEEP_AROUND_SHOWN_PAGE = 2;
+/**
+ * Benchmarks that hold the live OCR queue paused, per setter of the viewer's pause flag. Counted
+ * here, outside the component: a stopped run finishes the page it is on after its toolbar is gone.
+ * @type {WeakMap<function(boolean): void, number>}
+ */
+const liveOcrPauses = new WeakMap();
+
+/**
+ * Pause the live OCR queue until the returned function is called; it goes on when the last
+ * benchmark that paused it has ended.
+ *
+ * @param {(function(boolean): void)=} setPaused
+ * @returns {function(): void}
+ */
+function pauseLiveOcr(setPaused) {
+  if (typeof setPaused !== 'function') return () => {};
+  liveOcrPauses.set(setPaused, (liveOcrPauses.get(setPaused) || 0) + 1);
+  setPaused(true);
+  return () => {
+    const remaining = liveOcrPauses.get(setPaused) - 1;
+    liveOcrPauses.set(setPaused, remaining);
+    if (remaining === 0) setPaused(false);
+  };
+}
+
 /** Epsilon for considering zoom ≈ 100% (0.5%). */
 const ONE_TO_ONE_EPS = 0.005;
 const PRINT_SELECTION_THUMBNAIL_SLIDER_MIN = -100;
@@ -740,7 +765,7 @@ const DocumentToolbar = ({
 
   const pdfBenchmarkEnabled = useMemo(() => isPdfBenchmarkEnabled(getRuntimeConfig()), []);
   const renderBenchmarkEnabled = useMemo(() => isRenderDecodeBenchmarkEnabled(getRuntimeConfig()), []);
-  const handleRunPdfBenchmark = useCallback(async ({ onProgress } = {}) => {
+  const handleRunPdfBenchmark = useCallback(async ({ onProgress, signal } = {}) => {
     const detail = {
       mode: 'all',
       allScope: 'session',
@@ -754,6 +779,7 @@ const DocumentToolbar = ({
       baseOptions: makePrintOptions(detail),
       config: getRuntimeConfig(),
       onProgress,
+      signal,
     });
   }, [documentRenderRef, makePrintOptions, resolvePrintPageNumbers]);
 
@@ -775,7 +801,7 @@ const DocumentToolbar = ({
   ocrBenchmarkPageNumberRef.current = pageNumberDisplay;
   const handleRunOcrBenchmark = useCallback(async ({ onProgress, signal } = {}) => {
     // The live OCR queue pauses while the benchmark runs, so the two do not compete for cores.
-    viewerContext?.setOcrBenchmarkActive?.(true);
+    const resumeLiveOcr = pauseLiveOcr(viewerContext?.setOcrBenchmarkActive);
     try {
       const ocrModule = await loadOcrModule();
       if (!ocrModule) throw new Error('OCR is disabled by configuration.');
@@ -794,7 +820,7 @@ const DocumentToolbar = ({
         signal,
       });
     } finally {
-      viewerContext?.setOcrBenchmarkActive?.(false);
+      resumeLiveOcr();
     }
   }, [allPages, viewerContext]);
   // The OCR boost benchmark (src/ocr/boostBenchmark.js) is offered only while OCR and
@@ -803,7 +829,7 @@ const DocumentToolbar = ({
   const ocrBoostBenchmarkEnabled = useMemo(() => isOcrBoostBenchmarkEnabled(getRuntimeConfig()), []);
   const handleRunOcrBoostBenchmark = useCallback(async ({ onProgress, signal } = {}) => {
     // The live OCR queue pauses while the boost benchmark runs, so the two do not compete for cores.
-    viewerContext?.setOcrBenchmarkActive?.(true);
+    const resumeLiveOcr = pauseLiveOcr(viewerContext?.setOcrBenchmarkActive);
     try {
       const ocrModule = await loadOcrModule();
       if (!ocrModule) throw new Error('OCR is disabled by configuration.');
@@ -826,7 +852,7 @@ const DocumentToolbar = ({
         signal,
       });
     } finally {
-      viewerContext?.setOcrBenchmarkActive?.(false);
+      resumeLiveOcr();
     }
   }, [allPages, viewerContext]);
 
@@ -865,9 +891,9 @@ const DocumentToolbar = ({
   const zoomPercent = Number.isFinite(zoom) ? Math.round(Number(zoom) * 100) : undefined;
   const zoomMode = zoomState?.mode || 'CUSTOM';
 
-  // 1:1 active when NOT in a FIT mode and zoom ≈ 1.0
+  // 1:1 active only in its own mode: in the free zoom a page can be shown with a larger raster than the zoom counts
   const isOneToOneActive =
-    (zoomMode !== 'FIT_PAGE' && zoomMode !== 'FIT_WIDTH' && zoomMode !== 'FIT_CUSTOM') &&
+    zoomMode === 'ACTUAL_SIZE' &&
     (typeof zoom === 'number' && Math.abs(zoom - 1) <= ONE_TO_ONE_EPS);
 
   // Apply typed percent → set zoom and switch to CUSTOM

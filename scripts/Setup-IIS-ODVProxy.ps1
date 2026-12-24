@@ -26,8 +26,13 @@
   depend on how the IIS cmdlets treat -WhatIf. The final check is skipped then.
 
   The script can be run any number of times: the same switches give the same web.config and the
-  same allow list. It ends by reading the allow list back and fails if a variable that a rule
-  sets is not allowed, since IIS would then answer every proxied request with 500.
+  same allow list. An address or enable switch that is not given keeps the value that the
+  web.config in -PhysicalPath already has; give the switch to change it. The default addresses of
+  earlier versions, http://localhost:3001/log and http://localhost:3002/userlog/record, are not
+  kept but replaced by the defaults below. The other switches are not remembered: repeat
+  -SiteName, -AppPath, -PhysicalPath and -ForwardClientHeaders if an earlier run used them. It
+  ends by reading the allow list back and fails if a variable that a rule sets is not allowed,
+  since IIS would then answer every proxied request with 500.
 
   Run the script again after an upgrade: the user-log rule has to forward X-Forwarded-Host,
   otherwise the user log server answers browser posts with 403. The user-log upstream
@@ -44,16 +49,18 @@
   Where to deploy files. Default: "C:\inetpub\ODVProxy"
 
 .PARAMETER EnableSystemLog
-  Enable /log proxy rule. Default: $true
+  Enable /log proxy rule. Default: the existing web.config's value, otherwise $true
 
 .PARAMETER EnableUserLog
-  Enable /userlog/record proxy rule. Default: $true
+  Enable /userlog/record proxy rule. Default: the existing web.config's value, otherwise $true
 
 .PARAMETER SystemLogUrl
-  Upstream URL for system log. Default: "http://127.0.0.1:3001/log"
+  Upstream URL for system log. Default: the existing web.config's value, otherwise
+  "http://127.0.0.1:3001/log"
 
 .PARAMETER UserLogUrl
-  Upstream URL for user log. Default: "http://127.0.0.1:3002/userlog/record"
+  Upstream URL for user log. Default: the existing web.config's value, otherwise
+  "http://127.0.0.1:3002/userlog/record"
 
 .PARAMETER ForwardClientHeaders
   Optional. If set, both proxy rules also forward X-Forwarded-For and X-Forwarded-Proto, and
@@ -90,6 +97,52 @@ $IdxFile  = Join-Path $SrcDir   "index.html"
 
 if (!(Test-Path $TplFile)) { throw "Template not found: $TplFile" }
 if (!(Test-Path $IdxFile)) { throw "index.html not found: $IdxFile" }
+
+# The default addresses of earlier versions. The log servers listen on 127.0.0.1 by default, and
+# localhost may be resolved to ::1 first, so a rerun replaces these with the current defaults.
+$EarlierDefaultUrls = @('http://localhost:3001/log', 'http://localhost:3002/userlog/record')
+
+# What a proxy rule of an installed web.config has: Url (an absolute http or https address,
+# escaped for XML) and Enabled. A value that is missing or not usable, for example a placeholder
+# that was never replaced, is left out, and so is an earlier default address.
+function Get-ExistingProxyRule([string]$ConfigText, [string]$RuleName) {
+  $found = @{}
+  $rule = ([xml]$ConfigText).SelectSingleNode("//rule[@name='$RuleName']")
+  if ($null -eq $rule) { return $found }
+  if (-not $rule.HasAttribute('enabled')) { $found['Enabled'] = $true }
+  elseif ($rule.GetAttribute('enabled') -eq 'true') { $found['Enabled'] = $true }
+  elseif ($rule.GetAttribute('enabled') -eq 'false') { $found['Enabled'] = $false }
+  $action = $rule.SelectSingleNode('action')
+  if ($null -ne $action) {
+    $address = $null
+    $url = $action.GetAttribute('url')
+    if ([uri]::TryCreate($url, [System.UriKind]::Absolute, [ref]$address) -and @('http', 'https') -contains $address.Scheme) {
+      if ($EarlierDefaultUrls -notcontains $url) { $found['Url'] = [System.Security.SecurityElement]::Escape($url) }
+    }
+  }
+  return $found
+}
+
+# web.config is written anew on every run. An address or enable switch that was not given keeps
+# the installed value, so that a rerun after an upgrade does not point the proxy elsewhere.
+$configPath = Join-Path $PhysicalPath "web.config"
+if (Test-Path $configPath) {
+  $systemRule = @{}
+  $userRule = @{}
+  try {
+    $existingConfig = Get-Content $configPath -Raw -Encoding UTF8
+    $systemRule = Get-ExistingProxyRule $existingConfig 'Proxy_SystemLog'
+    $userRule = Get-ExistingProxyRule $existingConfig 'Proxy_UserLog'
+  } catch {
+    Write-Warn "The existing web.config could not be read, so addresses and enable switches that were not given get their default values: $($_.Exception.Message)"
+  }
+  if (-not $PSBoundParameters.ContainsKey('SystemLogUrl') -and $systemRule.ContainsKey('Url')) { $SystemLogUrl = $systemRule['Url'] }
+  if (-not $PSBoundParameters.ContainsKey('UserLogUrl') -and $userRule.ContainsKey('Url')) { $UserLogUrl = $userRule['Url'] }
+  if (-not $PSBoundParameters.ContainsKey('EnableSystemLog') -and $systemRule.ContainsKey('Enabled')) { $EnableSystemLog = $systemRule['Enabled'] }
+  if (-not $PSBoundParameters.ContainsKey('EnableUserLog') -and $userRule.ContainsKey('Enabled')) { $EnableUserLog = $userRule['Enabled'] }
+}
+Write-Info "SystemLog rule: enabled=$EnableSystemLog, address $SystemLogUrl"
+Write-Info "UserLog rule: enabled=$EnableUserLog, address $UserLogUrl"
 
 # Ensure URL Rewrite + ARR proxy (best-effort checks)
 try {
@@ -198,7 +251,6 @@ if ($config -cmatch '__[A-Z][A-Z_]*__') {
 }
 $neededVariables = @(Get-RuleServerVariables $config)
 
-$configPath = Join-Path $PhysicalPath "web.config"
 if ($PSCmdlet.ShouldProcess($configPath, 'Write web.config')) {
   Set-Content -Path $configPath -Value $config -Encoding UTF8
   Write-Ok "Wrote $(Split-Path -Leaf $configPath)"
@@ -293,10 +345,10 @@ Write-Host ""
 Write-Host "Next steps:"
 
 Write-Host "  - SystemLog proxy: " -NoNewline
-if ($EnableSystemLog) { Write-Host "ENABLED" -ForegroundColor Green } else { Write-Host "disabled" -ForegroundColor Yellow }
+if ($EnableSystemLog) { Write-Host "ENABLED -> $SystemLogUrl" -ForegroundColor Green } else { Write-Host "disabled" -ForegroundColor Yellow }
 
 Write-Host "  - UserLog  proxy: " -NoNewline
-if ($EnableUserLog)   { Write-Host "ENABLED" -ForegroundColor Green } else { Write-Host "disabled" -ForegroundColor Yellow }
+if ($EnableUserLog)   { Write-Host "ENABLED -> $UserLogUrl" -ForegroundColor Green } else { Write-Host "disabled" -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "Test with: scripts\\Test-ODV-IISProxy.ps1 -BaseUrl https://your-host/$AppVDir/"

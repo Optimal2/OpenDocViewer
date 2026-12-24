@@ -98,7 +98,8 @@ function zeroPad2(n) {
 }
 
 /**
- * Format the built-in print date tokens.
+ * Format the built-in print date tokens. `now` is the date and the time together, so that no token
+ * depends on the language of the browser.
  * @param {Date} date
  * @returns {{ now: string, date: string, time: string }}
  */
@@ -109,10 +110,13 @@ function formatDateTokens(date) {
   const hh = zeroPad2(date.getHours());
   const mm = zeroPad2(date.getMinutes());
 
+  const day = y + '-' + m + '-' + d;
+  const time = hh + ':' + mm;
+
   return {
-    now: date.toLocaleString(),
-    date: y + '-' + m + '-' + d,
-    time: hh + ':' + mm,
+    now: day + ' ' + time,
+    date: day,
+    time,
   };
 }
 

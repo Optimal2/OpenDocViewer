@@ -179,14 +179,51 @@ async function loadFromCandidates(name, candidates, { optional = false, nonce = 
     [ base + 'odv.config.js?_=' + bust(), '/odv.config.js?_=' + bust() ],
     { optional: false, nonce, integrity: defaultConfigIntegrity }
   );
-  if (!mainCfg.ok) return; // cannot run without defaults
+  if (!mainCfg.ok) { // cannot run without defaults
+    showStartFailure();
+    return;
+  }
 
   // 3) Start the React application only after runtime configuration has been loaded. The
   //    stand-alone manual page (manual/index.html, `<meta name="odv-page" content="manual">`)
   //    starts its own small entry instead of the viewer; both are lazy chunks of this module.
-  if (getPageMeta('odv-page') === 'manual') {
-    await import('/src/manual-page/main.jsx');
-    return;
+  try {
+    if (getPageMeta('odv-page') === 'manual') {
+      await import('/src/manual-page/main.jsx');
+      return;
+    }
+    await import('/src/index.jsx');
+  } catch (error) {
+    console.error('[ODV] Failed to start the application', error);
+    showStartFailure();
   }
-  await import('/src/index.jsx');
 })();
+
+/**
+ * Tell the user that the page could not start, with a button that reloads it. Both languages are
+ * shown, as in the page's <noscript> text: the translations belong to the application, which is
+ * not running. The page's content security policy blocks inline handlers, hence the listener.
+ */
+function showStartFailure() {
+  const root = document.getElementById('root');
+  if (!root) return;
+  const message = document.createElement('div');
+  message.setAttribute('role', 'alert');
+  message.style.padding = '24px';
+  const texts = [
+    ['en', 'The page could not start because a file could not be loaded. Check the connection and reload the page.'],
+    ['sv', 'Sidan kunde inte starta eftersom en fil inte kunde läsas in. Kontrollera anslutningen och ladda om sidan.'],
+  ];
+  for (const [lang, text] of texts) {
+    const paragraph = document.createElement('p');
+    paragraph.setAttribute('lang', lang);
+    paragraph.textContent = text;
+    message.appendChild(paragraph);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Reload / Ladda om';
+  button.addEventListener('click', () => window.location.reload());
+  message.appendChild(button);
+  root.replaceChildren(message);
+}

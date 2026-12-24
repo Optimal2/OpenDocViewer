@@ -14,7 +14,7 @@
  *
  * The hook is inert until the OCR module has arrived (useOcrModule.js hands it over only when
  * `ocr.enabled` is the literal true), so on the default code path it holds an empty map and
- * creates nothing. With the module it builds one engine (or a pool sized for the client by
+ * creates nothing. With the module it builds one engine pool (sized for the client by
  * `ocr.workerCount` and `ocr.workerPolicy`, which recognises as many pages at a time as are
  * pending and the pool allows), one in-memory result cache, one PDF
  * text prober and one page queue for the session; feeds the queue the window around the focus
@@ -30,13 +30,12 @@
  * languages (src/ocr/detectLanguage.js), which read-aloud and the text layer's
  * `lang` use; the guess is one pass over the page's words.
  *
- * With `ocr.boost.enabled` (off by default) the hook also owns the boost's triggers: the engine
- * is then always a pool, and a boost control (src/ocr/boost.js) may raise its ceiling above the
- * cautious count while the user is idle. The ways in are the configured triggers: no input for
- * `idleAfterMs` (pointer, keys, wheel and touch on the window; a pointer move counts only once
- * the pointer has travelled `pointerTravelPx`, so a pointer resting on the page is not
- * input), a hidden tab, and the toolbar's
- * search over the whole document waiting for pages (`searchOpen`); each applies only while
+ * With `ocr.boost.enabled` (off by default) the hook also owns the boost's triggers: a boost
+ * control (src/ocr/boost.js) may raise the pool's ceiling above the cautious count while the
+ * user is idle. The ways in are the configured triggers: no input for `idleAfterMs`
+ * (pointer, keys, wheel and touch on the window; a pointer move counts only once the pointer
+ * has travelled `pointerTravelPx`, so a pointer resting on the page is not input), a hidden
+ * tab, and the toolbar's search over the whole document waiting for pages (`searchOpen`); each applies only while
  * more pages are pending than the cautious count can take, and never while the viewer is still
  * loading the document (`loading`, when the whole queue is paused): a user who waits for the
  * document to appear gives no input either, and a boost then would take the cores from the very
@@ -238,16 +237,16 @@ export default function useOcrTextLayers({
     if (!ocrModule) return undefined;
     let active = true;
     const cache = ocrModule.createOcrResultCache();
-    // One engine, or a pool behind the same interface sized for the client (a manual
+    // An engine pool sized for the client (a manual
     // `ocr.workerCount`, or the automatic plan's capacity from cores and memory); the queue runs
     // up to that many pages at a time, lowered to what the pending pages warrant each time the
     // window is planned (resolveOcrConcurrency), since an engine the queue never reaches is
     // never started.
-    // With the boost on the engine is always a pool, which the boost control resizes.
+    // With the boost on, the boost control resizes the pool.
     // Without recognition there is no engine at all: the queue reads PDF pages' own text only.
     const boostWanted = recognizes && Boolean(boost?.enabled) && typeof ocrModule.createOcrBoostController === 'function';
     const { engine, setup, workerCount } = recognizes
-      ? ocrModule.createConfiguredOcrEngine(undefined, boostWanted ? { pool: true } : {})
+      ? ocrModule.createConfiguredOcrEngine()
       : { engine: null, setup: null, workerCount: PDF_TEXT_ONLY_CONCURRENCY };
     const prober = ocrModule.createPdfTextProber({
       readSourceArrayBuffer: (sourceKey) => readSourceRef.current(sourceKey),

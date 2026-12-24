@@ -33,7 +33,8 @@ import { formatBytes, formatCount } from '../../utils/documentLoadingConfig.js';
  * @returns {React.ReactElement|null}
  */
 export default function LoadPressureDialog({ open, summary, onStop, onContinue }) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const language = String(i18n?.resolvedLanguage || i18n?.language || 'en');
 
   /**
    * @param {string} key
@@ -52,6 +53,8 @@ export default function LoadPressureDialog({ open, summary, onStop, onContinue }
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        // A press that closed something above this dialog does not stop the loading while it is held.
+        if (event.repeat) return;
         onStop();
       }
     };
@@ -91,21 +94,21 @@ export default function LoadPressureDialog({ open, summary, onStop, onContinue }
         <dl className="odv-pressure-grid">
           <div className="odv-pressure-metric">
             <dt>{tr('viewer.loadPressure.sourcesLabel', 'Sources')}</dt>
-            <dd>{formatCount(summary.sourceCount || 0)}</dd>
+            <dd>{formatCount(summary.sourceCount || 0, language)}</dd>
           </div>
           <div className="odv-pressure-metric">
             <dt>{tr('viewer.loadPressure.pagesDiscoveredLabel', 'Pages discovered')}</dt>
-            <dd>{formatCount(discoveredPageCount)}</dd>
+            <dd>{formatCount(discoveredPageCount, language)}</dd>
           </div>
           {showEstimated && (
             <div className="odv-pressure-metric">
               <dt>{tr('viewer.loadPressure.estimatedPagesLabel', 'Estimated total pages')}</dt>
-              <dd>{formatCount(estimatedPageCount)}</dd>
+              <dd>{formatCount(estimatedPageCount, language)}</dd>
             </div>
           )}
           <div className="odv-pressure-metric">
             <dt>{tr('viewer.loadPressure.prefetchedBytesLabel', 'Prefetched data')}</dt>
-            <dd>{formatBytes(summary.prefetchedBytes || 0)}</dd>
+            <dd>{formatBytes(summary.prefetchedBytes || 0, language)}</dd>
           </div>
           <div className="odv-pressure-metric">
             <dt>{tr('viewer.loadPressure.storageModeLabel', 'Temp storage mode')}</dt>
@@ -121,7 +124,7 @@ export default function LoadPressureDialog({ open, summary, onStop, onContinue }
           </div>
           <div className="odv-pressure-metric">
             <dt>{tr('viewer.loadPressure.prefetchConcurrencyLabel', 'Prefetch concurrency')}</dt>
-            <dd>{formatCount(summary.prefetchConcurrency || 0)}</dd>
+            <dd>{formatCount(summary.prefetchConcurrency || 0, language)}</dd>
           </div>
         </dl>
 

@@ -37,6 +37,9 @@ This document describes the two optional Node/Express services that accompany th
 ```
 
   - accepted levels: `debug`, `info`, `warn`, `error`
+  - `message` is stored with at most 4000 characters and every text value in `context` with at most
+    8000, for example a stack trace. A longer text is cut there and ends with an ellipsis (`…`);
+    the answer is still `204`. `JSON_LIMIT` limits the request as a whole.
   - response on success: HTTP `204 No Content`, sent only after the record has been written to the file
   - failures:
     - `401` when the token is missing or wrong
@@ -64,6 +67,11 @@ This document describes the two optional Node/Express services that accompany th
     without anyone noticing.
   - line breaks and control characters in `reason` and `forWhom` are removed before the record
     is written as one JSON line
+  - `reason` is stored with at most 500 characters and `forWhom` with at most 200. A longer text is
+    cut there and ends with an ellipsis (`…`); the answer is still `200`. The print dialog checks
+    only the `maxLen` values under `userLog.ui.fields`, so choose them to stay within these limits.
+    A chosen reason is sent as one text with its extra text, prefix and suffix, and the whole text
+    counts towards the 500. An extra text without a `maxLen` of its own has no limit in the dialog.
   - failures:
     - `403` for failed same-origin checks
     - `415` for unsupported content type
@@ -97,14 +105,16 @@ address is written without the source port that IIS ARR adds. Referrer and user 
 decoded like the other log fields, and control characters and Unicode line separators in a field
 are written as escape sequences, so one request is always one line.
 
-Retention of the access, ingestion and error logs is controlled by `LOG_RETENTION_DAYS` and defaults to `14`.
+Retention of the access, ingestion and error logs is controlled by `LOG_RETENTION_DAYS` and defaults to `14`. Each service has its own value. When both run from this repository and the values differ, the lower one applies to the `access-*` and `error-*` files that they share, because each service deletes the files older than its own value.
 
 The print records (`print-*.log`) are the audit trail and are kept for `30` days by default:
 
 - `PRINT_LOG_RETENTION_DAYS`, when set to a positive number, decides.
 - Otherwise they follow `LOG_RETENTION_DAYS` when it is higher than 30, and are never pruned earlier than 30 days. A service installed with `LOG_RETENTION_DAYS=14` therefore still keeps its print records for 30 days.
 
-`scripts/Manage-ODV-LogServers.ps1` installs both services with `LOG_RETENTION_DAYS=14` and the user log service with `PRINT_LOG_RETENTION_DAYS=30`.
+`scripts/Manage-ODV-LogServers.ps1` installs both services with `LOG_RETENTION_DAYS=14` and the user log service with `PRINT_LOG_RETENTION_DAYS=30`. When a service is already installed with a higher value, the script shows both values and asks which to use before it stores or restarts anything; pressing Enter keeps the higher value. A lower answer deletes the older files for good when the service restarts. When the two services end up with different values of `LOG_RETENTION_DAYS`, the script prints how many days the shared access and error logs are kept.
+
+Uninstalling the services leaves the log files in `server/logs/` but removes the retention settings with the services. When the script then installs the user log service and finds print records older than 30 days without an earlier setting, it shows how many there are and the date of the oldest, and asks how many days to keep them before it stores anything. Pressing Enter chooses a value that keeps all of them at the start. That value is only as long as the oldest file requires, so enter the retention the site had if it was longer. The access, ingestion and error logs are not asked about; they are kept for 14 days after such an installation. When no print records are older than 30 days, nothing is asked and print records are kept for 30 days. To keep a raised retention in these cases, change `$Script:RETENTION_DAYS` and `$Script:PRINT_RETENTION_DAYS` in the script before the installation.
 
 Old files are pruned on startup and once every 24 hours while the service remains running, as a best-effort housekeeping step. Pruning deletes the files; it cannot be undone.
 
@@ -236,7 +246,7 @@ What the setup script changes:
 Operational notes:
 
 - The script runs in Windows PowerShell 5.1 (`powershell.exe`) as administrator. It uses the `IIS:` drive of the WebAdministration module, carries `#requires -PSEdition Desktop`, and refuses to start in PowerShell 7 before it has changed anything.
-- The script is idempotent: the same switches give the same `web.config`, byte for byte, and the same allow list, however often it runs. Switching `-ForwardClientHeaders` on or off rewrites the rules to match.
+- The script is idempotent: the same switches give the same `web.config`, byte for byte, and the same allow list, however often it runs. An address (`-SystemLogUrl`, `-UserLogUrl`) or enable switch (`-EnableSystemLog`, `-EnableUserLog`) that is not given keeps the value in the `web.config` that is already in `-PhysicalPath`; give the switch to change it. The default addresses of earlier versions (`http://localhost:3001/log` and `http://localhost:3002/userlog/record`) are not kept but replaced by the current defaults on `127.0.0.1`. The other switches are not remembered: repeat `-SiteName`, `-AppPath`, `-PhysicalPath` and `-ForwardClientHeaders` if an earlier run used them. Switching `-ForwardClientHeaders` on or off rewrites the rules to match.
 - The script ends with a check: it reads the allow list back and fails if a server variable that a rule sets is not allowed, because IIS would then answer every proxied request with `500`.
 - Run `scripts/Setup-IIS-ODVProxy.ps1` again after an upgrade, so that the generated `web.config` gets the user-log rule that forwards `X-Forwarded-Host`. Without it the user log server answers browser posts with `403`, as it did before the forwarded host existed, unless ARR's `preserveHostHeader` is on. A rerun also repairs an installation where an earlier version had written `web.config` without the variables its rules set.
 - The user-log upstream (`-UserLogUrl`) must be a loopback address (`localhost`, `127.0.0.1` or `[::1]`), because the forwarded host is trusted from loopback only. The script warns about any other address.
@@ -272,7 +282,7 @@ window.__ODV_SITE_CONFIG__ = {
 
 - **What it does.** The user log server judges the first of these headers that the request has: `Origin`, then `Referer`, then `Sec-Fetch-Site`. It rejects the request with `403` when that `Origin` or `Referer` points to another host, or, when both are missing, when `Sec-Fetch-Site` is not `same-origin`. The headers after the first one present are not checked. A request that carries none of the three headers is a different case: with `ODV_STRICT_ORIGIN=true` it is rejected with `403`, without it the request is accepted. Browsers send `Origin` with the viewer's print record, so the viewer is not affected.
 - **When it may have to be off.** A caller that is not a browser and sends none of the three headers (a script, an older host application that posts the record itself, a monitoring probe) is rejected with strict origin. Either let that caller send an `Origin` header that matches the public host, or set `ODV_STRICT_ORIGIN=false` for that installation.
-- **Running the service script again switches it on.** `scripts/Manage-ODV-LogServers.ps1` writes the whole environment of the services each time it installs them. Running it against services that are already installed therefore overwrites their environment variables, `LOG_BIND_HOST` included, and restarts them, and the user log service then runs with `ODV_STRICT_ORIGIN=true`. An existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected from then on. Check for such callers before the script is run again, or set `$Script:STRICT_ORIGIN` to `'false'` first.
+- **Running the service script again switches it on.** `scripts/Manage-ODV-LogServers.ps1` writes the whole environment of the services each time it installs them. Running it against services that are already installed therefore overwrites their environment variables, `LOG_BIND_HOST` included (a longer log retention is kept unless the operator answers otherwise, see "File layout and retention"), and restarts them, and the user log service then runs with `ODV_STRICT_ORIGIN=true`. An existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected from then on. Check for such callers before the script is run again, or set `$Script:STRICT_ORIGIN` to `'false'` first.
 - **Where it is set.** `scripts/Manage-ODV-LogServers.ps1` installs the user log service with `ODV_STRICT_ORIGIN=true`, from the constant `$Script:STRICT_ORIGIN` near the top of the script. The default in the server code is unchanged (`false`): changing it would change the behaviour of existing installations that start the server in another way, which then have to set the variable themselves.
 
 ## When a record counts as written

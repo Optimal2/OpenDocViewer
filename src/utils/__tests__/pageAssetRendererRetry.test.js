@@ -4,6 +4,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 vi.mock('pdfjs-dist/legacy/build/pdf', () => ({ GlobalWorkerOptions: {}, getDocument: vi.fn() }));
+vi.mock('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url', () => ({ default: '' }));
 vi.mock('utif2', () => ({ decode: vi.fn(), decodeImage: vi.fn(), toRGBA8: vi.fn() }));
 vi.mock('../pageAssetWorkerPool.js', () => ({ createPageAssetWorkerPool: () => null }));
 vi.mock('../pdfPageWorkerPool.js', () => ({ createPdfPageWorkerPool: () => null }));

@@ -40,6 +40,7 @@ const A4_PAGE_PT = Object.freeze({ width: 595.28, height: 841.89 });
 const A4_PORTRAIT = [A4_PAGE_PT.width, A4_PAGE_PT.height];
 const A4_LANDSCAPE = [A4_PAGE_PT.height, A4_PAGE_PT.width];
 const DEFAULT_PDF_FILENAME = 'opendocviewer-print.pdf';
+const PAGE_NUMBER_TOKEN = '{page}';
 const HEADER_FOOTER_COLOR = Object.freeze([35, 35, 35]);
 const FOOTER_COLOR = Object.freeze([70, 70, 70]);
 const MAX_HEADER_FOOTER_LINES = 3;
@@ -83,8 +84,11 @@ const DOWNLOAD_OBJECT_URL_REVOKE_DELAY_MS = 2 * ONE_MINUTE_MS;
 // if the user waits before continuing from the browser print dialog.
 const PRINT_IFRAME_AFTERPRINT_CLEANUP_DELAY_MS = 2 * ONE_MINUTE_MS;
 // The iframe load event is normally enough to invoke printing, but blob iframe load
-// events can be missed in some browsers. This fallback retries once after a short delay.
+// events can be missed in some browsers. This fallback prints after a short delay, unless the
+// frame still shows its empty first document.
 const PRINT_IFRAME_LOAD_FALLBACK_TIMEOUT_MS = 1800;
+// How long a frame that has not reached the PDF by then may go on loading.
+const PRINT_IFRAME_LOAD_DEADLINE_MS = 15000;
 // Give the hidden PDF iframe a brief moment to finish navigation before focus/print.
 const PRINT_IFRAME_FOCUS_DELAY_MS = 250;
 const GENERATED_PDF_PREVIEW_FAILURE_HINT = 'The browser could not open the generated PDF print preview. Allow pop-ups for this site or use Save PDF instead.';
@@ -93,6 +97,8 @@ const SAFE_IMAGE_SOURCE_HINT = 'Expected data:image/* data URLs, blob: URLs, or 
 const SUPPORTED_PDF_IMAGE_FORMATS = 'PNG, JPEG, and WebP';
 const SUPPORTED_PDF_IMAGE_FORMAT_HINT = `Supported generated-PDF image formats are ${SUPPORTED_PDF_IMAGE_FORMATS}.`;
 const JSPDF_LOAD_ERROR_HINT = "Verify that the jsPDF package is installed and exposes the jsPDF constructor. This module uses the bare npm specifier import('jspdf'), so the build configuration must resolve and bundle npm package imports and dynamic imports. Check the jsPDF package documentation for API or packaging changes.";
+/** `code` of the error when the PDF library itself could not be fetched (usePrintPipeline.js). */
+const PDF_LIBRARY_LOAD_FAILED = 'pdf-library-load-failed';
 const BOLD_FONT_WEIGHT_THRESHOLD = 600;
 const DEPRECATED_PRINTABLE_URL_EXPORT_HANDLES = new WeakSet();
 const BLOCK_LEVEL_ELEMENTS = Object.freeze([
@@ -180,6 +186,16 @@ const DISALLOWED_TEMPLATE_CLOSING_TAG_PATTERNS = Object.freeze(
  * @property {function(Object): void=} onProgress
  * @property {function(number): void=} onUnavailablePage Called with the page number of each stand-in sheet.
  * @property {boolean=} deferOutput When true, generate and return the PDF Blob without printing/downloading it.
+ * @property {PdfPrintLanguage=} printLanguage Set by withPrintLanguage when the job starts.
+ */
+
+/**
+ * The language of one PDF job, in the shape resolveLocalizedValue and resolveWatermarkAssetSrc read.
+ * @typedef {Object} PdfPrintLanguage
+ * @property {string=} language
+ * @property {string=} resolvedLanguage
+ * @property {Object=} options i18next options, for the fallback languages.
+ * @property {string} unavailablePageText Text of a stand-in sheet, with PAGE_NUMBER_TOKEN for the number.
  */
 
 /**
@@ -731,18 +747,39 @@ function htmlToRichLines(html, css = '') {
 }
 
 /**
+ * Fix the language of a PDF job. The user can change the language while pages are collected or
+ * drawn, and one PDF must have the same language on every page. Call it before the first await of an
+ * exported function; options that already have a language are returned as they are.
+ * @param {PdfPrintOptions} options
+ * @returns {*} PdfPrintOptions with printLanguage always set.
+ */
+function withPrintLanguage(options) {
+  if (options.printLanguage) return /** @type {*} */ (options);
+  return {
+    ...options,
+    printLanguage: {
+      language: i18next.language,
+      resolvedLanguage: i18next.resolvedLanguage,
+      options: i18next.options,
+      unavailablePageText: getUnavailablePageText(/** @type {*} */ (PAGE_NUMBER_TOKEN)),
+    },
+  };
+}
+
+/**
  * @param {*} cfg
  * @param {Object} tokenContext
  * @param {number} page
  * @param {number} total
+ * @param {PdfPrintLanguage} printLanguage
  * @returns {Array<*>}
  */
-function renderOverlayRichLines(cfg, tokenContext, page, total) {
+function renderOverlayRichLines(cfg, tokenContext, page, total, printLanguage) {
   if (!cfg || cfg.enabled === false) return [];
   const applyTo = cfg.applyTo || 'all';
   if (applyTo === 'first' && page !== 1) return [];
   if (applyTo === 'last' && page !== total) return [];
-  const tpl = resolveLocalizedValue(cfg.template || '', i18next);
+  const tpl = resolveLocalizedValue(cfg.template || '', printLanguage);
   if (!tpl) return [];
   const html = applyTemplateTokensEscaped(tpl, { ...tokenContext, page, totalPages: total });
   return htmlToRichLines(html, cfg.css || '');
@@ -1693,7 +1730,8 @@ function resolvePdfWorkerPlan(pdfCfg = {}, pageCount = 0) {
  * @returns {string}
  */
 function getUnavailableTextAt(options, index) {
-  return getUnavailablePageText(resolvePrintedPageNumber(options.pageContexts, options.pageNumbers, index));
+  const pageNumber = resolvePrintedPageNumber(options.pageContexts, options.pageNumbers, index);
+  return options.printLanguage.unavailablePageText.replace(PAGE_NUMBER_TOKEN, String(pageNumber));
 }
 
 /**
@@ -1709,8 +1747,8 @@ function buildPdfPagePlans(options, urls) {
     const pageInfo = Array.isArray(options.pageContexts) ? options.pageContexts[index] : null;
     const pageContext = makePageTokenContext(baseContext, pageInfo, bundle);
     return {
-      headerLines: renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, index + 1, total),
-      footerLines: renderOverlayRichLines(options.printFooterCfg || {}, pageContext, index + 1, total),
+      headerLines: renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, index + 1, total, options.printLanguage),
+      footerLines: renderOverlayRichLines(options.printFooterCfg || {}, pageContext, index + 1, total, options.printLanguage),
       copyText: resolveCopyMarkerText(pageContext),
       ...(url ? {} : { unavailableText: getUnavailableTextAt(options, index) }),
     };
@@ -1784,13 +1822,24 @@ function describeModuleExports(module) {
 /**
  * Dynamically load the jsPDF constructor used by generated PDF output.
  * @returns {Promise<Function>} Resolves to the jsPDF constructor function.
- * @throws {Error} Throws when the module cannot be imported or does not expose the expected jsPDF export.
+ * @throws {Error} Throws with the code PDF_LIBRARY_LOAD_FAILED when the module cannot be fetched, and
+ * without it when the module does not expose the expected jsPDF export.
  * Generated PDF output is tested with the jsPDF package version locked by package-lock.json
  * for constructor options, GState opacity, addImage handling, and compression hints.
  */
 async function loadJsPdf() {
+  let module;
   try {
-    const module = await import('jspdf');
+    module = await import('jspdf');
+  } catch (error) {
+    // In a built viewer this is a missing or unreachable file, for example after an upgrade.
+    logger.warn('PDF generation library could not be fetched', {
+      error: String(error?.message || error),
+      hint: JSPDF_LOAD_ERROR_HINT,
+    });
+    throw Object.assign(new Error('The PDF library could not be fetched.', { cause: error }), { code: PDF_LIBRARY_LOAD_FAILED });
+  }
+  try {
     const jsPDF = resolveJsPdfConstructor(module);
     if (typeof jsPDF !== 'function') {
       throw new Error(`Expected the jsPDF module to export a constructor as named jsPDF, default.jsPDF, or default. Received ${describeModuleExports(module)}. Verify package.json includes jspdf, package-lock.json has a compatible resolved version, and the build can resolve dynamic npm imports.`);
@@ -1808,10 +1857,11 @@ async function loadJsPdf() {
  * Every entry becomes one page, in order, with the page context at the same index. An entry without
  * a usable URL becomes a sheet that says which page could not be loaded.
  * @param {Array<(string|null)>} dataUrls One entry per page; null for a page that could not be loaded.
- * @param {PdfPrintOptions=} options
+ * @param {PdfPrintOptions=} requestedOptions
  * @returns {Promise<Blob>}
  */
-export async function createPrintPdfBlob(dataUrls, options = {}) {
+export async function createPrintPdfBlob(dataUrls, requestedOptions = {}) {
+  const options = withPrintLanguage(requestedOptions);
   throwIfAborted(options.signal);
   const providedUrls = Array.isArray(dataUrls) ? dataUrls : [];
   const urls = providedUrls.map((url) => (typeof url === 'string' && url && isSafeImageSrc(url) ? url : null));
@@ -1837,7 +1887,7 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
   const baseContext = makeTokenContext(options);
   const total = urls.length;
   const workerPlan = resolvePdfWorkerPlan(pdfCfg, total);
-  const watermarkAssetSrc = resolveWatermarkAssetSrc(options.printFormatCfg?.watermark || {}, i18next);
+  const watermarkAssetSrc = resolveWatermarkAssetSrc(options.printFormatCfg?.watermark || {}, options.printLanguage);
   if (workerPlan.enabled && typeof Worker !== 'undefined') {
     try {
       return await createPrintPdfBlobInWorker(urls, options, workerPlan, watermarkAssetSrc);
@@ -1908,8 +1958,8 @@ export async function createPrintPdfBlob(dataUrls, options = {}) {
 
     const pageInfo = Array.isArray(options.pageContexts) ? options.pageContexts[i] ?? null : null;
     const pageContext = makePageTokenContext(baseContext, pageInfo, bundle);
-    const headerLines = renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, i + 1, total);
-    const footerLines = renderOverlayRichLines(options.printFooterCfg || {}, pageContext, i + 1, total);
+    const headerLines = renderOverlayRichLines(options.printHeaderCfg || {}, pageContext, i + 1, total, options.printLanguage);
+    const footerLines = renderOverlayRichLines(options.printFooterCfg || {}, pageContext, i + 1, total, options.printLanguage);
     const headerDrawLines = wrapRichLines(pdf, headerLines, pdfPageWidth - (marginPt * 2), textFontSize, MAX_HEADER_FOOTER_LINES);
     const footerFontSize = Math.max(5, textFontSize - FOOTER_FONT_SIZE_REDUCTION);
     const footerDrawLines = wrapRichLines(pdf, footerLines, pdfPageWidth - (marginPt * 2), footerFontSize, MAX_FOOTER_LINES);
@@ -2000,10 +2050,16 @@ export function downloadPdfBlob(blob, filename = DEFAULT_PDF_FILENAME) {
 /**
  * Print a generated PDF through a hidden iframe. The caller should invoke this from a user action.
  * @param {Blob} blob
+ * @param {{ signal: (AbortSignal|undefined) }=} options Aborting the signal before the print has been
+ *   invoked removes the iframe and rejects with an AbortError; later it has no effect.
  * @returns {Promise<void>}
  */
-export function printPdfBlob(blob) {
+export function printPdfBlob(blob, { signal } = {}) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(createAbortError());
+      return;
+    }
     let url = '';
     try {
       url = URL.createObjectURL(blob);
@@ -2130,9 +2186,11 @@ export function printPdfBlob(blob) {
       return false;
     };
     const invokePrint = () => {
-      if (printed) return;
+      if (printed || settled) return;
       printed = true;
       window.setTimeout(() => {
+        // Cancelled, or handed to the fallback window, during the delay.
+        if (settled) return;
         // Probing a frame the CSP refused to load (frame-src/default-src without
         // blob:) throws a cross-origin SecurityError on the property read itself,
         // not just on the print() call — an uncaught throw here left the print
@@ -2167,6 +2225,29 @@ export function printPdfBlob(blob) {
       }, PRINT_IFRAME_FOCUS_DELAY_MS);
     };
 
+    // A frame that cannot be read has left its empty first document.
+    const isFrameStillEmpty = () => {
+      try {
+        return frame.contentWindow?.location?.href === 'about:blank';
+      } catch {
+        return false;
+      }
+    };
+    const printWithoutLoadEvent = () => {
+      if (printed || settled) return;
+      if (!isFrameStillEmpty()) {
+        invokePrint();
+        return;
+      }
+      // Printing now would print the empty document. The load event still prints when it comes.
+      window.setTimeout(() => {
+        if (printed || settled) return;
+        if (isFrameStillEmpty()) tryWindowFallback('Generated PDF iframe did not load in time');
+        else invokePrint();
+      }, PRINT_IFRAME_LOAD_DEADLINE_MS);
+    };
+
+    signal?.addEventListener('abort', () => settleReject(createAbortError()), { once: true });
     frame.addEventListener('load', invokePrint, { once: true });
     frame.addEventListener('error', () => {
       tryWindowFallback('Generated PDF iframe failed to load');
@@ -2184,7 +2265,7 @@ export function printPdfBlob(blob) {
       return;
     }
 
-    window.setTimeout(invokePrint, PRINT_IFRAME_LOAD_FALLBACK_TIMEOUT_MS);
+    window.setTimeout(printWithoutLoadEvent, PRINT_IFRAME_LOAD_FALLBACK_TIMEOUT_MS);
   });
 }
 
@@ -2212,7 +2293,7 @@ async function executeOutputAction(blob, options, count) {
   }
 
   reportProgress(options, { phase: 'opening-preview', current: total, total });
-  await printPdfBlob(blob);
+  await printPdfBlob(blob, { signal: options.signal });
 }
 
 /**
@@ -2295,7 +2376,9 @@ function getLeaseRelease(documentRenderRef) {
  * @param {Array<number>=} pageNumbers 1-based page numbers in desired PDF order.
  * @param {AbortSignal=} signal
  * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
- *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
+ *   the user's session edits (utils/pageEdits.js). The renderer gets a second argument only when
+ *   there is something in it: this choice, or the signal, which lets it stop between pages by
+ *   releasing the leases it has taken and rejecting with an AbortError.
  * @returns {Promise<{ urls: Array<(string|null)>, leased: Array<(string|null)>, release: function(Array<(string|null)>): void }>}
  *   `urls` with one entry per requested page in PDF order (null for a page that could not be loaded),
  *   `leased`, the exact lease entries the flow now holds, and `release`, which takes `leased` (not
@@ -2328,11 +2411,17 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
     throw new Error('The page selection contains an invalid page number.');
   }
   const shouldRequestSelectedUrls = !!requestedIndexes && getUrls.length >= 1;
+  const urlOptions = {
+    ...(includePageEdits === false ? { includePageEdits: false } : {}),
+    ...(signal ? { signal } : {}),
+  };
   try {
-    allUrls = includePageEdits === false
-      ? await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined, { includePageEdits: false })
+    allUrls = Object.keys(urlOptions).length > 0
+      ? await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined, urlOptions)
       : await getUrls.call(handle, shouldRequestSelectedUrls ? requestedIndexes : undefined);
   } catch (error) {
+    // A cancelled collection is not a failed one.
+    throwIfAborted(signal);
     const methodName = typeof preferredGetUrls === 'function'
       ? 'getAllPrintableDataUrls'
       : 'exportAllPagesAsDataUrls';
@@ -2427,10 +2516,11 @@ function pageNumberToIndex(pageNumber, pageCount) {
 /**
  * @param {{ current: * }} documentRenderRef
  * @param {Array<number>=} pageNumbers 1-based page numbers in desired PDF order.
- * @param {PdfPrintOptions=} options
+ * @param {PdfPrintOptions=} requestedOptions
  * @returns {Promise<Blob>}
  */
-export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers, options = {}) {
+export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers, requestedOptions = {}) {
+  const options = withPrintLanguage(requestedOptions);
   const { urls: selected, leased, release } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   try {
     return await createPrintPdfBlob(selected, { ...options, pageNumbers });
@@ -2444,10 +2534,11 @@ export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers
 /**
  * @param {{ current: * }} documentRenderRef
  * @param {Array<number>=} pageNumbers
- * @param {Object=} options
+ * @param {Object=} requestedOptions
  * @returns {Promise<Blob|void>}
  */
-export async function handlePdfOutput(documentRenderRef, pageNumbers, options = {}) {
+export async function handlePdfOutput(documentRenderRef, pageNumbers, requestedOptions = {}) {
+  const options = withPrintLanguage(requestedOptions);
   throwIfAborted(options.signal);
   const { urls: selected, leased, release } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   const selectedCount = selected.length;
@@ -2552,10 +2643,11 @@ function blobToDataUrl(blob) {
  * Generate/print/download a PDF from the currently rendered active page surface. This path preserves
  * active-page visual edits because it uses the visible canvas/img rather than the original page blob.
  * @param {{ current: * }} documentRenderRef
- * @param {Object=} options
+ * @param {Object=} requestedOptions
  * @returns {Promise<Blob|void>}
  */
-export async function handlePdfCurrent(documentRenderRef, options = {}) {
+export async function handlePdfCurrent(documentRenderRef, requestedOptions = {}) {
+  const options = withPrintLanguage(requestedOptions);
   throwIfAborted(options.signal);
   const failed = isPageUnavailable(documentRenderRef);
   const node = failed ? null : resolvePrintableSurface(documentRenderRef);
@@ -2585,10 +2677,11 @@ export async function handlePdfCurrent(documentRenderRef, options = {}) {
  * Generate/print/download a two-page PDF from the currently rendered comparison surfaces.
  * @param {{ current: * }} primaryRenderRef
  * @param {{ current: * }} compareRenderRef
- * @param {Object=} options
+ * @param {Object=} requestedOptions
  * @returns {Promise<Blob|void>}
  */
-export async function handlePdfCurrentComparison(primaryRenderRef, compareRenderRef, options = {}) {
+export async function handlePdfCurrentComparison(primaryRenderRef, compareRenderRef, requestedOptions = {}) {
+  const options = withPrintLanguage(requestedOptions);
   throwIfAborted(options.signal);
   // A page that failed to load keeps its position as null, which gives a stand-in sheet.
   const primaryFailed = isPageUnavailable(primaryRenderRef);
@@ -2631,10 +2724,11 @@ export async function handlePdfCurrentComparison(primaryRenderRef, compareRender
  * @param {{ current: * }} primaryRenderRef
  * @param {{ current: * }} compareRenderRef
  * @param {Object} view
- * @param {Object} options
+ * @param {Object} requestedOptions
  * @returns {Promise<Blob|void>}
  */
-async function pdfComposedComparison(viewName, compose, primaryRenderRef, compareRenderRef, view, options) {
+async function pdfComposedComparison(viewName, compose, primaryRenderRef, compareRenderRef, view, requestedOptions) {
+  const options = withPrintLanguage(requestedOptions);
   throwIfAborted(options.signal);
   const primaryNode = primaryRenderRef?.current?.getActiveCanvas?.();
   const compareNode = compareRenderRef?.current?.getActiveCanvas?.();

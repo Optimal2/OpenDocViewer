@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 23. Line count: 8944. JSDoc symbol count: 128.
+File count: 23. Line count: 9065. JSDoc symbol count: 134.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -13,7 +13,9 @@ Local imports: `src/utils/runtimeConfig.js`, `src/utils/supportDiagnostics.js`
 Symbols:
 
 - `resolveAboutInfo` (function) - No description.
+- `currentLanguageOf` (function) - The language in use, or the one i18next is changing to while its texts are being fetched.
 - `module.exports` (function) - No description.
+- `AboutOverlayDialog~benchmarkControllerRef` (constant) - The benchmark that runs now; the buttons allow one at a time.
 - `<anonymous>~handleEscape` (function) - No description.
 
 ## src/components/DocumentToolbar/CustomFitSizeFields.jsx
@@ -43,12 +45,12 @@ Symbols:
 - `ZoomState` (typedef) - Zoom display state used by the newer toolbar UX paths.
 - `DocumentToolbarProps` (typedef) - Props for \{@link DocumentToolbar\}.
 - `OCR_BENCHMARK_KEEP_AROUND_SHOWN_PAGE` (constant) - Pages on either side of the shown page whose renders the OCR benchmark leaves to the viewer.
+- `liveOcrPauses` (constant) - Benchmarks that hold the live OCR queue paused, per setter of the viewer's pause flag.
+- `pauseLiveOcr` (function) - Pause the live OCR queue until the returned function is called; it goes on when the last benchmark that paused it has ended.
 - `ONE_TO_ONE_EPS` (constant) - Epsilon for considering zoom ≈ 100% \(0.5%\).
 - `DocumentToolbar` (function) - Toolbar shell for page navigation, zoom, comparison, image adjustments, help, language, and print entry.
 - `<anonymous>~handlePointerDown` (function) - No description.
 - `<anonymous>~handleEscape` (function) - No description.
-- `DocumentToolbar~readSliderValue` (constant) - No description.
-- `DocumentToolbar~handleBrightnessSliderChange` (constant) - Handle brightness slider changes with neutral snapping at 100.
 
 ## src/components/DocumentToolbar/HelpMenuButton.jsx
 
@@ -196,6 +198,7 @@ Local imports: `src/components/DocumentToolbar/usePrintRangeDialog.js`, `src/com
 Symbols:
 
 - `PrintSubmitDetail` (typedef) - Structured payload returned to the caller on submit.
+- `resolveExtraHint` (function) - Hint under the extra text of a reason option.
 
 ## src/components/DocumentToolbar/printRangeDialogHelpers.js
 
@@ -310,6 +313,7 @@ Symbols:
 - `module:usePrintPipeline~COMPOSED_VIEW_PRINTERS` (constant) - Compare views that print as one composed page, with their print helpers.
 - `module:usePrintPipeline~canPrintComposedView` (function) - Read capability at use time, including delayed submits from a stale dialog.
 - `module:usePrintPipeline~isPdfAbortError` (function) - No description.
+- `module:usePrintPipeline~getPdfErrorText` (function) - The text a failed PDF shows.
 - `module:usePrintPipeline~sortPageNumbers` (function) - No description.
 - `module:usePrintPipeline~getSessionPdfCacheKey` (function) - Key of a kept PDF.
 - `module:usePrintPipeline.isComposedCompareDetail` (function) - True for the dialog detail of a compare\-view print \( activeScope compare\-overlay / compare\-curtain \): both compared pages composed onto one page.
@@ -317,7 +321,6 @@ Symbols:
 - `module:usePrintPipeline~PrintSubmitDetail` (typedef) - Detail payload emitted by the print dialog.
 - `module:usePrintPipeline~ComposedPrintTarget` (typedef) - A compare view asking the shared dialog to print it as one page.
 - `module:usePrintPipeline~PrintPipelineParams` (typedef) - No description.
-- `module:usePrintPipeline` (function) - The single print pipeline shared by the toolbar and the compare views.
 
 ## src/components/DocumentToolbar/usePrintRangeDialog.js
 
@@ -335,7 +338,7 @@ Symbols:
 - `usePrintRangeController~onDialogKeyDown` (constant) - No description.
 - `usePrintRangeController~makeDescendingSequence` (constant) - No description.
 - `usePrintRangeController~validateRange` (constant) - No description.
-- `usePrintRangeController~validateUserFields` (constant) - No description.
+- `usePrintRangeController~validateUserFields` (constant) - Check the reason and recipient fields.
 - `usePrintRangeController~composePrintFormat` (constant) - No description.
 - `usePrintRangeController~composeReason` (constant) - No description.
 - `usePrintRangeController~extras` (constant) - No description.

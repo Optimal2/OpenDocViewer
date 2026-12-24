@@ -1,6 +1,6 @@
 # OpenDocViewer / src/contexts
 
-File count: 5. Line count: 3767. JSDoc symbol count: 103.
+File count: 5. Line count: 3814. JSDoc symbol count: 104.
 
 ## src/contexts/readAloudContext.js
 
@@ -74,7 +74,7 @@ OpenDocViewer — Viewer state provider.
 
 Exports: `ViewerProvider`
 
-Local imports: `src/utils/runtimeConfig.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`, `src/utils/sourceTempStore.js`, `src/utils/pageAssetStore.js`, `src/utils/pageAssetRenderer.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/reloadCacheIdentity.js`, `src/utils/objectUrlRegistry.js`, `src/hooks/usePdfSignatureReports.js`
+Local imports: `src/utils/runtimeConfig.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`, `src/utils/sourceTempStore.js`, `src/utils/pageAssetStore.js`, `src/utils/pageAssetRenderer.js`, `src/utils/reloadCacheCrypto.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/reloadCacheIdentity.js`, `src/utils/objectUrlRegistry.js`
 
 Symbols:
 

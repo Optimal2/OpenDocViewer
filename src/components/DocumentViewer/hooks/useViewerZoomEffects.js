@@ -5,8 +5,16 @@
  * @module useViewerZoomEffects
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import logger from '../../../logging/systemLogger.js';
+
+/**
+ * The container element watched for size changes, its observer and the current resize handler.
+ * @typedef {Object} ContainerWatch
+ * @property {HTMLElement|null} element
+ * @property {ResizeObserver|null} observer
+ * @property {function(): void} onResize
+ */
 
 /**
  * @param {Object} args
@@ -31,6 +39,8 @@ export function useViewerZoomEffects({
   hasActiveModalDialog,
   isEditableTarget,
 }) {
+  const containerWatchRef = useRef(/** @type {ContainerWatch|null} */ (null));
+
   // Keep zoomState.scale in sync with numeric zoom.
   useEffect(() => {
     setZoomState((current) => {
@@ -68,13 +78,11 @@ export function useViewerZoomEffects({
     };
   }, [pageNumber, imageRotationKey, isComparing, thumbnailWidth, zoomState.mode, documentRenderRef]);
 
-  // Re-fit on container resize (only in Fit modes)
+  // Re-fit on container resize (only in Fit modes). This effect owns the resize handling for the
+  // current mode; the effect below connects it to the container element.
   useEffect(() => {
-    const el = /** @type {HTMLElement|null} */ (viewerContainerRef.current);
-    if (!el) return;
-
     let rafId = 0;
-    const ro = new ResizeObserver(() => {
+    const onResize = () => {
       const mode = zoomState.mode;
       if (mode !== 'FIT_PAGE' && mode !== 'FIT_WIDTH' && mode !== 'FIT_CUSTOM') return;
       cancelAnimationFrame(rafId);
@@ -90,14 +98,31 @@ export function useViewerZoomEffects({
           });
         }
       });
-    });
+    };
 
-    ro.observe(el);
+    /** @type {ContainerWatch} */
+    const watch = { element: null, observer: null, onResize };
+    containerWatchRef.current = watch;
     return () => {
       cancelAnimationFrame(rafId);
-      ro.disconnect();
+      watch.observer?.disconnect();
+      containerWatchRef.current = null;
     };
-  }, [viewerContainerRef, zoomState.mode, documentRenderRef]);
+  }, [zoomState.mode, documentRenderRef]);
+
+  // The print selection, overlay and curtain views replace the container element while they are
+  // open, and a ref change triggers no effect. The element is therefore compared after every render,
+  // and the observer moves only when it is another one. Must stay after the effect above.
+  useEffect(() => {
+    const watch = containerWatchRef.current;
+    const el = /** @type {HTMLElement|null} */ (viewerContainerRef.current);
+    if (!watch || watch.element === el) return;
+
+    watch.observer?.disconnect();
+    watch.observer = el ? new ResizeObserver(watch.onResize) : null;
+    watch.observer?.observe(el);
+    watch.element = el;
+  });
 
   // Global Ctrl/Cmd + wheel to zoom the document (never the browser page)
   useEffect(() => {
@@ -123,6 +148,12 @@ export function useViewerZoomEffects({
       const key = String(e.key || '').toLowerCase();
       if (key !== 'p') return;
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      // The press opened the print dialog, and an open dialog leaves the key to the browser: the
+      // repeats of a held key must not go on to open the browser's own print dialog on top of it.
+      if (e.repeat && keyboardPrintShortcutBehavior !== 'browser') {
+        e.preventDefault();
+        return;
+      }
       if (hasActiveModalDialog()) return;
       if (interactionSuspended) {
         e.preventDefault();

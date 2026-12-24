@@ -2,7 +2,7 @@
 
 ## server
 
-File count: 10. Line count: 1223. JSDoc symbol count: 39.
+File count: 10. Line count: 1225. JSDoc symbol count: 39.
 
 - `server/rollingLog.js` - Daily rotating log files for the log servers, with a write that reports its outcome.
 - `server/logRetention.js` - Shared best\-effort retention for the optional standalone log servers.
@@ -15,7 +15,7 @@ File count: 10. Line count: 1223. JSDoc symbol count: 39.
 
 ## src/app
 
-File count: 3. Line count: 892. JSDoc symbol count: 21.
+File count: 3. Line count: 929. JSDoc symbol count: 22.
 
 - `src/app/AppBootstrap.jsx` - Application bootstrap React component.
 - `src/app/OpenDocViewer.jsx` - src/app/OpenDocViewer.jsx Main application shell for the viewer.
@@ -23,7 +23,7 @@ File count: 3. Line count: 892. JSDoc symbol count: 21.
 
 ## src/components
 
-File count: 21. Line count: 8735. JSDoc symbol count: 115.
+File count: 21. Line count: 8896. JSDoc symbol count: 122.
 
 - `src/components/DocumentRender.jsx` - OpenDocViewer — Active page renderer.
 - `src/components/DocumentThumbnailList.jsx` - OpenDocViewer — Deterministic thumbnail strip.
@@ -42,7 +42,7 @@ File count: 1. Line count: 36. JSDoc symbol count: 1.
 
 ## src/components/DocumentLoader
 
-File count: 8. Line count: 4258. JSDoc symbol count: 112.
+File count: 8. Line count: 4267. JSDoc symbol count: 112.
 
 - `src/components/DocumentLoader/documentLoaderUtils.js` - OpenDocViewer — Loader Utilities Helper utilities used by the DocumentLoader pipeline: • Build document URL lists \(pattern mode and demo mode\) • Fetch as ArrayBuffer \(with optional AbortSignal\) • Page counting \(PDF / TIF
 - `src/components/DocumentLoader/DocumentLoader.js` - OpenDocViewer — Document loader orchestrator.
@@ -55,7 +55,7 @@ File count: 8. Line count: 4258. JSDoc symbol count: 112.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 8944. JSDoc symbol count: 128.
+File count: 23. Line count: 9065. JSDoc symbol count: 134.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -64,11 +64,11 @@ File count: 23. Line count: 8944. JSDoc symbol count: 128.
 - `src/components/DocumentToolbar/OcrSearchBar.jsx` - Search in the recognised text, from the toolbar: a search button \(the first control of the toolbar's end group; the placement is OcrToolbarActions.jsx's\) that doubles as the page's OCR status \(an LED on the button and th
 - `src/components/DocumentToolbar/SettingsOverlayDialog.jsx` - The viewer's settings in one dialog, opened from the gear button at the end of the toolbar.
 - `src/components/DocumentToolbar/usePdfPrebuildAllPages.js` - Background prebuild/cache for configured "all pages" generated\-PDF variants.
-- `src/components/DocumentToolbar/PrintPipelineDialogs.jsx` - The dialogs of the ONE print pipeline \(usePrintPipeline.js\): the print dialog and the generated\-PDF progress \(modal, or a dock while working in the background\).
+- `src/components/DocumentToolbar/AboutOverlayDialog.jsx` - Small About dialog for version/build/support information.
 
 ## src/components/DocumentViewer
 
-File count: 26. Line count: 9665. JSDoc symbol count: 191.
+File count: 26. Line count: 9726. JSDoc symbol count: 192.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
@@ -81,7 +81,7 @@ File count: 26. Line count: 9665. JSDoc symbol count: 191.
 
 ## src/components/Manual
 
-File count: 4. Line count: 1790. JSDoc symbol count: 52.
+File count: 4. Line count: 1796. JSDoc symbol count: 52.
 
 - `src/components/Manual/manualSearch.js` - In\-manual text search: locale\-aware case folding, match collection over the rendered manual and highlighting through the CSS Custom Highlight API with a \`&lt;mark&gt;\` fallback.
 - `src/components/Manual/manualNavigation.js` - Scrolling, focus and URL\-fragment helpers for navigating inside a rendered manual.
@@ -90,7 +90,7 @@ File count: 4. Line count: 1790. JSDoc symbol count: 52.
 
 ## src/contexts
 
-File count: 5. Line count: 3767. JSDoc symbol count: 103.
+File count: 5. Line count: 3814. JSDoc symbol count: 104.
 
 - `src/contexts/viewerContext.js` - Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
 - `src/contexts/ViewerProvider.jsx` - OpenDocViewer — Viewer state provider.
@@ -113,7 +113,7 @@ File count: 2. Line count: 4. JSDoc symbol count: 0.
 
 ## src/hooks
 
-File count: 11. Line count: 1875. JSDoc symbol count: 60.
+File count: 11. Line count: 1886. JSDoc symbol count: 61.
 
 - `src/hooks/useOcrTextLayers.js` - Runs OCR for the pages near the viewer's focus and exposes the outcomes per page.
 - `src/hooks/useNavigationModifierState.js` - Shared modifier\-key state for navigation and compare\-aware viewer actions.
@@ -166,7 +166,7 @@ File count: 3. Line count: 179. JSDoc symbol count: 4.
 
 ## src/ocr
 
-File count: 23. Line count: 4998. JSDoc symbol count: 209.
+File count: 23. Line count: 5011. JSDoc symbol count: 210.
 
 - `src/ocr/index.js` - Entry point of the OCR module: the file the viewer imports while OCR is on, and only through \`src/utils/ocrLoader.js\` with \`import\(\)\` after \`isOcrEnabled\(\)\` returned true.
 - `src/ocr/prepareImageCore.js` - The image preparation itself, written for both threads: the dedicated worker \(src/ocr/prepareWorker.js\) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 80. Line count: 27177. JSDoc symbol count: 1153.
+File count: 81. Line count: 27535. JSDoc symbol count: 1169.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.
@@ -210,7 +210,7 @@ File count: 80. Line count: 27177. JSDoc symbol count: 1153.
 
 ## src/workers
 
-File count: 4. Line count: 1762. JSDoc symbol count: 5.
+File count: 4. Line count: 1764. JSDoc symbol count: 5.
 
 - `src/workers/pdfWorker.js` - OpenDocViewer \- generated PDF worker.
 - `src/workers/imageWorker.js` - OpenDocViewer — image / TIFF worker.

@@ -1055,10 +1055,14 @@ export function shouldKeepAllFullImageAssets(config, pages) {
 }
 
 /**
+ * Format a byte size. With a language the number follows that language; without one, or when the
+ * language tag is not accepted, it is written with a decimal point.
+ *
  * @param {number} bytes
+ * @param {string=} language
  * @returns {string}
  */
-export function formatBytes(bytes) {
+export function formatBytes(bytes, language) {
   const value = Math.max(0, Number(bytes) || 0);
   if (value < 1024) return `${value} B`;
   const units = ['KiB', 'MiB', 'GiB', 'TiB'];
@@ -1069,15 +1073,37 @@ export function formatBytes(bytes) {
     unit = nextUnit;
     if (size < 1024) break;
   }
-  return `${size.toFixed(size >= 100 ? 0 : size >= 10 ? 1 : 2)} ${unit}`;
+  const decimals = size >= 100 ? 0 : size >= 10 ? 1 : 2;
+  let text = size.toFixed(decimals);
+  if (language) {
+    try {
+      text = new Intl.NumberFormat(language, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: false,
+      }).format(size);
+    } catch {
+      // Not a valid language tag: keep the form with a decimal point.
+    }
+  }
+  return `${text} ${unit}`;
 }
 
 /**
+ * Format a count with digit grouping. With a language the grouping follows that language; without
+ * one, or when the language tag is not accepted, it follows the browser's default locale.
+ *
  * @param {number} count
+ * @param {string=} language
  * @returns {string}
  */
-export function formatCount(count) {
-  return new Intl.NumberFormat().format(Math.max(0, Number(count) || 0));
+export function formatCount(count, language) {
+  const value = Math.max(0, Number(count) || 0);
+  try {
+    return new Intl.NumberFormat(language || undefined).format(value);
+  } catch {
+    return new Intl.NumberFormat().format(value);
+  }
 }
 
 /**

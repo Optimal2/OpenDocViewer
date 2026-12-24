@@ -67,6 +67,10 @@ describe('ocrStatusKeyOf without recognition', () => {
     expect(ocrStatusKeyOf(null, 'csp', textOnly)).toBe('');
   });
 
+  it('says that the text could not be read when the reader itself could not be fetched', () => {
+    expect(ocrStatusKeyOf(null, 'module', textOnly)).toBe('textUnreadable');
+  });
+
   it('leaves the keys as they were when recognition is on or not said', () => {
     expect(ocrStatusKeyOf({ status: 'skipped', reason: 'recognition-off' }, null)).toBe('skipped');
     expect(ocrStatusKeyOf({ status: 'probing' }, null, {})).toBe('working');

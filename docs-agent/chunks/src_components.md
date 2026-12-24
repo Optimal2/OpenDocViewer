@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 21. Line count: 8735. JSDoc symbol count: 115.
+File count: 21. Line count: 8896. JSDoc symbol count: 122.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -24,6 +24,8 @@ Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `
 
 Symbols:
 
+- `PartLoadFailed` (function) - Shown in place of a part whose script could not be loaded.
+- `lazyPart` (function) - A lazily loaded part of the viewer that says so when its script cannot be loaded.
 - `SourceItem` (typedef) - An item for explicit\-list mode.
 - `DocumentConsumerWrapper` (function) - DocumentConsumerWrapper Wraps DocumentLoader \+ DocumentViewer and switches between full viewer and a thumbnail\-only presentation on small/mobile layouts.
 
@@ -64,13 +66,13 @@ Symbols:
 - `normalizeSize` (function) - No description.
 - `hasUsableSize` (function) - No description.
 - `isBlobAssetUrl` (function) - No description.
+- `zoomBaseWidths` (constant) - Raster width the free \(CUSTOM\) zoom refers to, for the pages shown in it so far: a page's raster can be replaced by one of another resolution, also while another page is shown.
+- `zoomBaseKeyOf` (function) - No description.
+- `rememberZoomBaseWidth` (function) - Keep the first width seen for a page: the other pane may report the same replaced raster.
+- `rescaleZoomBaseWidth` (function) - The overlay and curtain views correct a replaced raster in the shared zoom itself.
 - `DisplayedAsset` (typedef) - No description.
 - `DocumentRender` (constant) - No description.
 - `<anonymous>~lastNaturalSizeRef` (constant) - Natural size of the last finalized asset, per page index, for boost zoom compensation.
-- `<anonymous>~resetAssetRetry` (constant) - Reset the per\-page blob\-URL retry tracker after a successful load or when the target page changes.
-- `<anonymous>~clearLoadingOverlayTimer` (constant) - No description.
-- `<anonymous>~claimAssetRetry` (constant) - No description.
-- `<anonymous>~resolveCustomFitOptions` (constant) - No description.
 
 ## src/components/DocumentSelectionPanel.jsx
 
@@ -186,6 +188,7 @@ Symbols:
 
 - `getBestIncreasingDocumentEntryIndexes` (function) - Find the document\-run entries that best preserve natural page order.
 - `mergeAdditionsIntoDocumentBlocks` (function) - Add pages to the documents they belong to.
+- `isLightboxActionKey` (function) - Whether the key adds or removes the page in the page preview: Space anywhere, Enter on one of the two buttons.
 - `<anonymous>~handleKeyDown` (function) - No description.
 - `<anonymous>~handleKeyDown` (function) - No description.
 - `<anonymous>~handleMove` (function) - No description.

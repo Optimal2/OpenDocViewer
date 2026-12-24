@@ -319,6 +319,14 @@ function New-PayloadFragment {
         $writer.WriteStartDocument()
         $writer.WriteStartElement('Wix', 'http://wixtoolset.org/schemas/v4/wxs')
         $writer.WriteStartElement('Fragment')
+        # Windows Installer by default keeps an existing unversioned file that was modified after it
+        # was created. A manual deployment that was updated in place has such files, and would keep
+        # its old index.html. Mode "a" always replaces ordinary files; the shipped-editable files
+        # are kept by NeverOverwrite on their components.
+        $writer.WriteStartElement('Property')
+        $writer.WriteAttributeString('Id', 'REINSTALLMODE')
+        $writer.WriteAttributeString('Value', 'amus')
+        $writer.WriteEndElement()
         $writer.WriteStartElement('DirectoryRef')
         $writer.WriteAttributeString('Id', 'INSTALLFOLDER')
         Write-PayloadDirectory -Writer $writer -Directory (Get-Item -LiteralPath $PayloadRoot) -RelativeDirectory '' -ShippedEditablePaths $shippedEditablePaths -ComponentIds $componentIds -GeneratedFileCount ([ref]$generatedFileCount) -EmptyDirectoryCount ([ref]$emptyDirectoryCount)

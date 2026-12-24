@@ -97,10 +97,11 @@ jobs:
           echo "npm:  $(npm --version)"
           for attempt in 1 2; do
             echo "npm ci attempt ${attempt}/2"
-            if timeout 8m npm ci --no-audit --fund=false --verbose; then
+            exit_code=0
+            timeout 8m npm ci --no-audit --fund=false --verbose || exit_code=$?
+            if [ "$exit_code" -eq 0 ]; then
               exit 0
             fi
-            exit_code=$?
             echo "npm ci attempt ${attempt} failed with exit code ${exit_code}" >&2
             rm -rf node_modules
             npm cache clean --force || true

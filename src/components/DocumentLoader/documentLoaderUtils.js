@@ -20,6 +20,7 @@ import { decode as decodeUTIF } from 'utif2';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { withPdfJsDocumentOptions } from '../../utils/pdfjsDocumentOptions.js';
+import { ensurePdfWorkerScript } from '../../utils/pdfjsWorkerScript.js';
 
 // Ensure API ↔ worker versions match (dev == build behavior)
 try {
@@ -258,6 +259,8 @@ export const fetchAndArrayBuffer = async (url, opts = {}) => {
     }
     return bytes.buffer;
   } catch (error) {
+    // The body of a refused response may still be arriving; this ends the transfer.
+    controller.abort();
     if (didTimeout || error?.code === 'document-fetch-timeout') {
       throw createFetchTimeoutError(url, timeoutMs);
     }
@@ -286,10 +289,13 @@ export const getTotalPages = async (arrayBuffer, fileExtension) => {
   const fileExtLower = String(fileExtension || '').toLowerCase();
 
   if (fileExtLower === 'pdf') {
+    await ensurePdfWorkerScript();
     const arrayBufferCopy = arrayBuffer.slice(0); // pdf.js will consume the bytes
     const loadingTask = pdfjsLib.getDocument(withPdfJsDocumentOptions({ data: arrayBufferCopy }));
-    const pdf = await loadingTask.promise;
+    let pdf = null;
     try {
+      // Inside the try: a PDF that cannot be opened has started a pdf.js worker all the same.
+      pdf = await loadingTask.promise;
       logger.debug('PDF document loaded', { numPages: pdf.numPages });
       return pdf.numPages;
     } finally {

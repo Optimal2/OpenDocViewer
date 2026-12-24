@@ -62,6 +62,7 @@ If a deployment must be validated formally, test Edge and Chrome first. Treat Fi
 - `odv.site.config.js`: `no-store, no-cache, must-revalidate`
 - `help/` (site-managed manual fragments and their assets): `no-cache, must-revalidate`
 - `locales/` (translation files): `no-cache, must-revalidate`
+- `assets/watermarks/` (copy watermark images): `no-cache, must-revalidate`
 - everything else, including hashed assets: `public, max-age=31536000, immutable`
 
 The SPA fallback rewrite (missing file → `index.html`) excludes `help/`: a missing
@@ -78,6 +79,11 @@ That split is important:
   revalidation rule makes sure a pinned or stale token can never keep serving old translations
   after an upgrade. Unchanged files answer `304`, so the cost is one conditional request per
   language.
+- watermark images keep their names when a site replaces them in place, so browsers must
+  revalidate them. Two cases are not covered: a browser that fetched an image under the earlier
+  one-year rule keeps it until that entry expires, and an installation that keeps its own
+  `web.config` in an upgrade does not get the rule until it is merged in. A new file name,
+  referenced from `print.format.watermark.assets`, avoids both.
 
 Other hosts (an OMP portal, a reverse proxy or a CDN in front of the viewer) must apply the same
 rule: send `Cache-Control: no-cache, must-revalidate` (or a short `max-age`) for
@@ -290,6 +296,16 @@ Required for the log servers in a deployment (details in `log-servers.md`):
   during the short restart fail. The user log service then runs with `ODV_STRICT_ORIGIN=true`,
   and an existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected.
   Check for such callers first, or set `$Script:STRICT_ORIGIN` to `'false'` in the script.
+  Log retention is the exception: when a service has a higher `LOG_RETENTION_DAYS` or
+  `PRINT_LOG_RETENTION_DAYS` than the script, the script asks which value to use, and pressing
+  Enter keeps the higher one. Choosing the lower one deletes the older log files, print records
+  included, for good when the service restarts.
+- **Uninstalling the services removes their retention settings but leaves the log files.** Note a
+  raised retention before uninstalling. When the services are installed again and print records
+  older than 30 days remain, the script asks how many days to keep them; pressing Enter deletes
+  none of them at the start. Without such records nothing is asked, and the other logs are never
+  asked about: change `$Script:RETENTION_DAYS` and `$Script:PRINT_RETENTION_DAYS` in the script
+  before that installation to keep a raised retention.
 - **The installation ends with `DONE` only when both services answer `GET /healthz` on their
   ports.** Otherwise it names the service that does not answer, for example because another
   process holds the port. The same port for both services is refused before any service is changed.
@@ -297,7 +313,8 @@ Required for the log servers in a deployment (details in `log-servers.md`):
 Main responsibilities of that script:
 
 - locate or install NSSM
-- run `npm ci` or fall back to `npm install` when the lock file is out of sync
+- run `npm ci` or fall back to `npm install` when the lock file is out of sync; when that fails, the
+  earlier `node_modules` is put back so that installed services can still start
 - install or update Windows services for the two Node servers
 - set environment variables for the service definitions
 

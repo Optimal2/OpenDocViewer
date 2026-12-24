@@ -455,6 +455,19 @@ function Publish-NodeWebComponent {
         Copy-Item -LiteralPath $_.FullName -Destination $outputPath -Recurse -Force
     }
 
+    # Another build in the same checkout empties dist and fills it again, so the
+    # copy can be incomplete although this build succeeded.
+    $requiredFiles = @('index.html')
+    if (Test-Path -LiteralPath (Join-Path $projectDirectory 'public\odv.config.js') -PathType Leaf) {
+        $requiredFiles += 'odv.config.js'
+    }
+
+    foreach ($requiredFile in $requiredFiles) {
+        if (-not (Test-Path -LiteralPath (Join-Path $outputPath $requiredFile) -PathType Leaf)) {
+            throw "The build output of component '$($Component.componentKey)' has no $requiredFile, so no package was created. Make sure that no other build runs in $projectDirectory, and build again."
+        }
+    }
+
     return $outputPath
 }
 

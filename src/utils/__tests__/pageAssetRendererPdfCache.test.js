@@ -3,6 +3,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 vi.mock('pdfjs-dist/legacy/build/pdf', () => ({ GlobalWorkerOptions: {}, getDocument: vi.fn() }));
+vi.mock('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url', () => ({ default: '' }));
 vi.mock('../pageAssetWorkerPool.js', () => ({
   createPageAssetWorkerPool: vi.fn(() => ({ dispose: vi.fn(async () => {}), getWorkerCount: () => 1 })),
 }));
@@ -83,6 +84,15 @@ it('closes every document it has opened when it is disposed', async () => {
   await renderer.dispose();
   expect(opened.length).toBeGreaterThan(0);
   expect(opened.filter((record) => !record.destroyed)).toHaveLength(0);
+});
+
+it('destroys the loading task of a document that cannot be opened', async () => {
+  const destroy = vi.fn(async () => {});
+  getDocument.mockImplementationOnce(() => ({ promise: Promise.reject(new Error('Invalid PDF structure')), destroy }));
+  const { renderer } = makeRenderer({ maxOpenPdfDocuments: 2 });
+  await expect(renderer.resolvePdfPageResolution({ sourceKey: 'a', pageIndex: 0 })).rejects.toThrow('Invalid PDF structure');
+  expect(destroy).toHaveBeenCalledTimes(1);
+  await renderer.dispose();
 });
 
 it('keeps the image worker pool when only the PDF worker settings change', () => {

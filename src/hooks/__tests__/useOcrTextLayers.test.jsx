@@ -5,7 +5,7 @@
  * engine and queue per session fed the window around the focus pages from the pages whose
  * render exists, outcomes exposed per page key, pages dropped with their document, no new work
  * while paused or before the first page is shown, and the worker released after a minute idle.
- * With `ocr.boost` on, the hook owns the boost's triggers: a pool is asked for, idleness, a
+ * With `ocr.boost` on, the hook owns the boost's triggers: idleness, a
  * hidden tab and the open search engage the boost control while more pages are pending than the
  * cautious count, input ends it, and the cases without a boost (off, manual count, no room, no
  * reference page) listen to nothing. The module is the real cache/window/queue/boost control with
@@ -524,7 +524,7 @@ describe('useOcrTextLayers boost', () => {
     vi.restoreAllMocks();
   });
 
-  it('with the boost off asks for no pool, listens to nothing and exposes no boost state', async () => {
+  it('with the boost off listens to nothing and exposes no boost state', async () => {
     const engine = makeEngine();
     const ocrModule = makeModule(engine, makeProber());
     await render(baseProps({ ocrModule, allPages: sixPages(), focusPageIndexes: [0], wholeDocument: true, boost: null, hardwareThreads: 4 }));
@@ -534,13 +534,13 @@ describe('useOcrTextLayers boost', () => {
     expect(latest.ocrBoost).toBeNull();
   });
 
-  it('with the boost on asks for a pool, engages after the idle time while pages wait, and input brings the cautious count back', async () => {
+  it('with the boost on engages after the idle time while pages wait, and input brings the cautious count back', async () => {
     vi.useFakeTimers();
     const pool = makePool();
     const ocrModule = boostModule(pool);
     await render(baseProps({ ocrModule, allPages: sixPages(), focusPageIndexes: [0], wholeDocument: true, boost: BOOST, hardwareThreads: 4 }));
     await flush();
-    expect(ocrModule.createOptions).toEqual([{ pool: true }]);
+    expect(ocrModule.createOptions).toEqual([{}]);
     expect(listenersAdded()).toBe(1);
     // Cautious 1 on four threads with room for 4: the climb is 2, 3, 4.
     expect(latest.ocrBoost).toMatchObject({ state: 'cautious', level: 1, cautious: 1, levels: [2, 3, 4] });
@@ -862,7 +862,7 @@ describe('useOcrTextLayers boost', () => {
     manual.workerPlan = { automatic: false, caps: null };
     await render(baseProps({ ocrModule: manual, allPages: sixPages(), focusPageIndexes: [0], wholeDocument: true, boost: BOOST, hardwareThreads: 4 }));
     await flush();
-    expect(manual.createOptions).toEqual([{ pool: true }]);
+    expect(manual.createOptions).toEqual([{}]);
     expect(latest.ocrBoost).toBeNull();
     expect(listenersAdded()).toBe(0);
 

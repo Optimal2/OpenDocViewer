@@ -171,7 +171,10 @@ export function resolvePinnedAgentDocMap(sourceRoot, revision, options = {}) {
       removeWorktree(sourceRoot, staging);
       return { root: target, source: 'reused' };
     }
-    git(sourceRoot, ['worktree', 'move', staging, target]);
+    // The cache may have been emptied while the target is still registered as a
+    // worktree. A single --force replaces that registration; git still refuses
+    // to overwrite a directory with content.
+    git(sourceRoot, ['worktree', 'move', '--force', staging, target]);
   } catch (error) {
     removeWorktree(sourceRoot, staging);
     if (isCleanCheckoutAt(target, revision)) {

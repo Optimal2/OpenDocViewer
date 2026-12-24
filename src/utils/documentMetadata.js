@@ -225,12 +225,27 @@ function buildAliasLabelsByFieldId(bundleDocument) {
 }
 
 /**
+ * Raw metadata records of a document. A host may send only the keyed `metaById` form, where further
+ * records of a field are kept as `duplicates` of the first one.
+ *
+ * @param {*} bundleDocument
+ * @returns {Array<*>}
+ */
+function getRawMetadataRecords(bundleDocument) {
+  if (Array.isArray(bundleDocument?.meta) && bundleDocument.meta.length > 0) return bundleDocument.meta;
+  if (!isObject(bundleDocument?.metaById)) return [];
+  return Object.values(bundleDocument.metaById).flatMap((record) => (
+    Array.isArray(record?.duplicates) ? [record, ...record.duplicates] : [record]
+  ));
+}
+
+/**
  * @param {*} bundleDocument
  * @param {*} mediaConfiguration
  * @returns {Array<Object>}
  */
 function buildRowsFromRawMetadata(bundleDocument, mediaConfiguration) {
-  const meta = Array.isArray(bundleDocument?.meta) ? bundleDocument.meta : [];
+  const meta = getRawMetadataRecords(bundleDocument);
   if (meta.length <= 0) return [];
   const { order, labelsById } = buildFieldPresentationHints(mediaConfiguration);
   const aliasLabelsById = buildAliasLabelsByFieldId(bundleDocument);

@@ -41,6 +41,17 @@ function resolveAboutInfo() {
 }
 
 /**
+ * The language in use, or the one i18next is changing to while its texts are being fetched.
+ *
+ * @param {Object} i18n
+ * @returns {string}
+ */
+function currentLanguageOf(i18n) {
+  const language = i18n?.isLanguageChangingTo || i18n?.resolvedLanguage || i18n?.language || 'en';
+  return String(language).toLowerCase().split('-')[0] || 'en';
+}
+
+/**
  * @param {Object} props
  * @param {boolean} props.isOpen
  * @param {function(): void} props.onClose
@@ -79,6 +90,16 @@ export default function AboutOverlayDialog({
   const [ocrBoostBenchmarkState, setOcrBoostBenchmarkState] = useState(/** @type {{status:string,message:string}} */ ({ status: 'idle', message: '' }));
   const anyBenchmarkRunning = benchmarkState.status === 'running' || renderBenchmarkState.status === 'running' || ocrBenchmarkState.status === 'running' || ocrBoostBenchmarkState.status === 'running';
   const [resourceReloadState, setResourceReloadState] = useState(/** @type {{status:string,message:string}} */ ({ status: 'idle', message: '' }));
+  /** The benchmark that runs now; the buttons allow one at a time. */
+  const benchmarkControllerRef = useRef(/** @type {(AbortController|null)} */ (null));
+  const startBenchmarkSignal = useCallback(() => {
+    benchmarkControllerRef.current = new AbortController();
+    return benchmarkControllerRef.current.signal;
+  }, []);
+
+  // A run is stopped when the toolbar goes away (a full-surface compare view opens): the dialog
+  // that comes back knows nothing of it and would offer a second run beside it.
+  useEffect(() => () => { benchmarkControllerRef.current?.abort(); }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -143,9 +164,9 @@ export default function AboutOverlayDialog({
         // Resource reload still works in-memory when localStorage is unavailable.
       }
 
-      const language = String(i18n?.resolvedLanguage || i18n?.language || 'en').toLowerCase().split('-')[0] || 'en';
-      await i18n.reloadResources([language], ['common']);
-      await i18n.changeLanguage(language);
+      await i18n.reloadResources([currentLanguageOf(i18n)], ['common']);
+      // Shows the reloaded texts. Read again: the user may have changed language during the reload.
+      await i18n.changeLanguage(currentLanguageOf(i18n));
 
       setResourceReloadState({
         status: 'done',
@@ -190,6 +211,7 @@ export default function AboutOverlayDialog({
     });
     try {
       const result = await onRunPdfBenchmark({
+        signal: startBenchmarkSignal(),
         onProgress: (event) => {
           const completed = Math.max(0, Number(event?.completedRuns || 0));
           const total = Math.max(1, Number(event?.totalRuns || 1));
@@ -223,7 +245,7 @@ export default function AboutOverlayDialog({
         }),
       });
     }
-  }, [benchmarkEnabled, onRunPdfBenchmark, t]);
+  }, [benchmarkEnabled, onRunPdfBenchmark, startBenchmarkSignal, t]);
 
   const runRenderBenchmark = useCallback(async () => {
     if (!renderBenchmarkEnabled || typeof onRunRenderBenchmark !== 'function') return;
@@ -233,6 +255,7 @@ export default function AboutOverlayDialog({
     });
     try {
       const result = await onRunRenderBenchmark({
+        signal: startBenchmarkSignal(),
         onProgress: (event) => {
           const completed = Math.max(0, Number(event?.completedRuns || 0));
           const total = Math.max(1, Number(event?.totalRuns || 1));
@@ -272,7 +295,7 @@ export default function AboutOverlayDialog({
         }),
       });
     }
-  }, [onRunRenderBenchmark, renderBenchmarkEnabled, t]);
+  }, [onRunRenderBenchmark, renderBenchmarkEnabled, startBenchmarkSignal, t]);
 
   const runOcrBenchmark = useCallback(async () => {
     if (!ocrBenchmarkEnabled || typeof onRunOcrBenchmark !== 'function') return;
@@ -282,6 +305,7 @@ export default function AboutOverlayDialog({
     });
     try {
       const result = await onRunOcrBenchmark({
+        signal: startBenchmarkSignal(),
         onProgress: (event) => {
           if (event?.phase !== 'running') return;
           const completed = Math.max(0, Number(event?.completedRuns || 0));
@@ -316,7 +340,7 @@ export default function AboutOverlayDialog({
         }),
       });
     }
-  }, [ocrBenchmarkEnabled, onRunOcrBenchmark, t]);
+  }, [ocrBenchmarkEnabled, onRunOcrBenchmark, startBenchmarkSignal, t]);
 
   const runOcrBoostBenchmark = useCallback(async () => {
     if (!ocrBoostBenchmarkEnabled || typeof onRunOcrBoostBenchmark !== 'function') return;
@@ -326,6 +350,7 @@ export default function AboutOverlayDialog({
     });
     try {
       const result = await onRunOcrBoostBenchmark({
+        signal: startBenchmarkSignal(),
         onProgress: (event) => {
           if (event?.phase !== 'running') return;
           const completed = Math.max(0, Number(event?.completedRuns || 0));
@@ -404,7 +429,7 @@ export default function AboutOverlayDialog({
         }),
       });
     }
-  }, [ocrBoostBenchmarkEnabled, onRunOcrBoostBenchmark, t]);
+  }, [ocrBoostBenchmarkEnabled, onRunOcrBoostBenchmark, startBenchmarkSignal, t]);
 
   const benchmarkSummary = latestBenchmark?.best
     ? t('about.diagnostics.benchmarkSummary', {

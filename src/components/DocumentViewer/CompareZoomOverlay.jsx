@@ -210,6 +210,8 @@ const CompareZoomOverlay = ({
     if (event.key !== 'Escape' || !expanded) return;
     event.preventDefault();
     event.stopPropagation();
+    // The press that closed the image panel does not fold the zone too while it is held.
+    if (event.repeat) return;
     suppressedRef.current = true;
     pointerInsideRef.current = false;
     focusInsideRef.current = false;

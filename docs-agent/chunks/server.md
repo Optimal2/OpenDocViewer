@@ -1,6 +1,6 @@
 # OpenDocViewer / server
 
-File count: 10. Line count: 1223. JSDoc symbol count: 39.
+File count: 10. Line count: 1225. JSDoc symbol count: 39.
 
 ## server/accessLog.js
 

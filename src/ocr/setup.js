@@ -143,19 +143,19 @@ export function resolveOcrConcurrency(pageCount, setup, cfg = getRuntimeConfig()
 }
 
 /**
- * Create an engine for the configured languages and asset location: one engine (engine.js)
- * for a worker count of one, otherwise a pool of that many (enginePool.js) behind the same
- * interface, which the queue uses with the matching concurrency.
+ * Create the engine pool (enginePool.js) for the configured languages and asset location, which
+ * the queue uses with the matching concurrency. A worker count of one is a pool of one: a start
+ * failure of a plain engine (engine.js) is final, also after it has worked (the idle shutdown
+ * stops the worker, and the next page starts it again), while the pool fails that page alone and
+ * starts a fresh engine for the next. The boost control (boost.js) grows the pool as well.
  *
  * @param {Object=} cfg
- * @param {Object=} options  Passed to describeOcrSetup, plus `createWorker` for createOcrEngine,
- *   `workerCount` to override the configured count (the benchmark compares counts) and `pool`
- *   (default false) to get a pool even for a count of one: the boost control (boost.js) grows
- *   the pool while the user is idle, which a single engine cannot do.
- * @returns {{ engine: Object, setup: OcrSetup, workerCount: number }}  `engine` is an OcrEngine
- *   or an OcrEnginePool; `workerCount` is how many pages it can recognise at a time.
+ * @param {Object=} options  Passed to describeOcrSetup, plus `createWorker` for createOcrEngine
+ *   and `workerCount` to override the configured count (the benchmark compares counts).
+ * @returns {{ engine: Object, setup: OcrSetup, workerCount: number }}  `engine` is an
+ *   OcrEnginePool; `workerCount` is how many pages it can recognise at a time.
  */
-export function createConfiguredOcrEngine(cfg = getRuntimeConfig(), { createWorker, workerCount, pool = false, ...setupOptions } = {}) {
+export function createConfiguredOcrEngine(cfg = getRuntimeConfig(), { createWorker, workerCount, ...setupOptions } = {}) {
   const setup = describeOcrSetup(cfg, setupOptions);
   const count = Number.isInteger(workerCount) && workerCount > 0
     ? Math.min(MAX_OCR_WORKER_COUNT, workerCount)
@@ -166,6 +166,6 @@ export function createConfiguredOcrEngine(cfg = getRuntimeConfig(), { createWork
     ...(createWorker ? { createWorker } : {}),
     ...(setupOptions.log ? { log: setupOptions.log } : {}),
   });
-  const engine = count > 1 || pool === true ? createOcrEnginePool({ size: count, createEngine }) : createEngine();
+  const engine = createOcrEnginePool({ size: count, createEngine });
   return { engine, setup, workerCount: count };
 }

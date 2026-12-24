@@ -452,6 +452,8 @@ async function runScenario({ scenario, pages, cfg, loadPageImage, prepareImage, 
   // manager, the operating system) can be matched to the scenario.
   const startedUtc = new Date().toISOString();
   let startupMs;
+  /** @type {Object} Assigned in the finally below. */
+  let mainThread;
   let durationMs = 0;
   let startupError = null;
   try {
@@ -484,6 +486,9 @@ async function runScenario({ scenario, pages, cfg, loadPageImage, prepareImage, 
           record.width = prepared.width;
           record.height = prepared.height;
           record.prepareMs = Math.round(performance.now() - prepareStart);
+          // Another lane may have ended the cancelled run, and with it the engines, while this
+          // page was prepared: a recognition asked for now would start a worker nobody stops.
+          throwIfAborted(signal);
           const control = {};
           const recognizeStart = performance.now();
           const result = await withTimeout(engine.recognize(prepared.blob, control), pageTimeoutMs, 'recognition', () => control.abort?.());
@@ -501,9 +506,10 @@ async function runScenario({ scenario, pages, cfg, loadPageImage, prepareImage, 
       durationMs = Math.round(performance.now() - loopStart);
     }
   } finally {
+    // Also when the run is cancelled: the sampler's timer and observer must not outlive it.
+    mainThread = sampler.stop();
     await Promise.resolve(engine.terminate()).catch(() => {});
   }
-  const mainThread = sampler.stop();
   const heapAfter = usedHeapMiB();
   const done = results.filter((record) => !record.error);
   const errorCount = results.length - done.length + (startupError ? pages.length - results.length : 0);

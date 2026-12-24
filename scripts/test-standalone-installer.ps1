@@ -10,8 +10,8 @@
 
     Upgrade mode must be started from an elevated PowerShell 7 session. It never
     attempts to elevate itself. By default it downloads and builds MSIs for
-    v2.12.0 and v2.13.0, then verifies first install over a manual deployment,
-    major upgrade, a separately rebuilt MSI of the same newer version, repair,
+    v2.12.0 and v2.13.0, then verifies first install over a manual deployment
+    and over one that was updated in place, major upgrade, a separately rebuilt MSI of the same newer version, repair,
     and uninstall. All installation targets are fresh directories below the test
     run directory. Existing administrator files are checked byte-for-byte after
     every relevant operation. Before the first MSI transaction the script refuses
@@ -846,6 +846,30 @@ try {
     $manualHashAfterUninstall = (Get-FileHash -LiteralPath $manualWebConfig -Algorithm SHA256).Hash
     Assert-Test -Results $results -Name 'First-install cleanup preserves web.config' -Condition ($manualHashAfterUninstall -eq $manualHash) -Details 'Edited file remains byte-identical after uninstall'
 
+    # A manual deployment that was updated in place: every file was modified after it was created.
+    $updatedRoot = Join-Path $runRoot 'updated-manual-install'
+    $updatedPayload = Expand-DistPayload -ZipPath $currentZip -Destination $updatedRoot
+    foreach ($file in @(Get-ChildItem -LiteralPath $updatedPayload -Recurse -Force -File)) {
+        $file.CreationTimeUtc = $file.LastWriteTimeUtc.AddDays(-1)
+    }
+    $updatedWebConfig = Join-Path $updatedPayload 'web.config'
+    # The marker makes the file differ from both releases, so that a replacement is always seen.
+    $updatedHash = Add-MarkerBytes -Path $updatedWebConfig -Marker $manualMarker
+    Invoke-MsiExec -Description 'First install of next MSI over updated manual deployment' -Arguments @(
+        '/i', $nextMsi,
+        '/qn',
+        '/l*v', (Join-Path $runRoot 'updated-manual-install.log')
+    ) -Properties @{ INSTALLFOLDER = $updatedPayload }
+    # Files that only the older zip has stay in the folder, so extra files are not a fault here.
+    $updatedComparison = Compare-PayloadMaps -Expected $nextMap -Actual (Get-PayloadMap -PayloadRoot $updatedPayload) -Rules $rules -ShippedPaths $shippedPaths -ExcludeAdminFiles
+    Assert-Test -Results $results -Name 'First install replaces the files of an updated manual deployment' -Condition ($updatedComparison.Missing.Count -eq 0 -and $updatedComparison.Mismatching.Count -eq 0) -Details "missing=$($updatedComparison.Missing.Count); mismatching=$($updatedComparison.Mismatching.Count)"
+    Assert-Test -Results $results -Name 'First install over an updated manual deployment preserves web.config' -Condition ((Get-FileHash -LiteralPath $updatedWebConfig -Algorithm SHA256).Hash -eq $updatedHash) -Details 'SHA-256 matches the edited manual-deployment file'
+    Invoke-MsiExec -Description 'Uninstall after updated-manual-deployment check' -Arguments @(
+        '/x', $nextMsi,
+        '/qn',
+        '/l*v', (Join-Path $runRoot 'updated-manual-uninstall.log')
+    )
+
     # Install N and put every configured administrator file into an edited state.
     $installRoot = Join-Path $runRoot 'upgrade-install'
     Invoke-MsiExec -Description 'Install current MSI' -Arguments @(
@@ -867,11 +891,13 @@ try {
 
     # Build and install a second package with the same version and payload. Its
     # new ProductCode must replace the first registration, not coexist with it.
+    # INSTALLFOLDER is left out: the upgrade must find the custom folder itself,
+    # and the payload comparison below reads that folder.
     Invoke-MsiExec -Description 'Same-version rebuilt MSI upgrade' -Arguments @(
         '/i', $nextRebuildMsi,
         '/qn',
         '/l*v', (Join-Path $runRoot 'same-version-rebuild-upgrade.log')
-    ) -Properties @{ INSTALLFOLDER = $installRoot }
+    )
     $relatedAfterRebuild = @(Get-RelatedProductCodes -UpgradeCode $openDocViewerUpgradeCode)
     Assert-Test -Results $results -Name 'Same-version rebuild leaves exactly one registered product' -Condition ($relatedAfterRebuild.Count -eq 1 -and $relatedAfterRebuild[0] -eq $nextRebuildProductCode) -Details "count=$($relatedAfterRebuild.Count); products=$($relatedAfterRebuild -join ', '); previous=$nextProductCode; rebuilt=$nextRebuildProductCode"
     Assert-AdministratorFiles -Results $results -States $adminStates -Name 'Same-version rebuild preserves administrator files'

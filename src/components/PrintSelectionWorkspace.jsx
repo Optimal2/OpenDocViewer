@@ -22,6 +22,8 @@ const DEFAULT_ORDER_POSITION = Number.MAX_SAFE_INTEGER;
 // Matches host/SQL-style date values used by metadata templates:
 // yyyy-MM-dd, yyyy-MM-ddTHH:mm, yyyy-MM-dd HH:mm:ss, and optional millisecond tails.
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3})\d*)?)?)?/;
+// The template path metaById.<field id>.selectedValue, also below doc.
+const META_BY_ID_SELECTED_VALUE_PATH = /(?:^|\.)metaById\.[^.]+\.selectedValue$/;
 
 function clampPercent(value, fallback = DEFAULT_THUMBNAIL_PERCENT) {
   const next = Math.round(Number(value));
@@ -117,10 +119,14 @@ function resolvePathValue(source, path) {
   if (!source || typeof source !== 'object') return '';
   const parts = String(path || '').split('.').filter(Boolean);
   let current = source;
+  let parent = null;
   for (const part of parts) {
     if (!current || typeof current !== 'object') return '';
+    parent = current;
     current = current[part];
   }
+  // Raw metadata records carry no selectedValue of their own: use the record's display value below.
+  if (current == null && META_BY_ID_SELECTED_VALUE_PATH.test(parts.join('.'))) current = parent;
   if (current == null) return '';
   if (typeof current === 'string' || typeof current === 'number' || typeof current === 'boolean') {
     return String(current);
@@ -254,7 +260,7 @@ function applyTemplate(template, context, documentEntry) {
     }
     if (token.startsWith('metadata.')) value = resolvePathValue(documentEntry?.metadata, token.slice('metadata.'.length));
     else if (token.startsWith('metadataDetails.')) value = resolvePathValue(documentEntry?.metadataDetails, token.slice('metadataDetails.'.length));
-    else if (token.startsWith('metaById.')) value = resolvePathValue(documentEntry?.metaById, token.slice('metaById.'.length));
+    else if (token.startsWith('metaById.')) value = resolvePathValue(documentEntry, token);
     else if (token.startsWith('meta.')) value = resolvePathValue(documentEntry?.meta, token.slice('meta.'.length));
     return applyTemplateFilters(value, filters);
   });
@@ -767,6 +773,17 @@ function isActivationKey(event) {
 function isModifierOnlyKey(event) {
   const key = String(event?.key || '');
   return key === 'Shift' || key === 'Control' || key === 'Meta' || key === 'Alt';
+}
+
+/**
+ * Whether the key adds or removes the page in the page preview: Space anywhere, Enter on one of the
+ * two buttons. The preview can move on to the next page then, so a held key must act once.
+ * @param {KeyboardEvent} event
+ * @returns {boolean}
+ */
+function isLightboxActionKey(event) {
+  if (event.key === ' ') return true;
+  return event.key === 'Enter' && !!event.target?.closest?.('.print-selection-lightbox-action');
 }
 
 function stopSelectionEvent(event) {
@@ -1803,6 +1820,11 @@ const PrintSelectionWorkspace = ({
     /** @param {KeyboardEvent} event */
     const handleKeyDown = (event) => {
       const key = String(event?.key || '');
+      if (event.repeat && isLightboxActionKey(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -1839,6 +1861,8 @@ const PrintSelectionWorkspace = ({
       if (lightboxItem) return;
       event.preventDefault();
       event.stopPropagation();
+      // The press that closed the page preview does not leave the workspace too while it is held.
+      if (event.repeat) return;
       leaveWorkspace();
     };
 
@@ -1953,6 +1977,11 @@ const PrintSelectionWorkspace = ({
         return;
       }
       if (!isActivationKey(event)) return;
+      // With Ctrl the key switches the selection on and off, so a held key acts once.
+      if (event.repeat) {
+        stopSelectionEvent(event);
+        return;
+      }
       activateTile(event);
     };
     const handleTileDoubleClick = (event) => {

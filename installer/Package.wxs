@@ -8,11 +8,24 @@
     Scope="perMachine">
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of OpenDocViewer is already installed. Uninstall it before installing this version." />
     <MediaTemplate EmbedCab="yes" />
+    <!-- An upgrade without INSTALLFOLDER goes to the folder of the earlier installation. AppSearch
+         overwrites a value given on the command line, so the stored folder is read into a property
+         of its own and used only when INSTALLFOLDER is not set. -->
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <Property Id="PREVIOUSINSTALLFOLDER" Secure="yes">
+      <RegistrySearch Id="PreviousInstallFolderSearch" Root="HKLM" Key="Software\OpenDocViewer" Name="InstallFolder" Type="raw" Bitness="always64" />
+    </Property>
+    <SetProperty Id="INSTALLFOLDER" Value="[PREVIOUSINSTALLFOLDER]" After="AppSearch" Sequence="both" Condition="PREVIOUSINSTALLFOLDER AND NOT INSTALLFOLDER" />
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="OpenDocViewer" />
+      <Directory Id="INSTALLFOLDER" Name="OpenDocViewer">
+        <Component Id="InstallFolderRecord" Guid="*" Bitness="always64">
+          <RegistryValue Root="HKLM" Key="Software\OpenDocViewer" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        </Component>
+      </Directory>
     </StandardDirectory>
     <Feature Id="OpenDocViewerFeature" Title="OpenDocViewer" Level="1">
       <ComponentGroupRef Id="OpenDocViewerPayload" />
+      <ComponentRef Id="InstallFolderRecord" />
     </Feature>
   </Package>
 </Wix>

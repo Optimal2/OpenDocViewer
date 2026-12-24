@@ -100,6 +100,8 @@ export default function SignatureOverviewDialog({
       if (String(event?.key || '') !== 'Escape' || suspendedRef.current) return;
       event.preventDefault();
       event.stopPropagation();
+      // The press that closed the details dialog does not close the overview too while it is held.
+      if (event.repeat) return;
       onClose?.();
     };
 

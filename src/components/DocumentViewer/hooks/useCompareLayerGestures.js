@@ -82,6 +82,9 @@ export function useCompareLayerGestures({ isEnabled, stageRef, layerRefs, select
       if (event.key === 'Escape') {
         if (!shouldEscapeCloseView(event.target)) return;
         event.preventDefault();
+        // A press that closed a dialog, or the view opened from this one, does not close this one
+        // too while it is held.
+        if (event.repeat) return;
         latest.onClose();
         return;
       }

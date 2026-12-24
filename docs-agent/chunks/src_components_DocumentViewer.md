@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9665. JSDoc symbol count: 191.
+File count: 26. Line count: 9726. JSDoc symbol count: 192.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 
@@ -345,6 +345,7 @@ Local imports: `src/logging/systemLogger.js`
 Symbols:
 
 - `module:useViewerZoomEffects` (module) - Zoom, resize, wheel, print\-shortcut, and initial\-fit effects for DocumentViewer.
+- `module:useViewerZoomEffects~ContainerWatch` (typedef) - The container element watched for size changes, its observer and the current resize handler.
 - `module:useViewerZoomEffects.useViewerZoomEffects` (function) - No description.
 - `<anonymous>~onWheelGlobal` (function) - No description.
 - `<anonymous>~onKeyDown` (function) - No description.

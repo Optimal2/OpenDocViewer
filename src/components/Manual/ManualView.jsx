@@ -344,6 +344,12 @@ export default function ManualView({
     /** @param {KeyboardEvent} event */
     const handleEscape = (event) => {
       if (String(event?.key || '') !== 'Escape') return;
+      // One press closes one thing: the contents list, the search or the host.
+      if (event.repeat) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       const target = event?.target;
       if (contentsOpenRef.current) {
         // Escape closes the narrow-window contents list first; the next Escape reaches the host.

@@ -81,6 +81,12 @@ const ThumbnailPaneEdge = ({ width, maxWidth, onDragStart, onDrag, onDragEnd, on
 
   const handleKeyDown = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    // Enter and Space hide or show the pane, so a held key acts once. The arrows step on.
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (!onKey(event.key, event.shiftKey)) return;
     event.preventDefault();
     event.stopPropagation();

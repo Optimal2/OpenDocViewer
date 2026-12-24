@@ -38,6 +38,8 @@ export function useViewerKeyboardNavigation({
   shouldIgnoreViewerShortcut,
 }) {
   const activeKeyboardRepeatKeyRef = useRef(null);
+  // The physical key of the hold: a numeric keypad key can report another `key` when it is released.
+  const activeKeyboardRepeatCodeRef = useRef('');
   const keyboardRepeatTargetRef = useRef('primary');
   const keyboardRepeatScopeRef = useRef('page');
   const goToPreviousPageRef = useRef(goToPreviousPage);
@@ -84,8 +86,13 @@ export function useViewerKeyboardNavigation({
   rotateLeftRef.current = rotateLeft;
   rotateRightRef.current = rotateRight;
 
+  // Compare mode can be closed with the mouse while a key is held for the compare pane. A step for
+  // that pane would open it again, so the steps do nothing until the key is released. The hold
+  // itself stays registered: otherwise the next native repeat of the key would count as a new press
+  // and move the primary pane.
   const handleKeyboardPreviousRepeatStep = useCallback(() => {
     const target = keyboardRepeatTargetRef.current === 'compare' ? 'compare' : 'primary';
+    if (target === 'compare' && !isComparingRef.current) return;
     if (keyboardRepeatScopeRef.current === 'document') {
       goToPreviousDocumentRef.current?.(target);
       return;
@@ -95,6 +102,7 @@ export function useViewerKeyboardNavigation({
 
   const handleKeyboardNextRepeatStep = useCallback(() => {
     const target = keyboardRepeatTargetRef.current === 'compare' ? 'compare' : 'primary';
+    if (target === 'compare' && !isComparingRef.current) return;
     if (keyboardRepeatScopeRef.current === 'document') {
       goToNextDocumentRef.current?.(target);
       return;
@@ -114,6 +122,7 @@ export function useViewerKeyboardNavigation({
 
   const stopKeyboardRepeat = useCallback(() => {
     activeKeyboardRepeatKeyRef.current = null;
+    activeKeyboardRepeatCodeRef.current = '';
     keyboardRepeatScopeRef.current = 'page';
     stopKeyboardPreviousRepeatTimer();
     stopKeyboardNextRepeatTimer();
@@ -145,22 +154,25 @@ export function useViewerKeyboardNavigation({
         : 'page'
     );
 
+    // Cmd with an arrow belongs to the browser. macOS also sends no keyup for a key that is released
+    // while Cmd is down, so a hold must neither start nor continue then.
     /**
      * @param {KeyboardEvent} e
      * @returns {boolean}
      */
-    const isNextRepeatKey = (e) => e.key === 'ArrowDown'
+    const isNextRepeatKey = (e) => (e.key === 'ArrowDown' && !e.metaKey)
       || (e.key === 'PageDown' && !e.ctrlKey && !e.metaKey && !e.altKey);
 
     /**
      * @param {KeyboardEvent} e
      * @returns {boolean}
      */
-    const isPreviousRepeatKey = (e) => e.key === 'ArrowUp'
+    const isPreviousRepeatKey = (e) => (e.key === 'ArrowUp' && !e.metaKey)
       || (e.key === 'PageUp' && !e.ctrlKey && !e.metaKey && !e.altKey);
 
     /** @param {KeyboardEvent} e */
     function onKeyDown(e) {
+      if (e.key === 'Meta') stopKeyboardRepeat();
       if (shouldIgnoreViewerShortcut(e)) return;
       if (interactionSuspended) {
         stopKeyboardRepeat();
@@ -181,6 +193,7 @@ export function useViewerKeyboardNavigation({
         keyboardRepeatTargetRef.current = target;
         keyboardRepeatScopeRef.current = scope;
         activeKeyboardRepeatKeyRef.current = e.key;
+        activeKeyboardRepeatCodeRef.current = e.code;
         startKeyboardNextRepeatTimer('next');
         return;
       }
@@ -192,6 +205,7 @@ export function useViewerKeyboardNavigation({
         keyboardRepeatTargetRef.current = target;
         keyboardRepeatScopeRef.current = scope;
         activeKeyboardRepeatKeyRef.current = e.key;
+        activeKeyboardRepeatCodeRef.current = e.code;
         startKeyboardPreviousRepeatTimer('prev');
         return;
       }
@@ -220,6 +234,8 @@ export function useViewerKeyboardNavigation({
             rotateLeftRef.current?.(target);
           } else if (!e.metaKey && !e.altKey) {
             e.preventDefault();
+            // The first press can make the primary pane active; only a new press closes compare mode.
+            if (e.repeat) break;
             stopKeyboardRepeat();
             if (isComparingRef.current && activePaneRef.current === 'primary') {
               closeCompareRef.current?.();
@@ -243,6 +259,8 @@ export function useViewerKeyboardNavigation({
         case 'Delete':
           if (!e.metaKey && !e.altKey) {
             e.preventDefault();
+            // The viewer moves on when a page is hidden, so a held key would hide the next one too.
+            if (e.repeat) return;
             stopKeyboardRepeat();
             if (e.ctrlKey) {
               if (target === 'compare' && !isComparingRef.current) break;
@@ -274,7 +292,8 @@ export function useViewerKeyboardNavigation({
 
     /** @param {KeyboardEvent} e */
     function onKeyUp(e) {
-      if (activeKeyboardRepeatKeyRef.current !== e.key) return;
+      const sameCode = !!e.code && activeKeyboardRepeatCodeRef.current === e.code;
+      if (activeKeyboardRepeatKeyRef.current !== e.key && !sameCode) return;
       stopKeyboardRepeat();
     }
 

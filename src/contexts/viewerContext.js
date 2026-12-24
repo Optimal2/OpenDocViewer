@@ -185,11 +185,13 @@ import { createContext } from 'react';
  * @property {function(number, ('full'|'thumbnail')): void} touchPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} pinPageAsset
  * @property {function(number, ('full'|'thumbnail')): void} unpinPageAsset
- * @property {function(Array.<number>=, { pageEdits:(Map<number, Object>|undefined), zoom:(number|undefined) }=): Promise<Array.<(string|null)>>} getPrintablePageUrls
+ * @property {function(Array.<number>=, { pageEdits:(Map<number, Object>|undefined), zoom:(number|undefined), signal:(AbortSignal|undefined) }=): Promise<Array.<(string|null)>>} getPrintablePageUrls
  *   One entry per requested page, in the requested order; `null` for a page that is missing,
  *   failed to load or could not be rendered. Every returned URL is leased: the caller must pass it to releasePrintablePageUrls
  *   when the print flow ends, or superseded blobs are never revoked. With `pageEdits`
- *   (utils/pageEdits.js) an edited page comes back as a raster with its edits.
+ *   (utils/pageEdits.js) an edited page comes back as a raster with its edits. An aborted `signal`
+ *   stops the collection between pages: the leases taken so far are released and the call rejects
+ *   with an AbortError.
  * @property {function((Array.<string>|string)): void} releasePrintablePageUrls
  *   Release URLs previously acquired through getPrintablePageUrls when the print flow ends
  *   (completed or cancelled), so superseded page URLs can be revoked without leaking.
@@ -219,7 +221,8 @@ import { createContext } from 'react';
  *   while neither `ocr.enabled` nor `pdfTextLayer.enabled` is the literal true; with only the
  *   latter, PDF pages' own text and `skipped` (reason `recognition-off`) for every other page.
  * @property {(string|null)} ocrEngineFailure
- *   Why the OCR engine cannot start in this session (src/ocr/engine.js failure codes), else null.
+ *   Why the OCR engine cannot start in this session (src/ocr/engine.js failure codes), or `module`
+ *   when the module itself could not be fetched, else null.
  * @property {(Object|null)} ocrBoost
  *   The OCR boost control's state (`inspect()` of src/ocr/boost.js: state, level, cautious,
  *   levels, baselineMs, probes, settledLevel), which the toolbar's OCR status shows

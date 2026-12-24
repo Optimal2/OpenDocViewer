@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/Manual
 
-File count: 4. Line count: 1790. JSDoc symbol count: 52.
+File count: 4. Line count: 1796. JSDoc symbol count: 52.
 
 ## src/components/Manual/manualDocument.js
 

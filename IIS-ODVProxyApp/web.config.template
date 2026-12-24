@@ -13,8 +13,12 @@
   <system.webServer>
 
     <httpProtocol>
+      <!-- The site above this application may set the same headers. IIS rejects a name that is
+           added twice (500.19), so each one is removed before it is added. -->
       <customHeaders>
+        <remove name="X-Content-Type-Options" />
         <add name="X-Content-Type-Options" value="nosniff" />
+        <remove name="Referrer-Policy" />
         <add name="Referrer-Policy" value="no-referrer" />
       </customHeaders>
     </httpProtocol>

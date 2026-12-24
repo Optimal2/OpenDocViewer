@@ -210,13 +210,30 @@ function writePreferencesToCookie(prefs) {
 
 /**
  * @param {ViewerPreferences} prefs
- * @returns {void}
+ * @returns {boolean} False when localStorage did not take the value (full or blocked).
  */
 function writePreferencesToStorage(prefs) {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (typeof window === 'undefined' || !window.localStorage) return false;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizePreferences(prefs)));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Write a full preference object to both stores. localStorage wins when the preferences are read,
+ * so an entry that could not be replaced is removed, but only when the cookie holds the new value.
+ *
+ * @param {ViewerPreferences} prefs
+ * @returns {void}
+ */
+function writePreferences(prefs) {
+  writePreferencesToCookie(prefs);
+  if (writePreferencesToStorage(prefs)) return;
+  if (JSON.stringify(readPreferencesFromCookie()) !== JSON.stringify(normalizePreferences(prefs))) return;
+  try { window.localStorage.removeItem(STORAGE_KEY); } catch {}
 }
 
 /**
@@ -234,8 +251,7 @@ export function getViewerPreferences() {
  */
 export function setViewerPreferences(next) {
   const merged = normalizePreferences({ ...getViewerPreferences(), ...normalizePreferences(next) });
-  writePreferencesToStorage(merged);
-  writePreferencesToCookie(merged);
+  writePreferences(merged);
 
   // Legacy theme key retained for backwards compatibility with older builds.
   try {
@@ -256,8 +272,7 @@ export function setViewerPreferences(next) {
  */
 function replaceViewerPreferences(next) {
   const normalized = normalizePreferences(next);
-  writePreferencesToStorage(normalized);
-  writePreferencesToCookie(normalized);
+  writePreferences(normalized);
   return normalized;
 }
 

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/app
 
-File count: 3. Line count: 892. JSDoc symbol count: 21.
+File count: 3. Line count: 929. JSDoc symbol count: 22.
 
 ## src/app/AppBootstrap.jsx
 
@@ -35,6 +35,7 @@ Symbols:
 - `probeScriptUrl` (function) - Probe a candidate script URL and only accept it when the response looks like JavaScript.
 - `loadClassicScript` (function) - Load a classic script and resolve when it executes \(or errors\).
 - `loadFromCandidates` (function) - Try multiple candidate URLs \(in order\) until one probes as JS, then load it.
+- `showStartFailure` (function) - Tell the user that the page could not start, with a button that reloads it.
 
 ## src/app/OpenDocViewer.jsx
 

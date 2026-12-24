@@ -1,6 +1,6 @@
 # OpenDocViewer / src/workers
 
-File count: 4. Line count: 1762. JSDoc symbol count: 5.
+File count: 4. Line count: 1764. JSDoc symbol count: 5.
 
 ## src/workers/imageWorker.js
 

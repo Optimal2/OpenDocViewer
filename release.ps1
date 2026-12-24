@@ -15,7 +15,8 @@ and creates the release commit and Git tag, but it does NOT push to origin. Push
 requires the explicit -Publish switch, which is the release approval gate for official releases.
 
 The script intentionally does not stage or commit normal application changes. Commit and push
-those changes first, then run this helper from a clean working tree.
+those changes first, then run this helper from a clean working tree. If HEAD already is a release
+commit that origin has, the script stops without creating another version.
 
 .PARAMETER ReleaseType
 Version bump type passed to `npm version`: patch, minor, or major. When -Publish finds a release
@@ -31,8 +32,9 @@ before that push too.
 .PARAMETER Publish
 Pushes the release commit and tag to origin. This is required to publish an official release.
 Without -Publish the release is prepared locally only. If the push fails, a release commit and
-tag created by the same run are rolled back; a release prepared by an earlier run is left
-untouched.
+tag created by the same run are rolled back, unless a tracked file or HEAD changed during the
+push: then nothing is rolled back and the commands for doing it by hand are shown. A release
+prepared by an earlier run is left untouched.
 
 .PARAMETER SkipValidation
 Skips lint/build/JSDoc/agent-doc validation. Use only when those checks have already been run
@@ -122,6 +124,11 @@ function Exec {
   if ($Cwd) { $psi.WorkingDirectory = $Cwd }
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
+  # git and npm write UTF-8. Without an explicit encoding .NET decodes with the console code page,
+  # and a repository path with non-ASCII characters then names a folder that does not exist.
+  $utf8 = [System.Text.UTF8Encoding]::new($false)
+  $psi.StandardOutputEncoding = $utf8
+  $psi.StandardErrorEncoding = $utf8
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
 
@@ -247,6 +254,21 @@ function Test-PreparedRelease {
   if ([string]::IsNullOrWhiteSpace($LocalHead) -or [string]::IsNullOrWhiteSpace($RemoteHead)) { return $false }
   if ([string]::IsNullOrWhiteSpace($Version)) { return $false }
   return ($ParentHead -eq $RemoteHead) -and ($TagCommit -eq $LocalHead) -and ($Subject -eq "chore(release): $Version")
+}
+
+function Test-PublishedRelease {
+  # True only when origin already is at HEAD and HEAD is the release commit of Version, carrying
+  # its own tag. Pass an empty string for a value that could not be read.
+  param(
+    [string]$LocalHead,
+    [string]$RemoteHead,
+    [string]$TagCommit,
+    [string]$Subject,
+    [string]$Version
+  )
+
+  if ([string]::IsNullOrWhiteSpace($LocalHead) -or [string]::IsNullOrWhiteSpace($Version)) { return $false }
+  return ($LocalHead -eq $RemoteHead) -and ($TagCommit -eq $LocalHead) -and ($Subject -eq "chore(release): $Version")
 }
 
 function Get-PreparedReleaseArgumentProblem {
@@ -375,6 +397,27 @@ function Get-PushFailureRollback {
   return $steps
 }
 
+function Get-RollbackBlocker {
+  # Why the checkout must not be reset, or empty when it still is exactly the release commit. The
+  # push runs the local gate first, which can take minutes, so somebody may have edited a file or
+  # made a commit meanwhile. ChangedFiles: tracked files whose content differs (staged or not).
+  param(
+    [string]$ReleaseCommit,
+    [string]$CurrentHead,
+    [string[]]$ChangedFiles = @()
+  )
+
+  if ([string]::IsNullOrWhiteSpace($ReleaseCommit)) { return 'the release commit is not known' }
+  if ($CurrentHead -ne $ReleaseCommit) {
+    return "HEAD is now $CurrentHead instead of the release commit $ReleaseCommit"
+  }
+  $edited = @($ChangedFiles | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)
+  if ($edited.Count -gt 0) {
+    return "tracked files have changed: $($edited -join ', ')"
+  }
+  return ''
+}
+
 # Resolve repo root from script path; work there regardless of current shell location.
 $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 try {
@@ -409,19 +452,37 @@ Assert-CleanWorkingTree $repoRoot 'before release validation'
 
 $localHead = (Exec 'git' @('rev-parse', 'HEAD') -Cwd $repoRoot -Quiet).Out.Trim()
 $remoteHead = (Exec 'git' @('rev-parse', "origin/$branch") -Cwd $repoRoot -Quiet).Out.Trim()
+$headVersion = Get-PackageVersion $repoRoot
+$headTag = "v$headVersion"
+$parentCheck = Exec 'git' @('rev-parse', 'HEAD^') -Cwd $repoRoot -AllowNonZero -Quiet
+$tagCheck = Exec 'git' @('rev-parse', "$headTag^{commit}") -Cwd $repoRoot -AllowNonZero -Quiet
+$subjectCheck = Exec 'git' @('log', '-1', '--format=%s') -Cwd $repoRoot -AllowNonZero -Quiet
+$readOut = { param($check) if ($check.Code -eq 0) { "$($check.Out)".Trim() } else { '' } }
+
+# An earlier run may have pushed this release and then stopped, for example on a network error
+# after the push. Running the same command again must not create and push another version.
+$publishedRelease = Test-PublishedRelease -LocalHead $localHead -RemoteHead $remoteHead `
+  -TagCommit (& $readOut $tagCheck) -Subject (& $readOut $subjectCheck) -Version $headVersion
+if ($publishedRelease) {
+  throw @"
+HEAD is already the release commit of $headTag, and origin/$branch is at the same commit.
+This run created no new version and pushed nothing.
+
+Check that the tag is on origin, and that the Release workflow has run for it:
+  git ls-remote --tags origin $headTag
+If the tag is missing there, the release is not published. Pushing the tag publishes it, so do that
+only for an approved official release: git push origin refs/tags/$headTag
+To make another release, commit and push its changes first.
+"@
+}
+
 $preparedRelease = $false
-if ($Publish -and $localHead -ne $remoteHead) {
+if ($Publish) {
   # A previous non-publish run may already have created exactly one release commit/tag.
   # Recognize that state so -Publish publishes it instead of demanding equality or bumping again.
-  $preparedVersion = Get-PackageVersion $repoRoot
-  $preparedTag = "v$preparedVersion"
-  $parentCheck = Exec 'git' @('rev-parse', 'HEAD^') -Cwd $repoRoot -AllowNonZero -Quiet
-  $tagCheck = Exec 'git' @('rev-parse', "$preparedTag^{commit}") -Cwd $repoRoot -AllowNonZero -Quiet
-  $subjectCheck = Exec 'git' @('log', '-1', '--format=%s') -Cwd $repoRoot -AllowNonZero -Quiet
-  $readOut = { param($check) if ($check.Code -eq 0) { "$($check.Out)".Trim() } else { '' } }
   $preparedRelease = Test-PreparedRelease -LocalHead $localHead -RemoteHead $remoteHead `
     -ParentHead (& $readOut $parentCheck) -TagCommit (& $readOut $tagCheck) `
-    -Subject (& $readOut $subjectCheck) -Version $preparedVersion
+    -Subject (& $readOut $subjectCheck) -Version $headVersion
 }
 if ($localHead -ne $remoteHead -and -not $preparedRelease) {
   throw @"
@@ -513,6 +574,7 @@ Write-Host "Creating release commit and tag $tagName..." -ForegroundColor Yellow
 $null = Exec 'git' @('add', '--all') -Cwd $repoRoot
 $null = Exec 'git' @('commit', '-m', "chore(release): $newVersion") -Cwd $repoRoot
 $null = Exec 'git' @('tag', '-a', $tagName, '-m', "chore(release): $newVersion") -Cwd $repoRoot
+$releaseCommit = (Exec 'git' @('rev-parse', 'HEAD') -Cwd $repoRoot -Quiet).Out.Trim()
 
 if (-not $Publish) {
   Write-Host "`nDone. Local release commit/tag created for $tagName." -ForegroundColor Green
@@ -562,6 +624,27 @@ try {
     throw $pushError
   }
 
+  # Content-based like Assert-CleanWorkingTree: git status also reports files without a change.
+  try {
+    $currentHead = (Exec 'git' @('rev-parse', 'HEAD') -Cwd $repoRoot -Quiet).Out.Trim()
+    $changedFiles = @((Exec 'git' @('diff', '--name-only') -Cwd $repoRoot -Quiet).Out -split '\r?\n')
+    $changedFiles += @((Exec 'git' @('diff', '--cached', '--name-only') -Cwd $repoRoot -Quiet).Out -split '\r?\n')
+    $rollbackBlocker = Get-RollbackBlocker -ReleaseCommit $releaseCommit -CurrentHead $currentHead -ChangedFiles $changedFiles
+  } catch {
+    $rollbackBlocker = "the checkout could not be checked: $($_.Exception.Message)"
+  }
+  if ($rollbackBlocker) {
+    $manualSteps = @($rollback | ForEach-Object { "  git $($_.GitArgs -join ' ')" }) -join "`n"
+    Write-Warning @"
+Push failed, and the release cannot be rolled back safely: $rollbackBlocker.
+Nothing was rolled back. The release commit $releaseCommit and the tag $tagName remain locally.
+Save the other changes first. The commands below then undo the release; the reset discards every
+uncommitted change to tracked files and every commit made after $prevHead.
+$manualSteps
+"@
+    throw $pushError
+  }
+
   Write-Warning "Push failed. Rolling local release commit/tag back to $prevHead."
   try {
     foreach ($step in $rollback) { $null = Exec 'git' $step.GitArgs -Cwd $repoRoot }
@@ -572,8 +655,13 @@ try {
   throw $pushError
 }
 
-# Post-push verification.
-$null = Exec 'git' @('fetch', 'origin', '--tags') -Cwd $repoRoot -Quiet
+Write-Host "The release commit and the tag $tagName have been pushed to origin." -ForegroundColor Green
+
+# Post-push verification. The release is out, so a failure from here on is only a warning.
+$fetchCheck = Exec 'git' @('fetch', 'origin', '--tags') -Cwd $repoRoot -AllowNonZero -Quiet
+if ($fetchCheck.Code -ne 0) {
+  Write-Warning "Push verification: origin could not be read after the push. Do not run the release again; check the commit and the tag $tagName on origin instead. $("$($fetchCheck.Err)".Trim())"
+}
 $localAfter = (Exec 'git' @('rev-parse', 'HEAD') -Cwd $repoRoot -Quiet).Out.Trim()
 $remoteAfter = (Exec 'git' @('rev-parse', "origin/$branch") -Cwd $repoRoot -Quiet).Out.Trim()
 $tagRemote = Wait-ForRemoteTag $repoRoot $tagName

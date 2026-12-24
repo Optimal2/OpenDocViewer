@@ -21,6 +21,7 @@
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { withPdfJsDocumentOptions } from '../utils/pdfjsDocumentOptions.js';
+import { ensurePdfWorkerScript } from '../utils/pdfjsWorkerScript.js';
 import { assessPdfTextLayer } from './classify.js';
 import { pdfTextLayerWords } from './pdfTextWords.js';
 
@@ -116,11 +117,14 @@ export function createPdfTextProber({
     entry.promise = (async () => {
       const bytes = await readSourceArrayBuffer(sourceKey);
       if (!bytes) throw new Error('PDF source bytes are unavailable');
+      if (getDocument === defaultGetDocument) await ensurePdfWorkerScript();
       entry.task = getDocument(bytes);
       return entry.task.promise;
     })();
-    entry.promise.catch(() => {
+    entry.promise.catch(async () => {
       if (open.get(sourceKey) === entry) open.delete(sourceKey);
+      // Out of reach for close() from here on, and its pdf.js worker is running.
+      try { await entry.task?.destroy?.(); } catch { /* already destroyed */ }
     });
     open.set(sourceKey, entry);
     trim();

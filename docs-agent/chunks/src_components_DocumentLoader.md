@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentLoader
 
-File count: 8. Line count: 4258. JSDoc symbol count: 112.
+File count: 8. Line count: 4267. JSDoc symbol count: 112.
 
 ## src/components/DocumentLoader/batchHandler.js
 
@@ -61,7 +61,7 @@ OpenDocViewer — Loader Utilities Helper utilities used by the DocumentLoader p
 
 Exports: `generateDocumentList`, `generateDemoList`, `fetchAndArrayBuffer`, `getTotalPages`, `getTiffMetadata`, `generateThumbnail`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/pdfjsDocumentOptions.js`
+Local imports: `src/logging/systemLogger.js`, `src/utils/pdfjsDocumentOptions.js`, `src/utils/pdfjsWorkerScript.js`
 
 Symbols:
 

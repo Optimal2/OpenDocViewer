@@ -86,6 +86,17 @@ describe('createPdfTextProber', () => {
     expect(prober.openCount()).toBe(0);
   });
 
+  it('destroys the loading task of a document that cannot be opened', async () => {
+    const destroy = vi.fn(async () => {});
+    const prober = createPdfTextProber({
+      readSourceArrayBuffer: async () => new ArrayBuffer(8),
+      getDocument: () => ({ promise: Promise.reject(new Error('Invalid PDF structure')), destroy }),
+    });
+    await expect(prober.probe('damaged', 0)).rejects.toThrow('Invalid PDF structure');
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(prober.openCount()).toBe(0);
+  });
+
   it('keeps at most the configured number of documents open, closing the least recently used', async () => {
     expect(DEFAULT_OPEN_PDF_DOCUMENTS).toBe(2);
     const pdfs = { a: makeFakePdf([['x']]), b: makeFakePdf([['y']]), c: makeFakePdf([['z']]) };

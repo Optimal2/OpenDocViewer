@@ -12,8 +12,8 @@
       "reason": "IIS deployment policy can be narrowed or changed in place, including CSP, framing and HSTS.",
       "evidence": [
         "public/web.config:29-34",
-        "public/web.config:137-143",
-        "docs-src/deploy-ops.md:119-167",
+        "public/web.config:153-160",
+        "docs-src/deploy-ops.md:125-173",
         "release-notes/v2.12.0.md:37-39"
       ]
     },
@@ -42,7 +42,7 @@
       "evidence": [
         "src/app/bootConfig.js:169-180",
         "docs-src/runtime-configuration.md:5-17",
-        "docs-src/runtime-configuration.md:1329-1330",
+        "docs-src/runtime-configuration.md#compare-views-and-printing",
         "docs-src/architecture.md:274-277"
       ]
     },

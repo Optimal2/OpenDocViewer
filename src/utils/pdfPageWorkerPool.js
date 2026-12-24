@@ -44,7 +44,7 @@ function withWorkerHistory(details, lastWorkerError, workerCreationErrors) {
  * @typedef {Object} PdfPageWorkerPoolOptions
  * @property {boolean=} enabled
  * @property {number=} workerCount
- * @property {number=} taskTimeoutMs
+ * @property {number=} taskTimeoutMs Longest wait for a page, or for the next page of a batch.
  */
 
 /**
@@ -176,9 +176,7 @@ export class PdfPageWorkerPool {
       const entry = this.workers[slot];
       entry.busy = true;
       entry.activeTaskId = next.taskId;
-      const timeoutId = globalThis.setTimeout?.(() => {
-        this.handleTimeout(next.taskId, slot);
-      }, this.taskTimeoutMs);
+      const timeoutId = this.startTaskTimeout(next.taskId, slot);
       this.pending.set(next.taskId, {
         type: next.type === 'batch' ? 'batch' : 'single',
         resolve: next.resolve,
@@ -229,6 +227,12 @@ export class PdfPageWorkerPool {
     }, 0) || 0;
   }
 
+  startTaskTimeout(taskId, slot) {
+    return globalThis.setTimeout?.(() => {
+      this.handleTimeout(taskId, slot);
+    }, this.taskTimeoutMs);
+  }
+
   clearPendingTimeout(taskId) {
     const pending = this.pending.get(taskId);
     if (pending?.timeoutId) {
@@ -270,6 +274,10 @@ export class PdfPageWorkerPool {
     const error = attachErrorDetails(new Error('PDF page worker timed out'), details);
     pending.reject(error);
     if (this.workerCount <= 0) this.rejectQueuedWithFallback('No compatible PDF page worker is available');
+    logger.warn('PDF page worker terminated after a timeout', {
+      remainingWorkers: this.workerCount,
+      taskTimeoutMs: this.taskTimeoutMs,
+    });
     this.schedulePump();
   }
 
@@ -333,6 +341,12 @@ export class PdfPageWorkerPool {
     const taskId = Number(data?.taskId || 0);
     const pending = this.pending.get(taskId);
     if (!pending || pending.type !== 'batch') return;
+
+    // The limit is for a page that is stuck: a batch that delivers pages is given a new one.
+    if (pending.timeoutId) {
+      this.clearPendingTimeout(taskId);
+      pending.timeoutId = this.startTaskTimeout(taskId, slot);
+    }
 
     const itemId = Math.max(0, Number(data?.itemId) || 0);
     const itemIndex = Math.max(0, Number(data?.itemIndex) || 0);

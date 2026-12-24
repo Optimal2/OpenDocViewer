@@ -26,6 +26,7 @@ import {
 import { createSourceTempStore } from '../utils/sourceTempStore.js';
 import { createPageAssetStore } from '../utils/pageAssetStore.js';
 import { createPageAssetRenderer } from '../utils/pageAssetRenderer.js';
+import { removeExpiredReloadCacheKeys } from '../utils/reloadCacheCrypto.js';
 import { resolvePdfResolutionBoost } from '../utils/pdfResolution.js';
 import { getPdfResolutionInputs, recordPdfResolution } from '../utils/pdfResolutionRuntime.js';
 import {
@@ -40,7 +41,7 @@ import {
   getTrackedObjectUrlCount,
 } from '../utils/objectUrlRegistry.js';
 import usePdfSignatureReports from '../hooks/usePdfSignatureReports.js';
-import useOcrModule from '../hooks/useOcrModule.js';
+import { useOcrModuleLoad } from '../hooks/useOcrModule.js';
 import useOcrTextLayers from '../hooks/useOcrTextLayers.js';
 import useDocumentLoadSettled from '../hooks/useDocumentLoadSettled.js';
 import { disposePdfSignatureWorker } from '../utils/pdfSignatureInspector.js';
@@ -328,6 +329,27 @@ function createLoaderPhaseStats() {
   };
 }
 
+/**
+ * Remove old page images from the browser database while the page-asset store is turned off: they
+ * were written before that, and no store of this session would remove them. The age limit is the
+ * store's own, so newer records, which another tab may still use, are left. Never throws.
+ *
+ * @param {Object} assetStoreConfig
+ * @returns {Promise<void>}
+ */
+async function removeStalePageAssets(assetStoreConfig) {
+  try {
+    // Nothing is stored here, so the memory mode and no protection are enough.
+    const store = createPageAssetStore({ ...assetStoreConfig, mode: 'memory', protection: 'none' });
+    await store.cleanupStaleSessions();
+    (await store.dbPromise)?.close();
+  } catch (error) {
+    logger.warn('Failed to remove old page images while the page-asset store is off', {
+      error: String(error?.message || error),
+    });
+  }
+}
+
 function nowMs() {
   try {
     return typeof globalThis.performance?.now === 'function' ? globalThis.performance.now() : Date.now();
@@ -479,6 +501,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     sourceCacheKeyModeUrl: 0,
   });
 
+  // The stage as scheduleSourceWarmup reads it. That function is a dependency of the document
+  // loader's load effect, so it must not get a new identity when the stage changes: the loader
+  // would start over from the first file. Written wherever the state is.
+  const memoryPressureStageRef = useRef('normal');
   const allPagesRef = useRef([]);
   const sourceDescriptorsRef = useRef(new Map());
   const cacheIdentityStatsRef = useRef({ documentVersion: 0, documentUrlFallback: 0, url: 0 });
@@ -821,6 +847,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     sessionConfigRef.current = defaultConfig;
     pdfPageCountRef.current = 0;
     setDocumentLoadingConfig(defaultConfig);
+    memoryPressureStageRef.current = 'normal';
     setMemoryPressureStage('normal');
     previousLoadingRunActiveRef.current = false;
     sessionStartedAtMsRef.current = 0;
@@ -1099,7 +1126,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     const normalized = cloneDocumentLoadingConfig(nextConfig || sessionConfigRef.current || getDocumentLoadingConfig());
     sessionConfigRef.current = normalized;
     setDocumentLoadingConfig(normalized);
-    setMemoryPressureStage(String(stage || 'normal').toLowerCase());
+    memoryPressureStageRef.current = String(stage || 'normal').toLowerCase();
+    setMemoryPressureStage(memoryPressureStageRef.current);
 
     if (tempStoreRef.current?.updateConfig) tempStoreRef.current.updateConfig(normalized.sourceStore);
     if (pageAssetStoreRef.current?.updateConfig) pageAssetStoreRef.current.updateConfig(normalized.assetStore);
@@ -1145,8 +1173,11 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     sessionBaseConfigRef.current = baseConfig;
     sessionConfigRef.current = cloneDocumentLoadingConfig(baseConfig);
     setDocumentLoadingConfig(sessionConfigRef.current);
+    memoryPressureStageRef.current = 'normal';
     setMemoryPressureStage('normal');
 
+    // Also with both reload caches off: a key written before that is not removed otherwise.
+    removeExpiredReloadCacheKeys();
     const tempStore = createSourceTempStore({
       ...sessionConfigRef.current.sourceStore,
       expectedSourceCount: Math.max(0, Number(options?.expectedSourceCount) || 0),
@@ -1162,6 +1193,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
       });
       await pageAssetStore.ready();
       pageAssetStoreRef.current = pageAssetStore;
+    } else {
+      void removeStalePageAssets(sessionConfigRef.current.assetStore);
     }
 
     pageRendererRef.current = createPageAssetRenderer({
@@ -1253,6 +1286,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     assetPipelineStatsRef.current = createAssetPipelineStats();
     loaderPhaseStatsRef.current = createLoaderPhaseStats();
     setDocumentLoadingConfig(defaultConfig);
+    memoryPressureStageRef.current = 'normal';
     setMemoryPressureStage('normal');
     setWorkerCount(0);
     previousLoadingRunActiveRef.current = false;
@@ -2467,7 +2501,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     const totalPages = Array.isArray(allPagesRef.current) ? allPagesRef.current.length : 0;
     const performanceWindowPageCount = getPerformanceWindowPageCount(sessionConfigRef.current);
     const keepFastWarmupWindow = String(sessionConfigRef.current?.mode || 'auto').toLowerCase() !== 'memory'
-      && String(memoryPressureStage || 'normal').toLowerCase() === 'normal'
+      && memoryPressureStageRef.current === 'normal'
       && totalPages > 0
       && totalPages <= performanceWindowPageCount;
     if (safePageCount <= 0 || (strategy === 'lazy-viewport' && !keepFastWarmupWindow)) return;
@@ -2496,7 +2530,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
 
     warmupQueueRef.current = queue;
     void pumpWarmupQueue();
-  }, [memoryPressureStage, pumpWarmupQueue, shouldReuseFullAssetForThumbnail]);
+  }, [pumpWarmupQueue, shouldReuseFullAssetForThumbnail]);
 
   /**
    * Collect one leased image URL per requested page. The result has one entry per requested index,
@@ -2509,6 +2543,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
    *   (utils/pageEdits.js). An edited page comes back as a raster with its edits instead of its
    *   source image; without the option, or with an empty map, nothing differs from before.
    * @param {number=} options.zoom Base zoom of the view the edits were made in.
+   * @param {AbortSignal=} options.signal Stops the collection between pages: the leases taken so
+   *   far are released and the call rejects with an AbortError.
    * @returns {Promise<Array<(string|null)>>}
    */
   const getPrintablePageUrls = useCallback(async (pageIndexes, options) => {
@@ -2549,6 +2585,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     syncPrintActivity();
     try {
       for (const rawIndex of indexes) {
+        if (options?.signal?.aborted) {
+          releasePrintablePageUrls(urls.filter(Boolean));
+          throw new DOMException('The page collection was cancelled.', 'AbortError');
+        }
         const pageIndex = Math.max(0, Number(rawIndex) || 0);
         const page = getPageAt(allPagesRef.current, pageIndex);
         if (!page || page.status === -1) {
@@ -2778,6 +2818,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     return undefined;
   }, [collectRuntimeDiagnostics, diagnosticsEnabled, pageLoadState.allPagesReady]);
 
+  // The memory monitor empties the render queue when it changes stage, so the pages that still wait
+  // are queued again then, and not only when a page changes.
   useEffect(() => {
     if (loadingRunActive) return undefined;
     if (pageLoadState.allPagesReady) return undefined;
@@ -2803,7 +2845,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     }
 
     return undefined;
-  }, [allPages, loadingRunActive, pageLoadState, pumpWarmupQueue]);
+  }, [allPages, loadingRunActive, memoryPressureStage, pageLoadState, pumpWarmupQueue]);
 
   // Display-only file name for the signature dialogs ("File k of m – name"); '' for opaque URLs.
   const getSignatureSourceFileName = useCallback(
@@ -2834,14 +2876,14 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
 
   // The OCR module (src/ocr/) is imported only after `ocr.enabled` is the literal true, and its
   // text-only entry only after `pdfTextLayer.enabled` is (a PDF page's own text, nothing
-  // recognised); while both are off useOcrModule is a no-op (src/utils/ocrLoader.js) and
+  // recognised); while both are off useOcrModuleLoad is a no-op (src/utils/ocrLoader.js) and
   // useOcrTextLayers holds an empty map.
   // With the module, recognition runs for the displayed page(s) and a fixed number of
   // neighbours, after the first page is shown, never while a print flow holds page URLs or a
   // print PDF is assembled, not under hard memory pressure and not while two pages are compared
   // (`ocrSuspended`). Outcomes are keyed per page
   // (utils/ocrPageKey.js) for the text layer.
-  const ocrModule = useOcrModule();
+  const { ocrModule, loadFailed: ocrLoadFailed } = useOcrModuleLoad();
   /** Drop a page render made only for OCR (the whole document asked for) once its bytes are read. */
   const releaseOcrPageAsset = useCallback((pageIndex, url) => {
     clearPageAssetReference(pageIndex, 'full', url);
@@ -2849,7 +2891,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   // The load, as OCR has to respect it: the loader's run and the first rendering of every
   // page after it (hooks/useDocumentLoadSettled.js). Inert while pages have no text layer.
   const ocrLoadSettled = useDocumentLoadSettled({ enabled: isPageTextEnabled(), pages: allPages, loadingRunActive });
-  const { ocrPages, ocrEngineFailure, ocrBoost } = useOcrTextLayers({
+  const { ocrPages, ocrEngineFailure: ocrStartFailure, ocrBoost } = useOcrTextLayers({
     ocrModule,
     allPages,
     focusPageIndexes: ocrFocusPageIndexes,
@@ -2869,6 +2911,8 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     // arrives, and a page that never renders would hold OCR back for good.
     loading: !ocrLoadSettled,
   });
+  // A module that could not be fetched leaves the pages without text just as an engine that cannot start.
+  const ocrEngineFailure = ocrLoadFailed ? 'module' : ocrStartFailure;
   /**
    * @param {Array<number>} indexes Indexes into allPages of the displayed page(s), primary first.
    *   A no-op while pages have no text layer (OCR and `pdfTextLayer` both off), so page changes

@@ -4,33 +4,33 @@ Token counts are rough estimates using one token per four characters. Use this f
 
 ## Source Estimate
 
-- Source files: 240
-- Source lines: 81066
-- Estimated source-map tokens: 8542
+- Source files: 241
+- Source lines: 81894
+- Estimated source-map tokens: 8565
 
 ## Generated Output Estimate
 
 - Output files measured: 33 (excluding this budget file)
-- Output lines: 226373
-- Output characters: 6538639
-- Estimated output tokens: 1634672
+- Output lines: 229060
+- Output characters: 6620686
+- Estimated output tokens: 1655184
 
 ## Largest Output Files
 
 | File | Lines | Characters | Estimated tokens |
 | --- | ---: | ---: | ---: |
-| `agent-map.json` | 159575 | 4407285 | 1101822 |
-| `symbol-index.json` | 59583 | 1452180 | 363045 |
-| `SYMBOL_INDEX.md` | 2394 | 368174 | 92044 |
-| `chunks/src_utils.md` | 1410 | 85087 | 21272 |
-| `FILE_MAP.md` | 251 | 44713 | 11179 |
-| `chunks/src_ocr.md` | 397 | 27486 | 6872 |
-| `chunks/src_components_DocumentViewer.md` | 414 | 23082 | 5771 |
-| `MODULES.md` | 219 | 17544 | 4386 |
-| `chunks/src_components_DocumentToolbar.md` | 356 | 17448 | 4362 |
-| `chunks/src_components.md` | 305 | 12546 | 3137 |
+| `agent-map.json` | 161416 | 4460149 | 1115038 |
+| `symbol-index.json` | 60364 | 1472155 | 368039 |
+| `SYMBOL_INDEX.md` | 2428 | 374418 | 93605 |
+| `chunks/src_utils.md` | 1430 | 86493 | 21624 |
+| `FILE_MAP.md` | 252 | 44844 | 11211 |
+| `chunks/src_ocr.md` | 397 | 27475 | 6869 |
+| `chunks/src_components_DocumentViewer.md` | 415 | 23234 | 5809 |
+| `chunks/src_components_DocumentToolbar.md` | 359 | 17854 | 4464 |
+| `MODULES.md` | 219 | 17434 | 4359 |
+| `chunks/src_components.md` | 308 | 13055 | 3264 |
 | `chunks/src_integrations.md` | 155 | 8973 | 2244 |
-| `chunks/src_components_DocumentLoader.md` | 153 | 8784 | 2196 |
-| `chunks/src_hooks.md` | 178 | 8662 | 2166 |
+| `chunks/src_hooks.md` | 179 | 8891 | 2223 |
+| `chunks/src_components_DocumentLoader.md` | 153 | 8818 | 2205 |
 | `chunks/src_components_Manual.md` | 90 | 7486 | 1872 |
 | `DEPENDENCIES.md` | 74 | 6719 | 1680 |

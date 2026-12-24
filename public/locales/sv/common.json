@@ -148,6 +148,8 @@
       "label": "Orsak",
       "requiredHint": "Obligatoriskt. Max {max}{extra} tecken.",
       "optionalHint": "Valfritt. Max {max}{extra} tecken.",
+      "requiredNoMaxHint": "Obligatoriskt.",
+      "optionalNoMaxHint": "Valfritt.",
       "extra": {
         "placeholder": "Lägg till detaljer…",
         "suffix": ""
@@ -269,7 +271,8 @@
       "cancelConfirm": "Vill du avbryta genereringen?",
       "cancelling": "Avbryter generering…",
       "cancellingButton": "Avbryter…",
-      "cancelled": "Genereringen avbröts."
+      "cancelled": "Genereringen avbröts.",
+      "libraryLoadFailed": "PDF-funktionen kunde inte laddas. Visaren kan ha uppdaterats eller så går servern inte att nå. Försök igen eller ladda om visaren."
     }
   },
   "print": {

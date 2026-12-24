@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 80. Line count: 27177. JSDoc symbol count: 1153.
+File count: 81. Line count: 27535. JSDoc symbol count: 1169.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -533,7 +533,7 @@ OpenDocViewer — hybrid page\-asset renderer.
 
 Exports: `createPageAssetRenderer`, `PageAssetRenderer`
 
-Local imports: `src/utils/documentLoadingConfig.js`, `src/utils/pageAssetWorkerPool.js`, `src/utils/pdfPageWorkerPool.js`, `src/utils/pdfjsDocumentOptions.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/jxlDecode.js`
+Local imports: `src/utils/documentLoadingConfig.js`, `src/utils/pageAssetWorkerPool.js`, `src/utils/pdfPageWorkerPool.js`, `src/utils/pdfjsDocumentOptions.js`, `src/utils/pdfjsWorkerScript.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/jxlDecode.js`
 
 Symbols:
 
@@ -668,7 +668,25 @@ Exports: `withPdfJsDocumentOptions`, `PDFJS_WASM_BASE_URL`
 Symbols:
 
 - `PDFJS_WASM_BASE_URL` (constant) - Shared pdf.js document\-loading options.
+- `FETCH_RETRY_DELAYS_MS` (constant) - Waits before the second and the third attempt to fetch a pdf.js resource.
+- `isTransientStatus` (function) - A status that a later attempt can change.
+- `fetchBytesWithRetry` (function) - No description.
+- `RetryingBinaryDataFactory` (class) - Fetches the resources pdf.js asks for \(its BinaryDataFactory option\).
+- `RetryingBinaryDataFactory#fetch` (function) - No description.
 - `withPdfJsDocumentOptions` (function) - No description.
+
+## src/utils/pdfjsWorkerScript.js
+
+Fetches the pdf.js worker script before pdf.js asks for it.
+
+Exports: `ensurePdfWorkerScript`
+
+Symbols:
+
+- `PDF_WORKER_SCRIPT_RETRY_DELAYS_MS` (constant) - Waits before the second and the third attempt to fetch the pdf.js worker script.
+- `pdfWorkerScriptReady` (member) - The fetch of the pdf.js worker script: running or successful, never a failed one.
+- `fetchPdfWorkerScript` (function) - No description.
+- `ensurePdfWorkerScript` (function) - Make sure that the pdf.js worker script can be fetched before pdf.js asks for it.
 
 ## src/utils/pdfLayout.js
 
@@ -1043,7 +1061,9 @@ Local imports: `src/logging/systemLogger.js`, `src/utils/printTemplate.js`, `src
 Symbols:
 
 - `escapeRegExp` (function) - Escape regular\-expression metacharacters in literal text.
+- `PDF_LIBRARY_LOAD_FAILED` (constant) - code of the error when the PDF library itself could not be fetched \(usePrintPipeline.js\).
 - `PdfPrintOptions` (typedef) - No description.
+- `PdfPrintLanguage` (typedef) - The language of one PDF job, in the shape resolveLocalizedValue and resolveWatermarkAssetSrc read.
 - `PdfTextStyleHints` (typedef) - No description.
 - `PdfTemplateCssStyleRule` (typedef) - No description.
 - `PdfRichSegment` (typedef) - No description.
@@ -1052,8 +1072,6 @@ Symbols:
 - `asNumber` (function) - Convert a value to a finite number for PDF layout calculations.
 - `normalizeQuality` (function) - Normalize canvas/PDF image quality to the browser\-supported 0..1 range.
 - `clamp01` (function) - Clamp a numeric value to the inclusive 0..1 range.
-- `createAbortError` (function) - No description.
-- `throwIfAborted` (function) - Stop PDF generation as soon as the caller cancels the operation.
 
 ## src/utils/printSanitize.js
 
@@ -1148,12 +1166,14 @@ Symbols:
 
 Short\-lived reload\-cache key helpers.
 
-Exports: `getReloadCacheAesKeyStorageState`, `getReloadCacheAesKey`
+Exports: `removeExpiredReloadCacheKeys`, `getReloadCacheAesKeyStorageState`, `getReloadCacheAesKey`
 
 Symbols:
 
 - `STORAGE_PREFIX` (constant) - Short\-lived reload\-cache key helpers.
 - `removeExpiredKeyRecords` (function) - Remove expired and unreadable key records of every session; they are no longer used.
+- `readStoredKey` (function) - Read the session's valid key and copy its record to every storage.
+- `removeExpiredReloadCacheKeys` (function) - Remove expired and unreadable reload\-cache keys of every session from the browser storage.
 - `getReloadCacheAesKeyStorageState` (function) - No description.
 - `getReloadCacheAesKey` (function) - No description.
 

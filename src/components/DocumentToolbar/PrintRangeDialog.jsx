@@ -32,6 +32,27 @@ import { formatPageNumberList } from '../../utils/pageEdits.js';
  * @property {'print'|'download'} [printAction]
  */
 
+/**
+ * Hint under the extra text of a reason option. It follows the option's own `input` settings, the
+ * same ones the validation uses, and names a maximum only when the option has one.
+ *
+ * @param {function(string, Object=): string} t
+ * @param {boolean} required
+ * @param {(number|undefined)} max
+ * @param {string} extra
+ * @returns {string}
+ */
+function resolveExtraHint(t, required, max, extra) {
+  if (max) {
+    return required
+      ? t('printDialog.reason.requiredHint', { max, extra })
+      : t('printDialog.reason.optionalHint', { max, extra });
+  }
+  return required
+    ? t('printDialog.reason.requiredNoMaxHint', { defaultValue: 'Required.' })
+    : t('printDialog.reason.optionalNoMaxHint', { defaultValue: 'Optional.' });
+}
+
 export default function PrintRangeDialog({
   isOpen,
   onClose,
@@ -481,9 +502,7 @@ export default function PrintRangeDialog({
                                 aria-label={t('printDialog.reason.extra.placeholder')}
                               />
                               <span className="odv-prd-hint">
-                                {ctrl.reasonCfg?.required
-                                  ? t('printDialog.reason.requiredHint', { max: ctrl.extraMax || ctrl.reasonMax, extra: ctrl.extraSuffix })
-                                  : t('printDialog.reason.optionalHint', { max: ctrl.extraMax || ctrl.reasonMax, extra: ctrl.extraSuffix })}
+                                {resolveExtraHint(t, !!ctrl.extraCfg?.required, ctrl.extraMax, ctrl.extraSuffix)}
                               </span>
                             </div>
                           ) : null}

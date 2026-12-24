@@ -76,7 +76,8 @@ export function ocrStatusKeyOf(entry, engineFailure, { recognition = true } = {}
       case 'failed':
         return 'textUnreadable';
       default:
-        return '';
+        // The reader itself could not be fetched; an engine's own failures do not matter here.
+        return engineFailure === 'module' ? 'textUnreadable' : '';
     }
   }
   if (engineFailure && entry?.status !== 'done') return 'unavailable';

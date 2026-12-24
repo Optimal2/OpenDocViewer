@@ -90,6 +90,56 @@ function isBlobAssetUrl(url) {
 }
 
 /**
+ * Raster width the free (CUSTOM) zoom refers to, for the pages shown in it so far: a page's raster
+ * can be replaced by one of another resolution, also while another page is shown. The zoom counts
+ * raster pixels and is shared by both panes, so it cannot carry one page's correction. The widths
+ * belong to that shared zoom and are therefore kept by its setter, which is the same function in
+ * both panes for as long as the viewer lives.
+ *
+ * @type {WeakMap<Function, Map<string, number>>}
+ */
+const zoomBaseWidths = new WeakMap();
+
+/**
+ * @param {Array<any>} allPages
+ * @param {number} pageIndex
+ * @returns {string} '' when there is no such page.
+ */
+function zoomBaseKeyOf(allPages, pageIndex) {
+  const page = pageIndex >= 0 ? getCurrentPage(allPages, pageIndex + 1) : null;
+  return page ? ocrPageKeyOf(page) || String(pageIndex) : '';
+}
+
+/**
+ * Keep the first width seen for a page: the other pane may report the same replaced raster.
+ *
+ * @param {Function} setZoom
+ * @param {string} pageKey
+ * @param {number} width
+ * @returns {void}
+ */
+function rememberZoomBaseWidth(setZoom, pageKey, width) {
+  const widths = zoomBaseWidths.get(setZoom) || new Map();
+  if (!widths.has(pageKey)) widths.set(pageKey, width);
+  zoomBaseWidths.set(setZoom, widths);
+}
+
+/**
+ * The overlay and curtain views correct a replaced raster in the shared zoom itself. A width known
+ * for that page then follows, or the ordinary panes would correct the same raster once more.
+ *
+ * @param {Function} setZoom
+ * @param {string} pageKey
+ * @param {number} ratio What the shared zoom is multiplied by.
+ * @returns {void}
+ */
+function rescaleZoomBaseWidth(setZoom, pageKey, ratio) {
+  const widths = zoomBaseWidths.get(setZoom);
+  const width = widths?.get(pageKey);
+  if (width > 0) widths.set(pageKey, width / ratio);
+}
+
+/**
  * @typedef {Object} DisplayedAsset
  * @property {string} url
  * @property {number} pageIndex
@@ -101,7 +151,8 @@ function isBlobAssetUrl(url) {
  * @param {number} props.pageNumber
  * @param {number} props.zoom
  * @param {function(): void=} props.initialRenderDone
- * @param {function(): void=} props.onRender
+ * @param {function(): void=} props.onRender Called when the page has been drawn. A page given
+ *   neither this nor `pageTransform` does not fit the shared zoom to itself when it loads.
  * @param {function(number): void} props.setZoom
  * @param {{ rotation:number, brightness:number, contrast:number, grayscale:number, invert:boolean }} props.imageProperties
  * @param {boolean} props.isCanvasEnabled
@@ -113,7 +164,9 @@ function isBlobAssetUrl(url) {
  * @param {function({ requestedPageNumber:number, displayedPageNumber:number, pending:boolean, blockingLoading:boolean, hasError:boolean }): void=} props.onDisplayStateChange
  * @param {Object=} props.pageTransform Fine transform for active-page print/export within the page
  *   frame: the page's rotation. The page's own zoom (`paneScale`) is not part of it, a zoomed
- *   page is printed whole.
+ *   page is printed whole. Only the ordinary viewer's panes pass it, and only they correct the size
+ *   of a page whose raster was replaced per page; the overlay and curtain views are composed for
+ *   print from raster pixels and the shared zoom, so their pages are laid out the same way.
  * @param {Map<number, Object>=} props.pageEdits Session edits by original page number (utils/pageEdits.js);
  *   the pages this pane hands to a multi-page print carry them. Only the primary pane passes it.
  * @param {number=} props.paneScale The page's own zoom in compare mode (default 1, which is also
@@ -354,14 +407,44 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     };
   }, [canvasRenderSize, displayedAsset.pageIndex, displayedAsset.url, fallbackRenderSize, isCanvasEnabled, normalizedRotation]);
 
-  // The zoom the page is shown at: the shared base zoom times the page's own pane zoom. Only
-  // the size on screen follows it; everything that sets or reads the base zoom keeps `zoom`.
+  // Below 1 for a page shown with a larger raster than the one the free zoom refers to, so that it
+  // gets sharper and not larger. Fit modes and actual size count the pixels of the raster shown.
+  const keepsPageSize = !!pageTransform;
+  // The overlay's and curtain's page B follows the zoom that page A is fitted to. It is the one
+  // page given neither `pageTransform` nor `onRender`.
+  const fitsSharedZoom = keepsPageSize || onRender !== NOOP;
+  const zoomBaseWidth = keepsPageSize && zoomMode === 'CUSTOM'
+    ? Number(zoomBaseWidths.get(setZoom)?.get(zoomBaseKeyOf(allPages, displayedAsset.pageIndex))) || 0
+    : 0;
+  const rasterScale = zoomBaseWidth > 0 && fallbackRenderSize.width > 0
+    ? zoomBaseWidth / fallbackRenderSize.width
+    : 1;
+
+  // The base widths hold for one stretch of free zooming: a fit or actual size sets the shared zoom
+  // from the rasters as they are now.
+  useLayoutEffect(() => {
+    if (zoomMode !== 'CUSTOM' || !currentPage) zoomBaseWidths.delete(setZoom);
+  }, [currentPage, setZoom, zoomMode]);
+
+  // Remember the width of a page as soon as it is shown in the free zoom: its raster may be replaced
+  // while another page is shown. A raster that is already superseded is left to
+  // `finalizeDisplayedAsset`, which sees both widths.
+  useLayoutEffect(() => {
+    if (!keepsPageSize || zoomMode !== 'CUSTOM' || !displayedAsset.url || !hasUsableSize(naturalSize)) return;
+    if (naturalSize.pageIndex !== displayedAsset.pageIndex || naturalSize.url !== displayedAsset.url) return;
+    if (getCurrentPage(allPages, displayedAsset.pageIndex + 1)?.fullSizeUrl !== displayedAsset.url) return;
+    rememberZoomBaseWidth(setZoom, zoomBaseKeyOf(allPages, displayedAsset.pageIndex), naturalSize.width);
+  }, [allPages, displayedAsset, keepsPageSize, naturalSize, setZoom, zoomMode]);
+
+  // The zoom the page is shown at: the shared base zoom times the page's own pane zoom and its
+  // raster scale. Only the size on screen follows it; everything that sets or reads the base zoom
+  // keeps `zoom`.
   const displayZoom = useMemo(() => {
     const base = Number(zoom || 0);
     const own = Number(paneScale);
     if (!Number.isFinite(base) || base <= 0) return zoom;
-    return Number.isFinite(own) && own > 0 && own !== 1 ? base * own : base;
-  }, [paneScale, zoom]);
+    return (Number.isFinite(own) && own > 0 && own !== 1 ? base * own : base) * rasterScale;
+  }, [paneScale, rasterScale, zoom]);
 
   const stageWidthPx = useMemo(() => {
     const width = Number(effectiveRenderSize.width || 0);
@@ -500,6 +583,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
    * @returns {void}
    */
   const applyFitZoomForKnownSize = useCallback((renderSize) => {
+    if (!fitsSharedZoom) return;
     const size = normalizeSize(renderSize);
     if (!hasUsableSize(size)) return;
 
@@ -517,12 +601,17 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     } else if (zoomMode === 'FIT_PAGE') {
       calculateFitToScreenZoom(syntheticSurface, renderViewportRef, setZoom);
     }
-  }, [isCanvasEnabled, resolveCustomFitOptions, setZoom, zoomMode]);
+  }, [fitsSharedZoom, isCanvasEnabled, resolveCustomFitOptions, setZoom, zoomMode]);
 
   /**
+   * A free zoom (CUSTOM) is the user's own and is kept when a page is mounted again.
+   *
    * @returns {void}
    */
   const applyInitialZoomMode = useCallback(() => {
+    if (zoomMode === 'CUSTOM') return;
+    if (!fitsSharedZoom) return;
+
     if (zoomMode === 'FIT_WIDTH') {
       fitToWidth();
       return;
@@ -539,7 +628,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     }
 
     fitToScreen();
-  }, [fitToCustomWidth, fitToScreen, fitToWidth, setZoom, zoomMode]);
+  }, [fitToCustomWidth, fitToScreen, fitToWidth, fitsSharedZoom, setZoom, zoomMode]);
 
   /**
    * @param {React.MouseEvent<HTMLDivElement>} event
@@ -755,9 +844,11 @@ const DocumentRender = React.forwardRef(function DocumentRender(
 
     clearLoadingOverlayTimer();
     // A resolution boost replaces the raster of the SAME page with a larger one. In the free CUSTOM
-    // zoom mode the zoom factor is relative to raster pixels, so keep the on-screen size by scaling
-    // the zoom down in the same ratio; the page then gets sharper instead of larger. Fit modes are
-    // recomputed just below, and ACTUAL_SIZE means raster pixels by definition.
+    // zoom mode the zoom factor is relative to raster pixels, so keep the on-screen size by
+    // remembering the width it referred to (`rasterScale`); the page then gets sharper instead of
+    // larger, and the page in the other pane keeps its size. The overlay and curtain views scale
+    // the shared zoom down instead. Fit modes are recomputed just below, and ACTUAL_SIZE means
+    // raster pixels by definition.
     const previousNatural = lastNaturalSizeRef.current;
     if (
       zoomMode === 'CUSTOM'
@@ -766,9 +857,16 @@ const DocumentRender = React.forwardRef(function DocumentRender(
       && nextSize.width > 0
       && Math.abs(previousNatural.width - nextSize.width) > 1
     ) {
-      const ratio = previousNatural.width / nextSize.width;
-      const currentZoom = Number(zoom) || 0;
-      if (currentZoom > 0 && Number.isFinite(ratio) && ratio > 0) setZoom(currentZoom * ratio);
+      if (keepsPageSize) {
+        rememberZoomBaseWidth(setZoom, zoomBaseKeyOf(allPages, target.pageIndex), previousNatural.width);
+      } else {
+        const ratio = previousNatural.width / nextSize.width;
+        const currentZoom = Number(zoom) || 0;
+        if (currentZoom > 0 && Number.isFinite(ratio) && ratio > 0) {
+          setZoom(currentZoom * ratio);
+          rescaleZoomBaseWidth(setZoom, zoomBaseKeyOf(allPages, target.pageIndex), ratio);
+        }
+      }
     }
     lastNaturalSizeRef.current = { pageIndex: target.pageIndex, width: nextSize.width, height: nextSize.height };
     applyFitZoomForKnownSize(nextLayoutSize);
@@ -804,12 +902,14 @@ const DocumentRender = React.forwardRef(function DocumentRender(
       }
     }
   }, [
+    allPages,
     applyInitialZoomMode,
     clearLoadingOverlayTimer,
     currentPage?.realHeight,
     currentPage?.realWidth,
     initialRenderDone,
     isCanvasEnabled,
+    keepsPageSize,
     normalizedRotation,
     onRender,
     applyFitZoomForKnownSize,
@@ -1069,9 +1169,10 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     // The returned URLs are leased: the caller owns them and must call
     // releasePrintableDataUrls(urls) when done, or the blobs stay pinned.
     // Edited pages come back as rasters with their edits (ViewerProvider.getPrintablePageUrls),
-    // unless the caller asks for the source pages with `{ includePageEdits: false }`.
+    // unless the caller asks for the source pages with `{ includePageEdits: false }`. The caller's
+    // `signal` stops the collection between pages.
     async getAllPrintableDataUrls(pageIndexes, options) {
-      return getPrintablePageUrls(pageIndexes, options?.includePageEdits === false ? undefined : printEditOptions);
+      return getPrintablePageUrls(pageIndexes, { ...(options?.includePageEdits === false ? {} : printEditOptions), signal: options?.signal });
     },
     releasePrintableDataUrls(urls) {
       if (typeof releasePrintablePageUrls === 'function') releasePrintablePageUrls(urls);
@@ -1082,7 +1183,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     // Backward-compatible alias for older print callers; prefer getAllPrintableDataUrls().
     // Same lease contract: the caller must call releasePrintableDataUrls(urls) when done.
     async exportAllPagesAsDataUrls(pageIndexes, options) {
-      return getPrintablePageUrls(pageIndexes, options?.includePageEdits === false ? undefined : printEditOptions);
+      return getPrintablePageUrls(pageIndexes, { ...(options?.includePageEdits === false ? {} : printEditOptions), signal: options?.signal });
     },
   }), [
     currentIndex,

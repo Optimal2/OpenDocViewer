@@ -148,6 +148,8 @@
       "label": "Reason",
       "requiredHint": "Required. Max {max}{extra} characters.",
       "optionalHint": "Optional. Max {max}{extra} characters.",
+      "requiredNoMaxHint": "Required.",
+      "optionalNoMaxHint": "Optional.",
       "extra": {
         "placeholder": "Add details…",
         "suffix": ""
@@ -269,7 +271,8 @@
       "cancelConfirm": "Cancel generation?",
       "cancelling": "Cancelling generation…",
       "cancellingButton": "Cancelling…",
-      "cancelled": "Generation was cancelled."
+      "cancelled": "Generation was cancelled.",
+      "libraryLoadFailed": "The PDF function could not be loaded. The viewer may have been updated, or the server cannot be reached. Try again, or reload the viewer."
     }
   },
   "print": {

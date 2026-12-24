@@ -528,6 +528,9 @@ async function runBoostScenario({
           record.width = prepared.width;
           record.height = prepared.height;
           record.prepareMs = Math.round(performance.now() - prepareStart);
+          // Another lane may have ended the cancelled run, and with it the engines, while this
+          // page was prepared: a recognition asked for now would start a worker nobody stops.
+          throwIfAborted(signal);
           const recognizeStart = performance.now();
           // A single engine cannot abort one recognition, so a page over the timeout takes its
           // engine with it and the lane stops; the other lanes carry the rest of the pages.

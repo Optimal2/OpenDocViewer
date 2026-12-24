@@ -22,7 +22,7 @@
  * @param {function():void=} props.onActualSize     Optional: set zoom to 100% (ACTUAL_SIZE / 1:1).
  * @param {('FIT_PAGE'|'FIT_WIDTH'|'FIT_CUSTOM'|'ACTUAL_SIZE'|'CUSTOM')=} props.zoomMode
  *        Optional: current zoom mode for highlighting.
- * @param {boolean=} props.isOneToOneActive         Optional: true when mode is not FIT_* and zoom ≈ 100%.
+ * @param {boolean=} props.isOneToOneActive         Optional: true when mode is ACTUAL_SIZE and zoom ≈ 100%.
  * @param {number=} props.zoomPercent               Optional: current zoom in percent (rounded).
  * @param {function(number):void=} props.onPercentApply
  *        Optional: apply a new percent (whole integer, 5–800). If omitted, input edits won't affect zoom.
@@ -228,7 +228,7 @@ const ZoomButtons = ({
         </button>
       </div>
 
-      {/* 1:1 (Actual size) — active when zoom is effectively 100%; disabled while active */}
+      {/* 1:1 (Actual size) — active only in the actual-size mode; disabled while active */}
       {typeof onActualSize === 'function' && (
         <button
           type="button"

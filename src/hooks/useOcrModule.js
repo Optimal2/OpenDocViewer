@@ -22,8 +22,19 @@ import { isPageTextEnabled } from '../utils/runtimeConfig.js';
  *   (src/ocr/pdfText.js) while only `pdfTextLayer.enabled` is on, once loaded; otherwise null.
  */
 export default function useOcrModule() {
+  return useOcrModuleLoad().ocrModule;
+}
+
+/**
+ * The module as above, and whether its load has failed: a module that is null because it is still
+ * on its way and one that will not come in this session look the same otherwise.
+ *
+ * @returns {{ ocrModule: (Object|null), loadFailed: boolean }}
+ */
+export function useOcrModuleLoad() {
   const enabled = isPageTextEnabled();
   const [ocrModule, setOcrModule] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -36,11 +47,12 @@ export default function useOcrModule() {
         logger.warn('OCR module could not be loaded; pages get no text layer in this session', {
           error: String(error?.message || error),
         });
+        if (active) setLoadFailed(true);
       });
     return () => {
       active = false;
     };
   }, [enabled]);
 
-  return enabled ? ocrModule : null;
+  return { ocrModule: enabled ? ocrModule : null, loadFailed: enabled && loadFailed };
 }

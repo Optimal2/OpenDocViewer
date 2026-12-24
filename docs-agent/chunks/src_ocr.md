@@ -1,6 +1,6 @@
 # OpenDocViewer / src/ocr
 
-File count: 23. Line count: 4998. JSDoc symbol count: 209.
+File count: 23. Line count: 5011. JSDoc symbol count: 210.
 
 ## src/ocr/assetUrls.js
 
@@ -238,7 +238,7 @@ Reads a PDF page's own text layer through pdf.js so classify.js can decide wheth
 
 Exports: `DEFAULT_OPEN_PDF_DOCUMENTS`, `createPdfTextProber`
 
-Local imports: `src/utils/pdfjsDocumentOptions.js`, `src/ocr/classify.js`, `src/ocr/pdfTextWords.js`
+Local imports: `src/utils/pdfjsDocumentOptions.js`, `src/utils/pdfjsWorkerScript.js`, `src/ocr/classify.js`, `src/ocr/pdfTextWords.js`
 
 Symbols:
 
@@ -380,7 +380,7 @@ Symbols:
 - `reportedDeviceMemoryGiB` (function) - No description.
 - `describeOcrSetup` (function) - Resolve languages, asset URLs and the worker count from the configuration, logging each problem once.
 - `resolveOcrConcurrency` (function) - How many pages the queue should keep in flight for pageCount pending pages: the automatic plan for that many pages \(one worker per ocr.workerPolicy.pagesPerWorker \), never above t...
-- `createConfiguredOcrEngine` (function) - Create an engine for the configured languages and asset location: one engine \(engine.js\) for a worker count of one, otherwise a pool of that many \(enginePool.js\) behind the same i...
+- `createConfiguredOcrEngine` (function) - Create the engine pool \(enginePool.js\) for the configured languages and asset location, which the queue uses with the matching concurrency.
 
 ## src/ocr/window.js
 

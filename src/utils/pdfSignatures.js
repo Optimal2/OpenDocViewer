@@ -160,13 +160,24 @@ let pkijsPromise = null;
 /** @type {Promise<any>|null} */
 let asn1jsPromise = null;
 
+// A failed load is not kept, so the next document tries again.
 function loadPkijs() {
-  if (!pkijsPromise) pkijsPromise = import('pkijs');
+  if (!pkijsPromise) {
+    pkijsPromise = import('pkijs').catch((error) => {
+      pkijsPromise = null;
+      throw error;
+    });
+  }
   return pkijsPromise;
 }
 
 function loadAsn1js() {
-  if (!asn1jsPromise) asn1jsPromise = import('asn1js');
+  if (!asn1jsPromise) {
+    asn1jsPromise = import('asn1js').catch((error) => {
+      asn1jsPromise = null;
+      throw error;
+    });
+  }
   return asn1jsPromise;
 }
 
@@ -1483,9 +1494,15 @@ export async function collectPdfSignatures(pdfBytes, options = {}) {
   if (bytes.length > 64 * 1024 * 1024) return notCheckedSignatureReport('inspection-limit', 'PDF exceeds the 64 MiB signature inspection limit');
 
   let pdfLib;
-  let pdfDoc;
   try {
     pdfLib = await import('pdf-lib');
+  } catch (err) {
+    // The parser never ran, so this says nothing about the document.
+    return notCheckedSignatureReport('viewer-error', `PDF parser unavailable: ${String(err?.message ?? err)}`);
+  }
+
+  let pdfDoc;
+  try {
     pdfDoc = await parseWithSourceSpans(bytes, pdfLib);
     if (pdfDoc.context.trailerInfo.Encrypt) return notCheckedSignatureReport('encrypted', 'Encrypted PDF signature inspection is unavailable');
   } catch (err) {

@@ -244,7 +244,7 @@ When the OMP packaging scripts generate those hashes automatically, they inject 
 `index.html`. Treat that as one deployment unit: do not edit `odv.site.config.js` directly on the
 IIS server after packaging. After a content change without a matching hash update the browser rejects
 the file, and OpenDocViewer starts without the site settings, with a warning in the browser console.
-A rejected `odv.config.js` stops the start.
+A rejected `odv.config.js` stops the start, and the page shows a message with a reload button.
 
 ## What belongs in runtime config
 
@@ -390,6 +390,7 @@ pdfTextLayer: {
   tesseract.js itself is not downloaded: this mode loads the text-only entry of the OCR module
   (`src/ocr/pdfText.js`, its own lazy chunk), not the `ocr` chunk. No Content-Security-Policy
   change is needed, since there is no WebAssembly. No page image is fetched or copied for it.
+  If that chunk cannot be fetched, the button says "The page's text could not be read".
 - **Together with OCR.** With `ocr.enabled: true` the key adds nothing and changes nothing: a
   PDF page's own text is always read first then, and only a page without usable text goes on to
   the engine. The two never work on the same page, so they cannot disagree about one.
@@ -892,7 +893,8 @@ as it is for the viewer. The sampled pages are the same in every scenario:
 loaded pages the OCR queue would recognise, spread evenly over the document. The live OCR queue
 pauses while the benchmark runs (pages already in flight, up to the worker count, finish
 first), so the two do not compete for cores; run the benchmark shortly after the document
-opens, or wait for the status LED to settle, for the cleanest numbers. A render the benchmark
+opens, or wait for the status LED to settle, for the cleanest numbers. Opening the overlay or
+curtain view, or making the window narrow, stops a benchmark that runs. A render the benchmark
 makes for a page the user has reached meanwhile (the shown page and two on either side) is left
 to the viewer rather than dropped.
 
@@ -1095,8 +1097,8 @@ not a toolbar button, see below:
 - A search button that doubles as the page's OCR status: a small LED on the button, and the
   status for assistive technology ("Recognising text…", "Text recognised", "The page has its
   own text", "No text found", "Not recognised: the page has its own text", "The text could not
-  be recognised" or "Text recognition is unavailable", the last when no engine could start; see
-  CSP below). The button's tooltip says what it does ("Search in the recognised text") and
+  be recognised" or "Text recognition is unavailable", the last when no engine could start, see
+  CSP below, or when the OCR module itself could not be fetched). The button's tooltip says what it does ("Search in the recognised text") and
   nothing that changes while pages are recognised; when the displayed page has no text to
   search, the tooltip adds why (the last four statuses and "Not recognised"). Under the pointer, and with keyboard focus, the button grows to the left in a
   short ease and shows its details, left of its icon and listed outward from it (so they read

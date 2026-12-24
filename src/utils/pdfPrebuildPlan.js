@@ -235,7 +235,9 @@ function createPrintFormatVariant(printFormatCfg, state, languageOrI18n) {
   const option = options.find((item) => String(item?.value ?? '').trim()) || null;
   const defaultChecked = watermarkCfg.defaultChecked === true;
   const active = state === 'default' ? defaultChecked : state === 'on';
-  if (!printFormatCfg?.enabled || !option || !active) {
+  // The print dialog offers no marker when the watermark is off (hooks/usePrintRangeConfig.js).
+  const markerAvailable = !!printFormatCfg?.enabled && watermarkCfg.enabled !== false;
+  if (!markerAvailable || !option || !active) {
     return {
       printFormat: null,
       printFormatValue: null,
@@ -342,8 +344,13 @@ export function createPdfPrebuildAllPagesVariants(runtimeConfig, i18nOrLanguage 
     const languageContext = resolveVariantLanguageContext(language, i18nOrLanguage);
     const reasons = createReasonVariants(reasonCfg, prebuildCfg, languageContext, reasonShown);
     for (const reason of reasons) {
+      const plannedMarkers = new Set();
       for (const copyMarkerState of prebuildCfg.copyMarkerStates) {
         const format = createPrintFormatVariant(printFormatCfg, copyMarkerState, languageContext);
+        // Two states that print the same marker would give the same PDF twice.
+        const marker = JSON.stringify([format.printFormat, format.printFormatValue]);
+        if (plannedMarkers.has(marker)) continue;
+        plannedMarkers.add(marker);
         variants.push({
           key: createPdfPrebuildVariantKey({
             language,

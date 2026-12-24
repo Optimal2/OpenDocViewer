@@ -86,12 +86,13 @@ const LanguageMenuButton = ({ className = '' }) => {
       return;
     }
 
-    try {
-      if (normalized !== currentLanguage) {
-        await i18n.changeLanguage(normalized);
-      }
-    } finally {
-      closeMenu();
+    // Before the wait: the texts can take a while, and the focus must not be moved when they arrive.
+    closeMenu();
+    // Read now, not at the last render: a change whose texts are still being fetched renders nothing.
+    // Choosing the old language again then replaces that change.
+    const pendingLanguage = String(i18n?.isLanguageChangingTo || '').toLowerCase().split('-')[0];
+    if (normalized !== (pendingLanguage || currentLanguage)) {
+      await i18n.changeLanguage(normalized);
     }
   };
 

@@ -146,12 +146,14 @@ describe('createConfiguredOcrEngine', () => {
     expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
 
-  it('gives one plain engine when the automatic choice is one worker (a two-core client) and reports the count', () => {
+  it('gives a pool of one when the automatic choice is one worker (a two-core client) and reports the count', () => {
     const { engine, setup, workerCount } = createConfiguredOcrEngine({ ocr: { enabled: true } }, options({ createWorker: vi.fn(), cores: 2, deviceMemoryGiB: 8 }));
     expect(workerCount).toBe(1);
     expect(setup.workerCount).toBe(1);
     expect(setup.workerPlan).toMatchObject({ workerCount: 1, automatic: true, caps: { cores: 1 } });
-    expect(engine).not.toHaveProperty('size');
+    expect(engine.size).toBe(1);
+    // The boost control grows it later.
+    expect(typeof engine.resize).toBe('function');
   });
 
   it('sizes the pool for the client by default: the plan without a page count, with the loaded languages counted', () => {
@@ -160,16 +162,6 @@ describe('createConfiguredOcrEngine', () => {
     expect(workerCount).toBe(2);
     expect(engine.size).toBe(2);
     expect(setup.workerPlan).toMatchObject({ automatic: true, caps: { cores: 3, memory: 2, pages: null, max: 8 }, inputs: { languageCount: 2, memoryPerWorkerMiB: 130 } });
-  });
-
-  it('builds a pool even for a count of one when asked to (the boost control grows it later)', () => {
-    const { engine, workerCount } = createConfiguredOcrEngine({ ocr: { enabled: true } }, options({ createWorker: vi.fn(), cores: 2, deviceMemoryGiB: 8, pool: true }));
-    expect(workerCount).toBe(1);
-    expect(engine.size).toBe(1);
-    expect(typeof engine.resize).toBe('function');
-    // Anything but the literal true leaves a single engine.
-    const single = createConfiguredOcrEngine({ ocr: { enabled: true } }, options({ createWorker: vi.fn(), cores: 2, deviceMemoryGiB: 8, pool: 'yes' }));
-    expect(single.engine).not.toHaveProperty('size');
   });
 
   it('builds a pool of the configured size whose engines each start their own worker', async () => {
