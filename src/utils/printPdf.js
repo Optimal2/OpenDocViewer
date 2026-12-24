@@ -293,6 +293,37 @@ function throwIfAborted(signal) {
 }
 
 /**
+ * Wait for work that cannot be cancelled itself, such as fetching a library file, but stop waiting
+ * as soon as the caller cancels. The work goes on unobserved: its result is kept by the module
+ * loader for the next job, and a late failure is not reported as unhandled.
+ * @template T
+ * @param {Promise<T>} work
+ * @param {AbortSignal|undefined} signal Optional cancellation signal.
+ * @returns {Promise<T>} Rejects with an AbortError when the signal is aborted first.
+ */
+function waitUnlessAborted(work, signal) {
+  if (!signal) return work;
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(createAbortError());
+    work.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      }
+    );
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
  * Yield one browser paint opportunity so progress updates become visible before
  * expensive synchronous jsPDF operations run on the main thread.
  * @param {AbortSignal|undefined} signal Optional cancellation signal.
@@ -1912,7 +1943,7 @@ export async function createPrintPdfBlob(dataUrls, requestedOptions = {}) {
 
   reportProgress(options, { phase: 'loading-library', current: 0, total });
   throwIfAborted(options.signal);
-  const jsPDF = await loadJsPdf();
+  const jsPDF = await waitUnlessAborted(loadJsPdf(), options.signal);
   throwIfAborted(options.signal);
   reportProgress(options, { phase: 'loading-images', current: 0, total });
   const images = await loadImagesConcurrently(urls, options.signal, (current) => {

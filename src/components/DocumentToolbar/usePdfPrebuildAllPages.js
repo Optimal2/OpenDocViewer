@@ -141,6 +141,8 @@ function createSessionPageNumbers(pageCount) {
  * @param {(number|null)=} args.pageEditsZoom Base zoom of the view while a page is moved, else null.
  * @param {string=} args.language
  * @param {boolean=} args.paused
+ * @param {boolean=} args.pageViewShown False while another view replaces the ordinary page view, whose
+ *   handle the pages are read through. The prebuilt set is kept and the rest is built when it returns.
  * @returns {{status:{state:string,completed:number,total:number,error:string,paused:boolean}, getCachedBlob:function(Object, Array<number>=, number=): (Blob|null), cancel:function(): void}}
  */
 export default function usePdfPrebuildAllPages({
@@ -154,6 +156,7 @@ export default function usePdfPrebuildAllPages({
   pageEditsZoom = null,
   language = '',
   paused = false,
+  pageViewShown = true,
 }) {
   const [status, setStatus] = useState(EMPTY_PREBUILD_STATUS);
   const cacheRef = useRef(new Map());
@@ -219,7 +222,6 @@ export default function usePdfPrebuildAllPages({
     const canPrebuild = !!printEnabled
       && !isDocumentLoading
       && memoryAllowsPrebuild
-      && !!documentRenderRef?.current
       && pageCount > 0
       && plan.enabled === true
       && pageCount <= plan.config.maxPages
@@ -255,7 +257,7 @@ export default function usePdfPrebuildAllPages({
     }
     variantsRef.current = plan.variants.slice();
 
-    if (paused) {
+    if (paused || !pageViewShown) {
       const completed = plan.variants.filter((variant) => cacheRef.current.get(variant?.key)?.blob instanceof Blob).length;
       setStatus(completed >= plan.variants.length
         ? { state: 'ready', completed, total: plan.variants.length, error: '', paused: false }
@@ -277,6 +279,8 @@ export default function usePdfPrebuildAllPages({
             setStatus({ state: 'ready', completed, total: plan.variants.length, error: '', paused: false });
             return;
           }
+          // Without a page view there is nothing to read the pages through, which is no failure.
+          if (!documentRenderRef?.current) return;
           setStatus({ state: 'pending', completed, total: plan.variants.length, error: '', paused: false });
           const pageNumbers = createSessionPageNumbers(pageCount);
           const urls = await collectPrintablePdfSources(documentRenderRef, pageNumbers, signal);
@@ -369,6 +373,7 @@ export default function usePdfPrebuildAllPages({
     isDocumentLoading,
     memoryAllowsPrebuild,
     pageEditsKey,
+    pageViewShown,
     paused,
     pdfPrintCacheKeyOptions,
     prebuildLanguageContext,

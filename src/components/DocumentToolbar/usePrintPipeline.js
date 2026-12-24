@@ -174,6 +174,7 @@ export function normalizeToolbarPageNumber(value, totalPages, fallbackPage = 1) 
  * @property {number=} selectionIncludedCount
  * @property {boolean=} printSelectionSequenceLocked
  * @property {{ current:* }} documentRenderRef
+ * @property {boolean=} pageViewShown False while another view replaces the page view behind documentRenderRef.
  * @property {{ current:* }} compareRef
  * @property {{ current:* }} viewerContainerRef
  * @property {(Map<number, Object>|null)=} pageEdits Session edits by original page number (utils/pageEdits.js).
@@ -210,6 +211,7 @@ export default function usePrintPipeline({
   selectionIncludedCount = 0,
   printSelectionSequenceLocked = false,
   documentRenderRef,
+  pageViewShown = true,
   compareRef,
   viewerContainerRef,
   pageEdits = null,
@@ -509,6 +511,7 @@ export default function usePrintPipeline({
     pageEditsZoom: cacheKeyZoom,
     language: i18n?.language || '',
     paused: pdfProgress.open && !pdfProgress.error && pdfProgress.phase !== 'cancelled',
+    pageViewShown,
   });
 
   const toolbarPrintEnabled = printEnabled && !isDocumentLoading;

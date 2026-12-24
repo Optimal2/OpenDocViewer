@@ -99,8 +99,12 @@ const OCR_FINAL_STATUSES = new Set(['done', 'skipped', 'failed']);
  */
 const OCR_TOOLTIP_STATUS_KEYS = new Set(['noText', 'skipped', 'skippedTextLayer', 'failed', 'unavailable', 'noOwnText', 'textNotShown', 'textUnreadable']);
 
-/** @param {{ pageKey:string, ordinal:number }} match */
-const matchIdOf = (match) => `${match.pageKey}\u001f${match.ordinal}`;
+/**
+ * The bar's own name of a match. A document listed twice gives two viewer pages the same page
+ * key, so the copy number tells their matches apart.
+ * @param {{ pageKey:string, copy:number, ordinal:number }} match
+ */
+const matchIdOf = (match) => `${match.pageKey}\u001f${match.copy}\u001f${match.ordinal}`;
 
 /**
  * @param {Object} props
@@ -174,10 +178,16 @@ export default function OcrSearchBar({ pageNumber, setPageNumber, allPages, sear
   ) : null;
 
   // Every page with its outcome, in page order; the search runs over the ones with text.
-  const searchablePages = useMemo(() => pages.map((page, index) => {
-    const pageKey = ocrPageKeyOf(page);
-    return { pageKey, pageIndex: index, pageNumber: index + 1, outcome: (ocrPages && ocrPages[pageKey]) || null };
-  }), [ocrPages, pages]);
+  // `copy` is the number of earlier pages with the same page key (a document listed twice).
+  const searchablePages = useMemo(() => {
+    const copies = new Map();
+    return pages.map((page, index) => {
+      const pageKey = ocrPageKeyOf(page);
+      const copy = copies.get(pageKey) || 0;
+      copies.set(pageKey, copy + 1);
+      return { pageKey, copy, pageIndex: index, pageNumber: index + 1, outcome: (ocrPages && ocrPages[pageKey]) || null };
+    });
+  }, [ocrPages, pages]);
   // Pages the search covers: recognised, or a PDF page's own text (both `done`).
   const recognisedPages = useMemo(
     () => searchablePages.filter((page) => page.outcome?.status === 'done').length,
@@ -356,8 +366,10 @@ export default function OcrSearchBar({ pageNumber, setPageNumber, allPages, sear
     [displayedIndex, pageOnly, searchablePages]
   );
   const matches = useMemo(
-    () => (open && normalizedTerm ? searchOcrPages(scopedPages, normalizedTerm) : []),
-    [normalizedTerm, open, scopedPages]
+    () => (open && normalizedTerm
+      ? searchOcrPages(scopedPages, normalizedTerm).map((match) => ({ ...match, copy: searchablePages[match.pageIndex].copy }))
+      : []),
+    [normalizedTerm, open, scopedPages, searchablePages]
   );
   // The current match: the one chosen (if it still exists among the matches), else the first
   // match on the displayed page, or after it, or the first of all. Derived here, so the

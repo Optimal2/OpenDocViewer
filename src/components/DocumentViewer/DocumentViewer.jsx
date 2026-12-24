@@ -504,6 +504,8 @@ const DocumentViewer = () => {
     selectionIncludedCount: effectivePrintSelectionPageNumbers.length,
     printSelectionSequenceLocked: hasPrintableSelection,
     documentRenderRef,
+    // Whether DocumentViewerRender, which fills documentRenderRef, is rendered below.
+    pageViewShown: !compareViewOpen && !printSelectionWorkspaceOpen && !showEmptySelectionState,
     compareRef,
     viewerContainerRef,
     pageEdits,

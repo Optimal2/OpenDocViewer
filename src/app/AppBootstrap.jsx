@@ -325,6 +325,12 @@ export default function AppBootstrap() {
 
     (async () => {
       try {
+        // A development build mounts this effect, cleans it up and mounts it again (React
+        // StrictMode). The detection reads the payload queued by window.ODV.start(...) only once,
+        // so the mount that is thrown away must not start it. The cleanup has run by the next
+        // microtask.
+        await Promise.resolve();
+        if (!mounted) return;
         const res = await bootstrapDetect({ diagnosticsEnabled: perfOverlayEnabled });
         if (!mounted) return;
         applyResult(res);
