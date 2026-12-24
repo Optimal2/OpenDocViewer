@@ -175,6 +175,7 @@ const DISALLOWED_TEMPLATE_CLOSING_TAG_PATTERNS = Object.freeze(
  * @property {Object=} reasonSelection
  * @property {Object=} printFormatSelection
  * @property {Object=} bundle
+ * @property {Date=} printedAt Time the header and footer show; the time the PDF is made when left out.
  * @property {Array<*>=} pageContexts
  * @property {Array<number>=} pageNumbers Page numbers aligned with the printed pages, for the stand-in sheets.
  * @property {Object=} printHeaderCfg
@@ -1703,6 +1704,7 @@ function makeTokenContext(options) {
     bundle: options.bundle || null,
     reasonSelection: options.reasonSelection || null,
     printFormatSelection: options.printFormatSelection || null,
+    printedAt: options.printedAt,
   });
 }
 

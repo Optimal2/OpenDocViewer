@@ -103,7 +103,7 @@ function zeroPad2(n) {
  * @param {Date} date
  * @returns {{ now: string, date: string, time: string }}
  */
-function formatDateTokens(date) {
+export function formatDateTokens(date) {
   const y = date.getFullYear();
   const m = zeroPad2(date.getMonth() + 1);
   const d = zeroPad2(date.getDate());
@@ -473,6 +473,7 @@ function tryGetDocumentMetadata(handle) {
  * @param {Object=} options.bundle
  * @param {Object=} options.reasonSelection
  * @param {Object=} options.printFormatSelection
+ * @param {Date=} options.printedAt Time of the date and time tokens; now when left out.
  * @returns {Object}
  */
 export function makeBaseTokenContext(handle, reason, forWhom, printFormat = '', options = {}) {
@@ -485,7 +486,7 @@ export function makeBaseTokenContext(handle, reason, forWhom, printFormat = '', 
 
   const doc = tryGetDocumentMetadata(handle);
 
-  const dateTokens = formatDateTokens(new Date());
+  const dateTokens = formatDateTokens(options?.printedAt || new Date());
   const printFormatText = valueToText(printFormat);
   const sessionAliases = buildSessionTokenAliases(session);
   const reasonSelection = isPlainObject(options?.reasonSelection) ? options.reasonSelection : {};

@@ -32,6 +32,7 @@ import {
   getPdfPrintCacheKey,
   getPdfPrintCacheKeyOptions,
 } from '../../utils/pdfPrintCacheKey.js';
+import { getPrintedDateTimeText } from '../../utils/printDateTime.js';
 
 export const EMPTY_PDF_PROGRESS = Object.freeze({ open: false, action: '', phase: '', current: 0, progressValue: 0, page: 0, total: 0, error: '', minimized: false });
 
@@ -235,10 +236,11 @@ export default function usePrintPipeline({
   const [unavailablePrintPages, setUnavailablePrintPages] = useState(/** @type {ReadonlyArray<number>} */ (NO_PAGES));
   const unavailablePagesByJobRef = useRef(/** @type {Map<Object, Iterable<number>>} */ (new Map()));
   const pdfBackgroundModeRef = useRef(false);
-  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, unavailablePages:ReadonlyArray<number>, cacheKeyOptions:Object }|null} */ (null));
+  const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, unavailablePages:ReadonlyArray<number>, cacheKeyOptions:Object, dateTimeText:string }|null} */ (null));
   // Generated PDF blobs are kept for the current loaded document session, keyed with the edits of
   // their pages. Active-page output is excluded: it is a capture of the surface on screen.
-  const pdfPrintCacheRef = useRef(/** @type {Map<string, { blob:Blob, detail:Object, filename:string, total:number, createdAt:number }>} */ (new Map()));
+  // `dateTimeText` is the date and time the PDF shows: it is reused only while that is the current one.
+  const pdfPrintCacheRef = useRef(/** @type {Map<string, { blob:Blob, detail:Object, filename:string, total:number, createdAt:number, dateTimeText:string }>} */ (new Map()));
   const [lastPdfPrintInfo, setLastPdfPrintInfo] = useState(/** @type {{ total:number, createdAt:number, detail:Object }|null} */ (null));
   // The compare view the open dialog prints (null: the toolbar's own print).
   const composedTargetRef = useRef(/** @type {(ComposedPrintTarget|null)} */ (null));
@@ -464,7 +466,7 @@ export default function usePrintPipeline({
   // `cacheKeyOptions` are the options of the moment the PDF was started: a page edited while a
   // minimized generation runs must not file the finished PDF under the newer edits. An incomplete
   // PDF is not kept: the next print tries to load the missing pages again.
-  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null, cacheKeyOptions = pdfPrintCacheKeyOptions, complete = true) => {
+  const rememberLastPdfPrint = useCallback((detail, blob, total, filename, pageNumbers = null, cacheKeyOptions = pdfPrintCacheKeyOptions, complete = true, dateTimeText = '') => {
     if (!(blob instanceof Blob) || detail?.printBackend !== 'pdf') return;
     const pageTotal = Math.max(1, Math.floor(Number(total) || resolvePrintPageCount(detail) || 1));
     const createdAt = Date.now();
@@ -478,6 +480,7 @@ export default function usePrintPipeline({
           filename: filename || 'opendocviewer-print.pdf',
           total: pageTotal,
           createdAt,
+          dateTimeText,
         });
       }
       settingsDetail.restoredPageNumbers = cachePageNumbers.slice();
@@ -489,11 +492,12 @@ export default function usePrintPipeline({
     });
   }, [pdfPrintCacheKeyOptions, resolvePrintPageCount, resolvePrintPageNumbers]);
 
-  const getLastPdfPrintBlob = useCallback((detail, pageNumbers) => {
+  const getLastPdfPrintBlob = useCallback((detail, pageNumbers, dateTimeText) => {
     if (!canReuseGeneratedPdfPrint(detail)) return null;
     const cacheKey = getSessionPdfCacheKey(detail, pageNumbers, pdfPrintCacheKeyOptions);
     const entry = pdfPrintCacheRef.current.get(cacheKey);
-    return entry?.blob instanceof Blob ? entry.blob : null;
+    if (entry?.dateTimeText !== dateTimeText) return null;
+    return entry.blob instanceof Blob ? entry.blob : null;
   }, [pdfPrintCacheKeyOptions]);
 
 
@@ -573,6 +577,7 @@ export default function usePrintPipeline({
     minimized = false,
     unavailablePages = NO_PAGES,
     cacheKeyOptions = undefined,
+    dateTimeText,
   }) => {
     const complete = unavailablePages.length === 0;
     cancelScheduledReset();
@@ -581,11 +586,11 @@ export default function usePrintPipeline({
     try {
       if (action === 'download') {
         setPdfProgress({ open: true, action, phase: 'downloading', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete, dateTimeText);
         downloadPdfBlob(blob, filename);
       } else {
         setPdfProgress({ open: true, action, phase: 'opening-preview', current: total, progressValue: total, page: 0, total, error: '', minimized });
-        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete);
+        rememberLastPdfPrint(detail, blob, total, filename, pageNumbers, cacheKeyOptions, complete, dateTimeText);
         const previewAbortController = new AbortController();
         previewAbortControllerRef.current = previewAbortController;
         try {
@@ -702,8 +707,12 @@ export default function usePrintPipeline({
         ? 1
         : Math.max(1, Array.isArray(pageNumbers) && pageNumbers.length ? pageNumbers.length : resolvePrintPageCount(detail));
       const action = detail?.printAction === 'download' ? 'download' : 'print';
+      // The header shows the time of this print, also when the PDF takes a while to make, and a PDF
+      // that is already made is handed out only when it shows the same date and time text.
+      const printedAt = new Date();
+      const dateTimeText = getPrintedDateTimeText(getRuntimeConfig(), printedAt);
       // A composed compare page is never cached: it depends on the view's transient state.
-      const cachedBlob = composedPrinter ? null : getCachedPrebuiltPdfBlob(detail, pageNumbers, sessionTotalPages);
+      const cachedBlob = composedPrinter ? null : getCachedPrebuiltPdfBlob(detail, pageNumbers, sessionTotalPages, dateTimeText);
       if (cachedBlob instanceof Blob) {
         void executePreparedPdfOutput({
           action,
@@ -712,10 +721,11 @@ export default function usePrintPipeline({
           filename: commonOpts.filename || 'opendocviewer-print.pdf',
           pageNumbers,
           total,
+          dateTimeText,
         });
         return;
       }
-      const lastPdfBlob = composedPrinter ? null : getLastPdfPrintBlob(detail, pageNumbers);
+      const lastPdfBlob = composedPrinter ? null : getLastPdfPrintBlob(detail, pageNumbers, dateTimeText);
       if (lastPdfBlob instanceof Blob) {
         void executePreparedPdfOutput({
           action,
@@ -724,6 +734,7 @@ export default function usePrintPipeline({
           filename: commonOpts.filename || 'opendocviewer-print.pdf',
           pageNumbers,
           total,
+          dateTimeText,
         });
         return;
       }
@@ -741,6 +752,7 @@ export default function usePrintPipeline({
       const missingPages = new Set();
       const pdfOpts = {
         ...commonOpts,
+        printedAt,
         deferOutput: true,
         signal: abortController.signal,
         onUnavailablePage: (page) => { missingPages.add(page); },
@@ -799,6 +811,7 @@ export default function usePrintPipeline({
                 total,
                 unavailablePages,
                 cacheKeyOptions,
+                dateTimeText,
               };
               setPdfProgress({
                 open: true,
@@ -823,6 +836,7 @@ export default function usePrintPipeline({
                 total,
                 unavailablePages,
                 cacheKeyOptions,
+                dateTimeText,
               });
             } else {
               void executePreparedPdfOutput({
@@ -834,6 +848,7 @@ export default function usePrintPipeline({
                 total,
                 unavailablePages,
                 cacheKeyOptions,
+                dateTimeText,
               });
             }
           })

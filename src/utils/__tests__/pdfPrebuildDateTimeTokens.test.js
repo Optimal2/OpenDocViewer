@@ -25,6 +25,8 @@ describe('prebuildAllPages.allowDateTimeTokens', () => {
     ['header with ${time} and a fallback', { printHeader: { enabled: true, template: "${time||'-'}" } }],
     ['header with {{date}} in a conditional block', { printHeader: { enabled: true, template: '[[{{reason}}, "{{reason}} {{date}}"]]' } }],
     ['header with {{date}} in another language than the planned one', { printHeader: { enabled: true, template: { en: '{{date}}', sv: '{{page}}' } } }],
+    // The generated PDF prints a header that is not turned off.
+    ['header without an enabled key', { printHeader: { template: '{{date}}' } }],
     ['localized header', { printHeader: { enabled: true, template: { en: '{{date}}', sv: '{{date}}' } } }],
   ])('false plans nothing for a %s', (_name, overlays) => {
     expect(planFor({ allowDateTimeTokens: false, ...overlays }).variants).toEqual([]);
