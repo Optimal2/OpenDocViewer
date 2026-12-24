@@ -7,7 +7,7 @@ This index groups files by source-derived roles and risky source patterns. Treat
 ### React Contexts
 
 - `src/contexts/viewerContext.js` (281 lines) - Per\-page transform \(utils/compareTransform.js\): scale multiplies the base zoom \(1 \= 100 %\), dx / dy are CSS px at transform scale 1, rotation is degrees in \[0, 360\).
-- `src/contexts/ViewerProvider.jsx` (3042 lines) - OpenDocViewer — Viewer state provider.
+- `src/contexts/ViewerProvider.jsx` (3058 lines) - OpenDocViewer — Viewer state provider.
 - `src/contexts/ThemeProvider.jsx` (343 lines) - src/contexts/ThemeProvider.jsx OpenDocViewer — Theme state context \(React\) Centralize theme handling with: \- explicit themes: normal / light / dark \- an implicit system\-following startup mode when the user has not chosen
 - `src/contexts/themeContext.js` (41 lines) - Create the Theme context with a safe default to avoid undefined access if a consumer is mounted outside the provider by mistake.
 - `src/contexts/readAloudContext.js` (44 lines) - The read\-aloud state shared by the page's context menu \("Read the selection aloud" / "Stop reading aloud", components/ReadAloudMenuItem.jsx\) and the settings dialog \(the "Reading language" row, DocumentToolbar/SettingsOv
@@ -15,7 +15,7 @@ This index groups files by source-derived roles and risky source patterns. Treat
 ### Hooks
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` (123 lines) - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
-- `src/components/DocumentToolbar/usePrintPipeline.js` (957 lines) - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
+- `src/components/DocumentToolbar/usePrintPipeline.js` (976 lines) - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
 - `src/hooks/useOcrTextLayers.js` (553 lines) - Runs OCR for the pages near the viewer's focus and exposes the outcomes per page.
 - `src/components/DocumentToolbar/usePrintRangeDialog.js` (734 lines) - Hook \+ helpers for PrintRangeDialog.
 - `src/components/DocumentViewer/useDocumentViewer.js` (1866 lines) - Primary viewer\-state hook.

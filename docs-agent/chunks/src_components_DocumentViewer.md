@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9653. JSDoc symbol count: 191.
+File count: 26. Line count: 9665. JSDoc symbol count: 191.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 
@@ -53,7 +53,7 @@ Symbols:
 - `LAYER_ZOOM_BUTTON_STEP` (constant) - One press of a zoom button of a layer row, in percent of the page's size.
 - `CompareLayerPanel` (function) - No description.
 - `CompareLayerPanel~setRotation` (function) - Set the rotation to a signed value.
-- `CompareLayerPanel~stepRotation` (function) - A step from the shown rotation that stops at the ends of the scale.
+- `CompareLayerPanel~stepRotation` (function) - A step that stops at the ends of the scale.
 - `CompareLayerPanel~stepZoom` (function) - No description.
 - `CompareLayerPanel~setImage` (function) - No description.
 - `CompareLayerPanel~rowReset` (function) - A row's own reset, last in the row: greyed where it stands while there is nothing to clear.

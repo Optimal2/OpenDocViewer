@@ -447,17 +447,11 @@ export class PageAssetStore {
     }
     if (this.mode === 'memory') return null;
 
-    const record = await this.getIndexedDbRecord(key);
-    if (!record) {
-      if (this.reloadCacheTtlMs > 0) {
-        this.cacheMisses += 1;
-        this.lastCacheMissReason = 'not-found';
-      }
-      return null;
-    }
-    let blob;
+    let record = null;
+    let blob = null;
     try {
-      blob = await this.recordToBlob(record);
+      record = await this.getIndexedDbRecord(key);
+      if (record) blob = await this.recordToBlob(record);
     } catch (error) {
       if (this.reloadCacheTtlMs > 0) {
         this.cacheMisses += 1;
@@ -469,6 +463,13 @@ export class PageAssetStore {
         assetKey: key,
         error: String(error?.message || error),
       });
+      return null;
+    }
+    if (!record) {
+      if (this.reloadCacheTtlMs > 0) {
+        this.cacheMisses += 1;
+        this.lastCacheMissReason = 'not-found';
+      }
       return null;
     }
     if (blob && this.reloadCacheTtlMs > 0) this.cacheHits += 1;
@@ -517,8 +518,7 @@ export class PageAssetStore {
     if (this.reloadCacheTtlMs > 0) return;
 
     try {
-      const db = await this.ensureDb();
-      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const tx = await this.startTransaction('readwrite');
       const index = tx.objectStore(STORE_NAME).index('sessionId');
       await new Promise((resolve, reject) => {
         const req = index.openCursor(IDBKeyRange.only(this.sessionId));
@@ -591,12 +591,38 @@ export class PageAssetStore {
     if (!this.dbPromise) {
       const opening = openAssetStoreDb();
       this.dbPromise = opening;
-      // Do not keep a failed attempt: a later call may succeed.
-      opening.catch(() => {
+      // Keep neither a failed attempt nor a connection the browser has closed: a later call opens
+      // the database again.
+      const forget = () => {
         if (this.dbPromise === opening) this.dbPromise = null;
-      });
+      };
+      opening.then((db) => {
+        if (db) db.onclose = forget;
+      }, forget);
     }
     return this.dbPromise;
+  }
+
+  /**
+   * Start a transaction on the asset records. A connection that turns out to be closed is replaced
+   * once.
+   *
+   * @param {'readonly'|'readwrite'} mode
+   * @returns {Promise<IDBTransaction>}
+   */
+  async startTransaction(mode) {
+    const ready = this.ensureDb();
+    // Taken before the wait: another call may already have replaced the connection when it ends.
+    const opening = this.dbPromise;
+    const db = await ready;
+    try {
+      return db.transaction(STORE_NAME, mode);
+    } catch (error) {
+      if (error?.name !== 'InvalidStateError') throw error;
+      if (this.dbPromise === opening) this.dbPromise = null;
+      const reopened = await this.ensureDb();
+      return reopened.transaction(STORE_NAME, mode);
+    }
   }
 
   /**
@@ -682,8 +708,7 @@ export class PageAssetStore {
    */
   async putIndexedDbEntry(meta, blob) {
     const record = await this.makeIndexedDbRecord(meta, blob);
-    const db = await this.ensureDb();
-    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const tx = await this.startTransaction('readwrite');
     const txDone = transactionDone(tx);
     const request = tx.objectStore(STORE_NAME).put(record);
     await requestToPromise(request);
@@ -763,8 +788,7 @@ export class PageAssetStore {
    * @returns {Promise<(Object|null)>}
    */
   async getIndexedDbRecord(assetKey) {
-    const db = await this.ensureDb();
-    const tx = db.transaction(STORE_NAME, 'readonly');
+    const tx = await this.startTransaction('readonly');
     const txDone = transactionDone(tx);
     const store = tx.objectStore(STORE_NAME);
     const record = await requestToPromise(store.get(makeStorageKey(assetKey, this.sessionId)));
@@ -777,8 +801,7 @@ export class PageAssetStore {
    * @returns {Promise<void>}
    */
   async touchIndexedDbRecord(assetKey) {
-    const db = await this.ensureDb();
-    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const tx = await this.startTransaction('readwrite');
     const txDone = transactionDone(tx);
     const store = tx.objectStore(STORE_NAME);
     const storageKey = makeStorageKey(assetKey, this.sessionId);

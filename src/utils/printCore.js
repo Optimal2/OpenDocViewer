@@ -386,6 +386,7 @@ export function handlePrint(documentRenderRef, options = {}) {
   // A live <img> blob URL can be superseded (and revoked) while the print is
   // still consuming it. Lease it for the duration of the print; canvas pages
   // snapshot to a data URL above and need no lease.
+  const releaseLeases = getLeaseRelease(documentRenderRef);
   const leasedSurfaceUrl = !isCanvas && leaseSurfaceBlobUrl(documentRenderRef, dataUrl)
     ? dataUrl
     : null;
@@ -419,7 +420,7 @@ export function handlePrint(documentRenderRef, options = {}) {
       pageCount: 1,
       cleanupDelayMs: DEFAULT_IFRAME_CLEANUP_MS,
       printDelayMs,
-      onCleanup: leasedSurfaceUrl ? () => releasePrintableDataUrls(documentRenderRef, [leasedSurfaceUrl]) : undefined,
+      onCleanup: leasedSurfaceUrl ? () => releaseLeases([leasedSurfaceUrl]) : undefined,
       onPrintError,
       render: (doc, onPrinted) => renderSingleDocument(doc, {
         dataUrl,
@@ -434,7 +435,7 @@ export function handlePrint(documentRenderRef, options = {}) {
       }, onPrinted),
     });
   } finally {
-    if (leasedSurfaceUrl && !iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, [leasedSurfaceUrl]);
+    if (leasedSurfaceUrl && !iframeOwnsLease) releaseLeases([leasedSurfaceUrl]);
   }
 }
 
@@ -469,6 +470,8 @@ export function handlePrintCurrentComparison(primaryRenderRef, compareRenderRef,
   }
 
   // Lease each live pane blob URL for the duration of the print (see handlePrint).
+  const releasePrimaryLeases = getLeaseRelease(primaryRenderRef);
+  const releaseCompareLeases = getLeaseRelease(compareRenderRef);
   const leasedPrimaryUrl = primaryData.dataUrl && !primaryData.isCanvas && leaseSurfaceBlobUrl(primaryRenderRef, primaryData.dataUrl)
     ? primaryData.dataUrl
     : null;
@@ -477,8 +480,8 @@ export function handlePrintCurrentComparison(primaryRenderRef, compareRenderRef,
     : null;
 
   printSurfaceUrls('handlePrintCurrentComparison', primaryRenderRef, [primaryData.dataUrl || null, compareData.dataUrl || null], options, () => {
-    if (leasedPrimaryUrl) releasePrintableDataUrls(primaryRenderRef, [leasedPrimaryUrl]);
-    if (leasedCompareUrl) releasePrintableDataUrls(compareRenderRef, [leasedCompareUrl]);
+    if (leasedPrimaryUrl) releasePrimaryLeases([leasedPrimaryUrl]);
+    if (leasedCompareUrl) releaseCompareLeases([leasedCompareUrl]);
   });
 }
 
@@ -931,25 +934,27 @@ function leaseSurfaceBlobUrl(documentRenderRef, url) {
 }
 
 /**
- * Release print URL leases held through the document renderer. The provider revokes a
- * released URL once no live page state references it; DOM-derived URLs and foreign
- * handles without a release function are ignored. A page that could not be loaded has no URL and no
- * lease.
+ * Get the function that releases print URL leases held through the document renderer. Call it when
+ * the leases are taken: the page view can be gone, and its ref empty, before the print is done.
+ *
+ * The provider revokes a released URL once no live page state references it; DOM-derived URLs and
+ * foreign handles without a release function are ignored. A page that could not be loaded has no URL
+ * and no lease.
  *
  * @param {{ current: * }} documentRenderRef
- * @param {Array<(string|null)>} urls
- * @returns {void}
+ * @returns {function(Array<(string|null)>): void}
  */
-function releasePrintableDataUrls(documentRenderRef, urls) {
-  try {
-    const release = documentRenderRef?.current?.releasePrintableDataUrls;
-    const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
-    if (typeof release === 'function' && leased.length > 0) {
-      release.call(documentRenderRef.current, leased);
+function getLeaseRelease(documentRenderRef) {
+  const handle = documentRenderRef?.current;
+  return (urls) => {
+    try {
+      const release = handle?.releasePrintableDataUrls;
+      const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
+      if (typeof release === 'function' && leased.length > 0) release.call(handle, leased);
+    } catch (error) {
+      logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
     }
-  } catch (error) {
-    logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
-  }
+  };
 }
 
 /**
@@ -1005,6 +1010,7 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
 
   const { printDelayMs = 0, viewerContainerRef, pageRange, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true, onPrintError, onUnavailablePage } = options;
 
+  const releaseLeases = getLeaseRelease(documentRenderRef);
   const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!dataUrls.length) {
     throw createPrintError('No printable pages were found.', 'No printable pages found for Print All');
@@ -1047,7 +1053,7 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
       pageCount: toPrint.length,
       cleanupDelayMs: resolveMultiPageCleanupDelay(toPrint.length),
       printDelayMs,
-      onCleanup: () => releasePrintableDataUrls(documentRenderRef, dataUrls),
+      onCleanup: () => releaseLeases(dataUrls),
       onPrintError,
       render: (doc, onPrinted) => renderMultiDocument(doc, {
         dataUrls: toPrint,
@@ -1062,7 +1068,7 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
       }, onPrinted),
     });
   } finally {
-    if (!iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, dataUrls);
+    if (!iframeOwnsLease) releaseLeases(dataUrls);
   }
 }
 
@@ -1077,9 +1083,10 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
 export async function handlePrintSequence(documentRenderRef, sequence, options = {}) {
   const { printDelayMs = 0, viewerContainerRef, reason = '', forWhom = '', printFormat = '', reasonSelection = null, printFormatSelection = null, bundle = null, pageContexts = [], includePageEdits = true, onPrintError, onUnavailablePage } = options || {};
 
+  const releaseLeases = getLeaseRelease(documentRenderRef);
   const dataUrls = await resolveAllPageDataUrls(documentRenderRef, viewerContainerRef, includePageEdits);
   if (!Array.isArray(sequence) || !sequence.length) {
-    releasePrintableDataUrls(documentRenderRef, dataUrls);
+    releaseLeases(dataUrls);
     throw createPrintError('No pages were selected for printing.', 'handlePrintSequence: empty sequence');
   }
   if (!dataUrls.length) {
@@ -1092,7 +1099,7 @@ export async function handlePrintSequence(documentRenderRef, sequence, options =
   for (const n of sequence) {
     const idx = Math.floor(n) - 1;
     if (!Number.isFinite(n) || idx < 0 || idx >= total) {
-      releasePrintableDataUrls(documentRenderRef, dataUrls);
+      releaseLeases(dataUrls);
       throw createPrintError(`Page ${n} is not available for printing.`, 'handlePrintSequence: page out of range', { n, total });
     }
     toPrint.push(dataUrls[idx]);
@@ -1112,7 +1119,7 @@ export async function handlePrintSequence(documentRenderRef, sequence, options =
       pageCount: toPrint.length,
       cleanupDelayMs: resolveMultiPageCleanupDelay(toPrint.length),
       printDelayMs,
-      onCleanup: () => releasePrintableDataUrls(documentRenderRef, dataUrls),
+      onCleanup: () => releaseLeases(dataUrls),
       onPrintError,
       render: (doc, onPrinted) => renderMultiDocument(doc, {
         dataUrls: toPrint,
@@ -1127,7 +1134,7 @@ export async function handlePrintSequence(documentRenderRef, sequence, options =
       }, onPrinted),
     });
   } finally {
-    if (!iframeOwnsLease) releasePrintableDataUrls(documentRenderRef, dataUrls);
+    if (!iframeOwnsLease) releaseLeases(dataUrls);
   }
 }
 

@@ -2264,25 +2264,27 @@ function leaseSurfaceBlobUrls(documentRenderRef, node, url) {
 }
 
 /**
- * Release print URL leases held through the document renderer. The provider revokes a
- * released URL once no live page state references it; DOM-derived URLs and foreign
- * handles without a release function are ignored. A page that could not be loaded has no URL and no
- * lease.
+ * Get the function that releases print URL leases held through the document renderer. Call it when
+ * the leases are taken: the page view can be gone, and its ref empty, before the PDF is done.
+ *
+ * The provider revokes a released URL once no live page state references it; DOM-derived URLs and
+ * foreign handles without a release function are ignored. A page that could not be loaded has no URL
+ * and no lease.
  *
  * @param {{ current: * }} documentRenderRef
- * @param {Array<(string|null)>} urls
- * @returns {void}
+ * @returns {function(Array<(string|null)>): void}
  */
-function releasePrintableDataUrls(documentRenderRef, urls) {
-  try {
-    const release = documentRenderRef?.current?.releasePrintableDataUrls;
-    const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
-    if (typeof release === 'function' && leased.length > 0) {
-      release.call(documentRenderRef.current, leased);
+function getLeaseRelease(documentRenderRef) {
+  const handle = documentRenderRef?.current;
+  return (urls) => {
+    try {
+      const release = handle?.releasePrintableDataUrls;
+      const leased = Array.isArray(urls) ? urls.filter(Boolean) : [];
+      if (typeof release === 'function' && leased.length > 0) release.call(handle, leased);
+    } catch (error) {
+      logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
     }
-  } catch (error) {
-    logger.warn('releasePrintableDataUrls() failed', { error: String(error?.message || error) });
-  }
+  };
 }
 
 /**
@@ -2294,13 +2296,15 @@ function releasePrintableDataUrls(documentRenderRef, urls) {
  * @param {AbortSignal=} signal
  * @param {boolean} [includePageEdits=true] False asks the renderer for the source pages, without
  *   the user's session edits (utils/pageEdits.js). The second argument is only passed then.
- * @returns {Promise<{ urls: Array<(string|null)>, leased: Array<(string|null)> }>} `urls` with one
- *   entry per requested page in PDF order (null for a page that could not be loaded) and `leased`,
- *   the exact lease entries the flow now holds (release those, not `urls`).
+ * @returns {Promise<{ urls: Array<(string|null)>, leased: Array<(string|null)>, release: function(Array<(string|null)>): void }>}
+ *   `urls` with one entry per requested page in PDF order (null for a page that could not be loaded),
+ *   `leased`, the exact lease entries the flow now holds, and `release`, which takes `leased` (not
+ *   `urls`) when the flow is done.
  */
 async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal, includePageEdits = true) {
   throwIfAborted(signal);
   const handle = documentRenderRef?.current;
+  const release = getLeaseRelease(documentRenderRef);
   const preferredGetUrls = handle?.getAllPrintableDataUrls;
   const aliasGetUrls = handle?.exportAllPagesAsDataUrls;
   const getUrls = preferredGetUrls || aliasGetUrls;
@@ -2339,12 +2343,12 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
     if (!Array.isArray(allUrls) || !allUrls.length) throw new Error('No printable page URLs were returned.');
     // The handle leased once per returned entry: a request-selected handle leases
     // every occurrence of a duplicated index, so the lease list is allUrls as-is.
-    if (!Array.isArray(pageNumbers) || !pageNumbers.length) return { urls: allUrls, leased: allUrls };
+    if (!Array.isArray(pageNumbers) || !pageNumbers.length) return { urls: allUrls, leased: allUrls, release };
     if (shouldRequestSelectedUrls) {
       if (allUrls.length !== requestedIndexes.length) {
         throw new Error(`Expected ${requestedIndexes.length} printable page URLs, got ${allUrls.length}.`);
       }
-      return { urls: allUrls, leased: allUrls };
+      return { urls: allUrls, leased: allUrls, release };
     }
 
     const selected = pageNumbers.map((pageNumber) => {
@@ -2356,19 +2360,20 @@ async function getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, sign
     // subset: release the leases this flow does not hand out. A duplicated selection
     // still holds only the one lease its URL got, so `leased` keeps one entry per lease.
     const selectedSet = new Set(selected);
-    releasePrintableDataUrls(documentRenderRef, allUrls.filter((url) => !selectedSet.has(url)));
-    return { urls: selected, leased: allUrls.filter((url) => selectedSet.has(url)) };
+    release(allUrls.filter((url) => !selectedSet.has(url)));
+    return { urls: selected, leased: allUrls.filter((url) => selectedSet.has(url)), release };
   } catch (error) {
     // The URLs were already leased above; a throw here must not leave them pinned.
-    releasePrintableDataUrls(documentRenderRef, allUrls);
+    release(allUrls);
     throw error;
   }
 }
 
 /**
- * Exact lease entries behind each array returned by collectPrintablePdfSources, so
- * releasePrintablePdfSources releases what was leased rather than one per occurrence.
- * @type {WeakMap<Array<(string|null)>, Array<(string|null)>>}
+ * Exact lease entries behind each array returned by collectPrintablePdfSources and the function that
+ * releases them, so releasePrintablePdfSources releases what was leased rather than one per
+ * occurrence, also when the page view is gone by then.
+ * @type {WeakMap<Array<(string|null)>, { leased: Array<(string|null)>, release: function(Array<(string|null)>): void }>}
  */
 const collectedSourceLeases = new WeakMap();
 
@@ -2382,8 +2387,8 @@ const collectedSourceLeases = new WeakMap();
  * @returns {Promise<Array<(string|null)>>} One entry per page; null for a page that could not be loaded.
  */
 export async function collectPrintablePdfSources(documentRenderRef, pageNumbers, signal) {
-  const { urls, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal);
-  collectedSourceLeases.set(urls, leased);
+  const { urls, leased, release } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, signal);
+  collectedSourceLeases.set(urls, { leased, release });
   return urls;
 }
 
@@ -2396,9 +2401,13 @@ export async function collectPrintablePdfSources(documentRenderRef, pageNumbers,
  * @returns {void}
  */
 export function releasePrintablePdfSources(documentRenderRef, urls) {
-  const leased = urls && collectedSourceLeases.get(urls);
-  if (leased) collectedSourceLeases.delete(urls);
-  releasePrintableDataUrls(documentRenderRef, leased || urls);
+  const collected = urls && collectedSourceLeases.get(urls);
+  if (!collected) {
+    getLeaseRelease(documentRenderRef)(urls);
+    return;
+  }
+  collectedSourceLeases.delete(urls);
+  collected.release(collected.leased);
 }
 
 /**
@@ -2422,13 +2431,13 @@ function pageNumberToIndex(pageNumber, pageCount) {
  * @returns {Promise<Blob>}
  */
 export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers, options = {}) {
-  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
+  const { urls: selected, leased, release } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   try {
     return await createPrintPdfBlob(selected, { ...options, pageNumbers });
   } finally {
     // Release exactly the leases taken: a legacy zero-arg handle leases a duplicated
     // page once, a request-selected handle once per occurrence.
-    releasePrintableDataUrls(documentRenderRef, leased);
+    release(leased);
   }
 }
 
@@ -2440,7 +2449,7 @@ export async function createPdfFromDocumentHandle(documentRenderRef, pageNumbers
  */
 export async function handlePdfOutput(documentRenderRef, pageNumbers, options = {}) {
   throwIfAborted(options.signal);
-  const { urls: selected, leased } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
+  const { urls: selected, leased, release } = await getSelectedPrintableDataUrls(documentRenderRef, pageNumbers, options.signal, options.includePageEdits);
   const selectedCount = selected.length;
   try {
     const blob = await createPrintPdfBlob(selected, { ...options, pageNumbers });
@@ -2449,7 +2458,7 @@ export async function handlePdfOutput(documentRenderRef, pageNumbers, options = 
     await executeOutputAction(blob, options, selectedCount);
   } finally {
     // Release exactly the leases taken (see createPdfFromDocumentHandle).
-    releasePrintableDataUrls(documentRenderRef, leased);
+    release(leased);
   }
 }
 
@@ -2556,6 +2565,7 @@ export async function handlePdfCurrent(documentRenderRef, options = {}) {
   // Pin the live surface URL before the first await, in the same task that reads
   // it, so a supersession cannot revoke it in between; released on completion,
   // cancel and failure alike.
+  const releaseLeases = getLeaseRelease(documentRenderRef);
   const leasedUrls = leaseSurfaceBlobUrls(documentRenderRef, node, imageElementUrl(node));
   try {
     const src = failed ? null : await printableSourceFromElement(node);
@@ -2567,7 +2577,7 @@ export async function handlePdfCurrent(documentRenderRef, options = {}) {
     if (options.deferOutput === true) return blob;
     await executeOutputAction(blob, options, 1);
   } finally {
-    releasePrintableDataUrls(documentRenderRef, leasedUrls);
+    releaseLeases(leasedUrls);
   }
 }
 
@@ -2587,6 +2597,8 @@ export async function handlePdfCurrentComparison(primaryRenderRef, compareRender
   const compareNode = compareFailed ? null : resolvePrintableSurface(compareRenderRef);
   // Pin each live pane URL through its own handle before the first await (see
   // handlePdfCurrent); released on completion, cancel and failure alike.
+  const releasePrimaryLeases = getLeaseRelease(primaryRenderRef);
+  const releaseCompareLeases = getLeaseRelease(compareRenderRef);
   const leasedPrimaryUrls = leaseSurfaceBlobUrls(primaryRenderRef, primaryNode, imageElementUrl(primaryNode));
   const leasedCompareUrls = leaseSurfaceBlobUrls(compareRenderRef, compareNode, imageElementUrl(compareNode));
   try {
@@ -2606,8 +2618,8 @@ export async function handlePdfCurrentComparison(primaryRenderRef, compareRender
     if (options.deferOutput === true) return blob;
     await executeOutputAction(blob, options, urls.length);
   } finally {
-    releasePrintableDataUrls(primaryRenderRef, leasedPrimaryUrls);
-    releasePrintableDataUrls(compareRenderRef, leasedCompareUrls);
+    releasePrimaryLeases(leasedPrimaryUrls);
+    releaseCompareLeases(leasedCompareUrls);
   }
 }
 

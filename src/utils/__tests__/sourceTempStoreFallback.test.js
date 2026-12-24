@@ -53,9 +53,27 @@ class FakeTransaction {
     return request;
   }
 
+  /** Let one request fail, which aborts its transaction. */
+  fail(request) {
+    queueMicrotask(() => {
+      this.finished = true;
+      this.error = new DOMException('Internal error', 'UnknownError');
+      request.error = this.error;
+      request.onerror?.();
+      this.onabort?.();
+    });
+    return request;
+  }
+
   commitWhenIdle() {
     if (this.finished || this.pending > 0) return;
     this.finished = true;
+    if (this.database.failNextDeletion && this.writes.some((write) => !write.record)) {
+      this.database.failNextDeletion = false;
+      this.error = new DOMException('Internal error', 'UnknownError');
+      this.onabort?.();
+      return;
+    }
     const next = new Map(this.database.records);
     let added = false;
     for (const write of this.writes) {
@@ -82,7 +100,9 @@ class FakeTransaction {
         this.writes.push({ id: record.id, record });
         return this.fire({}, () => record.id);
       },
-      get: (id) => this.fire({}, () => this.database.records.get(id)),
+      get: (id) => (this.database.failReads
+        ? this.fail({})
+        : this.fire({}, () => this.database.records.get(id))),
       delete: (id) => {
         this.writes.push({ id });
         return this.fire({}, () => undefined);
@@ -108,21 +128,44 @@ class FakeTransaction {
   }
 }
 
+class FakeConnection {
+  constructor(database) {
+    this.database = database;
+    this.closed = false;
+    this.onclose = null;
+  }
+
+  transaction() {
+    if (this.closed) throw new DOMException('The database connection is closing', 'InvalidStateError');
+    return new FakeTransaction(this.database);
+  }
+}
+
 class FakeDatabase {
   constructor() {
     this.records = new Map();
     this.maxRecords = Infinity;
     this.putCount = 0;
     this.canOpen = true;
+    this.failNextDeletion = false;
+    this.failReads = false;
+    this.connections = [];
   }
 
-  transaction() { return new FakeTransaction(this); }
+  /** Close every open connection, as the browser does by itself after a storage error. */
+  closeConnections({ notify }) {
+    for (const connection of this.connections.splice(0)) {
+      connection.closed = true;
+      if (notify) connection.onclose?.();
+    }
+  }
 
   open() {
     const request = {};
     queueMicrotask(() => {
       if (this.canOpen) {
-        request.result = this;
+        request.result = new FakeConnection(this);
+        this.connections.push(request.result);
         request.onsuccess?.();
       } else {
         request.error = new DOMException('Storage is blocked', 'SecurityError');
@@ -182,6 +225,64 @@ describe('source temp store in IndexedDB mode', () => {
     expect(store.getStats().sourceCount).toBe(3);
   });
 
+  it('returns the new content of a source that is stored again after a failed write', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb' }).ready();
+    database.maxRecords = 0;
+    await put(store, 'a');
+    expect(database.records.size).toBe(0);
+    database.maxRecords = Infinity;
+
+    await store.putSource({ sourceKey: 'a', blob: new Blob(['new content'], { type: 'text/plain' }) });
+    // The blob cache holds one entry, so the next source replaces 'a' there.
+    await put(store, 'b');
+
+    expect(database.records.size).toBe(2);
+    expect(await readText(store, 'a')).toBe('new content');
+  });
+
+  it('reads stored sources after the connection was closed without a close event', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb' }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+
+    database.closeConnections({ notify: false });
+
+    await expect(readText(store, 'a')).resolves.toBe('content of a');
+    await expect(readText(store, 'b')).resolves.toBe('content of b');
+  });
+
+  it('uses a new connection for reads and writes after a close event', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb' }).ready();
+    await put(store, 'a');
+    await put(store, 'b');
+
+    database.closeConnections({ notify: true });
+    await put(store, 'c');
+
+    expect(database.records.size).toBe(3);
+    expect(await readText(store, 'a')).toBe('content of a');
+    expect(await readText(store, 'b')).toBe('content of b');
+  });
+
+  it('reports a source as missing when its record cannot be read, and reads it again later', async () => {
+    const store = await createSourceTempStore({ mode: 'indexeddb', reloadCacheTtlMs: 60 * 60 * 1000 }).ready();
+    await put(store, 'a');
+    // The blob cache holds one entry, so 'a' has to be read from the database.
+    await put(store, 'b');
+
+    database.failReads = true;
+    await expect(store.getBlob('a')).resolves.toBeNull();
+    expect(store.getStats()).toMatchObject({
+      cacheMisses: 1,
+      cacheReadFailures: 1,
+      lastCacheMissReason: 'read-error',
+      lastCacheReadFailure: 'Internal error',
+    });
+
+    database.failReads = false;
+    expect(await readText(store, 'a')).toBe('content of a');
+  });
+
   it('starts and keeps sources in memory when the database cannot be opened', async () => {
     database.canOpen = false;
     const store = createSourceTempStore({ mode: 'indexeddb' });
@@ -239,11 +340,12 @@ describe('source temp store promotion', () => {
 
 describe('source temp store after a failed promotion', () => {
   /** Two sources reach the threshold; the first is written, the second exceeds the quota. */
-  async function storeWithFailedPromotion() {
+  async function storeWithFailedPromotion(options = {}) {
     database.maxRecords = 1;
     const store = await createSourceTempStore({
       mode: 'adaptive',
       switchToIndexedDbAboveSourceCount: 2,
+      ...options,
     }).ready();
     await put(store, 'a');
     await put(store, 'b');
@@ -266,6 +368,24 @@ describe('source temp store after a failed promotion', () => {
 
   it('leaves no records of the session in the database after cleanup', async () => {
     const store = await storeWithFailedPromotion();
+
+    await store.cleanup();
+
+    expect([...database.records.keys()]).toEqual([]);
+  });
+
+  it('does not describe the sources kept in memory as encrypted', async () => {
+    const store = await storeWithFailedPromotion({ protection: 'aes-gcm-session' });
+
+    expect(store.getMeta('a').encrypted).toBe(false);
+    expect(store.getMeta('b').encrypted).toBe(false);
+  });
+
+  it('removes the records at cleanup when the first deletion failed', async () => {
+    database.failNextDeletion = true;
+    const store = await storeWithFailedPromotion();
+    expect(database.failNextDeletion).toBe(false);
+    expect(database.records.size).toBe(1);
 
     await store.cleanup();
 

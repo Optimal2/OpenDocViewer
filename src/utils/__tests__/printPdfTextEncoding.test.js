@@ -94,12 +94,34 @@ it('prints a stand-in sheet that names a page without an image', async () => {
   expect(pdf.texts.map(({ text }) => text)).toEqual(['Page 7 could not be loaded.']);
 });
 
+/** Give jsdom a canvas that records its text, so the result does not depend on an optional package. */
+function stubCanvas() {
+  const drawnTexts = [];
+  const context = {
+    fillText: (text) => { drawnTexts.push(String(text)); },
+    measureText: (text) => ({ width: String(text).length * 4 }),
+  };
+  const spies = [
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => context),
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(() => 'data:image/png;base64,AA=='),
+  ];
+  return { drawnTexts, restore: () => spies.forEach((spy) => spy.mockRestore()) };
+}
+
 it.each(['Test\u010di\u0107 Example', '\u0141ukasz Example', '\u0422\u0435\u0441\u0442 Example'])(
   'does not write "%s" with a built-in font that lacks its characters',
   async (forWhom) => {
-    await printFooter(forWhom);
-    expect(pdf.images).toBeGreaterThan(0);
+    const canvas = stubCanvas();
+    try {
+      await printFooter(forWhom);
+    } finally {
+      canvas.restore();
+    }
     const unreadable = pdf.texts.filter(({ font, text }) => BUILT_IN_FONTS.includes(font) && !isWindows1252(text));
     expect(unreadable).toEqual([]);
+    // The word is on the page as an image beside the page image, not replaced by question marks.
+    expect(canvas.drawnTexts.join('')).toContain(forWhom.split(' ')[0]);
+    expect(pdf.images).toBeGreaterThan(1);
+    expect(pdf.texts.map(({ text }) => text).join('').trim()).toBe('Example');
   }
 );

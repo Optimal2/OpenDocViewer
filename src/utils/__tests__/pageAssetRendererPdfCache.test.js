@@ -59,7 +59,10 @@ it('keeps a document usable for its readers when other documents push it out of 
   )));
   expect(results.map((result) => result.reason?.message || result.status))
     .toEqual(['fulfilled', 'fulfilled', 'fulfilled', 'fulfilled']);
+  // The two evicted documents close with their last reader, the two cached ones stay open.
+  expect(opened.map((record) => record.destroyed)).toEqual([true, true, false, false]);
   await renderer.dispose();
+  expect(opened.map((record) => record.destroyed)).toEqual([true, true, true, true]);
 });
 
 it('opens a source once when several of its pages are requested together', async () => {

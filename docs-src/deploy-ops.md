@@ -290,6 +290,9 @@ Required for the log servers in a deployment (details in `log-servers.md`):
   during the short restart fail. The user log service then runs with `ODV_STRICT_ORIGIN=true`,
   and an existing caller that sends none of `Origin`, `Referer` and `Sec-Fetch-Site` is rejected.
   Check for such callers first, or set `$Script:STRICT_ORIGIN` to `'false'` in the script.
+- **The installation ends with `DONE` only when both services answer `GET /healthz` on their
+  ports.** Otherwise it names the service that does not answer, for example because another
+  process holds the port. The same port for both services is refused before any service is changed.
 
 Main responsibilities of that script:
 

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 80. Line count: 27041. JSDoc symbol count: 1147.
+File count: 80. Line count: 27177. JSDoc symbol count: 1153.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -540,15 +540,15 @@ Symbols:
 - `PageAssetRendererOptions` (typedef) - No description.
 - `PageAssetDescriptor` (typedef) - No description.
 - `RenderPageAssetOptions` (typedef) - No description.
+- `createRenderLimiter` (function) - Run tasks in the order they arrive, at most getLimit\(\) of them at a time.
 - `PageAssetRenderer#pdfReaders` (member) - Readers per source key; an evicted PDF document is closed when its last reader is done.
 - `PageAssetRenderer#evictedPdfEntries` (member) - Evicted PDF entries that still have readers, or are still being closed.
+- `PageAssetRenderer#runWorkerFallback` (member) - A worker pool that stops hands back all its queued renders at once.
 - `PageAssetRenderer#rebuildWorkerPool` (function) - Build the worker pools from the effective config.
+- `PageAssetRenderer#assertNotDisposed` (function) - No description.
 - `PageAssetRenderer#getPdfDocument` (function) - Return the open PDF.js document of a source, opening it on first use.
 - `PageAssetRenderer#closePdfEntry` (function) - No description.
 - `PageAssetRenderer#withPdfDocument` (function) - Read from a PDF document that stays open until read has settled, also when other sources push it out of the cache in the meantime.
-- `PageAssetRenderer#renderPdfPageAssetBatch` (function) - Render a PDF page set through the PDF worker pool as one partitioned batch.
-- `PageAssetRenderer#renderPageAsset` (function) - Render one requested page asset.
-- `PageAssetRenderer#resolvePdfPageResolution` (function) - Read page geometry only when a persisted asset needs an exact resolution identity.
 
 ## src/utils/pageAssetStore.js
 

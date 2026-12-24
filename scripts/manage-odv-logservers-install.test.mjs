@@ -20,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, 'Manage-ODV-LogServers.ps1');
 
 const harness = String.raw`
-param([string]$ScriptPath, [string]$WorkDir, [string]$FailingSetting = '')
+param([string]$ScriptPath, [string]$WorkDir, [string]$FailingSetting = '', [string]$FailingService = '', [string]$SilentPort = '', [string]$UserPort = '4102')
 $ErrorActionPreference = 'Stop'
 
 $tokens = $null; $parseErrors = $null
@@ -57,6 +57,7 @@ $global:StandIn = @{
   Active = @{ $SERVICE_SYS = 'PORT=3001'; $SERVICE_USR = 'PORT=3002' }
 }
 function Start-StandIn([string]$Service) {
+  if ($Service -eq $FailingService) { return }
   if ($global:StandIn.Status[$Service] -ne 'Running') {
     $global:StandIn.Active[$Service] = $global:StandIn.Configured[$Service]
     $global:StandIn.Status[$Service] = 'Running'
@@ -92,11 +93,14 @@ function Ensure-NodeDeps { param($RepoRoot) $true }
 function Ensure-Nssm { param([switch]$Interactive) 'Invoke-StandInNssm' }
 function Show-ServiceLastLogs { param($ServiceName, $Lines) }
 function Start-Sleep { param($Milliseconds, $Seconds) }
+# Every port but the silent one answers, also when the service on it is stopped: another process
+# can hold the port.
+function Test-LogServerAnswer { param([string]$Port) $Port -ne $SilentPort }
 function Set-Clipboard { param($Value) }
 function Read-Host {
   param([Parameter(Position = 0)][string]$Prompt, [switch]$AsSecureString)
   if ($Prompt -like 'System Log port*') { return '4101' }
-  if ($Prompt -like 'User Log port*') { return '4102' }
+  if ($Prompt -like 'User Log port*') { return $UserPort }
   if ($Prompt -like 'System Log token*') { return 'replacement-test-token' }
   if ($Prompt -like 'Run services under*') { return 'n' }
   return 'y'
@@ -137,6 +141,43 @@ test('installing over running services puts the new token and ports into effect'
     assert.deepEqual(state.Status, { 'ODV-SystemLog': 'Running', 'ODV-UserLog': 'Running' });
     assert.equal(state.Active['ODV-SystemLog'], state.Configured['ODV-SystemLog'], 'the system log service still runs with its old settings');
     assert.equal(state.Active['ODV-UserLog'], state.Configured['ODV-UserLog'], 'the user log service still runs with its old settings');
+    assert.match(output, /DONE\./, output);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}, 120_000);
+
+test.each([
+  ['that did not start', ['-FailingService', 'ODV-UserLog'], 'Stopped'],
+  ['that runs but does not answer', ['-SilentPort', '4102'], 'Running'],
+])('a service %s is named and the installation is not reported as done', async (_case, extraArgs, status) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odv-logservers-install-'));
+  try {
+    const { code, output } = await runInstallFlow(dir, extraArgs);
+    assert.equal(code, 0, output);
+    // The console may break a long warning into several lines.
+    const text = output.replace(/\s+/g, ' ');
+    assert.ok(text.includes(`Service 'ODV-UserLog' does not answer on port 4102 (status: ${status})`), output);
+    assert.doesNotMatch(text, /Service 'ODV-SystemLog' does not answer/, output);
+    assert.doesNotMatch(text, /DONE\./, output);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}, 120_000);
+
+test('the same port for both services is refused before a service is changed', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odv-logservers-install-'));
+  try {
+    const { code, output } = await runInstallFlow(dir, ['-UserPort', '4101']);
+    assert.equal(code, 0, output);
+    const state = JSON.parse(/^RESULT (.*)$/m.exec(output)?.[1] ?? 'null');
+    assert.ok(state, output);
+    const before = { 'ODV-SystemLog': 'PORT=3001', 'ODV-UserLog': 'PORT=3002' };
+    assert.deepEqual(state.Status, { 'ODV-SystemLog': 'Running', 'ODV-UserLog': 'Running' });
+    assert.deepEqual(state.Configured, before, output);
+    assert.deepEqual(state.Active, before, output);
+    assert.match(output.replace(/\s+/g, ' '), /same port \(4101\)/, output);
+    assert.doesNotMatch(output, /DONE\./, output);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

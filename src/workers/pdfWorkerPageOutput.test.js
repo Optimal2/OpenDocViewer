@@ -45,6 +45,9 @@ const worker = { postMessage: vi.fn() };
 let sourceBlob;
 /** The upright size, which is what createImageBitmap reports for a tagged JPEG. */
 let bitmapSize;
+/** Every decoded image, and every canvas with what was drawn on it, in order. */
+let bitmaps;
+let canvases;
 
 beforeEach(async () => {
   pdf.font = '';
@@ -60,15 +63,27 @@ beforeEach(async () => {
   };
   vi.stubGlobal('self', worker);
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => sourceBlob })));
-  vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ ...bitmapSize, close: () => {} })));
+  bitmaps = [];
+  canvases = [];
+  vi.stubGlobal('createImageBitmap', vi.fn(async () => {
+    const bitmap = { ...bitmapSize, close: () => {} };
+    bitmaps.push(bitmap);
+    return bitmap;
+  }));
   vi.stubGlobal('OffscreenCanvas', class {
-    constructor(width, height) { this.width = width; this.height = height; }
+    constructor(width, height) {
+      this.width = width;
+      this.height = height;
+      this.drawnImages = [];
+      this.drawnTexts = [];
+      canvases.push(this);
+    }
     getContext() {
       return {
         clearRect: () => {},
         fillRect: () => {},
-        drawImage: () => {},
-        fillText: () => {},
+        drawImage: (...args) => { this.drawnImages.push(args); },
+        fillText: (text) => { this.drawnTexts.push(String(text)); },
         measureText: (text) => ({ width: String(text).length * 4 }),
       };
     }
@@ -117,6 +132,21 @@ describe('PDF worker JPEG orientation', () => {
     expect(pdf.images[0].width / pdf.images[0].height).toBeCloseTo(width / height, 5);
     // The stored bytes hold the picture turned; a PDF reader does not follow the tag.
     expect(pdf.images[0].data).not.toBe(SOURCE_DATA_URL);
+    // The whole picture is drawn once, at full size.
+    expect(canvases).toHaveLength(1);
+    expect([canvases[0].width, canvases[0].height]).toEqual([width, height]);
+    expect(canvases[0].drawnImages).toHaveLength(1);
+    const [image, ...position] = canvases[0].drawnImages[0];
+    expect(image).toBe(bitmaps[0]);
+    expect(position).toEqual([0, 0]);
+  });
+});
+
+describe('PDF worker stand-in sheet', () => {
+  it('writes the text of a page that could not be loaded, without an image', async () => {
+    await runJob({ unavailableText: 'Page 2 could not be loaded.' }, { urls: [null] });
+    expect(pdf.texts.map(({ text }) => text)).toEqual(['Page 2 could not be loaded.']);
+    expect(pdf.images).toEqual([]);
   });
 });
 
@@ -140,8 +170,10 @@ describe('PDF worker header text', () => {
     await runJob({ headerLines: [[{ text: 'For: Żółw Łąka' }]] });
 
     expect(pdf.texts.filter(({ font, text }) => font === 'helvetica' && !fitsBuiltInFont(text))).toEqual([]);
-    // The words are still on the page: as text in another font, or as an image beside the page image.
-    const otherFontTexts = pdf.texts.filter(({ font }) => font !== 'helvetica');
-    expect(otherFontTexts.length + pdf.images.length - 1).toBeGreaterThan(0);
+    // The words are still on the page, drawn on a canvas that is placed beside the page image.
+    const drawnText = canvases.flatMap(({ drawnTexts }) => drawnTexts).join('');
+    expect(drawnText).toContain('Żółw');
+    expect(drawnText).toContain('Łąka');
+    expect(pdf.images.length).toBeGreaterThan(1);
   });
 });

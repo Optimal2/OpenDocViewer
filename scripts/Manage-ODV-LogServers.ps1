@@ -356,6 +356,49 @@ function Start-ServiceSafe([string]$ServiceName) {
   if ($status -ne 'Running') { Show-ServiceLastLogs -ServiceName $ServiceName -Lines 120 }
 }
 
+# True when a log server answers GET /healthz on the port. The servers listen on 127.0.0.1 unless
+# LOG_BIND_HOST is set for the machine, so that address is tried as well.
+function Test-LogServerAnswer([string]$Port) {
+  $addresses = @('127.0.0.1')
+  $bindHost = [Environment]::GetEnvironmentVariable('LOG_BIND_HOST', 'Machine')
+  if (-not [string]::IsNullOrWhiteSpace($bindHost)) {
+    $bindHost = $bindHost.Trim()
+    if ($bindHost -like '*:*') { $bindHost = "[$bindHost]" }
+    $addresses += $bindHost
+  }
+  foreach ($address in $addresses) {
+    $response = $null
+    $reader = $null
+    try {
+      $request = [System.Net.WebRequest]::Create("http://${address}:$Port/healthz")
+      $request.Proxy = $null
+      $request.Timeout = 2000
+      $request.ReadWriteTimeout = 2000
+      $response = $request.GetResponse()
+      $reader = New-Object System.IO.StreamReader($response.GetResponseStream())
+      # Another web server on the port can answer 200 for any address, so the content counts.
+      if ($reader.ReadToEnd() -match '^\s*\{\s*"ok"\s*:\s*true\s*\}\s*$') { return $true }
+    } catch {
+      # No answer from this address; the caller decides whether to try again.
+    } finally {
+      if ($reader) { $reader.Dispose() }
+      if ($response) { $response.Close() }
+    }
+  }
+  return $false
+}
+
+# Waits until the service runs and its server answers on the port. A server that cannot listen
+# ends right after the start, and NSSM may start it again, so both are checked together.
+function Wait-LogServerReady([string]$ServiceName,[string]$Port) {
+  for ($attempt = 1; $attempt -le 15; $attempt++) {
+    $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -eq 'Running' -and (Test-LogServerAnswer -Port $Port)) { return $true }
+    Start-Sleep -Milliseconds 500
+  }
+  return $false
+}
+
 function Stop-ServiceSafe([string]$ServiceName) {
   $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
   if (-not $svc) { Write-Host "Service '$ServiceName' not installed." -ForegroundColor DarkYellow; return }
@@ -439,6 +482,12 @@ function Install-Flow {
   if ([string]::IsNullOrWhiteSpace($portSys)) { $portSys = $DEF_PORT_SYS }
   $portUsr = Read-Host "User Log port [default: $DEF_PORT_USR]"
   if ([string]::IsNullOrWhiteSpace($portUsr)) { $portUsr = $DEF_PORT_USR }
+  $portSys = "$portSys".Trim()
+  $portUsr = "$portUsr".Trim()
+  if ($portSys -eq $portUsr) {
+    Write-Warning "Both services were given the same port ($portSys). The services were not changed. Run the installation again with two different ports."
+    return
+  }
 
   $token = Read-Host "System Log token (x-log-token) [leave blank to auto-generate]"
   if ([string]::IsNullOrWhiteSpace($token)) {
@@ -501,10 +550,21 @@ function Install-Flow {
     }
     Start-ServiceSafe $name
   }
+  $ports = @{ $SERVICE_SYS = $portSys; $SERVICE_USR = $portUsr }
+  $notReady = @()
+  foreach ($name in @($SERVICE_SYS, $SERVICE_USR)) {
+    if ($notRestarted -contains $name) { continue }
+    if (-not (Wait-LogServerReady -ServiceName $name -Port $ports[$name])) {
+      $notReady += $name
+      $svc = Get-Service -Name $name -ErrorAction SilentlyContinue
+      $status = if ($svc) { $svc.Status } else { 'Not installed' }
+      Write-Warning "Service '$name' does not answer on port $($ports[$name]) (status: $status). Log records sent to it are not stored until this is corrected. Check that the port is free, then install again."
+    }
+  }
   if ($notRestarted.Count -gt 0) {
     Write-Warning "Not stopped, still running with the old settings: $($notRestarted -join ', '). Restart with menu option 2."
-    return
   }
+  if ($notRestarted.Count -gt 0 -or $notReady.Count -gt 0) { return }
 
   Write-Host "`nDONE. Proxy your IIS endpoints to:" -ForegroundColor Green
   Write-Host "  System Log : http://127.0.0.1:$portSys/log"

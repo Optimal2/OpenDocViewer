@@ -93,6 +93,31 @@ function releaseTiffIfdBuffers(ifd) {
   try { delete ifd.rgba; } catch {}
 }
 
+/**
+ * Run tasks in the order they arrive, at most `getLimit()` of them at a time.
+ *
+ * @param {function(): number} getLimit
+ * @returns {function(function(): Promise<*>): Promise<*>}
+ */
+function createRenderLimiter(getLimit) {
+  let activeCount = 0;
+  const waiting = [];
+  const startNext = () => {
+    while (waiting.length > 0 && activeCount < getLimit()) {
+      const { task, resolve, reject } = waiting.shift();
+      activeCount += 1;
+      Promise.resolve().then(task).then(resolve, reject).finally(() => {
+        activeCount -= 1;
+        startNext();
+      });
+    }
+  };
+  return (task) => new Promise((resolve, reject) => {
+    waiting.push({ task, resolve, reject });
+    startNext();
+  });
+}
+
 function partitionContiguous(items, partitionCount) {
   const list = Array.isArray(items) ? items : [];
   const count = Math.max(1, Math.min(list.length || 1, Math.floor(Number(partitionCount) || 1)));
@@ -287,6 +312,14 @@ export class PageAssetRenderer {
     this.evictedPdfEntries = new Set();
     this.workerPool = null;
     this.pdfWorkerPool = null;
+    this.disposed = false;
+    /**
+     * A worker pool that stops hands back all its queued renders at once. The ones that have to run
+     * on the main thread go through this limiter, so they are not decoded together.
+     */
+    this.runWorkerFallback = createRenderLimiter(
+      () => Math.max(1, Number(this.config.maxConcurrentMainThreadRenders) || 2)
+    );
     this.renderStats = {
       workerAssetCount: 0,
       workerFallbackCount: 0,
@@ -342,6 +375,7 @@ export class PageAssetRenderer {
       this.pdfWorkerPool = null;
       if (currentPdf) void currentPdf.dispose?.();
     }
+    if (this.disposed) return;
 
     const effective = this.getEffectiveRenderConfig();
     const backend = String(effective.backend || 'hybrid-by-format').toLowerCase();
@@ -422,7 +456,16 @@ export class PageAssetRenderer {
     return Math.max(1, pdfLimit + tiffLimit + 1);
   }
 
+  /**
+   * @returns {void}
+   */
+  assertNotDisposed() {
+    if (this.disposed) throw new Error('The page renderer has been disposed');
+  }
+
   async dispose() {
+    // Set first: the pools below reject their queued renders, and those must not start over here.
+    this.disposed = true;
     if (this.workerPool) {
       try { await this.workerPool.dispose?.(); } catch {}
       this.workerPool = null;
@@ -745,9 +788,68 @@ export class PageAssetRenderer {
   }
 
   /**
+   * Render a TIFF or raster image page in the image worker pool. A render that the pool hands back
+   * because the pool was replaced is sent once to the pool that took its place.
+   *
+   * @param {PageDescriptor} descriptor
+   * @param {string} ext
+   * @param {'full'|'thumbnail'} variant
+   * @param {RenderPageAssetOptions} options
+   * @returns {Promise<(RenderedAsset|null)>} `null` when the page has to be rendered on the main thread.
+   */
+  async renderInImageWorker(descriptor, ext, variant, options) {
+    let attemptedPool = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const { workerPool } = this;
+      if (workerPool === attemptedPool || !this.shouldTryWorker(ext, variant)) return null;
+      attemptedPool = workerPool;
+      try {
+        const sourceBlob = await this.tempStore.getBlob(descriptor.sourceKey);
+        if (!sourceBlob) throw new Error(`Missing source blob for worker render ${descriptor.sourceKey}`);
+        const result = await workerPool.renderAsset({
+          sourceBlob,
+          fileExtension: ext,
+          pageIndex: Math.max(0, Number(descriptor?.pageIndex) || 0),
+          variant,
+          thumbnailMaxWidth: options?.thumbnailMaxWidth,
+          thumbnailMaxHeight: options?.thumbnailMaxHeight,
+          rasterFullPageScale: Number(this.config.fullPageScale) || 2.0,
+        });
+        this.renderStats.workerAssetCount += 1;
+        return result;
+      } catch (error) {
+        this.assertNotDisposed();
+        if (!error?.fallbackMainThread) {
+          this.renderStats.workerFallbackCount += 1;
+          throw error;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Render one TIFF or raster image page on the main thread.
+   *
+   * @param {PageDescriptor} descriptor
+   * @param {string} ext
+   * @param {RenderPageAssetOptions} options
+   * @returns {Promise<RenderedAsset>}
+   */
+  async renderImageOnMainThread(descriptor, ext, options) {
+    if (ext === 'tif' || ext === 'tiff') {
+      this.renderStats.mainTiffCount += 1;
+      return this.renderTiffPage(descriptor, options);
+    }
+    this.renderStats.mainImageCount += 1;
+    return this.renderImagePage(descriptor, options);
+  }
+
+  /**
    * Render one requested page asset. Worker routing is decided per page/source file.
    * A PDF or fallback TIFF does not force unrelated raster files onto the main thread;
    * only the current asset falls back when its own worker path is unavailable.
+   * Rejects once the renderer has been disposed.
    *
    * @param {PageDescriptor} descriptor
    * @param {RenderPageAssetOptions} options
@@ -756,29 +858,21 @@ export class PageAssetRenderer {
   async renderPageAsset(descriptor, options) {
     const variant = options?.variant === 'thumbnail' ? 'thumbnail' : 'full';
     const ext = String(descriptor?.fileExtension || '').toLowerCase();
+    const imageOptions = {
+      variant,
+      thumbnailMaxWidth: options?.thumbnailMaxWidth,
+      thumbnailMaxHeight: options?.thumbnailMaxHeight,
+    };
+    this.assertNotDisposed();
 
     if (this.shouldTryWorker(ext, variant)) {
-      // A pool that is replaced during the read below rejects with the main-thread fallback.
-      const { workerPool } = this;
-      try {
-        const sourceBlob = await this.tempStore.getBlob(descriptor.sourceKey);
-        if (!sourceBlob) throw new Error(`Missing source blob for worker render ${descriptor.sourceKey}`);
-        return await workerPool.renderAsset({
-          sourceBlob,
-          fileExtension: ext,
-          pageIndex: Math.max(0, Number(descriptor?.pageIndex) || 0),
-          variant,
-          thumbnailMaxWidth: options?.thumbnailMaxWidth,
-          thumbnailMaxHeight: options?.thumbnailMaxHeight,
-          rasterFullPageScale: Number(this.config.fullPageScale) || 2.0,
-        }).then((result) => {
-          this.renderStats.workerAssetCount += 1;
-          return result;
-        });
-      } catch (error) {
-        this.renderStats.workerFallbackCount += 1;
-        if (!error?.fallbackMainThread) throw error;
-      }
+      const rendered = await this.renderInImageWorker(descriptor, ext, variant, options);
+      if (rendered) return rendered;
+      this.renderStats.workerFallbackCount += 1;
+      return this.runWorkerFallback(() => {
+        this.assertNotDisposed();
+        return this.renderImageOnMainThread(descriptor, ext, imageOptions);
+      });
     }
 
     if (ext === 'pdf') {
@@ -807,6 +901,7 @@ export class PageAssetRenderer {
           // Experimental PDF worker rendering must never make PDF display less reliable than the
           // proven main-thread path. Any worker-side failure is retried below with the existing path.
         }
+        this.assertNotDisposed();
       }
       this.renderStats.mainPdfCount += 1;
       return this.renderPdfPage(descriptor, {
@@ -817,20 +912,7 @@ export class PageAssetRenderer {
         fullPageScale: options?.fullPageScale,
       });
     }
-    if (ext === 'tif' || ext === 'tiff') {
-      this.renderStats.mainTiffCount += 1;
-      return this.renderTiffPage(descriptor, {
-        variant,
-        thumbnailMaxWidth: options?.thumbnailMaxWidth,
-        thumbnailMaxHeight: options?.thumbnailMaxHeight,
-      });
-    }
-    this.renderStats.mainImageCount += 1;
-    return this.renderImagePage(descriptor, {
-      variant,
-      thumbnailMaxWidth: options?.thumbnailMaxWidth,
-      thumbnailMaxHeight: options?.thumbnailMaxHeight,
-    });
+    return this.renderImageOnMainThread(descriptor, ext, imageOptions);
   }
 
   async renderImagePage(descriptor, options) {

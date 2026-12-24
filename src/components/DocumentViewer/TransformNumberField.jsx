@@ -40,10 +40,13 @@ import { formatTransformNumber, parseLocaleNumber } from '../../utils/compareTra
  * @param {string} props.className
  * @param {function(number): void} props.onCommit
  * @param {function(number): void} props.onStep
+ * @param {function(number, number): void=} props.onStepFrom Called instead of `onStep` when a number
+ *   has been typed, with that number and the key's own step. For a value that goes round, whose
+ *   typed number must be brought into range before the step is limited.
  * @returns {React.ReactElement}
  */
 function TransformNumberField({
-  value, decimals, language, label, unit, prefix, step, min, max, invalidMessage, className, onCommit, onStep,
+  value, decimals, language, label, unit, prefix, step, min, max, invalidMessage, className, onCommit, onStep, onStepFrom,
 }) {
   const formatted = formatTransformNumber(value, decimals, language);
   const [draft, setDraft] = useState(formatted);
@@ -95,7 +98,9 @@ function TransformNumberField({
       const typed = editing && draft !== formatted ? parseLocaleNumber(draft) : Number.NaN;
       setInvalid(false);
       setEditing(false);
-      onStep(Number.isNaN(typed) ? delta : typed - value + delta);
+      if (Number.isNaN(typed)) onStep(delta);
+      else if (onStepFrom) onStepFrom(typed, delta);
+      else onStep(typed - value + delta);
     }
   };
 
@@ -141,6 +146,7 @@ TransformNumberField.propTypes = {
   className: PropTypes.string,
   onCommit: PropTypes.func.isRequired,
   onStep: PropTypes.func.isRequired,
+  onStepFrom: PropTypes.func,
 };
 
 /**

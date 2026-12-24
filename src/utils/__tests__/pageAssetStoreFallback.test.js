@@ -19,9 +19,10 @@ import { createPageAssetStore } from '../pageAssetStore.js';
 
 /**
  * The small part of IndexedDB the store uses. Records end up in `records`, keyed by id.
- * @param {{ openError?: Error, writeError?: Error }=} options
+ * `writeError` applies from write number `failFromWrite` on.
+ * @param {{ openError?: Error, writeError?: Error, failFromWrite?: number }=} options
  */
-function createIndexedDbStub({ openError, writeError } = {}) {
+function createIndexedDbStub({ openError, writeError, failFromWrite = 1 } = {}) {
   const records = new Map();
   const writes = { count: 0 };
 
@@ -39,7 +40,7 @@ function createIndexedDbStub({ openError, writeError } = {}) {
     tx.objectStore = () => ({
       put: (record) => {
         writes.count += 1;
-        if (writeError) {
+        if (writeError && writes.count >= failFromWrite) {
           const request = { error: writeError };
           queueMicrotask(() => request.onerror?.());
           return request;
@@ -48,8 +49,26 @@ function createIndexedDbStub({ openError, writeError } = {}) {
         return succeed(record.id);
       },
       get: (id) => succeed(records.get(id)),
-      index: () => ({ openCursor: () => succeed(null) }),
+      index: (name) => ({
+        openCursor: (sessionId) => (name === 'sessionId' ? openSessionCursor(sessionId) : succeed(null)),
+      }),
     });
+
+    /** Step through the records of one session; the transaction completes after the last step. */
+    function openSessionCursor(sessionId) {
+      const ids = [...records.values()].filter((record) => record.sessionId === sessionId).map(({ id }) => id);
+      const request = {};
+      const step = () => queueMicrotask(() => {
+        const id = ids.shift();
+        request.result = id === undefined
+          ? null
+          : { delete: () => { records.delete(id); }, continue: step };
+        request.onsuccess?.();
+        if (id === undefined) setTimeout(() => tx.oncomplete?.(), 0);
+      });
+      step();
+      return request;
+    }
     return tx;
   }
 
@@ -193,5 +212,42 @@ describe('page-asset store with a database that refuses writes', () => {
     expect(stub.writes.count).toBe(1);
     expect(store.getStats().mode).toBe('memory');
     expect(await readBack(store)).toBe('page image');
+  });
+
+  it('removes the records a promotion had written before it failed', async () => {
+    const stub = createIndexedDbStub({ writeError, failFromWrite: 2 });
+    vi.stubGlobal('indexedDB', stub.indexedDB);
+    const store = createPageAssetStore({
+      mode: 'memory', protection: 'none', sessionId: 'test-session', reloadCacheTtlMs: 0,
+    });
+    await store.ready();
+    await store.putAsset(pageAsset());
+    await store.putAsset({ ...pageAsset(), assetKey: 'page-2', blob: new Blob(['second image']) });
+
+    await store.promoteToIndexedDb();
+
+    expect(stub.writes.count).toBe(2);
+    expect([...stub.records.keys()]).toEqual([]);
+    expect(await readBack(store)).toBe('page image');
+    expect(await (await store.getAsset('page-2')).blob.text()).toBe('second image');
+  });
+});
+
+describe('page-asset store cleanup', () => {
+  it('removes the records of its own session only', async () => {
+    const stub = createIndexedDbStub();
+    vi.stubGlobal('indexedDB', stub.indexedDB);
+    stub.records.set('other', { id: 'other', sessionId: 'other-session' });
+    const store = createPageAssetStore({
+      mode: 'indexeddb', protection: 'none', sessionId: 'test-session', reloadCacheTtlMs: 0,
+    });
+    await store.ready();
+    await store.putAsset(pageAsset());
+    await store.putAsset({ ...pageAsset(), assetKey: 'page-2' });
+    expect(stub.records.size).toBe(3);
+
+    await store.cleanup();
+
+    expect([...stub.records.keys()]).toEqual(['other']);
   });
 });

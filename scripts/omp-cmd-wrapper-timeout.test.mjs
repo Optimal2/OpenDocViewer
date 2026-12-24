@@ -16,6 +16,17 @@ import { test, vi } from 'vitest';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TIMEOUT_SECONDS = 15;
 
+// Calls the script the way another script does: the success stream is captured and stored as JSON,
+// everything else goes to the console, and the exit code is passed on.
+const caller = String.raw`
+param([string]$ScriptPath, [string]$OutputRoot, [string]$LogRoot, [int]$TimeoutSeconds, [string]$ResultPath)
+$captured = @(& $ScriptPath -RepositoryName 'hanging-repo' -OutputRoot $OutputRoot -LogRoot $LogRoot -PerRepositoryTimeoutSeconds $TimeoutSeconds)
+$code = $LASTEXITCODE
+$results = @($captured | Select-Object -Property Repository, Status, StdoutLog, Detail)
+ConvertTo-Json -InputObject $results -Depth 3 | Set-Content -LiteralPath $ResultPath -Encoding utf8
+exit $code
+`;
+
 function isRunning(pid) {
   try {
     process.kill(pid, 0);
@@ -32,6 +43,8 @@ test.skipIf(process.platform !== 'win32')('a wrapper that exceeds the timeout is
   const scripts = path.join(repo, 'scripts', 'omp');
   const pidFile = path.join(root, 'child.pid');
   const outputFile = path.join(root, 'output.txt');
+  const callerFile = path.join(root, 'caller.ps1');
+  const resultFile = path.join(root, 'results.json');
   let pid = 0;
   try {
     fs.mkdirSync(scripts, { recursive: true });
@@ -48,13 +61,16 @@ test.skipIf(process.platform !== 'win32')('a wrapper that exceeds the timeout is
     fs.writeFileSync(path.join(scripts, 'hang.mjs'),
       "import fs from 'node:fs';\nfs.writeFileSync(process.env.ODV_TEST_PID_FILE, String(process.pid));\nsetTimeout(() => {}, 110_000);\n");
 
+    fs.writeFileSync(callerFile, caller, 'ascii');
+
     // Output goes to a file: the child inherits the handles, and a pipe would stay open with it.
     const output = fs.openSync(outputFile, 'w');
     let result;
     try {
-      result = spawnSync('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', path.join(scripts, 'test-cmd-wrappers.ps1'),
-        '-RepositoryName', 'hanging-repo', '-OutputRoot', path.join(root, 'packages'), '-LogRoot', path.join(root, 'logs'),
-        '-PerRepositoryTimeoutSeconds', String(TIMEOUT_SECONDS)], {
+      result = spawnSync('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', callerFile,
+        '-ScriptPath', path.join(scripts, 'test-cmd-wrappers.ps1'),
+        '-OutputRoot', path.join(root, 'packages'), '-LogRoot', path.join(root, 'logs'),
+        '-TimeoutSeconds', String(TIMEOUT_SECONDS), '-ResultPath', resultFile], {
         stdio: ['ignore', output, output],
         timeout: 90_000,
         windowsHide: true,
@@ -70,6 +86,14 @@ test.skipIf(process.platform !== 'win32')('a wrapper that exceeds the timeout is
     assert.equal(result.error, undefined, text);
     assert.match(text, /^\[hanging-repo\] Timeout\s*$/m, `no 'Timeout' result was reported:\n${text}`);
     assert.equal(result.status, 1, text);
+
+    // The caller gets the result object itself, and nothing else on the success stream.
+    const results = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
+    assert.equal(results.length, 1, `expected one result object:\n${JSON.stringify(results)}`);
+    assert.equal(results[0].Repository, 'hanging-repo');
+    assert.equal(results[0].Status, 'Timeout');
+    assert.ok(fs.existsSync(results[0].StdoutLog), `no standard output log at '${results[0].StdoutLog}'`);
+    assert.ok(results[0].Detail, 'the result has no detail text');
     await vi.waitFor(() => assert.ok(!isRunning(pid), 'the child process of the wrapper is still running'), { timeout: 10_000, interval: 200 });
   } finally {
     if (pid > 0 && isRunning(pid)) process.kill(pid);

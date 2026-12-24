@@ -34,9 +34,13 @@ function pageKeyOf(page) {
   return `${String(page?.sourceKey ?? '')}\u001f${Number(page?.pageIndex) || 0}`;
 }
 
-/** Rendered at full size, or failed: either way nothing more is coming for this page. */
+/**
+ * Rendered at full size, or failed: either way nothing more is coming for this page. With a very
+ * small full-image cache a page can be evicted before React commits it as rendered; its
+ * `fullSizeRenderedOnce` then still says so. A new run's pages start without that flag.
+ */
 function hasBeenShown(page) {
-  return !!page && (Number(page.fullSizeStatus) === 1 || Number(page.fullSizeStatus) === -1 || Number(page.status) === -1);
+  return !!page && (page.fullSizeRenderedOnce === true || Number(page.fullSizeStatus) === 1 || Number(page.fullSizeStatus) === -1 || Number(page.status) === -1);
 }
 
 /**

@@ -90,11 +90,14 @@ page that is still loading is an error, not a sheet. The all-pages prebuild keep
 no PDF of a session where a page could not be loaded.
 
 A notice names the pages that got such a sheet and stays until the user closes it or prints again.
+When a direct print is started while the page images of an earlier one still load, the notice names
+the pages that fail in either of them from then on.
 A generated PDF with such a sheet is not kept for reuse: the next print tries to load the pages
 again.
 
 Custom pages are separated by spaces, commas, semicolons, tabs or line breaks. A range may use a
-hyphen or a typographic dash. Any other character makes the input invalid.
+hyphen or a typographic dash. Any other character between two digits makes the input invalid;
+elsewhere such characters are ignored, so `pages 1-3` prints pages 1 to 3.
 
 A direct print that cannot be carried out is shown to the user in the same error state as a failed
 generated PDF, also when it fails after the page images have started to load. The user print log row is written when the dialog is submitted, so it records the

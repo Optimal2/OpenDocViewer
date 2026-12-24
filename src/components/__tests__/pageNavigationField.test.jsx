@@ -209,6 +209,17 @@ describe('page field in compare mode', () => {
     expect(spies.setVisiblePageNumber).toHaveBeenCalledWith(5);
   });
 
+  it('commits a page number typed for the right pane to the right pane', async () => {
+    const spies = setters();
+    const { input, rerender } = await mount(Toolbar, { ...spies, activePane: 'compare' });
+    await focus(input);
+    await type(input, '5');
+    await rerender({ activePane: 'primary' });
+    await blur(input);
+    expect(spies.setVisibleComparePageNumber).toHaveBeenCalledWith(5);
+    expect(spies.setVisiblePageNumber).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['the other pane becomes active', { activePane: 'compare' }],
     ['Shift is held down', { shift: true }],

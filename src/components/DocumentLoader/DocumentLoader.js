@@ -1507,6 +1507,16 @@ const DocumentLoader = ({
       }
 
       for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        // The wait before a retry holds no controller, so a stop during it is only seen here.
+        if (shouldStopRun()) {
+          return {
+            ok: false,
+            aborted: true,
+            fileIndex: entry.fileIndex,
+            url: entry.url,
+          };
+        }
+
         const controller = new AbortController();
         activeControllersRef.current.add(controller);
 
@@ -1549,6 +1559,16 @@ const DocumentLoader = ({
             headBytes: resolvedPayload.headBytes,
           });
           recordLoaderPhaseTiming?.('type', nowMs() - typeStartedAt);
+
+          // A file that arrived as the run was stopped is not stored.
+          if (shouldStopRun()) {
+            return {
+              ok: false,
+              aborted: true,
+              fileIndex: entry.fileIndex,
+              url: entry.url,
+            };
+          }
 
           const storeStartedAt = nowMs();
           const stored = await storeSourceBlob({

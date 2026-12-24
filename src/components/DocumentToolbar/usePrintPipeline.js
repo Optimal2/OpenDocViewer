@@ -210,8 +210,10 @@ export default function usePrintPipeline({
   const pdfRunSeqRef = useRef(0);
   // Counts every output that takes over the progress state, also the ones served from a kept PDF.
   const outputSeqRef = useRef(0);
-  // Pages of the latest print or PDF that got a stand-in sheet (original page numbers).
+  // Pages that got a stand-in sheet since the notice was last cleared (original page numbers). The
+  // images of a direct print load after it has started, so several jobs can report side by side.
   const [unavailablePrintPages, setUnavailablePrintPages] = useState(/** @type {ReadonlyArray<number>} */ (NO_PAGES));
+  const unavailablePagesByJobRef = useRef(/** @type {Map<Object, Iterable<number>>} */ (new Map()));
   const pdfBackgroundModeRef = useRef(false);
   const pendingPdfOutputRef = useRef(/** @type {{ blob:Blob, action:string, filename:string, total:number, detail:Object, pageNumbers:Array<number>, unavailablePages:ReadonlyArray<number>, cacheKeyOptions:Object }|null} */ (null));
   // Generated PDF blobs are kept for the current loaded document session, keyed with the edits of
@@ -512,7 +514,26 @@ export default function usePrintPipeline({
     pdfResetTimeoutRef.current = window.setTimeout(resetPdfProgress, delayMs);
   }, [cancelScheduledReset, resetPdfProgress]);
 
-  const dismissUnavailablePrintPages = useCallback(() => setUnavailablePrintPages(NO_PAGES), []);
+  const dismissUnavailablePrintPages = useCallback(() => {
+    unavailablePagesByJobRef.current.clear();
+    setUnavailablePrintPages(NO_PAGES);
+  }, []);
+
+  /**
+   * Set the pages one print job reports, and show those of every job that has reported.
+   * @param {Object} job Identity of the job.
+   * @param {(Iterable<number>|null)} pages `null` takes the job out of the notice.
+   */
+  const reportUnavailablePages = useCallback((job, pages) => {
+    const byJob = unavailablePagesByJobRef.current;
+    if (pages) byJob.set(job, pages);
+    else if (!byJob.delete(job)) return;
+    const shown = new Set();
+    for (const jobPages of byJob.values()) {
+      for (const page of jobPages) shown.add(page);
+    }
+    setUnavailablePrintPages(shown.size > 0 ? sortPageNumbers(shown) : NO_PAGES);
+  }, []);
 
   const minimizePdfProgress = useCallback(() => {
     pdfBackgroundModeRef.current = true;
@@ -549,7 +570,7 @@ export default function usePrintPipeline({
       // Opening the preview takes time: a job started meanwhile owns the progress state.
       if (outputSeqRef.current === outputSeq) {
         scheduleProgressReset(1800);
-        if (!complete) setUnavailablePrintPages(unavailablePages);
+        if (!complete) reportUnavailablePages(unavailablePages, unavailablePages);
       }
       return true;
     } catch (error) {
@@ -559,7 +580,7 @@ export default function usePrintPipeline({
       setPdfProgress({ open: true, action, phase: 'error', current: 0, progressValue: 0, page: 0, total, error: String(error?.message || error), minimized });
       return false;
     }
-  }, [cancelScheduledReset, rememberLastPdfPrint, scheduleProgressReset]);
+  }, [cancelScheduledReset, rememberLastPdfPrint, reportUnavailablePages, scheduleProgressReset]);
 
   const finishPendingPdfOutput = useCallback(() => {
     const pending = pendingPdfOutputRef.current;
@@ -635,7 +656,7 @@ export default function usePrintPipeline({
     const commonOpts = makePrintOptions(detail);
     const pageNumbers = Array.isArray(commonOpts.pageNumbers) ? commonOpts.pageNumbers : resolvePrintPageNumbers(detail);
     const composedPrinter = composed ? COMPOSED_VIEW_PRINTERS[composed.target.view] : null;
-    setUnavailablePrintPages(NO_PAGES);
+    dismissUnavailablePrintPages();
 
     if (detail?.printBackend === 'pdf') {
       const total = composedPrinter
@@ -794,14 +815,13 @@ export default function usePrintPipeline({
 
     // The dialog is closed when a print fails, so the failure is shown the way a failed PDF is.
     const missingPages = new Set();
-    let shownPages = NO_PAGES;
     const showDirectPrintError = (error) => {
       const message = String(error?.message || error);
       logger.warn('Direct print failed', { error: message });
       outputSeqRef.current += 1;
       cancelScheduledReset();
       // Nothing was printed, so there are no stand-in sheets to tell about.
-      setUnavailablePrintPages((current) => (current === shownPages ? NO_PAGES : current));
+      reportUnavailablePages(missingPages, null);
       setPdfProgress({ ...EMPTY_PDF_PROGRESS, open: true, action: 'print', phase: 'error', total: Math.max(1, pageNumbers.length), error: message });
     };
     // The page images load after the helper has returned: both callbacks may come later.
@@ -810,8 +830,7 @@ export default function usePrintPipeline({
       onPrintError: showDirectPrintError,
       onUnavailablePage: (page) => {
         missingPages.add(page);
-        shownPages = sortPageNumbers(missingPages);
-        setUnavailablePrintPages(shownPages);
+        reportUnavailablePages(missingPages, missingPages);
       },
     };
 
@@ -847,7 +866,7 @@ export default function usePrintPipeline({
 
     // A helper that cannot start the print throws or rejects; a later failure goes to onPrintError.
     new Promise((resolve) => { resolve(startDirectPrint()); }).catch(showDirectPrintError);
-  }, [cancelScheduledReset, compareRef, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, visibleOriginalPageNumbers]);
+  }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, visibleOriginalPageNumbers]);
 
   const clearComposedTarget = useCallback(() => {
     composedTargetRef.current = null;

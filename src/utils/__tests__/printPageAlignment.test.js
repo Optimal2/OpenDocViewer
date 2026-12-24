@@ -161,24 +161,32 @@ describe('direct print with a page that failed to load', () => {
 
   it('keeps each page with its own details when all pages are printed', async () => {
     const printed = await collectPrintedPages((ref) => handlePrintAll(ref, makeOptions([1, 2, 3, 4])));
-    // A sheet that stands in for the failed page has no known page image and is left out here.
-    const loaded = printed.filter(({ page }) => page !== undefined);
-    expect(loaded).toEqual([{ page: 1, details: 1 }, { page: 3, details: 3 }, { page: 4, details: 4 }]);
+    // The sheet that stands in for the failed page has no page image, but the details of that page.
+    expect(printed).toEqual([
+      { page: 1, details: 1 },
+      { page: undefined, details: 2 },
+      { page: 3, details: 3 },
+      { page: 4, details: 4 },
+    ]);
+    expect(renderMultiDocument.mock.calls[0][1].dataUrls[FAILED_PAGE - 1]).toBeNull();
   });
 });
 
 describe('generated PDF with a page that failed to load', () => {
   it('never puts another page\'s document details on a page', async () => {
     vi.stubGlobal('Image', ImmediateImage);
-    // Refusing an incomplete PDF is a valid outcome; a PDF with mixed-up details is not.
     await createPdfFromDocumentHandle(makeRenderRef(), [1, 2, 3, 4], {
       ...makeOptions([1, 2, 3, 4]),
       printFooterCfg: { enabled: true, template: '{{doc.documentId}}' },
-    }).catch(() => null);
-    const mixedUp = pdf.pages
-      .map(({ text, imageUrl }) => ({ page: pageByUrl.get(imageUrl), details: text }))
-      .filter(({ page, details }) => page !== undefined && details !== `DOC-${page}`);
-    expect(mixedUp).toEqual([]);
+    });
+    expect(pdf.pages).toHaveLength(PAGE_COUNT);
+    const [first, failed, third, fourth] = pdf.pages;
+    expect([first, third, fourth].map(({ text, imageUrl }) => ({ page: pageByUrl.get(imageUrl), details: text })))
+      .toEqual([{ page: 1, details: 'DOC-1' }, { page: 3, details: 'DOC-3' }, { page: 4, details: 'DOC-4' }]);
+    // The failed page is a stand-in sheet with its own details and no image.
+    expect(failed.imageUrl).toBe('');
+    expect(failed.text).toContain('DOC-2');
+    expect(failed.text).toContain('Page 2 could not be loaded.');
   });
 
   it('prints matching details when every requested page loaded', async () => {

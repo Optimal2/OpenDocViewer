@@ -492,6 +492,9 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
   const warmupQueueRef = useRef(/** @type {Array<{ pageIndex:number, variant:('full'|'thumbnail'), priority:('critical'|'high'|'normal'|'low'|number), reason:(('warmup'|'readiness')|undefined) }>} */ ([]));
   const warmupRunningRef = useRef(false);
   const pendingAssetPromisesRef = useRef(new Map());
+  // Pending work that can end without an image although the page has not failed: a resolution boost
+  // and a warm-up batch item. Whoever waited on it may request the ordinary image.
+  const retryablePendingRef = useRef(new WeakSet());
   const fullPageCacheRef = useRef(new Map());
   const thumbnailCacheRef = useRef(new Map());
   const pinnedAssetsRef = useRef(new Map());
@@ -1966,8 +1969,18 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     }
 
     const pendingKey = makePendingAssetKey(variant, safeIndex, options);
-    if (pendingAssetPromisesRef.current.has(pendingKey)) {
-      return pendingAssetPromisesRef.current.get(pendingKey);
+    const pendingWork = pendingAssetPromisesRef.current.get(pendingKey);
+    if (pendingWork) {
+      const pendingEpoch = sessionEpochRef.current;
+      const pendingUrl = await pendingWork;
+      // The awaited work can end without an image and without the page having failed: a resolution
+      // boost shares this key. The caller asked for the ordinary image, so request that one. A
+      // failed ordinary render is not repeated; its status may not have reached allPagesRef yet.
+      const canRetry = retryablePendingRef.current.has(pendingWork);
+      const retryOrdinary = !pendingUrl && canRetry && variant === 'full' && !replaceVisibleOnCommit
+        && sessionEpochRef.current === pendingEpoch
+        && getPageAt(allPagesRef.current, safeIndex)?.status !== -1;
+      return retryOrdinary ? ensurePageAsset(safeIndex, variant, options) : pendingUrl;
     }
     const plainPendingKey = makeAssetKey(variant, safeIndex);
     if (replaceVisibleOnCommit && pendingAssetPromisesRef.current.has(plainPendingKey)) {
@@ -2041,22 +2054,21 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
         return url;
       } catch (e) {
         // A failed resolution boost leaves the page as it was: the raster it was to replace is still
-        // displayed and printable, so the page has not failed.
-        const pageAfterFailure = getPageAt(allPagesRef.current, safeIndex);
-        const keepsVisibleAsset = replaceVisibleOnCommit
-          && Number(pageAfterFailure?.fullSizeStatus) === 1
-          && isReusableAssetUrl(pageAfterFailure?.fullSizeUrl);
-        if (sessionEpochRef.current === sessionEpoch && !keepsVisibleAsset) {
+        // displayed, or has been evicted and can be rendered again, so the page has not failed.
+        if (sessionEpochRef.current === sessionEpoch && !replaceVisibleOnCommit) {
           patchPageAtIndex(safeIndex, variant === 'thumbnail'
             ? { thumbnailStatus: -1, thumbnailUsesFullAsset: false }
             : { fullSizeStatus: -1, status: -1 }
           );
         }
-        logger.error('Failed to ensure page asset', {
-          pageIndex: safeIndex,
-          variant,
-          error: String(e?.message || e),
-        });
+        // Closing the document ends the renders that still wait for it; that is no failed page.
+        if (sessionEpochRef.current === sessionEpoch) {
+          logger.error('Failed to ensure page asset', {
+            pageIndex: safeIndex,
+            variant,
+            error: String(e?.message || e),
+          });
+        }
         return null;
       } finally {
         pendingAssetPromisesRef.current.delete(pendingKey);
@@ -2067,7 +2079,10 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
     })();
 
     pendingAssetPromisesRef.current.set(pendingKey, promise);
-    if (replaceVisibleOnCommit) pendingAssetPromisesRef.current.set(plainPendingKey, promise);
+    if (replaceVisibleOnCommit) {
+      retryablePendingRef.current.add(promise);
+      pendingAssetPromisesRef.current.set(plainPendingKey, promise);
+    }
     return promise;
   }, [clearPageAssetReference, commitRenderedPageAsset, getVariantCache, noteThumbnailAssetReady, patchPageAtIndex, persistRenderedAsset, persistRenderedAssetInBackground, renderPageBlob, restorePersistedAsset, shouldReuseFullAssetForThumbnail, isPrintablePageUrlLeased, touchPageAsset]);
 
@@ -2235,6 +2250,7 @@ export const ViewerProvider = ({ children, bundle = null, diagnosticsEnabled = f
         resolve: resolvePending,
         resolved: false,
       });
+      retryablePendingRef.current.add(promise);
       pendingAssetPromisesRef.current.set(key, promise);
     };
     const resolveBatchPending = (itemId, value = null) => {

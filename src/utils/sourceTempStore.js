@@ -529,17 +529,11 @@ export class SourceTempStore {
     }
     if (this.mode === 'memory') return null;
 
-    const record = await this.getIndexedDbRecord(key);
-    if (!record) {
-      if (this.reloadCacheTtlMs > 0) {
-        this.cacheMisses += 1;
-        this.lastCacheMissReason = 'not-found';
-      }
-      return null;
-    }
-    let blob;
+    let record = null;
+    let blob = null;
     try {
-      blob = await this.recordToBlob(record);
+      record = await this.getIndexedDbRecord(key);
+      if (record) blob = await this.recordToBlob(record);
     } catch (error) {
       if (this.reloadCacheTtlMs > 0) {
         this.cacheMisses += 1;
@@ -551,6 +545,13 @@ export class SourceTempStore {
         sourceKey: key,
         error: String(error?.message || error),
       });
+      return null;
+    }
+    if (!record) {
+      if (this.reloadCacheTtlMs > 0) {
+        this.cacheMisses += 1;
+        this.lastCacheMissReason = 'not-found';
+      }
       return null;
     }
     if (blob && this.reloadCacheTtlMs > 0) {
@@ -745,10 +746,12 @@ export class SourceTempStore {
     if (!this.dbPromise) {
       const opening = openTempStoreDb();
       this.dbPromise = opening;
-      // Do not keep a failed attempt: a later call may succeed.
-      opening.catch(() => {
+      const forget = () => {
         if (this.dbPromise === opening) this.dbPromise = null;
-      });
+      };
+      // Do not keep a failed attempt or a connection that the browser has closed: a later call may
+      // succeed.
+      opening.then((db) => { db.onclose = forget; }, forget);
     }
     return this.dbPromise;
   }
@@ -900,8 +903,17 @@ export class SourceTempStore {
    * @returns {Promise<(Object|null)>}
    */
   async getIndexedDbRecord(sourceKey) {
-    const db = await this.ensureDb();
-    const tx = db.transaction(STORE_NAME, 'readonly');
+    const connecting = this.ensureDb();
+    const attempt = this.dbPromise;
+    const db = await connecting;
+    let tx;
+    try {
+      tx = db.transaction(STORE_NAME, 'readonly');
+    } catch {
+      // The connection has been closed. The record may still be on disk: open the database once more.
+      if (this.dbPromise === attempt) this.dbPromise = null;
+      tx = (await this.ensureDb()).transaction(STORE_NAME, 'readonly');
+    }
     const txDone = transactionDone(tx);
     const store = tx.objectStore(STORE_NAME);
     const record = await requestToPromise(store.get(makeStorageKey(sourceKey, this.sessionId)));

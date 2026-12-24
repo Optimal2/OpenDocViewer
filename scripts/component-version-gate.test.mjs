@@ -131,14 +131,17 @@ describe('changed build inputs', () => {
 });
 
 describe('lowered versions', () => {
-  test('a source change with lowered component and repository versions is rejected', async () => {
+  // One version is lowered at a time and the others are raised, so each check answers for itself.
+  test.each([
+    ['component', /component version \(current '1\.0\.4'/],
+    ['repository', /repositoryVersion \(current '1\.0\.4'/],
+  ])('a source change with a lowered %s version is rejected', async (lowered, message) => {
     const repo = createRepository();
     repo.write('src/app.js', 'changed\n');
-    // The definition version is raised, so only the component and repository versions are wrong.
-    repo.setVersions({ ...LOWERED, definition: BUMPED.definition });
+    repo.setVersions({ ...BUMPED, [lowered]: LOWERED[lowered] });
     const result = await repo.validate();
-    assert.equal(result.code, 1, `versions below the baseline were accepted as a bump:\n${result.output}`);
-    assert.match(result.output, /1\.0\.4/);
+    assert.equal(result.code, 1, `a ${lowered} version below the baseline was accepted as a bump:\n${result.output}`);
+    assert.match(result.output, message);
   }, 120_000);
 
   test('a changed module definition with a lowered definition version is rejected', async () => {

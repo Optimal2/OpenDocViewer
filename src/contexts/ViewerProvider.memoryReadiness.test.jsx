@@ -57,7 +57,10 @@ it('becomes ready after one render per page and does not render evicted pages ag
   harness.renderPageAsset = () => {
     renders += 1;
     if (renders > RENDER_BUDGET) return new Promise(() => {});
-    return Promise.resolve({ blob: new Blob(['raster'], { type: 'image/png' }), width: 100, height: 140, mimeType: 'image/png' });
+    // A real render takes time, so the page list changes and queues more pages while it is under way.
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ blob: new Blob(['raster'], { type: 'image/png' }), width: 100, height: 140, mimeType: 'image/png' }), 5);
+    });
   };
   const config = getDocumentLoadingConfig({ documentLoading: { mode: 'memory', render: { fullPageCacheLimit: CACHE_LIMIT } } });
   expect(config.render.fullPageCacheLimit).toBe(CACHE_LIMIT);
@@ -80,5 +83,9 @@ it('becomes ready after one render per page and does not render evicted pages ag
   }
 
   expect(api.pageLoadState).toMatchObject({ discoveredPages: PAGE_COUNT, pendingPages: 0, allPagesReady: true });
+  // Tasks queued while the pages were rendering are handled after readiness: count those turns too.
+  for (let turn = 0; turn < RENDER_BUDGET; turn += 1) {
+    await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 0); }); });
+  }
   expect(renders).toBe(PAGE_COUNT);
 });

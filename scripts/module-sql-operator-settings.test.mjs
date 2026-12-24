@@ -16,6 +16,10 @@ function updatedColumns(table) {
 }
 
 describe.each([
+  ['omp.Modules', ['IsEnabled']],
+  ['omp.Apps', ['IsEnabled']],
+  ['omp.ModuleInstances', ['IsEnabled']],
+  ['omp.InstanceTemplateModuleInstances', ['IsEnabled']],
   ['omp.AppInstances', ['PublicUrl', 'InstallPath', 'IsEnabled', 'IsAllowed', 'DesiredState']],
   ['omp.InstanceTemplateAppInstances', ['PublicUrl', 'InstallPath', 'IsEnabled', 'DesiredState']],
 ])('repeated registration of %s', (table, operatorColumns) => {

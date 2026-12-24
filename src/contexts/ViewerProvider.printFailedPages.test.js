@@ -106,9 +106,13 @@ describe('printing with a page that failed to load', () => {
 
   it('keeps each page with its own context when all pages are printed', async () => {
     await handlePrintAll(setup(), { pageContexts: contextsFor([1, 2, 3, 4]) });
-    const healthy = printedPages().filter(({ url }) => String(url).startsWith('blob:page-'));
-    // Refusing the print with a message is as correct as printing with the failed page marked.
-    for (const { url, page } of healthy) expect(url).toBe(pageUrl(page));
+    // The failed page keeps its place without a URL, which prints a stand-in sheet.
+    expect(printedPages()).toEqual([
+      { url: pageUrl(1), page: 1 },
+      { url: null, page: 2 },
+      { url: pageUrl(3), page: 3 },
+      { url: pageUrl(4), page: 4 },
+    ]);
   });
 
   it('keeps each page with its own context in a generated PDF', async () => {
@@ -117,12 +121,17 @@ describe('printing with a page that failed to load', () => {
       pageContexts: contextsFor([1, 2, 3, 4]),
       pdfCfg: { workerPageThreshold: 1 },
       deferOutput: true,
-    }).catch(() => {}); // Refusing the job is also correct; a delivered page must be right.
+    });
     const pages = createPdfWithWorkerDispatcher.mock.calls.flatMap(([job]) => job.urls.map((url, index) => ({
       url,
       page: job.pagePlans[index].copyText,
+      unavailableText: job.pagePlans[index].unavailableText,
     })));
-    const healthy = pages.filter(({ url }) => String(url).startsWith('blob:page-'));
-    for (const { url, page } of healthy) expect(url).toBe(pageUrl(page));
+    expect(pages).toEqual([
+      { url: pageUrl(1), page: '1' },
+      { url: null, page: '2', unavailableText: 'Page 2 could not be loaded.' },
+      { url: pageUrl(3), page: '3' },
+      { url: pageUrl(4), page: '4' },
+    ]);
   });
 });

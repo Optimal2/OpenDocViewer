@@ -355,6 +355,21 @@ describe('CompareLayerPanel', () => {
     await cleanup();
   });
 
+  it('an arrow key after a typed rotation steps from the turn that was typed', async () => {
+    const { row, rotation, cleanup } = await renderLiveCard();
+    const field = () => /** @type {HTMLInputElement} */ (row('rotation').querySelector('input'));
+    await slide(field(), '270');
+    await press(field(), 'ArrowUp');
+    expect([rotation(), field().value]).toEqual([270.1, '-89.9']);
+    await slide(field(), '-180');
+    await press(field(), 'ArrowDown');
+    expect([rotation(), field().value]).toEqual([180, '-180.0']);
+    await slide(field(), '179.9');
+    await press(field(), 'ArrowUp');
+    expect([rotation(), field().value]).toEqual([180, '180.0']);
+    await cleanup();
+  });
+
   it('the zoom field takes the whole range of the transform', async () => {
     const { row, cleanup } = await renderCard({ transform: { ...IDENTITY, scale: 3.2 } });
     const field = row('zoom').querySelector('input');

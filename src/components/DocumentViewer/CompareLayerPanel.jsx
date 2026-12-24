@@ -131,11 +131,16 @@ const CompareLayerPanel = ({
     set({ rotation: value });
   };
   /**
-   * A step from the shown rotation that stops at the ends of the scale.
+   * A step that stops at the ends of the scale. A typed start is brought into a turn first, as
+   * setRotation does, so that 270 steps from -90; a typed half turn keeps its sign.
    * @param {number} delta Degrees.
+   * @param {number} [from] The typed rotation; the shown one when nothing was typed.
    */
-  const stepRotation = (delta) => {
-    const next = Math.round((shownRotation + delta) * 10) / 10;
+  const stepRotation = (delta, from = shownRotation) => {
+    const tenths = ((Math.round(from * 10) % 3600) + 3600) % 3600;
+    const halfTurn = from < 0 ? -180 : 180;
+    const start = tenths === 1800 ? halfTurn : toSignedRotation(tenths / 10);
+    const next = Math.round((start + delta) * 10) / 10;
     setRotation(Math.max(rotationRange.min, Math.min(rotationRange.max, next)));
   };
   const zoomAtMin = transform.scale <= COMPARE_TRANSFORM_LIMITS.minScale;
@@ -365,6 +370,7 @@ const CompareLayerPanel = ({
                 invalidMessage={invalidMessage}
                 onCommit={(rotation) => setRotation(rotation)}
                 onStep={(delta) => stepRotation(delta)}
+                onStepFrom={(typed, delta) => stepRotation(delta, typed)}
               />
               <span className="compare-layer-steps" role="group" aria-label={rotationName}>
                 <button

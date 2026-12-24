@@ -42,13 +42,14 @@ const printUtils = vi.hoisted(() => ({
   printPdfBlob: vi.fn(async () => {}),
 }));
 const submitPrint = vi.hoisted(() => vi.fn());
+const ui = vi.hoisted(() => ({ language: 'en' }));
 
 vi.mock('../../utils/printUtils.js', () => printUtils);
 vi.mock('../../logging/userLogger.js', () => ({ default: { submitPrint } }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key, options) => (options && options.defaultValue) || key,
-    i18n: { language: 'en' },
+    i18n: { language: ui.language },
   }),
 }));
 
@@ -68,6 +69,7 @@ async function mountPipeline(overrides = {}) {
   const root = createRoot(container);
   const state = { pipeline: null, dialogOpen: false };
   let setOpen = () => {};
+  let currentOverrides = overrides;
 
   function Harness() {
     const [open, setOpenState] = useState(false);
@@ -98,7 +100,7 @@ async function mountPipeline(overrides = {}) {
       isPrintDialogOpen: open,
       openPrintDialog: () => setOpenState(true),
       closePrintDialog: () => setOpenState(false),
-      ...overrides,
+      ...currentOverrides,
     });
     return null;
   }
@@ -106,6 +108,10 @@ async function mountPipeline(overrides = {}) {
   await act(() => root.render(createElement(Harness)));
   return {
     state,
+    rerender: (nextOverrides = {}) => act(() => {
+      currentOverrides = { ...currentOverrides, ...nextOverrides };
+      root.render(createElement(Harness));
+    }),
     setOpen: (value) => act(() => setOpen(value)),
     cleanup: async () => {
       await act(() => root.unmount());
@@ -404,6 +410,62 @@ describe('usePrintPipeline: a generated PDF with stand-in sheets', () => {
     await submit();
     expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
     expect(printUtils.printPdfBlob).toHaveBeenCalledTimes(3);
+    await cleanup();
+  });
+});
+
+describe('usePrintPipeline: when a kept PDF is reused', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.clearAllMocks();
+    ui.language = 'en';
+    printUtils.handlePdfOutput.mockImplementation(async () => new Blob(['%PDF'], { type: 'application/pdf' }));
+  });
+  afterEach(() => {
+    ui.language = 'en';
+    printUtils.handlePdfOutput.mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  /** Print all pages as PDF, with no text in the print details that differs between languages. */
+  async function printAllAsPdf(state) {
+    await act(() => state.pipeline.handlePrintSubmit({
+      ...DETAIL, reason: '', printFormat: '', printFormatValue: '', mode: 'all', allScope: 'session', printBackend: 'pdf', printAction: 'print',
+    }));
+    await flushPrint();
+  }
+
+  it.each([
+    ['generates the PDF again', 'strict', 2],
+    ['reuses the PDF', 'ignore', 1],
+  ])('%s after a language change in %s mode', async (_label, cacheLanguageMode, generations) => {
+    vi.stubGlobal('__ODV_CONFIG__', { print: { pdf: { cacheLanguageMode } } });
+    const { state, rerender, cleanup } = await mountPipeline();
+    await printAllAsPdf(state);
+    ui.language = 'sv';
+    await rerender();
+    await printAllAsPdf(state);
+    expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(generations);
+    expect(printUtils.printPdfBlob).toHaveBeenCalledTimes(2);
+    await cleanup();
+  });
+
+  it('drops the kept PDFs under hard memory pressure', async () => {
+    const { state, rerender, cleanup } = await mountPipeline();
+    await printAllAsPdf(state);
+    await rerender({ memoryPressureStage: 'hard' });
+    await rerender({ memoryPressureStage: 'normal' });
+    await printAllAsPdf(state);
+    expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
+    await cleanup();
+  });
+
+  it('keeps no PDF that is generated under hard memory pressure', async () => {
+    const { state, rerender, cleanup } = await mountPipeline({ memoryPressureStage: 'hard' });
+    await printAllAsPdf(state);
+    await rerender({ memoryPressureStage: 'normal' });
+    await printAllAsPdf(state);
+    expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
     await cleanup();
   });
 });

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentLoader
 
-File count: 8. Line count: 4238. JSDoc symbol count: 112.
+File count: 8. Line count: 4258. JSDoc symbol count: 112.
 
 ## src/components/DocumentLoader/batchHandler.js
 
