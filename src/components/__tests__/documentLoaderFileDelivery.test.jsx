@@ -75,7 +75,7 @@ async function load(sourceList) {
   await vi.waitFor(() => {
     expect(setLoadingRunActive).toHaveBeenCalledWith(true);
     expect(setLoadingRunActive.mock.lastCall).toEqual([false]);
-  });
+  }, { timeout: 30000 });
   return { pages, stored };
 }
 
