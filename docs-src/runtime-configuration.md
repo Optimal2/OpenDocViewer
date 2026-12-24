@@ -23,7 +23,8 @@ tool is not part of the build output or any release package.
 1. determine application base path
 2. probe `odv.site.config.js` from the application base
 3. probe `odv.config.js` from the application base
-4. optionally fall back to site root for `odv.config.js` in development scenarios
+4. in a development build only, fall back to the site root for `odv.config.js`; a production build
+   shows the start-failure message instead
 5. import `src/index.jsx`
 
 This keeps the viewer startup deterministic and avoids partial initialization with missing config.

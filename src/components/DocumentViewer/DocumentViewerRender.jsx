@@ -75,6 +75,14 @@ import ReadAloudMenuItem from '../ReadAloudMenuItem.jsx';
  */
 
 /**
+ * A page turn made at the scroll edge: where the page turned to is placed, and which page that is
+ * (null until the pane's page number has changed).
+ * @typedef {Object} EdgeScrollTurn
+ * @property {('top'|'bottom')} position
+ * @property {(number|null)} page
+ */
+
+/**
  * @param {Array<any>} allPages
  * @param {number} originalPageNumber
  * @returns {{ originalIndex:number, documentNumber:number, totalDocuments:number, documentId:(string|undefined) } | null}
@@ -278,7 +286,9 @@ const DocumentViewerRender = ({
   const edgeScrollQuietTimerRef = useRef(0);
   const edgeScrollDecayRafRef = useRef(0);
   const edgeScrollProgressRef = useRef(0);
-  const edgeScrollPendingResetRef = useRef(/** @type {Partial<Record<ViewerPaneKey, 'top'|'bottom'>>} */ ({}));
+  // The page turn at the scroll edge that a pane still has to place, and what each pane shows.
+  const edgeScrollTurnRef = useRef(/** @type {Partial<Record<ViewerPaneKey, EdgeScrollTurn>>} */ ({}));
+  const paneDisplayRef = useRef(/** @type {Partial<Record<ViewerPaneKey, { page:number, pending:boolean }>>} */ ({}));
   const handlePaneWheelCaptureRef = useRef(/** @type {(null|function(WheelEvent, ViewerPaneKey): void)} */ (null));
   const panStateRef = useRef(/** @type {(null|{
     pane: ViewerPaneKey,
@@ -429,21 +439,63 @@ const DocumentViewerRender = ({
     }
   }, [comparePageNumber, getPaneViewport, isComparing, pageNumber, postZoomRight, shownZoomLeft]);
 
-  const applyPaneScrollPosition = useCallback((pane, position) => {
+  // Does nothing for a turn that is no longer the pane's current one.
+  const applyPaneTurn = useCallback((pane, turn) => {
+    if (edgeScrollTurnRef.current[pane] !== turn) return;
     const viewport = getPaneViewport(pane);
     if (!viewport) return;
-    viewport.scrollTop = position === 'bottom'
+    viewport.scrollTop = turn.position === 'bottom'
       ? Math.max(0, Number(viewport.scrollHeight || 0))
       : 0;
   }, [getPaneViewport]);
 
+  // The page left stays in the pane until the page turned to has loaded. The attempts here place
+  // the page left, so that a wheel still rolling does not meet the edge again at once;
+  // `settlePaneTurn` places the page turned to when it is shown, however long that takes.
   const schedulePaneScrollPosition = useCallback((pane, position) => {
-    edgeScrollPendingResetRef.current[pane] = position;
-    const apply = () => applyPaneScrollPosition(pane, position);
+    const turn = { position, page: null };
+    edgeScrollTurnRef.current[pane] = turn;
+    const apply = () => applyPaneTurn(pane, turn);
     window.requestAnimationFrame(apply);
     window.setTimeout(apply, 80);
     window.setTimeout(apply, 220);
-  }, [applyPaneScrollPosition]);
+  }, [applyPaneTurn]);
+
+  const settlePaneTurn = useCallback((pane) => {
+    const turn = edgeScrollTurnRef.current[pane];
+    const shown = paneDisplayRef.current[pane];
+    if (!turn || turn.page === null || !shown || shown.pending || shown.page !== turn.page) return;
+    applyPaneTurn(pane, turn);
+    // Once more when the page has been laid out, and then the scroll position is the user's.
+    window.requestAnimationFrame(() => {
+      applyPaneTurn(pane, turn);
+      if (edgeScrollTurnRef.current[pane] === turn) edgeScrollTurnRef.current[pane] = undefined;
+    });
+  }, [applyPaneTurn]);
+
+  // The first page the pane changes to after a turn is the turn's page. Any other page after that
+  // was chosen in another way and ends the turn.
+  const followPaneTurn = useCallback((pane, page) => {
+    const turn = edgeScrollTurnRef.current[pane];
+    if (!turn) return;
+    if (turn.page === null) turn.page = page;
+    else if (turn.page !== page) edgeScrollTurnRef.current[pane] = undefined;
+    settlePaneTurn(pane);
+  }, [settlePaneTurn]);
+
+  const handlePaneDisplayState = useCallback((pane, state) => {
+    paneDisplayRef.current[pane] = { page: state.displayedPageNumber, pending: state.pending };
+    settlePaneTurn(pane);
+  }, [settlePaneTurn]);
+
+  const handlePrimaryDisplayState = useCallback((state) => {
+    handlePaneDisplayState('primary', state);
+    onPrimaryDisplayStateChange?.(state);
+  }, [handlePaneDisplayState, onPrimaryDisplayStateChange]);
+
+  const handleCompareDisplayState = useCallback((state) => {
+    handlePaneDisplayState('compare', state);
+  }, [handlePaneDisplayState]);
 
   const startEdgeScrollDecay = useCallback(() => {
     if (edgeScrollDecayRafRef.current) {
@@ -796,20 +848,12 @@ const DocumentViewerRender = ({
   }, []);
 
   useEffect(() => {
-    const pending = edgeScrollPendingResetRef.current.primary;
-    if (!pending) return undefined;
-    edgeScrollPendingResetRef.current.primary = undefined;
-    const timeoutId = window.setTimeout(() => applyPaneScrollPosition('primary', pending), 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [applyPaneScrollPosition, pageNumber]);
+    followPaneTurn('primary', pageNumber);
+  }, [followPaneTurn, pageNumber]);
 
   useEffect(() => {
-    const pending = edgeScrollPendingResetRef.current.compare;
-    if (!pending) return undefined;
-    edgeScrollPendingResetRef.current.compare = undefined;
-    const timeoutId = window.setTimeout(() => applyPaneScrollPosition('compare', pending), 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [applyPaneScrollPosition, comparePageNumber]);
+    followPaneTurn('compare', comparePageNumber);
+  }, [comparePageNumber, followPaneTurn]);
 
   useEffect(() => {
     closeContextMenu();
@@ -1222,7 +1266,7 @@ const DocumentViewerRender = ({
               zoomMode={zoomMode}
               customFitSizeLimits={customFitSizeLimits}
               onToggleFitZoomMode={onToggleFitZoomMode}
-              onDisplayStateChange={onPrimaryDisplayStateChange}
+              onDisplayStateChange={handlePrimaryDisplayState}
             />
           </div>
         </div>
@@ -1275,6 +1319,7 @@ const DocumentViewerRender = ({
                 zoomMode={zoomMode}
                 customFitSizeLimits={customFitSizeLimits}
                 onToggleFitZoomMode={onToggleFitZoomMode}
+                onDisplayStateChange={handleCompareDisplayState}
               />
             </div>
           </div>

@@ -173,10 +173,10 @@ async function loadFromCandidates(name, candidates, { optional = false, nonce = 
     { optional: true, nonce, integrity: siteConfigIntegrity }
   );
 
-  // 2) Required default config — try app base, then site root (dev).
+  // 2) Required default config — the app base; a development build then tries the site root too.
   const mainCfg = await loadFromCandidates(
     'odv.config.js',
-    [ base + 'odv.config.js?_=' + bust(), '/odv.config.js?_=' + bust() ],
+    [ base, ...(isDevelopmentBuild() ? ['/'] : []) ].map((folder) => folder + 'odv.config.js?_=' + bust()),
     { optional: false, nonce, integrity: defaultConfigIntegrity }
   );
   if (!mainCfg.ok) { // cannot run without defaults
@@ -198,6 +198,20 @@ async function loadFromCandidates(name, candidates, { optional = false, nonce = 
     showStartFailure();
   }
 })();
+
+/**
+ * True only in a development build. The file at the site root may belong to another installation on
+ * the same host, so a deployed viewer never starts on it. Vite replaces the expression with the
+ * build's mode; where nothing replaced it there is no `process`, which counts as a deployed viewer.
+ */
+function isDevelopmentBuild() {
+  /* global process */
+  try {
+    return process.env.NODE_ENV === 'development';
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Tell the user that the page could not start, with a button that reloads it. Both languages are
