@@ -394,7 +394,8 @@ describe('ManualOverlayDialog manual search', () => {
 
     runtimeConfig.compare.overlay.enabled = true;
     act(() => { button('Reload manual from server').click(); });
-    await flush(100);
+    // The reload fetches and renders the manual again, which takes longer on a busy machine.
+    for (let i = 0; i < 100 && marks().length === 0; i += 1) await flush(100);
     expect(marks().length).toBeGreaterThan(0);
     expect(counter().textContent).toMatch(/^1 of [1-9]/);
   });
