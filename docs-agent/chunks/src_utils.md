@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 81. Line count: 27535. JSDoc symbol count: 1169.
+File count: 82. Line count: 27596. JSDoc symbol count: 1171.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -718,7 +718,7 @@ OpenDocViewer \- generated\-PDF prebuild planning.
 
 Exports: `normalizePdfPrebuildAllPagesConfig`, `getPdfPrebuildAllPagesLanguageDependency`, `createPdfPrebuildAllPagesVariants`, `createPdfPrebuildVariantKey`
 
-Local imports: `src/utils/localizedValue.js`, `src/utils/pdfPrintCacheKey.js`, `src/integrations/integrationSettings.js`
+Local imports: `src/utils/localizedValue.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/printDateTime.js`, `src/integrations/integrationSettings.js`
 
 Symbols:
 
@@ -1015,6 +1015,20 @@ Symbols:
 - `getPrintableDataUrl` (function) - Safely derive a printable data URL from an element that is either a or an .
 - `resolveOrientation` (function) - Compute page orientation from dimensions when options.orientation \=\=\= 'auto'.
 
+## src/utils/printDateTime.js
+
+The date and time a generated PDF prints in its header and footer.
+
+Exports: `getPrintedDateTimeTokens`, `getPrintedDateTimeText`
+
+Local imports: `src/utils/printTemplate.js`
+
+Symbols:
+
+- `DATE_TIME_TOKEN_RE` (constant) - \{\{now\}\} , $\{date\} , \{\{time\|\|'\-'\}\} : the built\-in tokens, not a path such as \{\{metadata.date\}\} .
+- `getPrintedDateTimeTokens` (function) - The built\-in date and time tokens of the header and footer.
+- `getPrintedDateTimeText` (function) - The date and time text a PDF made at date prints.
+
 ## src/utils/printDom.js
 
 OpenDocViewer — Print DOM Builder Safely construct the print iframe’s DOM using DOM APIs \(no doc.write\), wait until images reach a terminal state, then trigger window.print\(\).
@@ -1087,7 +1101,7 @@ Symbols:
 
 OpenDocViewer — Print Templating & Tokens Provide token context generation and safe token substitution where values are HTML\-escaped before insertion into admin\-authored print header/footer templates.
 
-Exports: `escapeHtml`, `resolveCopyMarkerText`, `getByPath`, `makeBaseTokenContext`, `makePageTokenContext`, `applyTemplateTokensEscaped`
+Exports: `escapeHtml`, `formatDateTokens`, `resolveCopyMarkerText`, `getByPath`, `makeBaseTokenContext`, `makePageTokenContext`, `applyTemplateTokensEscaped`
 
 Symbols:
 

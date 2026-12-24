@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9726. JSDoc symbol count: 192.
+File count: 26. Line count: 9773. JSDoc symbol count: 193.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 
@@ -144,6 +144,7 @@ Symbols:
 
 - `ViewerPaneKey` (typedef) - No description.
 - `ViewerContextMenuState` (typedef) - No description.
+- `EdgeScrollTurn` (typedef) - A page turn made at the scroll edge: where the page turned to is placed, and which page that is \(null until the pane's page number has changed\).
 - `getPageSelectionContext` (function) - No description.
 - `isPaneInteractiveTarget` (function) - No description.
 - `isPannableViewport` (function) - No description.
@@ -153,7 +154,6 @@ Symbols:
 - `isAtScrollBottom` (function) - No description.
 - `preventDefaultIfCancelable` (function) - No description.
 - `DocumentViewerRender` (function) - DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.
-- `<anonymous>~anchor` (function) - The scroll position that keeps the page point in the middle of the pane, on one axis.
 
 ## src/components/DocumentViewer/DocumentViewerThumbnails.jsx
 

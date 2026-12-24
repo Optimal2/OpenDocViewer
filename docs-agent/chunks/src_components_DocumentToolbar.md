@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 23. Line count: 9065. JSDoc symbol count: 134.
+File count: 23. Line count: 9112. JSDoc symbol count: 134.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -132,7 +132,7 @@ Symbols:
 - `OCR_ACTIVE_STATUSES` (constant) - Statuses of a page being worked on right now: one for each of the queue's pages in flight.
 - `OCR_FINAL_STATUSES` (constant) - Statuses of a page whose outcome is final: nothing more will be done about it.
 - `OCR_TOOLTIP_STATUS_KEYS` (constant) - Status keys \(utils/ocrStatus.js\) of a displayed page without text to search, for a reason that stands still: said in the search button's tooltip, which otherwise only names the bu...
-- `matchIdOf` (function) - No description.
+- `matchIdOf` (function) - The bar's own name of a match.
 - `module.exports` (function) - No description.
 - `OcrSearchBar~goToMatch` (constant) - No description.
 - `OcrSearchBar~step` (constant) - Enter / the arrows: a current match on another page is shown first \(the position does not move\), unless its page was already asked for \(a hidden page lands on the nearest shown on...
@@ -286,7 +286,7 @@ Background prebuild/cache for configured "all pages" generated\-PDF variants.
 
 Exports: `usePdfPrebuildAllPages`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/runtimeConfig.js`, `src/utils/printPdf.js`, `src/utils/pdfPrebuildPlan.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/pageEdits.js`
+Local imports: `src/logging/systemLogger.js`, `src/utils/runtimeConfig.js`, `src/utils/printPdf.js`, `src/utils/pdfPrebuildPlan.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/pageEdits.js`, `src/utils/printDateTime.js`
 
 Symbols:
 
@@ -305,7 +305,7 @@ File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline 
 
 Exports: `EMPTY_PDF_PROGRESS`, `isComposedCompareDetail`, `normalizeToolbarPageNumber`, `usePrintPipeline`
 
-Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/utils/printUtils.js`, `src/components/DocumentToolbar/usePdfPrebuildAllPages.js`, `src/utils/pageEdits.js`, `src/utils/runtimeConfig.js`, `src/utils/pdfPrintCacheKey.js`
+Local imports: `src/logging/userLogger.js`, `src/logging/systemLogger.js`, `src/utils/printUtils.js`, `src/components/DocumentToolbar/usePdfPrebuildAllPages.js`, `src/utils/pageEdits.js`, `src/utils/runtimeConfig.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/printDateTime.js`
 
 Symbols:
 

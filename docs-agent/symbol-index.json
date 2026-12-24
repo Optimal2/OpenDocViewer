@@ -920,6 +920,19 @@
     "examples": 0
   },
   {
+    "id": "isDevelopmentBuild",
+    "name": "isDevelopmentBuild",
+    "longname": "isDevelopmentBuild",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/app/bootConfig.js",
+    "line": 207,
+    "description": "True only in a development build.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "isJsContentType",
     "name": "isJsContentType",
     "longname": "isJsContentType",
@@ -978,7 +991,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/app/bootConfig.js",
-    "line": 207,
+    "line": 221,
     "description": "Tell the user that the page could not start, with a button that reloads it.",
     "params": [],
     "returns": [],
@@ -7488,7 +7501,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 120,
+    "line": 124,
     "description": "",
     "params": [
       {
@@ -7549,7 +7562,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 498,
+    "line": 510,
     "description": "",
     "params": [
       {
@@ -7569,7 +7582,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 535,
+    "line": 547,
     "description": "",
     "params": [
       {
@@ -7589,7 +7602,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 543,
+    "line": 555,
     "description": "Escape closes the field from any of its controls.",
     "params": [],
     "returns": [],
@@ -7602,8 +7615,8 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 103,
-    "description": "",
+    "line": 107,
+    "description": "The bar's own name of a match.",
     "params": [
       {
         "name": "match",
@@ -7674,7 +7687,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/OcrSearchBar.jsx",
-    "line": 519,
+    "line": 531,
     "description": "Enter / the arrows: a current match on another page is shown first (the position does not move), unless its page was already asked for (a hidden page lands on the nearest shown on...",
     "params": [
       {
@@ -8903,7 +8916,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 126,
+    "line": 127,
     "description": "",
     "params": [
       {
@@ -8928,7 +8941,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 79,
+    "line": 80,
     "description": "",
     "params": [
       {
@@ -8953,7 +8966,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 146,
+    "line": 151,
     "description": "",
     "params": [
       {
@@ -9021,12 +9034,18 @@
         "type": "boolean",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "args.pageViewShown",
+        "type": "boolean",
+        "optional": true,
+        "description": "False while another view replaces the ordinary page view, whose handle the pages are read through. The prebuilt set is kept and the rest is..."
       }
     ],
     "returns": [
       {
         "type": "Object",
-        "description": ""
+        "description": "getCachedBlob takes the date and time text the print must show (utils/printDateTime.js), by default that of now, and returns no PDF that sh..."
       }
     ],
     "examples": 0
@@ -9038,7 +9057,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 44,
+    "line": 45,
     "description": "",
     "params": [
       {
@@ -9063,7 +9082,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 64,
+    "line": 65,
     "description": "",
     "params": [
       {
@@ -9100,7 +9119,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 52,
+    "line": 53,
     "description": "",
     "params": [
       {
@@ -9125,7 +9144,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 104,
+    "line": 105,
     "description": "Run async work with bounded concurrency.",
     "params": [
       {
@@ -9168,7 +9187,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-    "line": 33,
+    "line": 34,
     "description": "",
     "params": [
       {
@@ -9193,7 +9212,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 51,
+    "line": 52,
     "description": "Read capability at use time, including delayed submits from a stale dialog.",
     "params": [],
     "returns": [],
@@ -9206,7 +9225,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 45,
+    "line": 46,
     "description": "Compare views that print as one composed page, with their print helpers.",
     "params": [],
     "returns": [],
@@ -9219,7 +9238,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 147,
+    "line": 148,
     "description": "A compare view asking the shared dialog to print it as one page.",
     "params": [],
     "returns": [],
@@ -9232,7 +9251,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 689,
+    "line": 697,
     "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
     "params": [
       {
@@ -9263,7 +9282,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 71,
+    "line": 72,
     "description": "The text a failed PDF shows.",
     "params": [
       {
@@ -9294,7 +9313,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 96,
+    "line": 97,
     "description": "Key of a kept PDF.",
     "params": [
       {
@@ -9331,7 +9350,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 935,
+    "line": 953,
     "description": "Handle the dialog submit event and dispatch the correct print action.",
     "params": [
       {
@@ -9356,7 +9375,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 107,
+    "line": 108,
     "description": "True for the dialog detail of a compare-view print ( activeScope compare-overlay / compare-curtain ): both compared pages composed onto one page.",
     "params": [
       {
@@ -9381,7 +9400,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 60,
+    "line": 61,
     "description": "",
     "params": [
       {
@@ -9406,7 +9425,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 416,
+    "line": 420,
     "description": "The pages of a print scope that carry session edits (utils/pageEdits.js), ascending.",
     "params": [
       {
@@ -9431,7 +9450,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 356,
+    "line": 360,
     "description": "",
     "params": [
       {
@@ -9456,7 +9475,7 @@
     "kind": "function",
     "scope": null,
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 193,
+    "line": 195,
     "description": "The single print pipeline shared by the toolbar and the compare views.",
     "params": [
       {
@@ -9481,7 +9500,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 119,
+    "line": 120,
     "description": "Clamp a page number to the visible page range.",
     "params": [
       {
@@ -9518,7 +9537,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 969,
+    "line": 987,
     "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
     "params": [
       {
@@ -9543,7 +9562,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 959,
+    "line": 977,
     "description": "Toolbar entry: the dialog for the viewer's own pages.",
     "params": [],
     "returns": [],
@@ -9556,7 +9575,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 156,
+    "line": 157,
     "description": "",
     "params": [],
     "returns": [],
@@ -9569,7 +9588,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 127,
+    "line": 128,
     "description": "Detail payload emitted by the print dialog.",
     "params": [],
     "returns": [],
@@ -9582,7 +9601,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 545,
+    "line": 552,
     "description": "Set the pages one print job reports, and show those of every job that has reported.",
     "params": [
       {
@@ -9608,7 +9627,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 306,
+    "line": 310,
     "description": "Resolve page metadata objects aligned with the printed page sequence.",
     "params": [
       {
@@ -9633,7 +9652,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 284,
+    "line": 288,
     "description": "Estimate the number of pages the user is about to print.",
     "params": [
       {
@@ -9658,7 +9677,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 320,
+    "line": 324,
     "description": "",
     "params": [
       {
@@ -9683,7 +9702,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 84,
+    "line": 85,
     "description": "",
     "params": [
       {
@@ -9708,7 +9727,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 387,
+    "line": 391,
     "description": "Fire-and-forget user print log.",
     "params": [
       {
@@ -9733,7 +9752,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 263,
+    "line": 267,
     "description": "Build a compact &quot;pages&quot; descriptor for logging.",
     "params": [
       {
@@ -11319,7 +11338,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewer.jsx",
-    "line": 552,
+    "line": 554,
     "description": "",
     "params": [
       {
@@ -11446,7 +11465,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 420,
+    "line": 430,
     "description": "The scroll position that keeps the page point in the middle of the pane, on one axis.",
     "params": [
       {
@@ -11483,7 +11502,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 682,
+    "line": 734,
     "description": "The menu's entries in order; greyed ones included, so their reason can be reached.",
     "params": [],
     "returns": [],
@@ -11496,7 +11515,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 232,
+    "line": 240,
     "description": "DocumentViewerRender Renders the main document pane and, if enabled, a comparison pane.",
     "params": [
       {
@@ -11713,13 +11732,26 @@
     "examples": 0
   },
   {
+    "id": "EdgeScrollTurn",
+    "name": "EdgeScrollTurn",
+    "longname": "EdgeScrollTurn",
+    "kind": "typedef",
+    "scope": "global",
+    "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
+    "line": 77,
+    "description": "A page turn made at the scroll edge: where the page turned to is placed, and which page that is (null until the pane's page number has changed).",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
     "id": "getPageSelectionContext",
     "name": "getPageSelectionContext",
     "longname": "getPageSelectionContext",
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 82,
+    "line": 90,
     "description": "",
     "params": [
       {
@@ -11750,7 +11782,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 154,
+    "line": 162,
     "description": "",
     "params": [
       {
@@ -11781,7 +11813,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 690,
+    "line": 742,
     "description": "",
     "params": [
       {
@@ -11801,7 +11833,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 828,
+    "line": 872,
     "description": "",
     "params": [
       {
@@ -11821,7 +11853,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 856,
+    "line": 900,
     "description": "",
     "params": [
       {
@@ -11858,7 +11890,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 502,
+    "line": 554,
     "description": "",
     "params": [
       {
@@ -11889,7 +11921,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 822,
+    "line": 866,
     "description": "",
     "params": [
       {
@@ -11909,7 +11941,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 174,
+    "line": 182,
     "description": "",
     "params": [
       {
@@ -11934,7 +11966,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 166,
+    "line": 174,
     "description": "",
     "params": [
       {
@@ -11959,7 +11991,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 103,
+    "line": 111,
     "description": "",
     "params": [
       {
@@ -11984,7 +12016,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 116,
+    "line": 124,
     "description": "",
     "params": [
       {
@@ -12009,7 +12041,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 127,
+    "line": 135,
     "description": "",
     "params": [
       {
@@ -12040,7 +12072,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 900,
+    "line": 944,
     "description": "",
     "params": [
       {
@@ -12060,7 +12092,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1111,
+    "line": 1155,
     "description": "The last two controls of a pane's zone: the resolution control of the page the pane shows (a PDF page only) and the reset of what the pane shows of that page: its rotation and ima...",
     "params": [
       {
@@ -12085,7 +12117,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 185,
+    "line": 193,
     "description": "",
     "params": [
       {
@@ -12110,7 +12142,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1001,
+    "line": 1045,
     "description": "",
     "params": [
       {
@@ -12135,7 +12167,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1063,
+    "line": 1107,
     "description": "",
     "params": [
       {
@@ -12160,7 +12192,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentViewer/DocumentViewerRender.jsx",
-    "line": 1031,
+    "line": 1075,
     "description": "The pane's image button was pressed: open the panel beside it, point the open panel at this pane, or close it when it already adjusts this pane.",
     "params": [
       {
@@ -41131,7 +41163,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 139,
+    "line": 140,
     "description": "",
     "params": [
       {
@@ -41174,7 +41206,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 29,
+    "line": 30,
     "description": "",
     "params": [
       {
@@ -41217,7 +41249,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 329,
+    "line": 312,
     "description": "Create all cacheable all-pages PDF variant descriptors for a runtime config.",
     "params": [
       {
@@ -41248,7 +41280,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 383,
+    "line": 366,
     "description": "",
     "params": [
       {
@@ -41273,7 +41305,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 232,
+    "line": 233,
     "description": "",
     "params": [
       {
@@ -41310,7 +41342,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 203,
+    "line": 204,
     "description": "",
     "params": [
       {
@@ -41347,26 +41379,13 @@
     "examples": 0
   },
   {
-    "id": "DATE_TIME_TOKEN_RE",
-    "name": "DATE_TIME_TOKEN_RE",
-    "longname": "DATE_TIME_TOKEN_RE",
-    "kind": "constant",
-    "scope": "global",
-    "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 304,
-    "description": "{{now}} , ${date} , {{time||'-'}} : the built-in tokens, not a path such as {{metadata.date}} .",
-    "params": [],
-    "returns": [],
-    "examples": 0
-  },
-  {
     "id": "getActiveLanguageKey",
     "name": "getActiveLanguageKey",
     "longname": "getActiveLanguageKey",
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 274,
+    "line": 275,
     "description": "",
     "params": [
       {
@@ -41391,7 +41410,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 289,
+    "line": 290,
     "description": "Return the language dependency that should invalidate an all-pages prebuild run.",
     "params": [
       {
@@ -41422,7 +41441,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 179,
+    "line": 180,
     "description": "",
     "params": [
       {
@@ -41447,7 +41466,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 39,
+    "line": 40,
     "description": "",
     "params": [
       {
@@ -41472,7 +41491,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 189,
+    "line": 190,
     "description": "Whether the print dialog shows the reason field; mirrors usePrintRangeConfig .",
     "params": [
       {
@@ -41497,7 +41516,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 65,
+    "line": 66,
     "description": "",
     "params": [
       {
@@ -41522,7 +41541,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 47,
+    "line": 48,
     "description": "",
     "params": [
       {
@@ -41547,7 +41566,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 89,
+    "line": 90,
     "description": "",
     "params": [
       {
@@ -41578,7 +41597,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 157,
+    "line": 158,
     "description": "",
     "params": [
       {
@@ -41597,38 +41616,13 @@
     "examples": 0
   },
   {
-    "id": "printsDateTimeToken",
-    "name": "printsDateTimeToken",
-    "longname": "printsDateTimeToken",
-    "kind": "function",
-    "scope": "global",
-    "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 312,
-    "description": "Whether an enabled header or footer prints the time of creation.",
-    "params": [
-      {
-        "name": "cfg",
-        "type": "*",
-        "optional": false,
-        "description": ""
-      }
-    ],
-    "returns": [
-      {
-        "type": "boolean",
-        "description": ""
-      }
-    ],
-    "examples": 0
-  },
-  {
     "id": "resolveOptionPrintText",
     "name": "resolveOptionPrintText",
     "longname": "resolveOptionPrintText",
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 117,
+    "line": 118,
     "description": "Resolve the string that should be used on physical print output for an option.",
     "params": [
       {
@@ -41665,7 +41659,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 99,
+    "line": 100,
     "description": "",
     "params": [
       {
@@ -41690,7 +41684,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfPrebuildPlan.js",
-    "line": 265,
+    "line": 266,
     "description": "",
     "params": [
       {
@@ -46990,6 +46984,75 @@
     "examples": 0
   },
   {
+    "id": "DATE_TIME_TOKEN_RE",
+    "name": "DATE_TIME_TOKEN_RE",
+    "longname": "DATE_TIME_TOKEN_RE",
+    "kind": "constant",
+    "scope": "global",
+    "file": "src/utils/printDateTime.js",
+    "line": 10,
+    "description": "{{now}} , ${date} , {{time||'-'}} : the built-in tokens, not a path such as {{metadata.date}} .",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "getPrintedDateTimeText",
+    "name": "getPrintedDateTimeText",
+    "longname": "getPrintedDateTimeText",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/printDateTime.js",
+    "line": 40,
+    "description": "The date and time text a PDF made at date prints.",
+    "params": [
+      {
+        "name": "runtimeConfig",
+        "type": "*",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "date",
+        "type": "Date",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "string",
+        "description": "Empty when no date or time is printed."
+      }
+    ],
+    "examples": 0
+  },
+  {
+    "id": "getPrintedDateTimeTokens",
+    "name": "getPrintedDateTimeTokens",
+    "longname": "getPrintedDateTimeTokens",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/printDateTime.js",
+    "line": 19,
+    "description": "The built-in date and time tokens of the header and footer.",
+    "params": [
+      {
+        "name": "runtimeConfig",
+        "type": "*",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "returns": [
+      {
+        "type": "Array.<string>",
+        "description": "Sorted, without duplicates: 'date', 'now', 'time'."
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "buildOverlayElement",
     "name": "buildOverlayElement",
     "longname": "buildOverlayElement",
@@ -47841,7 +47904,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1092,
+    "line": 1124,
     "description": "",
     "params": [
       {
@@ -47902,7 +47965,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 617,
+    "line": 649,
     "description": "",
     "params": [
       {
@@ -47933,7 +47996,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 578,
+    "line": 610,
     "description": "",
     "params": [
       {
@@ -47958,7 +48021,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 588,
+    "line": 620,
     "description": "",
     "params": [
       {
@@ -47995,7 +48058,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 242,
+    "line": 243,
     "description": "Convert a value to a finite number for PDF layout calculations.",
     "params": [
       {
@@ -48020,7 +48083,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2628,
+    "line": 2661,
     "description": "",
     "params": [
       {
@@ -48045,7 +48108,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1742,
+    "line": 1775,
     "description": "",
     "params": [
       {
@@ -48076,7 +48139,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1791,
+    "line": 1824,
     "description": "",
     "params": [
       {
@@ -48119,7 +48182,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2613,
+    "line": 2646,
     "description": "",
     "params": [
       {
@@ -48150,7 +48213,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2599,
+    "line": 2632,
     "description": "Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available.",
     "params": [
       {
@@ -48175,7 +48238,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 267,
+    "line": 268,
     "description": "Clamp a numeric value to the inclusive 0..1 range.",
     "params": [
       {
@@ -48200,7 +48263,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2467,
+    "line": 2500,
     "description": "Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha...",
     "params": [],
     "returns": [],
@@ -48213,7 +48276,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2478,
+    "line": 2511,
     "description": "Collect printable page image URLs without creating or opening a PDF.",
     "params": [
       {
@@ -48250,7 +48313,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 274,
+    "line": 275,
     "description": "",
     "params": [],
     "returns": [
@@ -48268,7 +48331,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1281,
+    "line": 1313,
     "description": "",
     "params": [
       {
@@ -48293,7 +48356,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1180,
+    "line": 1212,
     "description": "",
     "params": [
       {
@@ -48330,7 +48393,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2522,
+    "line": 2555,
     "description": "",
     "params": [
       {
@@ -48367,7 +48430,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1863,
+    "line": 1896,
     "description": "Build a PDF blob from page image URLs and print metadata.",
     "params": [
       {
@@ -48398,7 +48461,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1765,
+    "line": 1798,
     "description": "",
     "params": [
       {
@@ -48441,7 +48504,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1050,
+    "line": 1082,
     "description": "An upright copy of a JPEG whose stored pixels are turned.",
     "params": [
       {
@@ -48472,7 +48535,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 843,
+    "line": 875,
     "description": "",
     "params": [
       {
@@ -48497,7 +48560,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1816,
+    "line": 1849,
     "description": "",
     "params": [
       {
@@ -48522,7 +48585,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 869,
+    "line": 901,
     "description": "",
     "params": [
       {
@@ -48547,7 +48610,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2035,
+    "line": 2068,
     "description": "",
     "params": [
       {
@@ -48578,7 +48641,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1513,
+    "line": 1545,
     "description": "",
     "params": [
       {
@@ -48633,7 +48696,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1540,
+    "line": 1572,
     "description": "",
     "params": [
       {
@@ -48700,7 +48763,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1589,
+    "line": 1621,
     "description": "",
     "params": [
       {
@@ -48743,7 +48806,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1634,
+    "line": 1666,
     "description": "Draw a prepared transparent PNG watermark, scaled to page width and centered.",
     "params": [
       {
@@ -48786,7 +48849,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1573,
+    "line": 1605,
     "description": "Draw one layer of the text watermark, centred on x .",
     "params": [
       {
@@ -48841,7 +48904,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 384,
+    "line": 416,
     "description": "",
     "params": [
       {
@@ -48872,7 +48935,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 570,
+    "line": 602,
     "description": "",
     "params": [
       {
@@ -48922,7 +48985,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2287,
+    "line": 2320,
     "description": "",
     "params": [
       {
@@ -48959,7 +49022,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1322,
+    "line": 1354,
     "description": "",
     "params": [
       {
@@ -49002,7 +49065,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1292,
+    "line": 1324,
     "description": "",
     "params": [
       {
@@ -49045,7 +49108,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 637,
+    "line": 669,
     "description": "",
     "params": [
       {
@@ -49070,7 +49133,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 445,
+    "line": 477,
     "description": "",
     "params": [
       {
@@ -49101,7 +49164,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1064,
+    "line": 1096,
     "description": "",
     "params": [
       {
@@ -49132,7 +49195,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2358,
+    "line": 2391,
     "description": "Get the function that releases print URL leases held through the document renderer.",
     "params": [
       {
@@ -49157,7 +49220,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1213,
+    "line": 1245,
     "description": "",
     "params": [
       {
@@ -49182,7 +49245,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2387,
+    "line": 2420,
     "description": "Read printable page image URLs from the document renderer.",
     "params": [
       {
@@ -49225,7 +49288,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1732,
+    "line": 1765,
     "description": "",
     "params": [
       {
@@ -49256,7 +49319,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2776,
+    "line": 2809,
     "description": "Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform.",
     "params": [
       {
@@ -49299,7 +49362,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2762,
+    "line": 2795,
     "description": "Generate/print/download a ONE-page PDF of the overlay view: page B over page A (or swapped) at the current opacity, each page with its own compare transform.",
     "params": [
       {
@@ -49342,7 +49405,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2649,
+    "line": 2682,
     "description": "Generate/print/download a PDF from the currently rendered active page surface.",
     "params": [
       {
@@ -49373,7 +49436,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2683,
+    "line": 2716,
     "description": "Generate/print/download a two-page PDF from the currently rendered comparison surfaces.",
     "params": [
       {
@@ -49410,7 +49473,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2540,
+    "line": 2573,
     "description": "",
     "params": [
       {
@@ -49447,7 +49510,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 661,
+    "line": 693,
     "description": "Parse a small, print-template-oriented HTML subset into styled text lines for jsPDF.",
     "params": [
       {
@@ -49478,7 +49541,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2588,
+    "line": 2621,
     "description": "Read the URL an surface currently displays (empty for any other element).",
     "params": [
       {
@@ -49503,7 +49566,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 953,
+    "line": 985,
     "description": "",
     "params": [
       {
@@ -49528,7 +49591,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1075,
+    "line": 1107,
     "description": "",
     "params": [
       {
@@ -49553,7 +49616,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 995,
+    "line": 1027,
     "description": "",
     "params": [
       {
@@ -49590,7 +49653,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 973,
+    "line": 1005,
     "description": "Convert image to a PNG data URL when jsPDF cannot consume the original image element/format directly.",
     "params": [
       {
@@ -49615,7 +49678,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 931,
+    "line": 963,
     "description": "",
     "params": [
       {
@@ -49640,7 +49703,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 461,
+    "line": 493,
     "description": "Check whether an HTML node name should be treated as block-level in PDF text flow.",
     "params": [
       {
@@ -49665,7 +49728,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 318,
+    "line": 350,
     "description": "Check whether a CSS font-weight value should be treated as bold text.",
     "params": [
       {
@@ -49690,7 +49753,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2320,
+    "line": 2353,
     "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
     "params": [
       {
@@ -49715,7 +49778,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1366,
+    "line": 1398,
     "description": "",
     "params": [
       {
@@ -49758,7 +49821,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2334,
+    "line": 2367,
     "description": "Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow.",
     "params": [
       {
@@ -49795,7 +49858,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 793,
+    "line": 825,
     "description": "",
     "params": [
       {
@@ -49826,7 +49889,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 885,
+    "line": 917,
     "description": "",
     "params": [
       {
@@ -49869,7 +49932,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1830,
+    "line": 1863,
     "description": "Dynamically load the jsPDF constructor used by generated PDF output.",
     "params": [],
     "returns": [
@@ -49887,7 +49950,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1668,
+    "line": 1700,
     "description": "",
     "params": [
       {
@@ -49912,7 +49975,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1262,
+    "line": 1294,
     "description": "",
     "params": [
       {
@@ -49949,7 +50012,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1272,
+    "line": 1304,
     "description": "",
     "params": [
       {
@@ -49986,7 +50049,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1139,
+    "line": 1171,
     "description": "",
     "params": [
       {
@@ -50017,7 +50080,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 254,
+    "line": 255,
     "description": "Normalize canvas/PDF image quality to the browser-supported 0..1 range.",
     "params": [
       {
@@ -50054,7 +50117,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1237,
+    "line": 1269,
     "description": "",
     "params": [
       {
@@ -50079,7 +50142,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1196,
+    "line": 1228,
     "description": "",
     "params": [
       {
@@ -50104,7 +50167,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1168,
+    "line": 1200,
     "description": "",
     "params": [
       {
@@ -50141,7 +50204,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2509,
+    "line": 2542,
     "description": "Convert a 1-based printable page number into the matching 0-based data URL index.",
     "params": [
       {
@@ -50172,7 +50235,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 360,
+    "line": 392,
     "description": "Parse a supported class-only selector into descendant selector parts.",
     "params": [
       {
@@ -50197,7 +50260,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 423,
+    "line": 455,
     "description": "Parse only the small CSS subset used by trusted print header/footer templates.",
     "params": [
       {
@@ -50222,7 +50285,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 330,
+    "line": 362,
     "description": "",
     "params": [
       {
@@ -50260,7 +50323,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2730,
+    "line": 2763,
     "description": "Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page.",
     "params": [
       {
@@ -50315,7 +50378,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 192,
+    "line": 193,
     "description": "The language of one PDF job, in the shape resolveLocalizedValue and resolveWatermarkAssetSrc read.",
     "params": [],
     "returns": [],
@@ -50341,7 +50404,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 225,
+    "line": 226,
     "description": "",
     "params": [],
     "returns": [],
@@ -50354,7 +50417,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 233,
+    "line": 234,
     "description": "",
     "params": [],
     "returns": [],
@@ -50367,7 +50430,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 217,
+    "line": 218,
     "description": "",
     "params": [],
     "returns": [],
@@ -50380,7 +50443,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 211,
+    "line": 212,
     "description": "",
     "params": [],
     "returns": [],
@@ -50393,7 +50456,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 201,
+    "line": 202,
     "description": "",
     "params": [],
     "returns": [],
@@ -50406,7 +50469,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2562,
+    "line": 2595,
     "description": "Extract a safe printable image source from an already-rendered canvas or image element.",
     "params": [
       {
@@ -50431,7 +50494,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2057,
+    "line": 2090,
     "description": "Print a generated PDF through a hidden iframe.",
     "params": [
       {
@@ -50462,7 +50525,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1025,
+    "line": 1057,
     "description": "The EXIF orientation of the file behind an image, decided by its bytes: the URL of a page image does not tell the format.",
     "params": [
       {
@@ -50493,7 +50556,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2492,
+    "line": 2525,
     "description": "Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them (prebuild/benchmark keep the URLs only while rendering).",
     "params": [
       {
@@ -50524,7 +50587,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 777,
+    "line": 809,
     "description": "",
     "params": [
       {
@@ -50573,7 +50636,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1683,
+    "line": 1716,
     "description": "",
     "params": [
       {
@@ -50604,7 +50667,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1803,
+    "line": 1836,
     "description": "Resolve jsPDF from common ESM/CJS export shapes used by bundlers.",
     "params": [
       {
@@ -50629,7 +50692,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1696,
+    "line": 1729,
     "description": "",
     "params": [
       {
@@ -50654,7 +50717,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1149,
+    "line": 1181,
     "description": "",
     "params": [
       {
@@ -50679,7 +50742,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1709,
+    "line": 1742,
     "description": "Resolve the generated-PDF worker plan.",
     "params": [
       {
@@ -50710,7 +50773,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 539,
+    "line": 571,
     "description": "",
     "params": [
       {
@@ -50735,7 +50798,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 547,
+    "line": 579,
     "description": "",
     "params": [
       {
@@ -50760,7 +50823,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 856,
+    "line": 888,
     "description": "",
     "params": [
       {
@@ -50785,7 +50848,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 524,
+    "line": 556,
     "description": "Keep only the attributes used by the generated-PDF rich text subset.",
     "params": [
       {
@@ -50810,7 +50873,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 510,
+    "line": 542,
     "description": "Keep generated-PDF print templates inside the small rich-text subset consumed below.",
     "params": [
       {
@@ -50835,7 +50898,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1249,
+    "line": 1281,
     "description": "",
     "params": [
       {
@@ -50860,7 +50923,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2277,
+    "line": 2310,
     "description": "",
     "params": [
       {
@@ -50891,7 +50954,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 473,
+    "line": 505,
     "description": "Remove elements that are never meaningful in generated PDF header/footer text.",
     "params": [
       {
@@ -50916,7 +50979,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 559,
+    "line": 591,
     "description": "Replace one line buffer with another while preserving the original array object.",
     "params": [
       {
@@ -50947,7 +51010,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 393,
+    "line": 425,
     "description": "",
     "params": [
       {
@@ -50978,7 +51041,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 291,
+    "line": 292,
     "description": "Stop PDF generation as soon as the caller cancels the operation.",
     "params": [
       {
@@ -50997,13 +51060,44 @@
     "examples": 0
   },
   {
+    "id": "waitUnlessAborted",
+    "name": "waitUnlessAborted",
+    "longname": "waitUnlessAborted",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/printPdf.js",
+    "line": 305,
+    "description": "Wait for work that cannot be cancelled itself, such as fetching a library file, but stop waiting as soon as the caller cancels.",
+    "params": [
+      {
+        "name": "work",
+        "type": "Promise.<T>",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "signal",
+        "type": "AbortSignal|undefined",
+        "optional": false,
+        "description": "Optional cancellation signal."
+      }
+    ],
+    "returns": [
+      {
+        "type": "Promise.<T>",
+        "description": "Rejects with an AbortError when the signal is aborted first."
+      }
+    ],
+    "examples": 0
+  },
+  {
     "id": "htmlToRichLines~walk",
     "name": "walk",
     "longname": "htmlToRichLines~walk",
     "kind": "function",
     "scope": "inner",
     "file": "src/utils/printPdf.js",
-    "line": 676,
+    "line": 708,
     "description": "",
     "params": [
       {
@@ -51034,7 +51128,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 2303,
+    "line": 2336,
     "description": "",
     "params": [
       {
@@ -51059,7 +51153,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1500,
+    "line": 1532,
     "description": "",
     "params": [
       {
@@ -51090,7 +51184,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 756,
+    "line": 788,
     "description": "Fix the language of a PDF job.",
     "params": [
       {
@@ -51115,7 +51209,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 1447,
+    "line": 1479,
     "description": "",
     "params": [
       {
@@ -51164,7 +51258,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printPdf.js",
-    "line": 301,
+    "line": 333,
     "description": "Yield one browser paint opportunity so progress updates become visible before expensive synchronous jsPDF operations run on the main thread.",
     "params": [
       {
@@ -51214,7 +51308,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 653,
+    "line": 654,
     "description": "",
     "params": [
       {
@@ -51245,7 +51339,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 724,
+    "line": 725,
     "description": "Resolve conditional blocks of the form [[{{path}}, &quot;content&quot;]].",
     "params": [
       {
@@ -51276,7 +51370,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 753,
+    "line": 754,
     "description": "Expand legacy ${...} tokens.",
     "params": [
       {
@@ -51307,7 +51401,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 803,
+    "line": 804,
     "description": "Perform safe token substitution for print templates.",
     "params": [
       {
@@ -51388,7 +51482,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 741,
+    "line": 742,
     "description": "Convert template newlines to HTML line breaks after token expansion.",
     "params": [
       {
@@ -51413,7 +51507,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 664,
+    "line": 665,
     "description": "Decode the small string literal grammar used inside conditional blocks.",
     "params": [
       {
@@ -51650,7 +51744,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 478,
+    "line": 479,
     "description": "Build the base token context used by print templates.",
     "params": [
       {
@@ -51700,6 +51794,12 @@
         "type": "Object",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "options.printedAt",
+        "type": "Date",
+        "optional": true,
+        "description": "Time of the date and time tokens; now when left out."
       }
     ],
     "returns": [
@@ -51717,7 +51817,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 530,
+    "line": 531,
     "description": "Derive a page-specific token context by adding the document metadata tied to one printed page.",
     "params": [
       {
@@ -51842,7 +51942,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 583,
+    "line": 584,
     "description": "Parse a token expression: path or path||fallbackLiteral.",
     "params": [
       {
@@ -52060,7 +52160,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printTemplate.js",
-    "line": 641,
+    "line": 642,
     "description": "",
     "params": [
       {

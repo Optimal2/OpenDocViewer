@@ -15,7 +15,7 @@ File count: 10. Line count: 1225. JSDoc symbol count: 39.
 
 ## src/app
 
-File count: 3. Line count: 929. JSDoc symbol count: 22.
+File count: 3. Line count: 949. JSDoc symbol count: 23.
 
 - `src/app/AppBootstrap.jsx` - Application bootstrap React component.
 - `src/app/OpenDocViewer.jsx` - src/app/OpenDocViewer.jsx Main application shell for the viewer.
@@ -55,7 +55,7 @@ File count: 8. Line count: 4267. JSDoc symbol count: 112.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 9065. JSDoc symbol count: 134.
+File count: 23. Line count: 9112. JSDoc symbol count: 134.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -68,7 +68,7 @@ File count: 23. Line count: 9065. JSDoc symbol count: 134.
 
 ## src/components/DocumentViewer
 
-File count: 26. Line count: 9726. JSDoc symbol count: 192.
+File count: 26. Line count: 9773. JSDoc symbol count: 193.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 81. Line count: 27535. JSDoc symbol count: 1169.
+File count: 82. Line count: 27596. JSDoc symbol count: 1171.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

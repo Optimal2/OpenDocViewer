@@ -4,29 +4,29 @@ Token counts are rough estimates using one token per four characters. Use this f
 
 ## Source Estimate
 
-- Source files: 241
-- Source lines: 81894
-- Estimated source-map tokens: 8565
+- Source files: 242
+- Source lines: 82069
+- Estimated source-map tokens: 8589
 
 ## Generated Output Estimate
 
 - Output files measured: 33 (excluding this budget file)
-- Output lines: 229060
-- Output characters: 6620686
-- Estimated output tokens: 1655184
+- Output lines: 229517
+- Output characters: 6635730
+- Estimated output tokens: 1658946
 
 ## Largest Output Files
 
 | File | Lines | Characters | Estimated tokens |
 | --- | ---: | ---: | ---: |
-| `agent-map.json` | 161416 | 4460149 | 1115038 |
-| `symbol-index.json` | 60364 | 1472155 | 368039 |
-| `SYMBOL_INDEX.md` | 2428 | 374418 | 93605 |
-| `chunks/src_utils.md` | 1430 | 86493 | 21624 |
-| `FILE_MAP.md` | 252 | 44844 | 11211 |
+| `agent-map.json` | 161753 | 4470413 | 1117604 |
+| `symbol-index.json` | 60464 | 1475202 | 368801 |
+| `SYMBOL_INDEX.md` | 2432 | 375206 | 93802 |
+| `chunks/src_utils.md` | 1444 | 87104 | 21776 |
+| `FILE_MAP.md` | 253 | 44977 | 11245 |
 | `chunks/src_ocr.md` | 397 | 27475 | 6869 |
-| `chunks/src_components_DocumentViewer.md` | 415 | 23234 | 5809 |
-| `chunks/src_components_DocumentToolbar.md` | 359 | 17854 | 4464 |
+| `chunks/src_components_DocumentViewer.md` | 415 | 23290 | 5823 |
+| `chunks/src_components_DocumentToolbar.md` | 359 | 17929 | 4483 |
 | `MODULES.md` | 219 | 17434 | 4359 |
 | `chunks/src_components.md` | 308 | 13055 | 3264 |
 | `chunks/src_integrations.md` | 155 | 8973 | 2244 |
