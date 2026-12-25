@@ -742,8 +742,8 @@
         //   - 'userLog': { enabled, endpoint, transport } — where this host's print log is posted.
         //     The endpoint must be on the viewer's own origin; anything else is ignored.
         // Settings are only taken from a bundle the viewer fetched from its own origin or one listed
-        // in sessionUrl.allowedOrigins (?sessionurl=), or received from a same-origin parent page, never from a bundle passed
-        // inside the page address.
+        // in sessionUrl.allowedOrigins (?sessionurl=), or received from a same-origin parent page,
+        // never from a bundle passed inside the page address.
         settingsFromBundle: {
           enabled: false,
           allow: ['userLog']

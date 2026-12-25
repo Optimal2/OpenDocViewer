@@ -558,7 +558,7 @@
             contexts: ['screen', 'print', 'debug', 'validation']
           }
         },
-        // Optional per-session settings supplied by a trusted same-origin bundle. Off by default.
+        // Optional per-session settings supplied by a bundle from this origin or a listed one. Off by default.
         // Only the named groups are accepted; currently 'userLog' is the only supported group.
         // See docs-src/integrations.md before enabling this boundary.
         // settingsFromBundle: { enabled: false, allow: ['userLog'] }
