@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Cancelling a PDF while the PDF library is still being fetched: the job stops at once, and what
 // the fetch does afterwards changes nothing.
+import process from 'node:process';
 import { expect, it, vi } from 'vitest';
 
 // The fetch of the library stays open until a test settles it.

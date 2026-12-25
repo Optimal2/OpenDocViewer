@@ -447,7 +447,7 @@ export class PageAssetStore {
     }
     if (this.mode === 'memory') return null;
 
-    let record = null;
+    let record;
     let blob = null;
     try {
       record = await this.getIndexedDbRecord(key);
