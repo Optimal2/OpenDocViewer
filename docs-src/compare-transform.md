@@ -399,7 +399,9 @@ retired: with fine tuning enabled there is no group to hide, and those panels ar
 - Active-page and ordinary two-page HTML/PDF printing read `getPrintableSurface()`: a raster of
   the page with its fine angle (never an offset, and never the page's own zoom: the whole page
   is printed) inside the original page frame (white outside content, clipped at page edges). Quarter turns
-  and filters are already drawn. Overlay/curtain
+  and filters are already drawn. An unadjusted page is handed out as its image element, or as a
+  copy of the decoded image when the page has got a new raster that has not loaded yet and the
+  address of the shown one is already released. Overlay/curtain
   composition continues to read raw `getActiveCanvas()` and applies the alignment once in the
   shared stage frame.
 - Multi-page printing (all pages, a range, a sequence, the selection; HTML and PDF) carries the

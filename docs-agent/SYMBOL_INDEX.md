@@ -78,6 +78,7 @@
 | <code>WorkerJob</code> | typedef | <code>src/components/DocumentLoader/batchHandler.js:31</code> | A single decoding/rendering unit handed to a worker. |
 | <code>WorkerMessageHandler</code> | typedef | <code>src/components/DocumentLoader/batchHandler.js:59</code> | Handle a worker&#39;s message and insert results. |
 | <code>module.exports</code> | function | <code>src/components/DocumentLoader/DemoControls.jsx:35</code> | DemoControls — wraps DocumentLoader with demo-mode props and a small control UI. |
+| <code>&lt;anonymous&gt;~anySourceLoaded</code> | member | <code>src/components/DocumentLoader/DocumentLoader.js:1332</code> | Whether any file has loaded, also one whose turn in the list has not come yet. |
 | <code>asciiHead</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:259</code> |  |
 | <code>buildInlineSourceBlob</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:887</code> | Decode host-provided Base64 source bytes without routing through fetch\(data:...\) . |
 | <code>createFailedPlaceholder</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1110</code> |  |
@@ -103,34 +104,37 @@
 | <code>isSupportedSourceExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:243</code> |  |
 | <code>isTextLikeSourceMime</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:251</code> |  |
 | <code>isTransientPrefetchError</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:859</code> | Retry only errors that are likely to be transient in real deployments: browser/network fetch failures and gateway-style HTTP responses. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~loadedOrEnded</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1689</code> | Settles when the first file has loaded, or when the source pack has nothing more to give. |
 | <code>LoadPressureSummary</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:124</code> |  |
 | <code>looksLikeTextPayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:274</code> |  |
 | <code>matchesKnownSourceSignature</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:303</code> |  |
-| <code>&lt;anonymous&gt;~maybePrompt</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1335</code> |  |
+| <code>&lt;anonymous&gt;~maybePrompt</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1347</code> |  |
 | <code>mimeForExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:972</code> |  |
 | <code>mimeToExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:597</code> |  |
 | <code>needsPageCountAnalysis</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:469</code> |  |
 | <code>normalizeExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:218</code> |  |
+| <code>&lt;anonymous&gt;~noteLoadedSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1338</code> |  |
 | <code>PageEstimateStats</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:137</code> |  |
 | <code>PagePlaceholderInput</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:75</code> |  |
 | <code>PrefetchResult</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:143</code> |  |
-| <code>&lt;anonymous&gt;~prefetchSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1357</code> | Fetch and persist one source blob with conservative retry behavior. |
+| <code>&lt;anonymous&gt;~prefetchSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1369</code> | Fetch and persist one source blob with conservative retry behavior. |
 | <code>DocumentLoader~promptForPressure</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1265</code> |  |
 | <code>readBlobHeadBytes</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:342</code> |  |
 | <code>readUint32LittleEndian</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:937</code> |  |
 | <code>redactUrlForLog</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:566</code> |  |
-| <code>&lt;anonymous&gt;~resolve</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1669</code> |  |
+| <code>&lt;anonymous&gt;~resolve</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1681</code> |  |
 | <code>ResolvedEntry</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:104</code> |  |
 | <code>resolveDocumentSourceContext</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1002</code> | Extract multi-document source context from an entry or placeholder input. |
 | <code>resolveEntries</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1152</code> |  |
 | <code>resolveExactPlannedPageCount</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:494</code> |  |
 | <code>resolveFetchedSourcePayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:360</code> | Resolve source type information with a cheap signature-first path. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~resolveLoadedOrEnded</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1687</code> |  |
 | <code>resolvePrefetchedPageCountHint</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:535</code> | Resolve multi-page source page counts inside the prefetch worker queue so many small PDF/TIFF files do not create a second sequential analysis phase after all sources have been fe... |
 | <code>DocumentLoader~resolvePressurePrompt</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1274</code> |  |
 | <code>resolveTrustedEntryPageCountHint</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:479</code> |  |
 | <code>resolveTrustedSourcePackPayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:425</code> | Gateway source packs already carry verified file metadata from the prepared server-side session. |
 | <code>safeMessage</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1213</code> |  |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~settleFromUrl</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1691</code> | Fetch a file that the source pack did not deliver from its own URL. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~settleFromUrl</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1709</code> | Fetch a file that the source pack did not deliver from its own URL. |
 | <code>shouldDeferSourceWarmup</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:516</code> | Large multi-page PDFs should not start their background render warm-up while the loader is still discovering more sources. |
 | <code>&lt;anonymous&gt;~shouldStopRun</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1329</code> | Whether this load run is no longer allowed to mutate React state. |
 | <code>sleep</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:700</code> |  |
@@ -138,9 +142,9 @@
 | <code>startsWithAscii</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:289</code> |  |
 | <code>toPositiveIntOrUndefined</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:991</code> |  |
 | <code>updatePageEstimateStats</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:652</code> | Update per-extension page-count statistics used by the conservative warning estimator. |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~urlFallbacks</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1682</code> | Positions that are being fetched from their own URL. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~urlFallbacks</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1700</code> | Positions that are being fetched from their own URL. |
 | <code>validateFetchedSourceBlob</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:797</code> | Validate that a fetched source looks like a renderable document before it is saved to ODV&#39;s session temp store. |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~runSourcePack~withStallLimit</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1833</code> | Wait for the next sign of life from the stream, but not longer than the stall limit. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~runSourcePack~withStallLimit</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1851</code> | Wait for the next sign of life from the stream, but not longer than the stall limit. |
 | <code>fetchAndArrayBuffer</code> | constant | <code>src/components/DocumentLoader/documentLoaderUtils.js:181</code> | Fetch a resource and return its ArrayBuffer. |
 | <code>FetchOptions</code> | typedef | <code>src/components/DocumentLoader/documentLoaderUtils.js:106</code> | Options for fetchAndArrayBuffer. |
 | <code>generateDemoList</code> | constant | <code>src/components/DocumentLoader/documentLoaderUtils.js:81</code> | Generate a list of demo document URLs by repeating or mixing sample files. |
@@ -186,37 +190,37 @@
 | <code>&lt;anonymous&gt;~handleEscape</code> | function | <code>src/components/DocumentMetadataMatrixOverlayDialog.jsx:30</code> |  |
 | <code>module.exports</code> | function | <code>src/components/DocumentMetadataOverlayDialog.jsx:21</code> |  |
 | <code>&lt;anonymous&gt;~handleEscape</code> | function | <code>src/components/DocumentMetadataOverlayDialog.jsx:38</code> |  |
-| <code>&lt;anonymous&gt;~applyFitZoomForKnownSize</code> | constant | <code>src/components/DocumentRender.jsx:585</code> | Apply sticky fit modes before a newly loaded page becomes visible. |
-| <code>&lt;anonymous&gt;~applyInitialZoomMode</code> | constant | <code>src/components/DocumentRender.jsx:611</code> | A free zoom \(CUSTOM\) is the user&#39;s own and is kept when a page is mounted again. |
-| <code>&lt;anonymous&gt;~claimAssetRetry</code> | constant | <code>src/components/DocumentRender.jsx:306</code> |  |
-| <code>&lt;anonymous&gt;~clearLoadingOverlayTimer</code> | constant | <code>src/components/DocumentRender.jsx:294</code> |  |
-| <code>DisplayedAsset</code> | typedef | <code>src/components/DocumentRender.jsx:142</code> |  |
-| <code>DocumentRender</code> | constant | <code>src/components/DocumentRender.jsx:180</code> |  |
-| <code>&lt;anonymous&gt;~drawImageOnCanvas</code> | constant | <code>src/components/DocumentRender.jsx:514</code> |  |
-| <code>&lt;anonymous&gt;~finalizeDisplayedAsset</code> | constant | <code>src/components/DocumentRender.jsx:836</code> |  |
-| <code>&lt;anonymous&gt;~fitToCustomWidth</code> | constant | <code>src/components/DocumentRender.jsx:572</code> |  |
-| <code>&lt;anonymous&gt;~fitToScreen</code> | constant | <code>src/components/DocumentRender.jsx:553</code> |  |
-| <code>&lt;anonymous&gt;~fitToWidth</code> | constant | <code>src/components/DocumentRender.jsx:562</code> |  |
-| <code>&lt;anonymous&gt;~getActiveRenderSurface</code> | constant | <code>src/components/DocumentRender.jsx:540</code> | Returns the surface whose intrinsic size should drive fit calculations. |
-| <code>getCurrentPage</code> | function | <code>src/components/DocumentRender.jsx:60</code> |  |
-| <code>&lt;anonymous&gt;~handlePendingImageError</code> | constant | <code>src/components/DocumentRender.jsx:1051</code> |  |
-| <code>&lt;anonymous&gt;~handlePendingImageLoad</code> | constant | <code>src/components/DocumentRender.jsx:984</code> |  |
-| <code>&lt;anonymous&gt;~handleViewportDoubleClick</code> | constant | <code>src/components/DocumentRender.jsx:637</code> |  |
-| <code>&lt;anonymous&gt;~handleVisibleImageError</code> | constant | <code>src/components/DocumentRender.jsx:1079</code> |  |
-| <code>&lt;anonymous&gt;~handleVisibleImageLoad</code> | constant | <code>src/components/DocumentRender.jsx:927</code> |  |
-| <code>hasUsableSize</code> | function | <code>src/components/DocumentRender.jsx:80</code> |  |
-| <code>isBlobAssetUrl</code> | function | <code>src/components/DocumentRender.jsx:88</code> |  |
-| <code>isPageUnavailable</code> | function | <code>src/components/DocumentRender.jsx:1136</code> | True when the requested page failed to load and is not on screen: print gives a stand-in sheet. |
-| <code>&lt;anonymous&gt;~lastNaturalSizeRef</code> | constant | <code>src/components/DocumentRender.jsx:232</code> | Natural size of the last finalized asset, per page index, for boost zoom compensation. |
-| <code>NOOP</code> | function | <code>src/components/DocumentRender.jsx:53</code> | Shared default for the optional callbacks. |
-| <code>normalizeSize</code> | function | <code>src/components/DocumentRender.jsx:69</code> |  |
-| <code>&lt;anonymous&gt;~recoverPageAsset</code> | constant | <code>src/components/DocumentRender.jsx:1010</code> |  |
-| <code>rememberZoomBaseWidth</code> | function | <code>src/components/DocumentRender.jsx:121</code> | Keep the first width seen for a page: the other pane may report the same replaced raster. |
-| <code>rescaleZoomBaseWidth</code> | function | <code>src/components/DocumentRender.jsx:136</code> | The overlay and curtain views correct a replaced raster in the shared zoom itself. |
-| <code>&lt;anonymous&gt;~resetAssetRetry</code> | constant | <code>src/components/DocumentRender.jsx:287</code> | Reset the per-page blob-URL retry tracker after a successful load or when the target page changes. |
-| <code>&lt;anonymous&gt;~resolveCustomFitOptions</code> | constant | <code>src/components/DocumentRender.jsx:346</code> |  |
-| <code>zoomBaseKeyOf</code> | function | <code>src/components/DocumentRender.jsx:108</code> |  |
-| <code>zoomBaseWidths</code> | constant | <code>src/components/DocumentRender.jsx:101</code> | Raster width the free \(CUSTOM\) zoom refers to, for the pages shown in it so far: a page&#39;s raster can be replaced by one of another resolution, also while another page is shown. |
+| <code>&lt;anonymous&gt;~applyFitZoomForKnownSize</code> | constant | <code>src/components/DocumentRender.jsx:586</code> | Apply sticky fit modes before a newly loaded page becomes visible. |
+| <code>&lt;anonymous&gt;~applyInitialZoomMode</code> | constant | <code>src/components/DocumentRender.jsx:612</code> | A free zoom \(CUSTOM\) is the user&#39;s own and is kept when a page is mounted again. |
+| <code>&lt;anonymous&gt;~claimAssetRetry</code> | constant | <code>src/components/DocumentRender.jsx:307</code> |  |
+| <code>&lt;anonymous&gt;~clearLoadingOverlayTimer</code> | constant | <code>src/components/DocumentRender.jsx:295</code> |  |
+| <code>DisplayedAsset</code> | typedef | <code>src/components/DocumentRender.jsx:143</code> |  |
+| <code>DocumentRender</code> | constant | <code>src/components/DocumentRender.jsx:181</code> |  |
+| <code>&lt;anonymous&gt;~drawImageOnCanvas</code> | constant | <code>src/components/DocumentRender.jsx:515</code> |  |
+| <code>&lt;anonymous&gt;~finalizeDisplayedAsset</code> | constant | <code>src/components/DocumentRender.jsx:837</code> |  |
+| <code>&lt;anonymous&gt;~fitToCustomWidth</code> | constant | <code>src/components/DocumentRender.jsx:573</code> |  |
+| <code>&lt;anonymous&gt;~fitToScreen</code> | constant | <code>src/components/DocumentRender.jsx:554</code> |  |
+| <code>&lt;anonymous&gt;~fitToWidth</code> | constant | <code>src/components/DocumentRender.jsx:563</code> |  |
+| <code>&lt;anonymous&gt;~getActiveRenderSurface</code> | constant | <code>src/components/DocumentRender.jsx:541</code> | Returns the surface whose intrinsic size should drive fit calculations. |
+| <code>getCurrentPage</code> | function | <code>src/components/DocumentRender.jsx:61</code> |  |
+| <code>&lt;anonymous&gt;~handlePendingImageError</code> | constant | <code>src/components/DocumentRender.jsx:1054</code> |  |
+| <code>&lt;anonymous&gt;~handlePendingImageLoad</code> | constant | <code>src/components/DocumentRender.jsx:987</code> |  |
+| <code>&lt;anonymous&gt;~handleViewportDoubleClick</code> | constant | <code>src/components/DocumentRender.jsx:638</code> |  |
+| <code>&lt;anonymous&gt;~handleVisibleImageError</code> | constant | <code>src/components/DocumentRender.jsx:1082</code> |  |
+| <code>&lt;anonymous&gt;~handleVisibleImageLoad</code> | constant | <code>src/components/DocumentRender.jsx:930</code> |  |
+| <code>hasUsableSize</code> | function | <code>src/components/DocumentRender.jsx:81</code> |  |
+| <code>isBlobAssetUrl</code> | function | <code>src/components/DocumentRender.jsx:89</code> |  |
+| <code>isPageUnavailable</code> | function | <code>src/components/DocumentRender.jsx:1139</code> | True when the requested page failed to load and is not on screen: print gives a stand-in sheet. |
+| <code>&lt;anonymous&gt;~lastNaturalSizeRef</code> | constant | <code>src/components/DocumentRender.jsx:233</code> | Natural size of the last finalized asset, per page index, for boost zoom compensation. |
+| <code>NOOP</code> | function | <code>src/components/DocumentRender.jsx:54</code> | Shared default for the optional callbacks. |
+| <code>normalizeSize</code> | function | <code>src/components/DocumentRender.jsx:70</code> |  |
+| <code>&lt;anonymous&gt;~recoverPageAsset</code> | constant | <code>src/components/DocumentRender.jsx:1013</code> |  |
+| <code>rememberZoomBaseWidth</code> | function | <code>src/components/DocumentRender.jsx:122</code> | Keep the first width seen for a page: the other pane may report the same replaced raster. |
+| <code>rescaleZoomBaseWidth</code> | function | <code>src/components/DocumentRender.jsx:137</code> | The overlay and curtain views correct a replaced raster in the shared zoom itself. |
+| <code>&lt;anonymous&gt;~resetAssetRetry</code> | constant | <code>src/components/DocumentRender.jsx:288</code> | Reset the per-page blob-URL retry tracker after a successful load or when the target page changes. |
+| <code>&lt;anonymous&gt;~resolveCustomFitOptions</code> | constant | <code>src/components/DocumentRender.jsx:347</code> |  |
+| <code>zoomBaseKeyOf</code> | function | <code>src/components/DocumentRender.jsx:109</code> |  |
+| <code>zoomBaseWidths</code> | constant | <code>src/components/DocumentRender.jsx:102</code> | Raster width the free \(CUSTOM\) zoom refers to, for the pages shown in it so far: a page&#39;s raster can be replaced by one of another resolution, also while another page is shown. |
 | <code>module.exports</code> | function | <code>src/components/DocumentSelectionPanel.jsx:89</code> |  |
 | <code>SelectionCheckboxRow</code> | function | <code>src/components/DocumentSelectionPanel.jsx:30</code> |  |
 | <code>buildCenterOutQueue</code> | function | <code>src/components/DocumentThumbnailList.jsx:165</code> | Build a center-out thumbnail warm-up order so the pane feels responsive around the user&#39;s current scroll target instead of always starting from page 1. |
@@ -708,80 +712,79 @@
 | <code>ViewerPageLoadState</code> | typedef | <code>src/contexts/viewerContext.js:157</code> |  |
 | <code>ViewerRuntimeDiagnostics</code> | typedef | <code>src/contexts/viewerContext.js:80</code> |  |
 | <code>ViewerSourceDescriptor</code> | typedef | <code>src/contexts/viewerContext.js:67</code> |  |
-| <code>ViewerProvider~addMessage</code> | constant | <code>src/contexts/ViewerProvider.jsx:1110</code> |  |
-| <code>ViewerProvider~announceIndexedDbAssetMode</code> | constant | <code>src/contexts/ViewerProvider.jsx:1443</code> |  |
-| <code>ViewerProvider~applySessionConfig</code> | constant | <code>src/contexts/ViewerProvider.jsx:1125</code> |  |
-| <code>ViewerProvider~clearPageAssetReference</code> | constant | <code>src/contexts/ViewerProvider.jsx:1594</code> | Drop a page&#39;s current object URL reference from React state and the in-memory cache. |
-| <code>ViewerProvider~clearWarmupQueue</code> | constant | <code>src/contexts/ViewerProvider.jsx:1153</code> |  |
-| <code>ViewerProvider~collectRuntimeDiagnostics</code> | constant | <code>src/contexts/ViewerProvider.jsx:623</code> | Collect a stable snapshot of runtime counters for the optional diagnostics overlay. |
-| <code>createLimiter</code> | function | <code>src/contexts/ViewerProvider.jsx:230</code> |  |
-| <code>ViewerProvider~dispatchCompareOverlay</code> | constant | <code>src/contexts/ViewerProvider.jsx:2974</code> |  |
-| <code>ViewerProvider~dispatchCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2957</code> |  |
-| <code>ViewerProvider~disposeDocumentSession</code> | constant | <code>src/contexts/ViewerProvider.jsx:1230</code> |  |
-| <code>DisposeDocumentSessionOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:64</code> |  |
-| <code>DocumentSessionInitOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:58</code> |  |
-| <code>ViewerProvider~enforceCacheLimit</code> | constant | <code>src/contexts/ViewerProvider.jsx:1692</code> |  |
-| <code>ViewerProvider~enhancePdfPageResolution</code> | constant | <code>src/contexts/ViewerProvider.jsx:2133</code> | Render one PDF page again at twice its effective PDF scale. |
-| <code>ViewerProvider~ensurePageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1922</code> |  |
-| <code>EnsurePageAssetOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:79</code> |  |
-| <code>ViewerProvider~getCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2979</code> |  |
-| <code>getPageAt</code> | function | <code>src/contexts/ViewerProvider.jsx:154</code> |  |
-| <code>ViewerProvider~getPrintablePageUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:2550</code> | Collect one leased image URL per requested page. |
-| <code>ViewerProvider~getVariantCache</code> | constant | <code>src/contexts/ViewerProvider.jsx:1572</code> |  |
-| <code>ViewerProvider~getVariantCacheLimit</code> | constant | <code>src/contexts/ViewerProvider.jsx:1668</code> |  |
-| <code>ViewerProvider~initializeDocumentSession</code> | constant | <code>src/contexts/ViewerProvider.jsx:1162</code> |  |
-| <code>ViewerProvider~insertPageAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:944</code> |  |
-| <code>ViewerProvider~insertPagesAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:961</code> |  |
-| <code>isBlobObjectUrl</code> | function | <code>src/contexts/ViewerProvider.jsx:188</code> |  |
-| <code>ViewerProvider~isPageAssetUrlReferenced</code> | constant | <code>src/contexts/ViewerProvider.jsx:1011</code> |  |
-| <code>isPageFailedForSession</code> | function | <code>src/contexts/ViewerProvider.jsx:222</code> |  |
-| <code>isPageReadyForSession</code> | function | <code>src/contexts/ViewerProvider.jsx:209</code> | Rendered at full size at least once in this session, or failed. |
-| <code>isPdfPageEntry</code> | function | <code>src/contexts/ViewerProvider.jsx:125</code> |  |
-| <code>ViewerProvider~isPrintablePageUrlLeased</code> | constant | <code>src/contexts/ViewerProvider.jsx:991</code> |  |
-| <code>isReusableAssetUrl</code> | function | <code>src/contexts/ViewerProvider.jsx:196</code> |  |
-| <code>isSameOcrSearch</code> | function | <code>src/contexts/ViewerProvider.jsx:374</code> |  |
-| <code>ViewerProvider~leasePrintablePageUrl</code> | constant | <code>src/contexts/ViewerProvider.jsx:1000</code> |  |
-| <code>makeAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:94</code> |  |
-| <code>makePdfResolutionPageKey</code> | function | <code>src/contexts/ViewerProvider.jsx:115</code> |  |
-| <code>makePendingAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:104</code> |  |
-| <code>makePersistedAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:136</code> |  |
-| <code>ViewerProvider~maybeReleaseSinglePageRasterSource</code> | constant | <code>src/contexts/ViewerProvider.jsx:1455</code> |  |
-| <code>createLimiter~normalizePriority</code> | function | <code>src/contexts/ViewerProvider.jsx:241</code> |  |
-| <code>ViewerProvider~noteFullAssetReady</code> | constant | <code>src/contexts/ViewerProvider.jsx:600</code> | Record that a page now has a reusable full-size asset available. |
-| <code>ViewerProvider~noteThumbnailAssetReady</code> | constant | <code>src/contexts/ViewerProvider.jsx:610</code> | Record that a page now has a reusable thumbnail asset available. |
-| <code>ViewerProvider~patchPageAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:1060</code> |  |
-| <code>ViewerProvider~persistRenderedAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1502</code> |  |
-| <code>ViewerProvider~pinPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1646</code> |  |
-| <code>ViewerProvider~pumpWarmupQueue</code> | constant | <code>src/contexts/ViewerProvider.jsx:2397</code> | Drain background eager-render work without blocking the UI thread. |
-| <code>ViewerProvider~readSourceArrayBuffer</code> | constant | <code>src/contexts/ViewerProvider.jsx:1426</code> |  |
-| <code>ViewerProvider~readSourceBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1435</code> |  |
-| <code>ViewerProvider~recordLoaderPhaseTiming</code> | constant | <code>src/contexts/ViewerProvider.jsx:2215</code> |  |
-| <code>ViewerProvider~registerSourceDescriptor</code> | constant | <code>src/contexts/ViewerProvider.jsx:1383</code> |  |
-| <code>ViewerProvider~releaseOcrPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:2888</code> | Drop a page render made only for OCR \(the whole document asked for\) once its bytes are read. |
-| <code>ViewerProvider~releasePrintablePageUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:1035</code> | Release print leases previously acquired through getPrintablePageUrls . |
-| <code>removeStalePageAssets</code> | function | <code>src/contexts/ViewerProvider.jsx:340</code> | Remove old page images from the browser database while the page-asset store is turned off: they were written before that, and no store of this session would remove them. |
-| <code>ViewerProvider~renderPageBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1827</code> |  |
-| <code>ViewerProvider~resetViewerState</code> | constant | <code>src/contexts/ViewerProvider.jsx:782</code> |  |
-| <code>resolvePatch</code> | function | <code>src/contexts/ViewerProvider.jsx:164</code> |  |
-| <code>ViewerProvider~restorePersistedAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1752</code> |  |
-| <code>ViewerProvider~revokeSessionUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:754</code> |  |
-| <code>ViewerProvider~scheduleSourceWarmup</code> | constant | <code>src/contexts/ViewerProvider.jsx:2496</code> | Enqueue eager page rendering for a newly discovered source range. |
-| <code>ViewerProvider~setCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2969</code> | Write one page&#39;s transform: a partial transform or current =&amp;gt; partial . |
-| <code>ViewerProvider~setOcrFocusPageIndexes</code> | constant | <code>src/contexts/ViewerProvider.jsx:2921</code> |  |
-| <code>ViewerProvider~setOcrSearch</code> | constant | <code>src/contexts/ViewerProvider.jsx:2935</code> |  |
-| <code>ViewerProvider~setOcrSuspended</code> | constant | <code>src/contexts/ViewerProvider.jsx:2944</code> |  |
-| <code>ViewerProvider~shouldReuseFullAssetForThumbnail</code> | constant | <code>src/contexts/ViewerProvider.jsx:1739</code> |  |
-| <code>ViewerProvider~storeSourceBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1402</code> |  |
-| <code>StoreSourceBlobInput</code> | typedef | <code>src/contexts/ViewerProvider.jsx:69</code> |  |
-| <code>ViewerProvider~syncPrintActivity</code> | constant | <code>src/contexts/ViewerProvider.jsx:982</code> | Recompute the OCR pause signal from outstanding leases and print PDF assemblies. |
-| <code>touchCacheEntry</code> | function | <code>src/contexts/ViewerProvider.jsx:177</code> |  |
-| <code>ViewerProvider~touchPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1581</code> |  |
-| <code>ViewerProvider~tryRenderPdfWarmupBatch</code> | constant | <code>src/contexts/ViewerProvider.jsx:2237</code> | Try to render a full-page PDF warm-up batch through the partitioned worker path. |
-| <code>ViewerProvider~unpinPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1657</code> |  |
-| <code>ViewerProvider~updateAllPages</code> | constant | <code>src/contexts/ViewerProvider.jsx:576</code> |  |
-| <code>ViewerProvider</code> | constant | <code>src/contexts/ViewerProvider.jsx:390</code> |  |
-| <code>ViewerProviderProps</code> | typedef | <code>src/contexts/ViewerProvider.jsx:361</code> |  |
-| <code>&lt;anonymous&gt;~withPageEdit</code> | function | <code>src/contexts/ViewerProvider.jsx:2563</code> | Swap a leased source URL for a leased raster of the edited page. |
+| <code>ViewerProvider~addMessage</code> | constant | <code>src/contexts/ViewerProvider.jsx:1101</code> |  |
+| <code>ViewerProvider~announceIndexedDbAssetMode</code> | constant | <code>src/contexts/ViewerProvider.jsx:1434</code> |  |
+| <code>ViewerProvider~applySessionConfig</code> | constant | <code>src/contexts/ViewerProvider.jsx:1116</code> |  |
+| <code>ViewerProvider~clearPageAssetReference</code> | constant | <code>src/contexts/ViewerProvider.jsx:1585</code> | Drop a page&#39;s current object URL reference from React state and the in-memory cache. |
+| <code>ViewerProvider~clearWarmupQueue</code> | constant | <code>src/contexts/ViewerProvider.jsx:1144</code> |  |
+| <code>ViewerProvider~collectRuntimeDiagnostics</code> | constant | <code>src/contexts/ViewerProvider.jsx:614</code> | Collect a stable snapshot of runtime counters for the optional diagnostics overlay. |
+| <code>createLimiter</code> | function | <code>src/contexts/ViewerProvider.jsx:221</code> |  |
+| <code>ViewerProvider~dispatchCompareOverlay</code> | constant | <code>src/contexts/ViewerProvider.jsx:2965</code> |  |
+| <code>ViewerProvider~dispatchCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2948</code> |  |
+| <code>ViewerProvider~disposeDocumentSession</code> | constant | <code>src/contexts/ViewerProvider.jsx:1221</code> |  |
+| <code>DisposeDocumentSessionOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:65</code> |  |
+| <code>DocumentSessionInitOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:59</code> |  |
+| <code>ViewerProvider~enforceCacheLimit</code> | constant | <code>src/contexts/ViewerProvider.jsx:1683</code> |  |
+| <code>ViewerProvider~enhancePdfPageResolution</code> | constant | <code>src/contexts/ViewerProvider.jsx:2124</code> | Render one PDF page again at twice its effective PDF scale. |
+| <code>ViewerProvider~ensurePageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1913</code> |  |
+| <code>EnsurePageAssetOptions</code> | typedef | <code>src/contexts/ViewerProvider.jsx:80</code> |  |
+| <code>ViewerProvider~getCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2970</code> |  |
+| <code>getPageAt</code> | function | <code>src/contexts/ViewerProvider.jsx:145</code> |  |
+| <code>ViewerProvider~getPrintablePageUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:2541</code> | Collect one leased image URL per requested page. |
+| <code>ViewerProvider~getVariantCache</code> | constant | <code>src/contexts/ViewerProvider.jsx:1563</code> |  |
+| <code>ViewerProvider~getVariantCacheLimit</code> | constant | <code>src/contexts/ViewerProvider.jsx:1659</code> |  |
+| <code>ViewerProvider~initializeDocumentSession</code> | constant | <code>src/contexts/ViewerProvider.jsx:1153</code> |  |
+| <code>ViewerProvider~insertPageAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:935</code> |  |
+| <code>ViewerProvider~insertPagesAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:952</code> |  |
+| <code>isBlobObjectUrl</code> | function | <code>src/contexts/ViewerProvider.jsx:179</code> |  |
+| <code>ViewerProvider~isPageAssetUrlReferenced</code> | constant | <code>src/contexts/ViewerProvider.jsx:1002</code> |  |
+| <code>isPageFailedForSession</code> | function | <code>src/contexts/ViewerProvider.jsx:213</code> |  |
+| <code>isPageReadyForSession</code> | function | <code>src/contexts/ViewerProvider.jsx:200</code> | Rendered at full size at least once in this session, or failed. |
+| <code>isPdfPageEntry</code> | function | <code>src/contexts/ViewerProvider.jsx:116</code> |  |
+| <code>ViewerProvider~isPrintablePageUrlLeased</code> | constant | <code>src/contexts/ViewerProvider.jsx:982</code> |  |
+| <code>isReusableAssetUrl</code> | function | <code>src/contexts/ViewerProvider.jsx:187</code> |  |
+| <code>isSameOcrSearch</code> | function | <code>src/contexts/ViewerProvider.jsx:365</code> |  |
+| <code>ViewerProvider~leasePrintablePageUrl</code> | constant | <code>src/contexts/ViewerProvider.jsx:991</code> |  |
+| <code>makeAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:95</code> |  |
+| <code>makePendingAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:105</code> |  |
+| <code>makePersistedAssetKey</code> | function | <code>src/contexts/ViewerProvider.jsx:127</code> |  |
+| <code>ViewerProvider~maybeReleaseSinglePageRasterSource</code> | constant | <code>src/contexts/ViewerProvider.jsx:1446</code> |  |
+| <code>createLimiter~normalizePriority</code> | function | <code>src/contexts/ViewerProvider.jsx:232</code> |  |
+| <code>ViewerProvider~noteFullAssetReady</code> | constant | <code>src/contexts/ViewerProvider.jsx:591</code> | Record that a page now has a reusable full-size asset available. |
+| <code>ViewerProvider~noteThumbnailAssetReady</code> | constant | <code>src/contexts/ViewerProvider.jsx:601</code> | Record that a page now has a reusable thumbnail asset available. |
+| <code>ViewerProvider~patchPageAtIndex</code> | constant | <code>src/contexts/ViewerProvider.jsx:1051</code> |  |
+| <code>ViewerProvider~persistRenderedAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1493</code> |  |
+| <code>ViewerProvider~pinPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1637</code> |  |
+| <code>ViewerProvider~pumpWarmupQueue</code> | constant | <code>src/contexts/ViewerProvider.jsx:2388</code> | Drain background eager-render work without blocking the UI thread. |
+| <code>ViewerProvider~readSourceArrayBuffer</code> | constant | <code>src/contexts/ViewerProvider.jsx:1417</code> |  |
+| <code>ViewerProvider~readSourceBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1426</code> |  |
+| <code>ViewerProvider~recordLoaderPhaseTiming</code> | constant | <code>src/contexts/ViewerProvider.jsx:2206</code> |  |
+| <code>ViewerProvider~registerSourceDescriptor</code> | constant | <code>src/contexts/ViewerProvider.jsx:1374</code> |  |
+| <code>ViewerProvider~releaseOcrPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:2879</code> | Drop a page render made only for OCR \(the whole document asked for\) once its bytes are read. |
+| <code>ViewerProvider~releasePrintablePageUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:1026</code> | Release print leases previously acquired through getPrintablePageUrls . |
+| <code>removeStalePageAssets</code> | function | <code>src/contexts/ViewerProvider.jsx:331</code> | Remove old page images from the browser database while the page-asset store is turned off: they were written before that, and no store of this session would remove them. |
+| <code>ViewerProvider~renderPageBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1818</code> |  |
+| <code>ViewerProvider~resetViewerState</code> | constant | <code>src/contexts/ViewerProvider.jsx:773</code> |  |
+| <code>resolvePatch</code> | function | <code>src/contexts/ViewerProvider.jsx:155</code> |  |
+| <code>ViewerProvider~restorePersistedAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1743</code> |  |
+| <code>ViewerProvider~revokeSessionUrls</code> | constant | <code>src/contexts/ViewerProvider.jsx:745</code> |  |
+| <code>ViewerProvider~scheduleSourceWarmup</code> | constant | <code>src/contexts/ViewerProvider.jsx:2487</code> | Enqueue eager page rendering for a newly discovered source range. |
+| <code>ViewerProvider~setCompareTransform</code> | constant | <code>src/contexts/ViewerProvider.jsx:2960</code> | Write one page&#39;s transform: a partial transform or current =&amp;gt; partial . |
+| <code>ViewerProvider~setOcrFocusPageIndexes</code> | constant | <code>src/contexts/ViewerProvider.jsx:2912</code> |  |
+| <code>ViewerProvider~setOcrSearch</code> | constant | <code>src/contexts/ViewerProvider.jsx:2926</code> |  |
+| <code>ViewerProvider~setOcrSuspended</code> | constant | <code>src/contexts/ViewerProvider.jsx:2935</code> |  |
+| <code>ViewerProvider~shouldReuseFullAssetForThumbnail</code> | constant | <code>src/contexts/ViewerProvider.jsx:1730</code> |  |
+| <code>ViewerProvider~storeSourceBlob</code> | constant | <code>src/contexts/ViewerProvider.jsx:1393</code> |  |
+| <code>StoreSourceBlobInput</code> | typedef | <code>src/contexts/ViewerProvider.jsx:70</code> |  |
+| <code>ViewerProvider~syncPrintActivity</code> | constant | <code>src/contexts/ViewerProvider.jsx:973</code> | Recompute the OCR pause signal from outstanding leases and print PDF assemblies. |
+| <code>touchCacheEntry</code> | function | <code>src/contexts/ViewerProvider.jsx:168</code> |  |
+| <code>ViewerProvider~touchPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1572</code> |  |
+| <code>ViewerProvider~tryRenderPdfWarmupBatch</code> | constant | <code>src/contexts/ViewerProvider.jsx:2228</code> | Try to render a full-page PDF warm-up batch through the partitioned worker path. |
+| <code>ViewerProvider~unpinPageAsset</code> | constant | <code>src/contexts/ViewerProvider.jsx:1648</code> |  |
+| <code>ViewerProvider~updateAllPages</code> | constant | <code>src/contexts/ViewerProvider.jsx:567</code> |  |
+| <code>ViewerProvider</code> | constant | <code>src/contexts/ViewerProvider.jsx:381</code> |  |
+| <code>ViewerProviderProps</code> | typedef | <code>src/contexts/ViewerProvider.jsx:352</code> |  |
+| <code>&lt;anonymous&gt;~withPageEdit</code> | function | <code>src/contexts/ViewerProvider.jsx:2554</code> | Swap a leased source URL for a leased raster of the edited page. |
 | <code>componentDidCatch</code> | function | <code>src/ErrorBoundary.jsx:152</code> | Log error details for diagnostics. |
 | <code>module.exports#copyDetails</code> | member | <code>src/ErrorBoundary.jsx:189</code> | Copy a concise diagnostic bundle to the clipboard \(best effort\). |
 | <code>ErrorBoundaryProps</code> | typedef | <code>src/ErrorBoundary.jsx:103</code> | Props for the ErrorBoundary component. |
@@ -1718,10 +1721,10 @@
 | <code>resolvePdfRenderScale</code> | function | <code>src/utils/pdfResolution.js:62</code> | Resolve an effective scale without reading browser globals. |
 | <code>resolvePdfResolutionBoost</code> | function | <code>src/utils/pdfResolution.js:100</code> | Double the current effective scale for a one-shot boost. |
 | <code>resolvePdfViewportResolution</code> | function | <code>src/utils/pdfResolution.js:129</code> | Resolve a scale-one, already rotated PDF.js viewport and retain inputs for cache/boost checks. |
-| <code>isPdfPage</code> | function | <code>src/utils/pdfResolutionBoost.js:35</code> |  |
-| <code>makePdfResolutionPageKey</code> | function | <code>src/utils/pdfResolutionBoost.js:25</code> | The key the viewer context files a page&#39;s boost under. |
+| <code>isPdfPage</code> | function | <code>src/utils/pdfResolutionBoost.js:39</code> |  |
+| <code>makePdfResolutionPageKey</code> | function | <code>src/utils/pdfResolutionBoost.js:27</code> | The key the viewer context files a page&#39;s boost under. |
 | <code>PdfResolutionBoostStatus</code> | typedef | <code>src/utils/pdfResolutionBoost.js:12</code> | available : the page can be rendered once more at a higher resolution. |
-| <code>readPdfResolutionBoostStatus</code> | function | <code>src/utils/pdfResolutionBoost.js:46</code> | Where the boost of one page stands. |
+| <code>readPdfResolutionBoostStatus</code> | function | <code>src/utils/pdfResolutionBoost.js:50</code> | Where the boost of one page stands. |
 | <code>getPdfResolutionDiagnostics</code> | function | <code>src/utils/pdfResolutionRuntime.js:39</code> | Effective PDF display diagnostics, with null scale until a page has been rendered. |
 | <code>getPdfResolutionInputs</code> | function | <code>src/utils/pdfResolutionRuntime.js:15</code> | Capture serializable browser inputs before sending a render request to a window-less worker. |
 | <code>recordPdfResolution</code> | function | <code>src/utils/pdfResolutionRuntime.js:34</code> | Record successful rendering/restoration only; never collect document identifiers. |
@@ -1951,25 +1954,25 @@
 | <code>appendRichLineBreak</code> | function | <code>src/utils/printPdf.js:610</code> |  |
 | <code>appendRichText</code> | function | <code>src/utils/printPdf.js:620</code> |  |
 | <code>asNumber</code> | function | <code>src/utils/printPdf.js:243</code> | Convert a value to a finite number for PDF layout calculations. |
-| <code>blobToDataUrl</code> | function | <code>src/utils/printPdf.js:2661</code> |  |
+| <code>blobToDataUrl</code> | function | <code>src/utils/printPdf.js:2665</code> |  |
 | <code>buildPdfPagePlans</code> | function | <code>src/utils/printPdf.js:1775</code> |  |
 | <code>calculateOverlayReserve</code> | function | <code>src/utils/printPdf.js:1824</code> |  |
-| <code>canvasToBlob</code> | function | <code>src/utils/printPdf.js:2646</code> |  |
-| <code>canvasToPngDataUrl</code> | function | <code>src/utils/printPdf.js:2632</code> | Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available. |
+| <code>canvasToBlob</code> | function | <code>src/utils/printPdf.js:2650</code> |  |
+| <code>canvasToPngDataUrl</code> | function | <code>src/utils/printPdf.js:2636</code> | Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available. |
 | <code>clamp01</code> | function | <code>src/utils/printPdf.js:268</code> | Clamp a numeric value to the inclusive 0..1 range. |
-| <code>collectedSourceLeases</code> | constant | <code>src/utils/printPdf.js:2500</code> | Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha... |
-| <code>collectPrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2511</code> | Collect printable page image URLs without creating or opening a PDF. |
+| <code>collectedSourceLeases</code> | constant | <code>src/utils/printPdf.js:2504</code> | Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha... |
+| <code>collectPrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2515</code> | Collect printable page image URLs without creating or opening a PDF. |
 | <code>createAbortError</code> | function | <code>src/utils/printPdf.js:275</code> |  |
 | <code>createDefaultSegment</code> | function | <code>src/utils/printPdf.js:1313</code> |  |
 | <code>createJsPdfOptions</code> | function | <code>src/utils/printPdf.js:1212</code> |  |
-| <code>createPdfFromDocumentHandle</code> | function | <code>src/utils/printPdf.js:2555</code> |  |
+| <code>createPdfFromDocumentHandle</code> | function | <code>src/utils/printPdf.js:2559</code> |  |
 | <code>createPrintPdfBlob</code> | function | <code>src/utils/printPdf.js:1896</code> | Build a PDF blob from page image URLs and print metadata. |
 | <code>createPrintPdfBlobInWorker</code> | function | <code>src/utils/printPdf.js:1798</code> |  |
 | <code>createUprightJpegDataUrl</code> | function | <code>src/utils/printPdf.js:1082</code> | An upright copy of a JPEG whose stored pixels are turned. |
 | <code>describeImageSource</code> | function | <code>src/utils/printPdf.js:875</code> |  |
 | <code>describeModuleExports</code> | function | <code>src/utils/printPdf.js:1849</code> |  |
 | <code>describeValueType</code> | function | <code>src/utils/printPdf.js:901</code> |  |
-| <code>downloadPdfBlob</code> | function | <code>src/utils/printPdf.js:2068</code> |  |
+| <code>downloadPdfBlob</code> | function | <code>src/utils/printPdf.js:2072</code> |  |
 | <code>drawRichSegments</code> | function | <code>src/utils/printPdf.js:1545</code> |  |
 | <code>drawRichTextBlock</code> | function | <code>src/utils/printPdf.js:1572</code> |  |
 | <code>drawWatermark</code> | function | <code>src/utils/printPdf.js:1621</code> |  |
@@ -1978,23 +1981,23 @@
 | <code>elementMatchesClassSelectorPart</code> | function | <code>src/utils/printPdf.js:416</code> |  |
 | <code>ensureWritableRichLine</code> | function | <code>src/utils/printPdf.js:602</code> |  |
 | <code>escapeRegExp</code> | function | <code>src/utils/printPdf.js:34</code> | Escape regular-expression metacharacters in literal text. |
-| <code>executeOutputAction</code> | function | <code>src/utils/printPdf.js:2320</code> |  |
+| <code>executeOutputAction</code> | function | <code>src/utils/printPdf.js:2324</code> |  |
 | <code>fitRichSegmentsToWidth</code> | function | <code>src/utils/printPdf.js:1354</code> |  |
 | <code>fitRichSegmentTextToWidth</code> | function | <code>src/utils/printPdf.js:1324</code> |  |
 | <code>flattenRichLines</code> | function | <code>src/utils/printPdf.js:669</code> |  |
 | <code>getElementStyleHints</code> | function | <code>src/utils/printPdf.js:477</code> |  |
 | <code>getImageDimension</code> | function | <code>src/utils/printPdf.js:1096</code> |  |
-| <code>getLeaseRelease</code> | function | <code>src/utils/printPdf.js:2391</code> | Get the function that releases print URL leases held through the document renderer. |
+| <code>getLeaseRelease</code> | function | <code>src/utils/printPdf.js:2395</code> | Get the function that releases print URL leases held through the document renderer. |
 | <code>getRichLineColumns</code> | function | <code>src/utils/printPdf.js:1245</code> |  |
-| <code>getSelectedPrintableDataUrls</code> | function | <code>src/utils/printPdf.js:2420</code> | Read printable page image URLs from the document renderer. |
+| <code>getSelectedPrintableDataUrls</code> | function | <code>src/utils/printPdf.js:2424</code> | Read printable page image URLs from the document renderer. |
 | <code>getUnavailableTextAt</code> | function | <code>src/utils/printPdf.js:1765</code> |  |
-| <code>handlePdfCompareCurtain</code> | function | <code>src/utils/printPdf.js:2809</code> | Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform. |
-| <code>handlePdfCompareOverlay</code> | function | <code>src/utils/printPdf.js:2795</code> | Generate/print/download a ONE-page PDF of the overlay view: page B over page A \(or swapped\) at the current opacity, each page with its own compare transform. |
-| <code>handlePdfCurrent</code> | function | <code>src/utils/printPdf.js:2682</code> | Generate/print/download a PDF from the currently rendered active page surface. |
-| <code>handlePdfCurrentComparison</code> | function | <code>src/utils/printPdf.js:2716</code> | Generate/print/download a two-page PDF from the currently rendered comparison surfaces. |
-| <code>handlePdfOutput</code> | function | <code>src/utils/printPdf.js:2573</code> |  |
+| <code>handlePdfCompareCurtain</code> | function | <code>src/utils/printPdf.js:2813</code> | Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform. |
+| <code>handlePdfCompareOverlay</code> | function | <code>src/utils/printPdf.js:2799</code> | Generate/print/download a ONE-page PDF of the overlay view: page B over page A \(or swapped\) at the current opacity, each page with its own compare transform. |
+| <code>handlePdfCurrent</code> | function | <code>src/utils/printPdf.js:2686</code> | Generate/print/download a PDF from the currently rendered active page surface. |
+| <code>handlePdfCurrentComparison</code> | function | <code>src/utils/printPdf.js:2720</code> | Generate/print/download a two-page PDF from the currently rendered comparison surfaces. |
+| <code>handlePdfOutput</code> | function | <code>src/utils/printPdf.js:2577</code> |  |
 | <code>htmlToRichLines</code> | function | <code>src/utils/printPdf.js:693</code> | Parse a small, print-template-oriented HTML subset into styled text lines for jsPDF. |
-| <code>imageElementUrl</code> | function | <code>src/utils/printPdf.js:2621</code> | Read the URL an surface currently displays \(empty for any other element\). |
+| <code>imageElementUrl</code> | function | <code>src/utils/printPdf.js:2625</code> | Read the URL an surface currently displays \(empty for any other element\). |
 | <code>imageExtensionFromUrl</code> | function | <code>src/utils/printPdf.js:985</code> |  |
 | <code>imageFormatAttempts</code> | function | <code>src/utils/printPdf.js:1107</code> |  |
 | <code>imageToJpegDataUrl</code> | function | <code>src/utils/printPdf.js:1027</code> |  |
@@ -2002,9 +2005,9 @@
 | <code>inferImageFormat</code> | function | <code>src/utils/printPdf.js:963</code> |  |
 | <code>isBlockNode</code> | function | <code>src/utils/printPdf.js:493</code> | Check whether an HTML node name should be treated as block-level in PDF text flow. |
 | <code>isBoldFontWeight</code> | function | <code>src/utils/printPdf.js:350</code> | Check whether a CSS font-weight value should be treated as bold text. |
-| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printPdf.js:2353</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
+| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printPdf.js:2357</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
 | <code>layoutRichColumns</code> | function | <code>src/utils/printPdf.js:1398</code> |  |
-| <code>leaseSurfaceBlobUrls</code> | function | <code>src/utils/printPdf.js:2367</code> | Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow. |
+| <code>leaseSurfaceBlobUrls</code> | function | <code>src/utils/printPdf.js:2371</code> | Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow. |
 | <code>loadImage</code> | function | <code>src/utils/printPdf.js:825</code> |  |
 | <code>loadImagesConcurrently</code> | function | <code>src/utils/printPdf.js:917</code> |  |
 | <code>loadJsPdf</code> | function | <code>src/utils/printPdf.js:1863</code> | Dynamically load the jsPDF constructor used by generated PDF output. |
@@ -2016,12 +2019,12 @@
 | <code>normalizeRichLine</code> | function | <code>src/utils/printPdf.js:1269</code> |  |
 | <code>normalizeRichSegments</code> | function | <code>src/utils/printPdf.js:1228</code> |  |
 | <code>pageFormatForImage</code> | function | <code>src/utils/printPdf.js:1200</code> |  |
-| <code>pageNumberToIndex</code> | function | <code>src/utils/printPdf.js:2542</code> | Convert a 1-based printable page number into the matching 0-based data URL index. |
+| <code>pageNumberToIndex</code> | function | <code>src/utils/printPdf.js:2546</code> | Convert a 1-based printable page number into the matching 0-based data URL index. |
 | <code>parseTemplateCssClassSelector</code> | function | <code>src/utils/printPdf.js:392</code> | Parse a supported class-only selector into descendant selector parts. |
 | <code>parseTemplateCssStyleRules</code> | function | <code>src/utils/printPdf.js:455</code> | Parse only the small CSS subset used by trusted print header/footer templates. |
 | <code>parseTextStyleDeclarations</code> | function | <code>src/utils/printPdf.js:362</code> |  |
 | <code>PDF_LIBRARY_LOAD_FAILED</code> | constant | <code>src/utils/printPdf.js:101</code> | code of the error when the PDF library itself could not be fetched \(usePrintPipeline.js\). |
-| <code>pdfComposedComparison</code> | function | <code>src/utils/printPdf.js:2763</code> | Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page. |
+| <code>pdfComposedComparison</code> | function | <code>src/utils/printPdf.js:2767</code> | Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page. |
 | <code>PdfPrintLanguage</code> | typedef | <code>src/utils/printPdf.js:193</code> | The language of one PDF job, in the shape resolveLocalizedValue and resolveWatermarkAssetSrc read. |
 | <code>PdfPrintOptions</code> | typedef | <code>src/utils/printPdf.js:170</code> |  |
 | <code>PdfRichColumn</code> | typedef | <code>src/utils/printPdf.js:226</code> |  |
@@ -2029,10 +2032,10 @@
 | <code>PdfRichSegment</code> | typedef | <code>src/utils/printPdf.js:218</code> |  |
 | <code>PdfTemplateCssStyleRule</code> | typedef | <code>src/utils/printPdf.js:212</code> |  |
 | <code>PdfTextStyleHints</code> | typedef | <code>src/utils/printPdf.js:202</code> |  |
-| <code>printableSourceFromElement</code> | function | <code>src/utils/printPdf.js:2595</code> | Extract a safe printable image source from an already-rendered canvas or image element. |
-| <code>printPdfBlob</code> | function | <code>src/utils/printPdf.js:2090</code> | Print a generated PDF through a hidden iframe. |
+| <code>printableSourceFromElement</code> | function | <code>src/utils/printPdf.js:2599</code> | Extract a safe printable image source from an already-rendered canvas or image element. |
+| <code>printPdfBlob</code> | function | <code>src/utils/printPdf.js:2094</code> | Print a generated PDF through a hidden iframe. |
 | <code>readSourceOrientation</code> | function | <code>src/utils/printPdf.js:1057</code> | The EXIF orientation of the file behind an image, decided by its bytes: the URL of a page image does not tell the format. |
-| <code>releasePrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2525</code> | Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them \(prebuild/benchmark keep the URLs only while rendering\). |
+| <code>releasePrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2529</code> | Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them \(prebuild/benchmark keep the URLs only while rendering\). |
 | <code>renderOverlayRichLines</code> | function | <code>src/utils/printPdf.js:809</code> |  |
 | <code>reportProgress</code> | function | <code>src/utils/printPdf.js:1716</code> |  |
 | <code>resolveJsPdfConstructor</code> | function | <code>src/utils/printPdf.js:1836</code> | Resolve jsPDF from common ESM/CJS export shapes used by bundlers. |
@@ -2045,14 +2048,14 @@
 | <code>sanitizeParsedTemplateDocument</code> | function | <code>src/utils/printPdf.js:556</code> | Keep only the attributes used by the generated-PDF rich text subset. |
 | <code>sanitizeTemplateHtmlForPdf</code> | function | <code>src/utils/printPdf.js:542</code> | Keep generated-PDF print templates inside the small rich-text subset consumed below. |
 | <code>segmentFontStyle</code> | function | <code>src/utils/printPdf.js:1281</code> |  |
-| <code>selectPageContexts</code> | function | <code>src/utils/printPdf.js:2310</code> |  |
+| <code>selectPageContexts</code> | function | <code>src/utils/printPdf.js:2314</code> |  |
 | <code>stripDisallowedTemplateElements</code> | function | <code>src/utils/printPdf.js:505</code> | Remove elements that are never meaningful in generated PDF header/footer text. |
 | <code>swapRichLineBufferContents</code> | function | <code>src/utils/printPdf.js:591</code> | Replace one line buffer with another while preserving the original array object. |
 | <code>templateCssRuleMatchesElement</code> | function | <code>src/utils/printPdf.js:425</code> |  |
 | <code>throwIfAborted</code> | function | <code>src/utils/printPdf.js:292</code> | Stop PDF generation as soon as the caller cancels the operation. |
 | <code>waitUnlessAborted</code> | function | <code>src/utils/printPdf.js:305</code> | Wait for work that cannot be cancelled itself, such as fetching a library file, but stop waiting as soon as the caller cancels. |
 | <code>htmlToRichLines~walk</code> | function | <code>src/utils/printPdf.js:708</code> |  |
-| <code>warnDeprecatedPrintableUrlExportAlias</code> | function | <code>src/utils/printPdf.js:2336</code> |  |
+| <code>warnDeprecatedPrintableUrlExportAlias</code> | function | <code>src/utils/printPdf.js:2340</code> |  |
 | <code>warnPdfText</code> | function | <code>src/utils/printPdf.js:1532</code> |  |
 | <code>withPrintLanguage</code> | function | <code>src/utils/printPdf.js:788</code> | Fix the language of a PDF job. |
 | <code>wrapRichLines</code> | function | <code>src/utils/printPdf.js:1479</code> |  |

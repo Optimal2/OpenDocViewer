@@ -18,14 +18,18 @@
  */
 
 /**
- * The key the viewer context files a page's boost under.
+ * The key the viewer context files a page's boost under. The same document can be listed twice in a
+ * session and then has the same source key both times, so the page's place in the session
+ * (`allPagesIndex`) is part of the key when the page has one.
  * @param {*} page
  * @returns {string} Empty when the page has no source to name it by.
  */
 export function makePdfResolutionPageKey(page) {
   const sourceKey = String(page?.sourceKey || '');
-  const sourcePageIndex = Math.max(0, Number(page?.pageIndex) || 0);
-  return sourceKey ? `${sourceKey}:${sourcePageIndex}` : '';
+  if (!sourceKey) return '';
+  const sourcePageKey = `${sourceKey}:${Math.max(0, Number(page?.pageIndex) || 0)}`;
+  const sessionIndex = page?.allPagesIndex;
+  return Number.isInteger(sessionIndex) ? `${sourcePageKey}:${sessionIndex}` : sourcePageKey;
 }
 
 /**

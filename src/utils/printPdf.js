@@ -1920,7 +1920,11 @@ export async function createPrintPdfBlob(dataUrls, requestedOptions = {}) {
   const baseContext = makeTokenContext(options);
   const total = urls.length;
   const workerPlan = resolvePdfWorkerPlan(pdfCfg, total);
-  const watermarkAssetSrc = resolveWatermarkAssetSrc(options.printFormatCfg?.watermark || {}, options.printLanguage);
+  // The image is asked for only when it will be drawn. The marker text belongs to the job, not to a page.
+  const drawsWatermark = options.printFormatCfg?.watermark?.enabled !== false && !!resolveCopyMarkerText(baseContext);
+  const watermarkAssetSrc = drawsWatermark
+    ? resolveWatermarkAssetSrc(options.printFormatCfg?.watermark || {}, options.printLanguage)
+    : '';
   if (workerPlan.enabled && typeof Worker !== 'undefined') {
     try {
       return await createPrintPdfBlobInWorker(urls, options, workerPlan, watermarkAssetSrc);

@@ -1328,6 +1328,18 @@ const DocumentLoader = ({
      */
     const shouldStopRun = () => cancelled || !isMountedRef.current;
 
+    /** Whether any file has loaded, also one whose turn in the list has not come yet. */
+    let anySourceLoaded = false;
+
+    /**
+     * @param {PrefetchResult} result
+     * @returns {PrefetchResult}
+     */
+    const noteLoadedSource = (result) => {
+      if (result.ok) anySourceLoaded = true;
+      return result;
+    };
+
     /**
      * @param {LoadPressureSummary} summary
      * @returns {Promise<boolean>}
@@ -1671,11 +1683,17 @@ const DocumentLoader = ({
         return { promise, resolve, settled: false };
       });
 
+      /** @type {function():void} */
+      let resolveLoadedOrEnded = () => {};
+      /** Settles when the first file has loaded, or when the source pack has nothing more to give. */
+      const loadedOrEnded = new Promise((resolve) => { resolveLoadedOrEnded = () => resolve(undefined); });
+
       const settle = (index, result) => {
         const target = deferreds[index];
         if (!target || target.settled) return;
         target.settled = true;
-        target.resolve(result);
+        target.resolve(noteLoadedSource(result));
+        if (result.ok) resolveLoadedOrEnded();
       };
 
       /** Positions that are being fetched from their own URL. */
@@ -1915,11 +1933,12 @@ const DocumentLoader = ({
           }
         } finally {
           activeControllersRef.current.delete(controller);
+          resolveLoadedOrEnded();
         }
       };
 
       void runSourcePack();
-      return deferreds.map((item) => item.promise);
+      return { tasks: deferreds.map((item) => item.promise), loadedOrEnded };
     };
 
     const run = async () => {
@@ -1989,20 +2008,20 @@ const DocumentLoader = ({
       const tempStoreProtected = config.sourceStore.protection === 'aes-gcm-session';
       const abortOnSourceUnavailableCount = Math.max(0, Number(config.fetch.abortOnSourceUnavailableCount) || 0);
       const sourcePackUrl = getSourcePackUrl(entries);
-      const sourcePackTasks = sourcePackUrl
+      const sourcePack = sourcePackUrl
         ? createSourcePackPrefetchTasks(sourcePackUrl)
         : null;
-      const prefetchTasks = isSequentialFetch || sourcePackTasks
+      const prefetchTasks = isSequentialFetch || sourcePack
         ? null
-        : entries.map((entry, orderIndex) => prefetchSource(entry, orderIndex));
+        : entries.map((entry, orderIndex) => prefetchSource(entry, orderIndex).then(noteLoadedSource));
       const documentProgress = new Map();
 
       for (let i = 0; i < entries.length; i += 1) {
         if (cancelled) break;
 
         const entry = entries[i];
-        const result = sourcePackTasks
-          ? await sourcePackTasks[i]
+        const result = sourcePack
+          ? await sourcePack.tasks[i]
           : isSequentialFetch
           ? await prefetchSource(entry, i)
           : await prefetchTasks[i];
@@ -2096,6 +2115,15 @@ const DocumentLoader = ({
             && successfulPrefetches <= 0
             && initialUnavailableFailures >= Math.min(abortOnSourceUnavailableCount, entries.length)
           ) {
+            // Results are read in list order. A later file may already have loaded, or may still be
+            // on its way in the source pack, and then the session is not the problem.
+            if (!anySourceLoaded && sourcePack) await sourcePack.loadedOrEnded;
+            if (shouldStopRun()) break;
+            if (anySourceLoaded) {
+              initialSourceUnavailableCheckActive = false;
+              continue;
+            }
+
             const sessionError = createSourceUnavailableSessionError({
               failureCount: initialUnavailableFailures,
               sourceCount: entries.length,
