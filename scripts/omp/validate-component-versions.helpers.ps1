@@ -480,7 +480,7 @@ function ConvertTo-VersionOrNull {
 }
 
 function Get-Sha256Hex {
-    param([Parameter(Mandatory = $true)][string]$Text)
+    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text)
 
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
     $sha256 = [System.Security.Cryptography.SHA256]::Create()
@@ -590,7 +590,7 @@ function Get-ProjectReferences {
 }
 
 function ConvertTo-NormalizedSql {
-    param([Parameter(Mandatory = $true)][string]$SqlText)
+    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$SqlText)
 
     # Strip the historical local development database switch so the same
     # SQL can be compared across branches/installations.
@@ -620,7 +620,7 @@ function ConvertTo-PortableModuleDefinitionSql {
     All other bytes (comments, whitespace, line endings) are preserved exactly,
     so the result can be compared byte-for-byte with embedded base64 content.
     #>
-    param([Parameter(Mandatory = $true)][string]$SqlText)
+    param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$SqlText)
 
     return [System.Text.RegularExpressions.Regex]::Replace(
         $SqlText,

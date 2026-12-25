@@ -225,6 +225,22 @@ function Get-NextVersion {
     return $script:Version
 }
 
+function Assert-VersionNotLowered {
+    <#
+    .SYNOPSIS
+    Refuses a -Version below the target's current version. Published versions never go backwards.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$CurrentVersion,
+        [Parameter(Mandatory = $true)][string]$NextVersion,
+        [Parameter(Mandatory = $true)][string]$Description
+    )
+
+    if ([version]($NextVersion -split '[-+]')[0] -lt [version]($CurrentVersion -split '[-+]')[0]) {
+        throw "Refusing to lower $Description from '$CurrentVersion' to '$NextVersion'. -Version is applied to every selected target; bump targets with a higher version separately."
+    }
+}
+
 function Get-JsonPropertyValue {
     param(
         [Parameter(Mandatory = $true)][object]$Object,
@@ -1013,6 +1029,7 @@ try {
     foreach ($component in $selectedComponents) {
         $currentVersion = [string](Get-JsonPropertyValue -Object $component -Name 'version')
         $nextVersion = Get-NextVersion -CurrentVersion $currentVersion -Description "Component '$($component.componentKey)' version"
+        Assert-VersionNotLowered -CurrentVersion $currentVersion -NextVersion $nextVersion -Description "component '$($component.componentKey)' version"
         Set-JsonProperty -Object $component -Name 'version' -Value $nextVersion
         [void]$updates.Add([pscustomobject]@{
             Item = 'component'
@@ -1131,6 +1148,7 @@ try {
     # Accumulate into a List and flatten once afterwards: appending with @(...) + ... rebuilds
     # the whole selection array on every touched key, which is O(n^2) when many definitions change.
     $touchedSelection = [System.Collections.Generic.List[object]]::new()
+    $autoSelectedModuleKeys = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($moduleKey in $touchedModuleKeys) {
         if ($selectedModuleDefinitions | Where-Object { $_.moduleKey -eq $moduleKey }) {
             continue
@@ -1139,6 +1157,7 @@ try {
         $match = @($moduleDefinitions | Where-Object { $_.moduleKey -eq $moduleKey })
         if ($match.Count -eq 1) {
             $touchedSelection.Add($match[0])
+            [void]$autoSelectedModuleKeys.Add($moduleKey)
         }
     }
     if ($touchedSelection.Count -gt 0) {
@@ -1161,6 +1180,9 @@ try {
             $definitionJsonByKey[$definitionKey] = Read-ModuleDefinitionForBump -Path $definitionPath
             $definitionPathByKey[$definitionKey] = $definitionPath
         }
+        if ($Version -and -not $autoSelectedModuleKeys.Contains($definitionKey)) {
+            Assert-VersionNotLowered -CurrentVersion ([string](Get-JsonPropertyValue -Object $moduleDefinition -Name 'definitionVersion')) -NextVersion $Version -Description "module definition '$definitionKey' definitionVersion"
+        }
     }
 
     foreach ($entry in $definitionJsonByKey.GetEnumerator()) {
@@ -1176,6 +1198,9 @@ try {
         $widgetPath = Resolve-FullPath -Path (Join-Path $repositoryRoot ([string]$widgetEntry.Path))
         if (-not (Test-Path -LiteralPath $widgetPath -PathType Leaf)) {
             throw "Widget file was not found: $widgetPath"
+        }
+        if ($Version -and -not [string]::IsNullOrWhiteSpace([string]$widgetEntry.WidgetVersion)) {
+            Assert-VersionNotLowered -CurrentVersion ([string]$widgetEntry.WidgetVersion) -NextVersion $Version -Description "dashboard widget '$($widgetEntry.Path)' widgetVersion"
         }
 
         $null = Assert-JsonFileWritable -Path $widgetPath -FormattedJson (Get-JsonFileText -Value (Read-JsonFile -Path $widgetPath))
@@ -1242,6 +1267,12 @@ try {
     foreach ($moduleDefinition in $selectedModuleDefinitions) {
         $currentVersion = [string](Get-JsonPropertyValue -Object $moduleDefinition -Name 'definitionVersion')
         $nextVersion = Get-NextVersion -CurrentVersion $currentVersion -Description "Module definition '$($moduleDefinition.moduleKey)' definitionVersion"
+        # The operator did not name this definition; it follows because its content changes. -Version
+        # belongs to the component, so when it does not raise the definition, take the next patch.
+        if ($Version -and $autoSelectedModuleKeys.Contains([string]$moduleDefinition.moduleKey) -and
+            [version]($nextVersion -split '[-+]')[0] -le [version]($currentVersion -split '[-+]')[0]) {
+            $nextVersion = Get-BumpedVersion -CurrentVersion $currentVersion -VersionPart 'patch'
+        }
         Set-JsonProperty -Object $moduleDefinition -Name 'definitionVersion' -Value $nextVersion
         $moduleVersionByKey[[string]$moduleDefinition.moduleKey] = $nextVersion
 
