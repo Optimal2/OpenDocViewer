@@ -94,7 +94,7 @@
   },
   "stats": {
     "fileCount": 242,
-    "sourceLineCount": 82098,
+    "sourceLineCount": 82105,
     "docletCount": 2430,
     "documentedFileCount": 237,
     "lowConfidenceSummaryCount": 2,
@@ -690,6 +690,15 @@
       "summaryConfidence": "high"
     },
     {
+      "path": "src/utils/objectUrlRegistry.js",
+      "score": 94,
+      "lines": 107,
+      "incomingLocalImports": 5,
+      "doclets": 8,
+      "summary": "Centralized helpers for object/blob URL lifecycle management.",
+      "summaryConfidence": "high"
+    },
+    {
       "path": "src/utils/printTemplate.js",
       "score": 92,
       "lines": 815,
@@ -723,15 +732,6 @@
       "incomingLocalImports": 4,
       "doclets": 22,
       "summary": "Shared OMP theme preference adapter (OMP_THEME_PREFERENCE).",
-      "summaryConfidence": "high"
-    },
-    {
-      "path": "src/utils/localizedValue.js",
-      "score": 88,
-      "lines": 113,
-      "incomingLocalImports": 8,
-      "doclets": 6,
-      "summary": "Localized string resolver for admin-supplied config values.",
       "summaryConfidence": "high"
     }
   ],
@@ -1163,13 +1163,13 @@
     {
       "name": "src/components",
       "fileCount": 21,
-      "lineCount": 8898,
+      "lineCount": 8905,
       "docletCount": 122,
       "importantFiles": [
         {
           "path": "src/components/DocumentRender.jsx",
           "score": 64,
-          "lines": 1340,
+          "lines": 1347,
           "incomingLocalImports": 3,
           "doclets": 31,
           "summary": "OpenDocViewer — Active page renderer.",
@@ -10817,7 +10817,7 @@
     },
     {
       "path": "src/components/DocumentRender.jsx",
-      "lines": 1340,
+      "lines": 1347,
       "extension": ".jsx",
       "jsdocBlockCount": 41,
       "sourceSummary": "OpenDocViewer — Active page renderer.",
@@ -10952,85 +10952,93 @@
           ],
           "line": 42,
           "kind": "static"
+        },
+        {
+          "source": "../utils/objectUrlRegistry.js",
+          "specifiers": [
+            "isTrackedObjectUrl"
+          ],
+          "line": 43,
+          "kind": "static"
         }
       ],
       "exports": [
         {
           "name": "DocumentRender",
           "kind": "default",
-          "line": 1339
+          "line": 1346
         }
       ],
       "declarations": [
         {
           "name": "NOOP",
           "kind": "component",
-          "line": 53
+          "line": 54
         },
         {
           "name": "getCurrentPage",
           "kind": "function",
-          "line": 60
+          "line": 61
         },
         {
           "name": "normalizeSize",
           "kind": "function",
-          "line": 69
+          "line": 70
         },
         {
           "name": "hasUsableSize",
           "kind": "function",
-          "line": 80
+          "line": 81
         },
         {
           "name": "isBlobAssetUrl",
           "kind": "function",
-          "line": 88
+          "line": 89
         },
         {
           "name": "zoomBaseKeyOf",
           "kind": "function",
-          "line": 108
+          "line": 109
         },
         {
           "name": "rememberZoomBaseWidth",
           "kind": "function",
-          "line": 121
+          "line": 122
         },
         {
           "name": "rescaleZoomBaseWidth",
           "kind": "function",
-          "line": 136
+          "line": 137
         },
         {
           "name": "DocumentRender",
           "kind": "component",
-          "line": 180
+          "line": 181
         },
         {
           "name": "normalizeRequired",
           "kind": "function",
-          "line": 324
+          "line": 325
         },
         {
           "name": "normalizeOptional",
           "kind": "function",
-          "line": 329
+          "line": 330
         },
         {
           "name": "resolveOptionalFactor",
           "kind": "function",
-          "line": 355
+          "line": 356
         },
         {
           "name": "syntheticSurface",
           "kind": "object",
-          "line": 593
+          "line": 594
         },
         {
           "name": "beginTransition",
           "kind": "function",
-          "line": 654
+          "line": 655
         }
       ],
       "parseError": null,
@@ -11046,7 +11054,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 53,
+          "line": 54,
           "description": "Shared default for the optional callbacks.",
           "params": [],
           "returns": [
@@ -11064,7 +11072,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 60,
+          "line": 61,
           "description": "",
           "params": [
             {
@@ -11095,7 +11103,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 69,
+          "line": 70,
           "description": "",
           "params": [
             {
@@ -11120,7 +11128,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 80,
+          "line": 81,
           "description": "",
           "params": [
             {
@@ -11145,7 +11153,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 88,
+          "line": 89,
           "description": "",
           "params": [
             {
@@ -11170,7 +11178,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 101,
+          "line": 102,
           "description": "Raster width the free (CUSTOM) zoom refers to, for the pages shown in it so far: a page's raster can be replaced by one of another resolution, also while another page is shown.",
           "params": [],
           "returns": [],
@@ -11183,7 +11191,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 108,
+          "line": 109,
           "description": "",
           "params": [
             {
@@ -11214,7 +11222,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 121,
+          "line": 122,
           "description": "Keep the first width seen for a page: the other pane may report the same replaced raster.",
           "params": [
             {
@@ -11251,7 +11259,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 136,
+          "line": 137,
           "description": "The overlay and curtain views correct a replaced raster in the shared zoom itself.",
           "params": [
             {
@@ -11288,7 +11296,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 142,
+          "line": 143,
           "description": "",
           "params": [],
           "returns": [],
@@ -11301,7 +11309,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 180,
+          "line": 181,
           "description": "",
           "params": [
             {
@@ -11428,7 +11436,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 232,
+          "line": 233,
           "description": "Natural size of the last finalized asset, per page index, for boost zoom compensation.",
           "params": [],
           "returns": [],
@@ -11441,7 +11449,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 287,
+          "line": 288,
           "description": "Reset the per-page blob-URL retry tracker after a successful load or when the target page changes.",
           "params": [],
           "returns": [
@@ -11459,7 +11467,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 294,
+          "line": 295,
           "description": "",
           "params": [],
           "returns": [
@@ -11477,7 +11485,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 306,
+          "line": 307,
           "description": "",
           "params": [
             {
@@ -11508,7 +11516,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 346,
+          "line": 347,
           "description": "",
           "params": [
             {
@@ -11533,7 +11541,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 514,
+          "line": 515,
           "description": "",
           "params": [
             {
@@ -11558,7 +11566,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 540,
+          "line": 541,
           "description": "Returns the surface whose intrinsic size should drive fit calculations.",
           "params": [],
           "returns": [
@@ -11576,7 +11584,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 553,
+          "line": 554,
           "description": "",
           "params": [],
           "returns": [
@@ -11594,7 +11602,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 562,
+          "line": 563,
           "description": "",
           "params": [],
           "returns": [
@@ -11612,7 +11620,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 572,
+          "line": 573,
           "description": "",
           "params": [
             {
@@ -11637,7 +11645,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 585,
+          "line": 586,
           "description": "Apply sticky fit modes before a newly loaded page becomes visible.",
           "params": [
             {
@@ -11662,7 +11670,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 611,
+          "line": 612,
           "description": "A free zoom (CUSTOM) is the user's own and is kept when a page is mounted again.",
           "params": [],
           "returns": [
@@ -11680,7 +11688,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 637,
+          "line": 638,
           "description": "",
           "params": [
             {
@@ -11705,7 +11713,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 836,
+          "line": 837,
           "description": "",
           "params": [
             {
@@ -11736,7 +11744,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 929,
+          "line": 930,
           "description": "",
           "params": [
             {
@@ -11761,7 +11769,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 986,
+          "line": 987,
           "description": "",
           "params": [
             {
@@ -11792,7 +11800,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 1012,
+          "line": 1013,
           "description": "",
           "params": [
             {
@@ -11829,7 +11837,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 1053,
+          "line": 1054,
           "description": "",
           "params": [
             {
@@ -11860,7 +11868,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentRender.jsx",
-          "line": 1081,
+          "line": 1082,
           "description": "",
           "params": [],
           "returns": [
@@ -11878,7 +11886,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentRender.jsx",
-          "line": 1138,
+          "line": 1139,
           "description": "True when the requested page failed to load and is not on screen: print gives a stand-in sheet.",
           "params": [],
           "returns": [],
@@ -12006,6 +12014,15 @@
           "line": 42,
           "kind": "static",
           "resolved": "src/utils/compareTransform.js"
+        },
+        {
+          "source": "../utils/objectUrlRegistry.js",
+          "specifiers": [
+            "isTrackedObjectUrl"
+          ],
+          "line": 43,
+          "kind": "static",
+          "resolved": "src/utils/objectUrlRegistry.js"
         }
       ],
       "packageImports": [
@@ -65261,8 +65278,8 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 4,
-      "importanceScore": 86,
+      "incomingLocalImports": 5,
+      "importanceScore": 94,
       "summary": "Centralized helpers for object/blob URL lifecycle management.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
@@ -105939,7 +105956,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 585,
+      "line": 586,
       "description": "Apply sticky fit modes before a newly loaded page becomes visible.",
       "params": [
         {
@@ -105964,7 +105981,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 611,
+      "line": 612,
       "description": "A free zoom (CUSTOM) is the user's own and is kept when a page is mounted again.",
       "params": [],
       "returns": [
@@ -105982,7 +105999,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 306,
+      "line": 307,
       "description": "",
       "params": [
         {
@@ -106013,7 +106030,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 294,
+      "line": 295,
       "description": "",
       "params": [],
       "returns": [
@@ -106031,7 +106048,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 142,
+      "line": 143,
       "description": "",
       "params": [],
       "returns": [],
@@ -106044,7 +106061,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 180,
+      "line": 181,
       "description": "",
       "params": [
         {
@@ -106171,7 +106188,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 514,
+      "line": 515,
       "description": "",
       "params": [
         {
@@ -106196,7 +106213,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 836,
+      "line": 837,
       "description": "",
       "params": [
         {
@@ -106227,7 +106244,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 572,
+      "line": 573,
       "description": "",
       "params": [
         {
@@ -106252,7 +106269,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 553,
+      "line": 554,
       "description": "",
       "params": [],
       "returns": [
@@ -106270,7 +106287,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 562,
+      "line": 563,
       "description": "",
       "params": [],
       "returns": [
@@ -106288,7 +106305,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 540,
+      "line": 541,
       "description": "Returns the surface whose intrinsic size should drive fit calculations.",
       "params": [],
       "returns": [
@@ -106306,7 +106323,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 60,
+      "line": 61,
       "description": "",
       "params": [
         {
@@ -106337,7 +106354,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 1053,
+      "line": 1054,
       "description": "",
       "params": [
         {
@@ -106368,7 +106385,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 986,
+      "line": 987,
       "description": "",
       "params": [
         {
@@ -106399,7 +106416,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 637,
+      "line": 638,
       "description": "",
       "params": [
         {
@@ -106424,7 +106441,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 1081,
+      "line": 1082,
       "description": "",
       "params": [],
       "returns": [
@@ -106442,7 +106459,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 929,
+      "line": 930,
       "description": "",
       "params": [
         {
@@ -106467,7 +106484,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 80,
+      "line": 81,
       "description": "",
       "params": [
         {
@@ -106492,7 +106509,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 88,
+      "line": 89,
       "description": "",
       "params": [
         {
@@ -106517,7 +106534,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 1138,
+      "line": 1139,
       "description": "True when the requested page failed to load and is not on screen: print gives a stand-in sheet.",
       "params": [],
       "returns": [],
@@ -106530,7 +106547,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 232,
+      "line": 233,
       "description": "Natural size of the last finalized asset, per page index, for boost zoom compensation.",
       "params": [],
       "returns": [],
@@ -106543,7 +106560,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 53,
+      "line": 54,
       "description": "Shared default for the optional callbacks.",
       "params": [],
       "returns": [
@@ -106561,7 +106578,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 69,
+      "line": 70,
       "description": "",
       "params": [
         {
@@ -106586,7 +106603,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 1012,
+      "line": 1013,
       "description": "",
       "params": [
         {
@@ -106623,7 +106640,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 121,
+      "line": 122,
       "description": "Keep the first width seen for a page: the other pane may report the same replaced raster.",
       "params": [
         {
@@ -106660,7 +106677,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 136,
+      "line": 137,
       "description": "The overlay and curtain views correct a replaced raster in the shared zoom itself.",
       "params": [
         {
@@ -106697,7 +106714,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 287,
+      "line": 288,
       "description": "Reset the per-page blob-URL retry tracker after a successful load or when the target page changes.",
       "params": [],
       "returns": [
@@ -106715,7 +106732,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentRender.jsx",
-      "line": 346,
+      "line": 347,
       "description": "",
       "params": [
         {
@@ -106740,7 +106757,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 108,
+      "line": 109,
       "description": "",
       "params": [
         {
@@ -106771,7 +106788,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/components/DocumentRender.jsx",
-      "line": 101,
+      "line": 102,
       "description": "Raster width the free (CUSTOM) zoom refers to, for the pages shown in it so far: a page's raster can be replaced by one of another resolution, also while another page is shown.",
       "params": [],
       "returns": [],

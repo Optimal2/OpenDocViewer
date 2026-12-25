@@ -30,7 +30,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentLoader/workerHandler.js</code> | 301 | 0 | 8 | high | OpenDocViewer — Worker orchestration &amp; message handling - Create image workers for off-main-thread rasterization/conversion. |
 | <code>src/components/DocumentMetadataMatrixOverlayDialog.jsx</code> | 179 | 1 | 2 | high | Session-wide document metadata matrix overlay. |
 | <code>src/components/DocumentMetadataOverlayDialog.jsx</code> | 191 | 1 | 2 | high | Document metadata overlay shown from viewer-owned context menus. |
-| <code>src/components/DocumentRender.jsx</code> | 1340 | 3 | 31 | high | OpenDocViewer — Active page renderer. |
+| <code>src/components/DocumentRender.jsx</code> | 1347 | 3 | 31 | high | OpenDocViewer — Active page renderer. |
 | <code>src/components/DocumentSelectionPanel.jsx</code> | 335 | 0 | 2 | high | Hierarchical page-selection editor shown inside the thumbnail pane. |
 | <code>src/components/DocumentThumbnailList.jsx</code> | 1645 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
 | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx</code> | 742 | 1 | 5 | high | Small About dialog for version/build/support information. |
@@ -180,7 +180,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/modernImageSignatures.js</code> | 32 | 2 | 2 | high | Identify modern raster formats by bytes, independently of names and MIME hints. |
 | <code>src/utils/navigationUtils.js</code> | 172 | 1 | 7 | high | OpenDocViewer — Navigation Utilities Centralized helpers for page navigation in the document viewer. |
 | <code>src/utils/neutralSnap.js</code> | 77 | 2 | 5 | high | The pull of a slider&#39;s neutral value: a value dragged to within a few pixels of the neutral one becomes the neutral one, so that &quot;unchanged&quot; is found again without letting go of the slider. |
-| <code>src/utils/objectUrlRegistry.js</code> | 107 | 4 | 8 | high | Centralized helpers for object/blob URL lifecycle management. |
+| <code>src/utils/objectUrlRegistry.js</code> | 107 | 5 | 8 | high | Centralized helpers for object/blob URL lifecycle management. |
 | <code>src/utils/ocrBoostStatus.js</code> | 88 | 1 | 3 | high | What the toolbar says about the OCR boost \(components/DocumentToolbar/OcrSearchBar.jsx\): one key per situation with its English fallback text \(public/locales/&lt;lng&gt;/common.json, \`ocr.boost\`\), the number of engines to name |
 | <code>src/utils/ocrLanguageCodes.js</code> | 31 | 2 | 1 | high | Tesseract language codes \(\`ocr.languages\`\) and the ISO 639-1 language each one reads: what the read-aloud menu offers and the language guess chooses among. |
 | <code>src/utils/ocrLoader.js</code> | 67 | 2 | 6 | high | The only door into the OCR module. |

@@ -40,6 +40,7 @@ import { clampRenderSurfaceSize } from '../utils/renderSurfaceBounds.js';
 import { drawPageSurface } from '../utils/pageEditRaster.js';
 import { composePagePrintCanvas } from '../utils/printCore.js';
 import { isIdentityCompareTransform } from '../utils/compareTransform.js';
+import { isTrackedObjectUrl } from '../utils/objectUrlRegistry.js';
 
 /**
  * Shared default for the optional callbacks. It must be one stable function: the canvas draw
@@ -1142,7 +1143,12 @@ const DocumentRender = React.forwardRef(function DocumentRender(
       // During a page switch the previous page is still on screen; it must not be printed as this one.
       if (displayedAsset.url && displayedAsset.pageIndex !== currentIndex) return null;
       const node = isCanvasEnabled ? canvasRef.current : imgRef.current;
-      return node && pageTransform && !isIdentityCompareTransform(pageTransform)
+      // After a resolution boost the old raster stays on screen until the new one has loaded, but its
+      // address may already be released and cannot be read again. Hand out the decoded image instead.
+      const isReleasedImage = !isCanvasEnabled && !!node?.complete && node.naturalWidth > 0
+        && displayedAsset.url !== currentPage?.fullSizeUrl
+        && !isTrackedObjectUrl(displayedAsset.url);
+      return node && (isReleasedImage || (pageTransform && !isIdentityCompareTransform(pageTransform)))
         ? composePagePrintCanvas(node, pageTransform, zoom) : node;
     },
     fitToScreen() {
@@ -1189,6 +1195,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     },
   }), [
     currentIndex,
+    currentPage?.fullSizeUrl,
     displayedAsset.pageIndex,
     displayedAsset.url,
     drawImageOnCanvas,
