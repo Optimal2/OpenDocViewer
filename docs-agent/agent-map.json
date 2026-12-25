@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 242,
-    "sourceLineCount": 82105,
-    "docletCount": 2430,
+    "sourceLineCount": 82151,
+    "docletCount": 2431,
     "documentedFileCount": 237,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -566,9 +566,9 @@
     {
       "path": "src/utils/runtimeConfig.js",
       "score": 124,
-      "lines": 1291,
-      "incomingLocalImports": 39,
-      "doclets": 88,
+      "lines": 1317,
+      "incomingLocalImports": 40,
+      "doclets": 89,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high"
     },
@@ -784,7 +784,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintPipeline.js",
             "score": 68,
-            "lines": 1041,
+            "lines": 1044,
             "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF..."
           },
           {
@@ -1340,7 +1340,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 23,
-      "lineCount": 9112,
+      "lineCount": 9115,
       "docletCount": 134,
       "importantFiles": [
         {
@@ -1355,7 +1355,7 @@
         {
           "path": "src/components/DocumentToolbar/usePrintPipeline.js",
           "score": 68,
-          "lines": 1041,
+          "lines": 1044,
           "incomingLocalImports": 2,
           "doclets": 25,
           "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF...",
@@ -1754,13 +1754,13 @@
     {
       "name": "src/integrations",
       "fileCount": 8,
-      "lineCount": 2428,
+      "lineCount": 2445,
       "docletCount": 73,
       "importantFiles": [
         {
           "path": "src/integrations/integrationSettings.js",
           "score": 87,
-          "lines": 232,
+          "lines": 233,
           "incomingLocalImports": 4,
           "doclets": 12,
           "summary": "Per-integration settings carried by a Portable Document Bundle.",
@@ -1814,7 +1814,7 @@
         {
           "path": "src/integrations/sessionUrl.js",
           "score": 42,
-          "lines": 221,
+          "lines": 237,
           "incomingLocalImports": 1,
           "doclets": 6,
           "summary": "Fetch a host-prepared Portable Document Bundle from a short URL query value.",
@@ -2026,15 +2026,15 @@
     {
       "name": "src/utils",
       "fileCount": 82,
-      "lineCount": 27604,
-      "docletCount": 1171,
+      "lineCount": 27630,
+      "docletCount": 1172,
       "importantFiles": [
         {
           "path": "src/utils/runtimeConfig.js",
           "score": 124,
-          "lines": 1291,
-          "incomingLocalImports": 39,
-          "doclets": 88,
+          "lines": 1317,
+          "incomingLocalImports": 40,
+          "doclets": 89,
           "summary": "Runtime configuration helpers.",
           "summaryConfidence": "high"
         },
@@ -19851,7 +19851,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "lines": 1041,
+      "lines": 1044,
       "extension": ".js",
       "jsdocBlockCount": 38,
       "sourceSummary": "The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF decision, the PDF caches and the PDF progress state.",
@@ -20584,7 +20584,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 953,
+          "line": 956,
           "description": "Handle the dialog submit event and dispatch the correct print action.",
           "params": [
             {
@@ -20609,7 +20609,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 977,
+          "line": 980,
           "description": "Toolbar entry: the dialog for the viewer's own pages.",
           "params": [],
           "returns": [],
@@ -20622,7 +20622,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 987,
+          "line": 990,
           "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
           "params": [
             {
@@ -45478,7 +45478,7 @@
     },
     {
       "path": "src/integrations/integrationSettings.js",
-      "lines": 232,
+      "lines": 233,
       "extension": ".js",
       "jsdocBlockCount": 17,
       "sourceSummary": "Per-integration settings carried by a Portable Document Bundle.",
@@ -45488,7 +45488,7 @@
           "specifiers": [
             "logger"
           ],
-          "line": 33,
+          "line": 34,
           "kind": "static"
         }
       ],
@@ -45496,104 +45496,104 @@
         {
           "name": "resolveSameOriginEndpoint",
           "kind": "function",
-          "line": 93
+          "line": 94
         },
         {
           "name": "readSettingsPolicy",
           "kind": "function",
-          "line": 114
+          "line": 115
         },
         {
           "name": "sanitizeIntegrationSettings",
           "kind": "function",
-          "line": 134
+          "line": 135
         },
         {
           "name": "applyIntegrationSettings",
           "kind": "function",
-          "line": 196
+          "line": 197
         },
         {
           "name": "resetIntegrationSettings",
           "kind": "function",
-          "line": 210
+          "line": 211
         },
         {
           "name": "getIntegrationSettings",
           "kind": "function",
-          "line": 215
+          "line": 216
         },
         {
           "name": "getEffectiveUserLogConfig",
           "kind": "function",
-          "line": 226
+          "line": 227
         }
       ],
       "declarations": [
         {
           "name": "current",
           "kind": "object",
-          "line": 60
+          "line": 61
         },
         {
           "name": "isPlainObject",
           "kind": "function",
-          "line": 62
+          "line": 63
         },
         {
           "name": "readRuntimeConfig",
           "kind": "function",
-          "line": 67
+          "line": 68
         },
         {
           "name": "documentBase",
           "kind": "function",
-          "line": 77
+          "line": 78
         },
         {
           "name": "resolveSameOriginEndpoint",
           "kind": "function",
-          "line": 93
+          "line": 94
         },
         {
           "name": "readSettingsPolicy",
           "kind": "function",
-          "line": 114
+          "line": 115
         },
         {
           "name": "sanitizeIntegrationSettings",
           "kind": "function",
-          "line": 134
+          "line": 135
         },
         {
           "name": "settings",
           "kind": "object",
-          "line": 151
+          "line": 152
         },
         {
           "name": "userLog",
           "kind": "object",
-          "line": 158
+          "line": 159
         },
         {
           "name": "applyIntegrationSettings",
           "kind": "function",
-          "line": 196
+          "line": 197
         },
         {
           "name": "resetIntegrationSettings",
           "kind": "function",
-          "line": 210
+          "line": 211
         },
         {
           "name": "getIntegrationSettings",
           "kind": "function",
-          "line": 215
+          "line": 216
         },
         {
           "name": "getEffectiveUserLogConfig",
           "kind": "function",
-          "line": 226
+          "line": 227
         }
       ],
       "parseError": null,
@@ -45609,7 +45609,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 36,
+          "line": 37,
           "description": "Bootstrap modes whose bundle came from the viewer's own origin.",
           "params": [],
           "returns": [],
@@ -45622,7 +45622,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 39,
+          "line": 40,
           "description": "Setting groups this module knows how to read.",
           "params": [],
           "returns": [],
@@ -45635,7 +45635,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 43,
+          "line": 44,
           "description": "The print-log values an integration may set.",
           "params": [],
           "returns": [],
@@ -45648,7 +45648,7 @@
           "kind": "typedef",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 52,
+          "line": 53,
           "description": "The settings in effect for the current session.",
           "params": [],
           "returns": [],
@@ -45661,7 +45661,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 67,
+          "line": 68,
           "description": "Safely read the runtime configuration from the page.",
           "params": [],
           "returns": [],
@@ -45674,7 +45674,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 93,
+          "line": 94,
           "description": "Resolve an endpoint against the document and return it only when it stays on the document's own origin.",
           "params": [
             {
@@ -45705,7 +45705,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 114,
+          "line": 115,
           "description": "Site policy for bundle-carried settings.",
           "params": [
             {
@@ -45730,7 +45730,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 134,
+          "line": 135,
           "description": "Reduce a bundle's integration.settings to the values the site allows and this module understands.",
           "params": [
             {
@@ -45779,7 +45779,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 196,
+          "line": 197,
           "description": "Read the settings of a newly loaded bundle and make them the current overlay.",
           "params": [
             {
@@ -45810,7 +45810,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 210,
+          "line": 211,
           "description": "Forget any overlay.",
           "params": [],
           "returns": [],
@@ -45823,7 +45823,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 215,
+          "line": 216,
           "description": "",
           "params": [],
           "returns": [
@@ -45841,7 +45841,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/integrationSettings.js",
-          "line": 226,
+          "line": 227,
           "description": "The print-log configuration to use: the site configuration with the current integration's values on top.",
           "params": [
             {
@@ -45867,7 +45867,7 @@
           "specifiers": [
             "logger"
           ],
-          "line": 33,
+          "line": 34,
           "kind": "static",
           "resolved": "src/logging/systemLogger.js"
         }
@@ -47222,68 +47222,82 @@
     },
     {
       "path": "src/integrations/sessionUrl.js",
-      "lines": 221,
+      "lines": 237,
       "extension": ".js",
-      "jsdocBlockCount": 6,
+      "jsdocBlockCount": 7,
       "sourceSummary": "Fetch a host-prepared Portable Document Bundle from a short URL query value.",
-      "imports": [],
+      "imports": [
+        {
+          "source": "../utils/runtimeConfig.js",
+          "specifiers": [
+            "getSessionUrlAllowedOrigins"
+          ],
+          "line": 11,
+          "kind": "static"
+        }
+      ],
       "exports": [
         {
           "name": "hasSessionUrlParameter",
           "kind": "function",
-          "line": 33
+          "line": 36
         },
         {
           "name": "readFromSessionUrl",
           "kind": "function",
-          "line": 132
+          "line": 148
         },
         {
           "name": "default",
           "kind": "default",
-          "line": 220
+          "line": 236
         }
       ],
       "declarations": [
         {
           "name": "readSessionUrlParameter",
           "kind": "function",
-          "line": 19
+          "line": 22
         },
         {
           "name": "hasSessionUrlParameter",
           "kind": "function",
-          "line": 33
+          "line": 36
         },
         {
           "name": "nowMs",
           "kind": "function",
-          "line": 37
+          "line": 40
         },
         {
           "name": "hasViewerOrigin",
           "kind": "function",
-          "line": 60
+          "line": 63
+        },
+        {
+          "name": "isReadableOrigin",
+          "kind": "function",
+          "line": 73
         },
         {
           "name": "resolveHttpUrl",
           "kind": "function",
-          "line": 64
+          "line": 80
         },
         {
           "name": "utf8ByteLength",
           "kind": "function",
-          "line": 88
+          "line": 104
         },
         {
           "name": "warnSessionUrl",
           "kind": "function",
-          "line": 107
+          "line": 123
         },
         {
           "name": "readFromSessionUrl",
           "kind": "function",
-          "line": 132
+          "line": 148
         }
       ],
       "parseError": null,
@@ -47293,26 +47307,13 @@
       },
       "doclets": [
         {
-          "id": "MAX_RESPONSE_TEXT_LEN",
-          "name": "MAX_RESPONSE_TEXT_LEN",
-          "longname": "MAX_RESPONSE_TEXT_LEN",
-          "kind": "constant",
-          "scope": "global",
-          "file": "src/integrations/sessionUrl.js",
-          "line": 10,
-          "description": "Fetch a host-prepared Portable Document Bundle from a short URL query value.",
-          "params": [],
-          "returns": [],
-          "examples": 0
-        },
-        {
           "id": "SessionUrlResult",
           "name": "SessionUrlResult",
           "longname": "SessionUrlResult",
           "kind": "typedef",
           "scope": "global",
           "file": "src/integrations/sessionUrl.js",
-          "line": 13,
+          "line": 16,
           "description": "",
           "params": [],
           "returns": [],
@@ -47325,7 +47326,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/integrations/sessionUrl.js",
-          "line": 52,
+          "line": 55,
           "description": "Protocols a session URL may use.",
           "params": [],
           "returns": [],
@@ -47338,8 +47339,33 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/sessionUrl.js",
-          "line": 60,
+          "line": 63,
           "description": "True when an absolute URL has the viewer's own origin.",
+          "params": [
+            {
+              "name": "absoluteUrl",
+              "type": "string",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "boolean",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
+          "id": "isReadableOrigin",
+          "name": "isReadableOrigin",
+          "longname": "isReadableOrigin",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/integrations/sessionUrl.js",
+          "line": 73,
+          "description": "True when the viewer may read a session from the URL: its own origin, or an http(s) origin that the site configuration lists.",
           "params": [
             {
               "name": "absoluteUrl",
@@ -47363,7 +47389,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/sessionUrl.js",
-          "line": 88,
+          "line": 104,
           "description": "UTF-8 byte length of a string, without allocating an encoded copy.",
           "params": [
             {
@@ -47388,7 +47414,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/integrations/sessionUrl.js",
-          "line": 132,
+          "line": 148,
           "description": "Read and fetch a session payload URL from the viewer query string.",
           "params": [],
           "returns": [
@@ -47401,7 +47427,17 @@
         }
       ],
       "moduleKey": "src/integrations",
-      "localImports": [],
+      "localImports": [
+        {
+          "source": "../utils/runtimeConfig.js",
+          "specifiers": [
+            "getSessionUrlAllowedOrigins"
+          ],
+          "line": 11,
+          "kind": "static",
+          "resolved": "src/utils/runtimeConfig.js"
+        }
+      ],
       "packageImports": [],
       "incomingLocalImports": 1,
       "importanceScore": 42,
@@ -92086,9 +92122,9 @@
     },
     {
       "path": "src/utils/runtimeConfig.js",
-      "lines": 1291,
+      "lines": 1317,
       "extension": ".js",
-      "jsdocBlockCount": 94,
+      "jsdocBlockCount": 95,
       "sourceSummary": "Runtime configuration helpers.",
       "imports": [],
       "exports": [
@@ -92368,9 +92404,14 @@
           "line": 1262
         },
         {
-          "name": "getOmpThemeBridgeAllowedOrigins",
+          "name": "getSessionUrlAllowedOrigins",
           "kind": "function",
           "line": 1279
+        },
+        {
+          "name": "getOmpThemeBridgeAllowedOrigins",
+          "kind": "function",
+          "line": 1305
         }
       ],
       "declarations": [
@@ -92665,9 +92706,14 @@
           "line": 1262
         },
         {
-          "name": "getOmpThemeBridgeAllowedOrigins",
+          "name": "getSessionUrlAllowedOrigins",
           "kind": "function",
           "line": 1279
+        },
+        {
+          "name": "getOmpThemeBridgeAllowedOrigins",
+          "kind": "function",
+          "line": 1305
         }
       ],
       "parseError": null,
@@ -94641,13 +94687,38 @@
           "examples": 0
         },
         {
+          "id": "getSessionUrlAllowedOrigins",
+          "name": "getSessionUrlAllowedOrigins",
+          "longname": "getSessionUrlAllowedOrigins",
+          "kind": "function",
+          "scope": "global",
+          "file": "src/utils/runtimeConfig.js",
+          "line": 1279,
+          "description": "Resolve the other origins a session URL ( ?sessionurl= / ?bundleUrl= ) may be read from.",
+          "params": [
+            {
+              "name": "cfg",
+              "type": "Object",
+              "optional": true,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "Array.<string>",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "getOmpThemeBridgeAllowedOrigins",
           "name": "getOmpThemeBridgeAllowedOrigins",
           "longname": "getOmpThemeBridgeAllowedOrigins",
           "kind": "function",
           "scope": "global",
           "file": "src/utils/runtimeConfig.js",
-          "line": 1279,
+          "line": 1305,
           "description": "Resolve the allowed origins for the opt-in cross-origin theme bridge.",
           "params": [
             {
@@ -94669,7 +94740,7 @@
       "moduleKey": "src/utils",
       "localImports": [],
       "packageImports": [],
-      "incomingLocalImports": 39,
+      "incomingLocalImports": 40,
       "importanceScore": 124,
       "summary": "Runtime configuration helpers.",
       "summaryConfidence": "high",
@@ -110780,7 +110851,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 953,
+      "line": 956,
       "description": "Handle the dialog submit event and dispatch the correct print action.",
       "params": [
         {
@@ -110967,7 +111038,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 987,
+      "line": 990,
       "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
       "params": [
         {
@@ -110992,7 +111063,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 977,
+      "line": 980,
       "description": "Toolbar entry: the dialog for the viewer's own pages.",
       "params": [],
       "returns": [],
@@ -124571,7 +124642,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 196,
+      "line": 197,
       "description": "Read the settings of a newly loaded bundle and make them the current overlay.",
       "params": [
         {
@@ -124602,7 +124673,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 226,
+      "line": 227,
       "description": "The print-log configuration to use: the site configuration with the current integration's values on top.",
       "params": [
         {
@@ -124627,7 +124698,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 215,
+      "line": 216,
       "description": "",
       "params": [],
       "returns": [
@@ -124645,7 +124716,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 52,
+      "line": 53,
       "description": "The settings in effect for the current session.",
       "params": [],
       "returns": [],
@@ -124658,7 +124729,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 39,
+      "line": 40,
       "description": "Setting groups this module knows how to read.",
       "params": [],
       "returns": [],
@@ -124671,7 +124742,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 67,
+      "line": 68,
       "description": "Safely read the runtime configuration from the page.",
       "params": [],
       "returns": [],
@@ -124684,7 +124755,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 114,
+      "line": 115,
       "description": "Site policy for bundle-carried settings.",
       "params": [
         {
@@ -124709,7 +124780,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 210,
+      "line": 211,
       "description": "Forget any overlay.",
       "params": [],
       "returns": [],
@@ -124722,7 +124793,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 93,
+      "line": 94,
       "description": "Resolve an endpoint against the document and return it only when it stays on the document's own origin.",
       "params": [
         {
@@ -124753,7 +124824,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 134,
+      "line": 135,
       "description": "Reduce a bundle's integration.settings to the values the site allows and this module understands.",
       "params": [
         {
@@ -124802,7 +124873,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 36,
+      "line": 37,
       "description": "Bootstrap modes whose bundle came from the viewer's own origin.",
       "params": [],
       "returns": [],
@@ -124815,7 +124886,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/integrations/integrationSettings.js",
-      "line": 43,
+      "line": 44,
       "description": "The print-log values an integration may set.",
       "params": [],
       "returns": [],
@@ -125561,7 +125632,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 52,
+      "line": 55,
       "description": "Protocols a session URL may use.",
       "params": [],
       "returns": [],
@@ -125574,7 +125645,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 60,
+      "line": 63,
       "description": "True when an absolute URL has the viewer's own origin.",
       "params": [
         {
@@ -125593,16 +125664,28 @@
       "examples": 0
     },
     {
-      "id": "MAX_RESPONSE_TEXT_LEN",
-      "name": "MAX_RESPONSE_TEXT_LEN",
-      "longname": "MAX_RESPONSE_TEXT_LEN",
-      "kind": "constant",
+      "id": "isReadableOrigin",
+      "name": "isReadableOrigin",
+      "longname": "isReadableOrigin",
+      "kind": "function",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 10,
-      "description": "Fetch a host-prepared Portable Document Bundle from a short URL query value.",
-      "params": [],
-      "returns": [],
+      "line": 73,
+      "description": "True when the viewer may read a session from the URL: its own origin, or an http(s) origin that the site configuration lists.",
+      "params": [
+        {
+          "name": "absoluteUrl",
+          "type": "string",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "boolean",
+          "description": ""
+        }
+      ],
       "examples": 0
     },
     {
@@ -125612,7 +125695,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 132,
+      "line": 148,
       "description": "Read and fetch a session payload URL from the viewer query string.",
       "params": [],
       "returns": [
@@ -125630,7 +125713,7 @@
       "kind": "typedef",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 13,
+      "line": 16,
       "description": "",
       "params": [],
       "returns": [],
@@ -125643,7 +125726,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/integrations/sessionUrl.js",
-      "line": 88,
+      "line": 104,
       "description": "UTF-8 byte length of a string, without allocating an encoded copy.",
       "params": [
         {
@@ -155843,7 +155926,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/runtimeConfig.js",
-      "line": 1279,
+      "line": 1305,
       "description": "Resolve the allowed origins for the opt-in cross-origin theme bridge.",
       "params": [
         {
@@ -155974,6 +156057,31 @@
       "returns": [
         {
           "type": "Object",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
+      "id": "getSessionUrlAllowedOrigins",
+      "name": "getSessionUrlAllowedOrigins",
+      "longname": "getSessionUrlAllowedOrigins",
+      "kind": "function",
+      "scope": "global",
+      "file": "src/utils/runtimeConfig.js",
+      "line": 1279,
+      "description": "Resolve the other origins a session URL ( ?sessionurl= / ?bundleUrl= ) may be read from.",
+      "params": [
+        {
+          "name": "cfg",
+          "type": "Object",
+          "optional": true,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "Array.<string>",
           "description": ""
         }
       ],

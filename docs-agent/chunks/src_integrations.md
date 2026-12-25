@@ -1,6 +1,6 @@
 # OpenDocViewer / src/integrations
 
-File count: 8. Line count: 2428. JSDoc symbol count: 73.
+File count: 8. Line count: 2445. JSDoc symbol count: 73.
 
 ## src/integrations/bootstrapRuntime.js
 
@@ -128,12 +128,14 @@ Fetch a host\-prepared Portable Document Bundle from a short URL query value.
 
 Exports: `hasSessionUrlParameter`, `readFromSessionUrl`, `default`
 
+Local imports: `src/utils/runtimeConfig.js`
+
 Symbols:
 
-- `MAX_RESPONSE_TEXT_LEN` (constant) - Fetch a host\-prepared Portable Document Bundle from a short URL query value.
 - `SessionUrlResult` (typedef) - No description.
 - `ALLOWED_PROTOCOLS` (constant) - Protocols a session URL may use.
 - `hasViewerOrigin` (function) - True when an absolute URL has the viewer's own origin.
+- `isReadableOrigin` (function) - True when the viewer may read a session from the URL: its own origin, or an http\(s\) origin that the site configuration lists.
 - `utf8ByteLength` (function) - UTF\-8 byte length of a string, without allocating an encoded copy.
 - `readFromSessionUrl` (function) - Read and fetch a session payload URL from the viewer query string.
 

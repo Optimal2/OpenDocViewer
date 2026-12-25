@@ -55,7 +55,7 @@ File count: 8. Line count: 4295. JSDoc symbol count: 116.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 9112. JSDoc symbol count: 134.
+File count: 23. Line count: 9115. JSDoc symbol count: 134.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -138,7 +138,7 @@ File count: 1. Line count: 73. JSDoc symbol count: 2.
 
 ## src/integrations
 
-File count: 8. Line count: 2428. JSDoc symbol count: 73.
+File count: 8. Line count: 2445. JSDoc symbol count: 73.
 
 - `src/integrations/integrationSettings.js` - Per\-integration settings carried by a Portable Document Bundle.
 - `src/integrations/ompThemeBridge.js` - Opt\-in cross\-origin theme bridge for the shared OMP theme preference.
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 82. Line count: 27604. JSDoc symbol count: 1171.
+File count: 82. Line count: 27630. JSDoc symbol count: 1172.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

@@ -349,15 +349,15 @@
 | <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:697</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
 | <code>module:usePrintPipeline~getPdfErrorText</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:72</code> | The text a failed PDF shows. |
 | <code>module:usePrintPipeline~getSessionPdfCacheKey</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:97</code> | Key of a kept PDF. |
-| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:953</code> | Handle the dialog submit event and dispatch the correct print action. |
+| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:956</code> | Handle the dialog submit event and dispatch the correct print action. |
 | <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:108</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
 | <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:61</code> |  |
 | <code>module:usePrintPipeline~usePrintPipeline~listAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:420</code> | The pages of a print scope that carry session edits \(utils/pageEdits.js\), ascending. |
 | <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:360</code> |  |
 | <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:195</code> | The single print pipeline shared by the toolbar and the compare views. |
 | <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:120</code> | Clamp a page number to the visible page range. |
-| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:987</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
-| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:977</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
+| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:990</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
+| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:980</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
 | <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:157</code> |  |
 | <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:128</code> | Detail payload emitted by the print dialog. |
 | <code>module:usePrintPipeline~usePrintPipeline~reportUnavailablePages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:552</code> | Set the pages one print job reports, and show those of every job that has reported. |
@@ -896,18 +896,18 @@
 | <code>&lt;anonymous&gt;~api.start</code> | function | <code>src/integrations/bootstrapRuntime.js:85</code> | Queue a start payload. |
 | <code>subscribeToHostStart</code> | function | <code>src/integrations/bootstrapRuntime.js:248</code> | Be told when the host calls window.ODV.start\(...\) . |
 | <code>tryNormalizeBundle</code> | function | <code>src/integrations/bootstrapRuntime.js:101</code> | Try to normalize a candidate payload into a bundle with documents. |
-| <code>applyIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:196</code> | Read the settings of a newly loaded bundle and make them the current overlay. |
-| <code>getEffectiveUserLogConfig</code> | function | <code>src/integrations/integrationSettings.js:226</code> | The print-log configuration to use: the site configuration with the current integration&#39;s values on top. |
-| <code>getIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:215</code> |  |
-| <code>IntegrationSettings</code> | typedef | <code>src/integrations/integrationSettings.js:52</code> | The settings in effect for the current session. |
-| <code>KNOWN_GROUPS</code> | constant | <code>src/integrations/integrationSettings.js:39</code> | Setting groups this module knows how to read. |
-| <code>readRuntimeConfig</code> | function | <code>src/integrations/integrationSettings.js:67</code> | Safely read the runtime configuration from the page. |
-| <code>readSettingsPolicy</code> | function | <code>src/integrations/integrationSettings.js:114</code> | Site policy for bundle-carried settings. |
-| <code>resetIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:210</code> | Forget any overlay. |
-| <code>resolveSameOriginEndpoint</code> | function | <code>src/integrations/integrationSettings.js:93</code> | Resolve an endpoint against the document and return it only when it stays on the document&#39;s own origin. |
-| <code>sanitizeIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:134</code> | Reduce a bundle&#39;s integration.settings to the values the site allows and this module understands. |
-| <code>TRUSTED_MODES</code> | constant | <code>src/integrations/integrationSettings.js:36</code> | Bootstrap modes whose bundle came from the viewer&#39;s own origin. |
-| <code>UserLogOverride</code> | typedef | <code>src/integrations/integrationSettings.js:43</code> | The print-log values an integration may set. |
+| <code>applyIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:197</code> | Read the settings of a newly loaded bundle and make them the current overlay. |
+| <code>getEffectiveUserLogConfig</code> | function | <code>src/integrations/integrationSettings.js:227</code> | The print-log configuration to use: the site configuration with the current integration&#39;s values on top. |
+| <code>getIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:216</code> |  |
+| <code>IntegrationSettings</code> | typedef | <code>src/integrations/integrationSettings.js:53</code> | The settings in effect for the current session. |
+| <code>KNOWN_GROUPS</code> | constant | <code>src/integrations/integrationSettings.js:40</code> | Setting groups this module knows how to read. |
+| <code>readRuntimeConfig</code> | function | <code>src/integrations/integrationSettings.js:68</code> | Safely read the runtime configuration from the page. |
+| <code>readSettingsPolicy</code> | function | <code>src/integrations/integrationSettings.js:115</code> | Site policy for bundle-carried settings. |
+| <code>resetIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:211</code> | Forget any overlay. |
+| <code>resolveSameOriginEndpoint</code> | function | <code>src/integrations/integrationSettings.js:94</code> | Resolve an endpoint against the document and return it only when it stays on the document&#39;s own origin. |
+| <code>sanitizeIntegrationSettings</code> | function | <code>src/integrations/integrationSettings.js:135</code> | Reduce a bundle&#39;s integration.settings to the values the site allows and this module understands. |
+| <code>TRUSTED_MODES</code> | constant | <code>src/integrations/integrationSettings.js:37</code> | Bootstrap modes whose bundle came from the viewer&#39;s own origin. |
+| <code>UserLogOverride</code> | typedef | <code>src/integrations/integrationSettings.js:44</code> | The print-log values an integration may set. |
 | <code>absUrl</code> | function | <code>src/integrations/normalizePortableBundle.js:174</code> | Resolve a file address against the page. |
 | <code>DOCUMENT_EXTENSIONS</code> | constant | <code>src/integrations/normalizePortableBundle.js:189</code> | File types a host can name \(docs-src/integrations.md, &amp;quot;File References&amp;quot;\). |
 | <code>extFromString</code> | function | <code>src/integrations/normalizePortableBundle.js:207</code> | Infer an extension from a URL or path without its query string or fragment. |
@@ -943,12 +943,12 @@
 | <code>normalizeBase64</code> | function | <code>src/integrations/sessionToken.js:54</code> | Normalize a Base64 string to a decodable form: Trim whitespace Convert URL-safe chars &#39;-&#39; → &#39;+&#39;, &#39;_&#39; → &#39;/&#39; Add &#39;=&#39; padding to reach a length divisible by 4 |
 | <code>readFromSessionToken</code> | function | <code>src/integrations/sessionToken.js:104</code> | Read and decode a session payload from the URL query string. |
 | <code>SessionTokenResult</code> | typedef | <code>src/integrations/sessionToken.js:38</code> | Session token read result. |
-| <code>ALLOWED_PROTOCOLS</code> | constant | <code>src/integrations/sessionUrl.js:52</code> | Protocols a session URL may use. |
-| <code>hasViewerOrigin</code> | function | <code>src/integrations/sessionUrl.js:60</code> | True when an absolute URL has the viewer&#39;s own origin. |
-| <code>MAX_RESPONSE_TEXT_LEN</code> | constant | <code>src/integrations/sessionUrl.js:10</code> | Fetch a host-prepared Portable Document Bundle from a short URL query value. |
-| <code>readFromSessionUrl</code> | function | <code>src/integrations/sessionUrl.js:132</code> | Read and fetch a session payload URL from the viewer query string. |
-| <code>SessionUrlResult</code> | typedef | <code>src/integrations/sessionUrl.js:13</code> |  |
-| <code>utf8ByteLength</code> | function | <code>src/integrations/sessionUrl.js:88</code> | UTF-8 byte length of a string, without allocating an encoded copy. |
+| <code>ALLOWED_PROTOCOLS</code> | constant | <code>src/integrations/sessionUrl.js:55</code> | Protocols a session URL may use. |
+| <code>hasViewerOrigin</code> | function | <code>src/integrations/sessionUrl.js:63</code> | True when an absolute URL has the viewer&#39;s own origin. |
+| <code>isReadableOrigin</code> | function | <code>src/integrations/sessionUrl.js:73</code> | True when the viewer may read a session from the URL: its own origin, or an http\(s\) origin that the site configuration lists. |
+| <code>readFromSessionUrl</code> | function | <code>src/integrations/sessionUrl.js:148</code> | Read and fetch a session payload URL from the viewer query string. |
+| <code>SessionUrlResult</code> | typedef | <code>src/integrations/sessionUrl.js:16</code> |  |
+| <code>utf8ByteLength</code> | function | <code>src/integrations/sessionUrl.js:104</code> | UTF-8 byte length of a string, without allocating an encoded copy. |
 | <code>parsePositiveInt</code> | function | <code>src/integrations/urlParams.js:64</code> | Parse a positive integer from a string. |
 | <code>pick</code> | function | <code>src/integrations/urlParams.js:51</code> | Pick the first non-empty value among a list of candidate query keys. |
 | <code>readFromUrlParams</code> | function | <code>src/integrations/urlParams.js:83</code> | Reads common query params used by the demo and other hosts. |
@@ -2175,12 +2175,13 @@
 | <code>getKeyboardPrintShortcutBehavior</code> | function | <code>src/utils/runtimeConfig.js:139</code> | Resolve the configured Ctrl/Cmd+P behavior. |
 | <code>getOcrAssetBaseUrl</code> | function | <code>src/utils/runtimeConfig.js:850</code> | Resolve where the OCR engine, worker and language files are served from \( ocr.assetBaseUrl \): the url of describeOcrAssetBaseUrl, so null both for the default and for an ignored v... |
 | <code>getOcrLanguages</code> | function | <code>src/utils/runtimeConfig.js:794</code> | Resolve the OCR languages \( ocr.languages \): the languages of describeOcrLanguages. |
-| <code>getOmpThemeBridgeAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1279</code> | Resolve the allowed origins for the opt-in cross-origin theme bridge. |
+| <code>getOmpThemeBridgeAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1305</code> | Resolve the allowed origins for the opt-in cross-origin theme bridge. |
 | <code>getPdfSignatureInspectionStart</code> | function | <code>src/utils/runtimeConfig.js:261</code> | Resolve when PDF signature inspection may start \( pdfSignatures.inspectAfter \): &#39;firstPage&#39; \(default\) starts once the first page is shown, &#39;allPages&#39; waits until every page of the... |
 | <code>getPdfSignatureUncheckedSeverity</code> | function | <code>src/utils/runtimeConfig.js:278</code> | Resolve the symbol severity for a signature the viewer could not check itself \(integrity not-checked-in-viewer : format, algorithm, budget, encryption, worker failure\), from pdfSi... |
 | <code>getPrintDefaultMode</code> | function | <code>src/utils/runtimeConfig.js:1154</code> | Resolve the default print page mode used when the user has not stored an override. |
 | <code>getPrintSelectionWorkspaceConfig</code> | function | <code>src/utils/runtimeConfig.js:1179</code> | Resolve the print-selection workspace configuration. |
 | <code>getRuntimeConfig</code> | function | <code>src/utils/runtimeConfig.js:116</code> | Read the merged runtime configuration from the browser environment. |
+| <code>getSessionUrlAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1279</code> | Resolve the other origins a session URL \( ?sessionurl= / ?bundleUrl= \) may be read from. |
 | <code>getThemeDefaultMode</code> | function | <code>src/utils/runtimeConfig.js:1262</code> | Resolve the site&#39;s default theme mode — the mode used ONLY while the browser has no stored theme choice \(no shared OMP_THEME_PREFERENCE and no legacy local ODV setting\). |
 | <code>getToolbarLargeButtonsDefault</code> | function | <code>src/utils/runtimeConfig.js:862</code> | Resolve the site default for the &amp;quot;Larger toolbar buttons&amp;quot; preference \( toolbar.largeButtons \). |
 | <code>getViewerCustomFitSizeLimits</code> | function | <code>src/utils/runtimeConfig.js:1130</code> | Resolve the configured custom-size limits. |
