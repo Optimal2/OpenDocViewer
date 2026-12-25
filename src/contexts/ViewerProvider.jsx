@@ -28,6 +28,7 @@ import { createPageAssetStore } from '../utils/pageAssetStore.js';
 import { createPageAssetRenderer } from '../utils/pageAssetRenderer.js';
 import { removeExpiredReloadCacheKeys } from '../utils/reloadCacheCrypto.js';
 import { resolvePdfResolutionBoost } from '../utils/pdfResolution.js';
+import { makePdfResolutionPageKey } from '../utils/pdfResolutionBoost.js';
 import { getPdfResolutionInputs, recordPdfResolution } from '../utils/pdfResolutionRuntime.js';
 import {
   createPersistedPageAssetKey,
@@ -106,16 +107,6 @@ function makePendingAssetKey(variant, pageIndex, options = {}) {
   return Number.isFinite(scale) && scale > 0
     ? `${makeAssetKey(variant, pageIndex)}:scale:${scale}`
     : makeAssetKey(variant, pageIndex);
-}
-
-/**
- * @param {*} page
- * @returns {string}
- */
-function makePdfResolutionPageKey(page) {
-  const sourceKey = String(page?.sourceKey || '');
-  const sourcePageIndex = Math.max(0, Number(page?.pageIndex) || 0);
-  return sourceKey ? `${sourceKey}:${sourcePageIndex}` : '';
 }
 
 /**

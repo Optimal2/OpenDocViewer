@@ -1,6 +1,6 @@
 # OpenDocViewer / src/contexts
 
-File count: 5. Line count: 3814. JSDoc symbol count: 104.
+File count: 5. Line count: 3805. JSDoc symbol count: 103.
 
 ## src/contexts/readAloudContext.js
 
@@ -74,7 +74,7 @@ OpenDocViewer — Viewer state provider.
 
 Exports: `ViewerProvider`
 
-Local imports: `src/utils/runtimeConfig.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`, `src/utils/sourceTempStore.js`, `src/utils/pageAssetStore.js`, `src/utils/pageAssetRenderer.js`, `src/utils/reloadCacheCrypto.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/reloadCacheIdentity.js`, `src/utils/objectUrlRegistry.js`
+Local imports: `src/utils/runtimeConfig.js`, `src/logging/systemLogger.js`, `src/contexts/viewerContext.js`, `src/utils/documentLoadingConfig.js`, `src/utils/sourceTempStore.js`, `src/utils/pageAssetStore.js`, `src/utils/pageAssetRenderer.js`, `src/utils/reloadCacheCrypto.js`, `src/utils/pdfResolution.js`, `src/utils/pdfResolutionBoost.js`, `src/utils/pdfResolutionRuntime.js`, `src/utils/reloadCacheIdentity.js`
 
 Symbols:
 
@@ -84,9 +84,9 @@ Symbols:
 - `EnsurePageAssetOptions` (typedef) - No description.
 - `makeAssetKey` (function) - No description.
 - `makePendingAssetKey` (function) - No description.
-- `makePdfResolutionPageKey` (function) - No description.
 - `isPdfPageEntry` (function) - No description.
 - `makePersistedAssetKey` (function) - No description.
 - `getPageAt` (function) - No description.
 - `resolvePatch` (function) - No description.
 - `touchCacheEntry` (function) - No description.
+- `isBlobObjectUrl` (function) - No description.

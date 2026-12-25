@@ -4924,7 +4924,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentRender.jsx",
-    "line": 1051,
+    "line": 1053,
     "description": "",
     "params": [
       {
@@ -4955,7 +4955,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentRender.jsx",
-    "line": 984,
+    "line": 986,
     "description": "",
     "params": [
       {
@@ -5011,7 +5011,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentRender.jsx",
-    "line": 1079,
+    "line": 1081,
     "description": "",
     "params": [],
     "returns": [
@@ -5029,7 +5029,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentRender.jsx",
-    "line": 927,
+    "line": 929,
     "description": "",
     "params": [
       {
@@ -5104,7 +5104,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/components/DocumentRender.jsx",
-    "line": 1136,
+    "line": 1138,
     "description": "True when the requested page failed to load and is not on screen: print gives a stand-in sheet.",
     "params": [],
     "returns": [],
@@ -5173,7 +5173,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentRender.jsx",
-    "line": 1010,
+    "line": 1012,
     "description": "",
     "params": [
       {
@@ -18962,7 +18962,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1110,
+    "line": 1101,
     "description": "",
     "params": [
       {
@@ -18987,7 +18987,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1443,
+    "line": 1434,
     "description": "",
     "params": [],
     "returns": [
@@ -19005,7 +19005,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1125,
+    "line": 1116,
     "description": "",
     "params": [
       {
@@ -19042,7 +19042,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1594,
+    "line": 1585,
     "description": "Drop a page's current object URL reference from React state and the in-memory cache.",
     "params": [
       {
@@ -19079,7 +19079,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1153,
+    "line": 1144,
     "description": "",
     "params": [],
     "returns": [
@@ -19097,7 +19097,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 623,
+    "line": 614,
     "description": "Collect a stable snapshot of runtime counters for the optional diagnostics overlay.",
     "params": [],
     "returns": [
@@ -19115,7 +19115,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 230,
+    "line": 221,
     "description": "",
     "params": [
       {
@@ -19140,7 +19140,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2974,
+    "line": 2965,
     "description": "",
     "params": [
       {
@@ -19160,7 +19160,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2957,
+    "line": 2948,
     "description": "",
     "params": [
       {
@@ -19180,7 +19180,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1230,
+    "line": 1221,
     "description": "",
     "params": [
       {
@@ -19205,7 +19205,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 64,
+    "line": 65,
     "description": "",
     "params": [],
     "returns": [],
@@ -19218,7 +19218,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 58,
+    "line": 59,
     "description": "",
     "params": [],
     "returns": [],
@@ -19231,7 +19231,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1692,
+    "line": 1683,
     "description": "",
     "params": [
       {
@@ -19256,7 +19256,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2133,
+    "line": 2124,
     "description": "Render one PDF page again at twice its effective PDF scale.",
     "params": [
       {
@@ -19281,7 +19281,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1922,
+    "line": 1913,
     "description": "",
     "params": [
       {
@@ -19318,7 +19318,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 79,
+    "line": 80,
     "description": "",
     "params": [],
     "returns": [],
@@ -19331,7 +19331,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2979,
+    "line": 2970,
     "description": "",
     "params": [
       {
@@ -19351,7 +19351,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 154,
+    "line": 145,
     "description": "",
     "params": [
       {
@@ -19382,7 +19382,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2550,
+    "line": 2541,
     "description": "Collect one leased image URL per requested page.",
     "params": [
       {
@@ -19431,7 +19431,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1572,
+    "line": 1563,
     "description": "",
     "params": [
       {
@@ -19456,7 +19456,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1668,
+    "line": 1659,
     "description": "",
     "params": [
       {
@@ -19481,7 +19481,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1162,
+    "line": 1153,
     "description": "",
     "params": [
       {
@@ -19506,7 +19506,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 944,
+    "line": 935,
     "description": "",
     "params": [
       {
@@ -19537,7 +19537,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 961,
+    "line": 952,
     "description": "",
     "params": [
       {
@@ -19568,7 +19568,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 188,
+    "line": 179,
     "description": "",
     "params": [
       {
@@ -19593,7 +19593,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1011,
+    "line": 1002,
     "description": "",
     "params": [
       {
@@ -19618,7 +19618,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 222,
+    "line": 213,
     "description": "",
     "params": [
       {
@@ -19643,7 +19643,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 209,
+    "line": 200,
     "description": "Rendered at full size at least once in this session, or failed.",
     "params": [
       {
@@ -19668,7 +19668,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 125,
+    "line": 116,
     "description": "",
     "params": [
       {
@@ -19693,7 +19693,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 991,
+    "line": 982,
     "description": "",
     "params": [
       {
@@ -19718,7 +19718,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 196,
+    "line": 187,
     "description": "",
     "params": [
       {
@@ -19743,7 +19743,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 374,
+    "line": 365,
     "description": "",
     "params": [
       {
@@ -19774,7 +19774,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1000,
+    "line": 991,
     "description": "",
     "params": [
       {
@@ -19799,7 +19799,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 94,
+    "line": 95,
     "description": "",
     "params": [
       {
@@ -19824,38 +19824,13 @@
     "examples": 0
   },
   {
-    "id": "makePdfResolutionPageKey",
-    "name": "makePdfResolutionPageKey",
-    "longname": "makePdfResolutionPageKey",
-    "kind": "function",
-    "scope": "global",
-    "file": "src/contexts/ViewerProvider.jsx",
-    "line": 115,
-    "description": "",
-    "params": [
-      {
-        "name": "page",
-        "type": "*",
-        "optional": false,
-        "description": ""
-      }
-    ],
-    "returns": [
-      {
-        "type": "string",
-        "description": ""
-      }
-    ],
-    "examples": 0
-  },
-  {
     "id": "makePendingAssetKey",
     "name": "makePendingAssetKey",
     "longname": "makePendingAssetKey",
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 104,
+    "line": 105,
     "description": "",
     "params": [
       {
@@ -19892,7 +19867,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 136,
+    "line": 127,
     "description": "",
     "params": [
       {
@@ -19935,7 +19910,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1455,
+    "line": 1446,
     "description": "",
     "params": [
       {
@@ -19960,7 +19935,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 241,
+    "line": 232,
     "description": "",
     "params": [
       {
@@ -19985,7 +19960,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 600,
+    "line": 591,
     "description": "Record that a page now has a reusable full-size asset available.",
     "params": [
       {
@@ -20010,7 +19985,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 610,
+    "line": 601,
     "description": "Record that a page now has a reusable thumbnail asset available.",
     "params": [
       {
@@ -20035,7 +20010,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1060,
+    "line": 1051,
     "description": "",
     "params": [
       {
@@ -20066,7 +20041,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1502,
+    "line": 1493,
     "description": "",
     "params": [
       {
@@ -20103,7 +20078,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1646,
+    "line": 1637,
     "description": "",
     "params": [
       {
@@ -20134,7 +20109,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2397,
+    "line": 2388,
     "description": "Drain background eager-render work without blocking the UI thread.",
     "params": [],
     "returns": [
@@ -20152,7 +20127,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1426,
+    "line": 1417,
     "description": "",
     "params": [
       {
@@ -20177,7 +20152,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1435,
+    "line": 1426,
     "description": "",
     "params": [
       {
@@ -20202,7 +20177,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2215,
+    "line": 2206,
     "description": "",
     "params": [
       {
@@ -20233,7 +20208,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1383,
+    "line": 1374,
     "description": "",
     "params": [
       {
@@ -20258,7 +20233,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2888,
+    "line": 2879,
     "description": "Drop a page render made only for OCR (the whole document asked for) once its bytes are read.",
     "params": [],
     "returns": [],
@@ -20271,7 +20246,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1035,
+    "line": 1026,
     "description": "Release print leases previously acquired through getPrintablePageUrls .",
     "params": [
       {
@@ -20296,7 +20271,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 340,
+    "line": 331,
     "description": "Remove old page images from the browser database while the page-asset store is turned off: they were written before that, and no store of this session would remove them.",
     "params": [
       {
@@ -20321,7 +20296,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1827,
+    "line": 1818,
     "description": "",
     "params": [
       {
@@ -20358,7 +20333,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 782,
+    "line": 773,
     "description": "",
     "params": [],
     "returns": [
@@ -20376,7 +20351,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 164,
+    "line": 155,
     "description": "",
     "params": [
       {
@@ -20407,7 +20382,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1752,
+    "line": 1743,
     "description": "",
     "params": [
       {
@@ -20444,7 +20419,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 754,
+    "line": 745,
     "description": "",
     "params": [],
     "returns": [
@@ -20462,7 +20437,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2496,
+    "line": 2487,
     "description": "Enqueue eager page rendering for a newly discovered source range.",
     "params": [
       {
@@ -20493,7 +20468,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2969,
+    "line": 2960,
     "description": "Write one page's transform: a partial transform or current =&gt; partial .",
     "params": [
       {
@@ -20519,7 +20494,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2921,
+    "line": 2912,
     "description": "",
     "params": [
       {
@@ -20539,7 +20514,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2935,
+    "line": 2926,
     "description": "",
     "params": [
       {
@@ -20559,7 +20534,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2944,
+    "line": 2935,
     "description": "",
     "params": [
       {
@@ -20579,7 +20554,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1739,
+    "line": 1730,
     "description": "",
     "params": [
       {
@@ -20604,7 +20579,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1402,
+    "line": 1393,
     "description": "",
     "params": [
       {
@@ -20629,7 +20604,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 69,
+    "line": 70,
     "description": "",
     "params": [],
     "returns": [],
@@ -20642,7 +20617,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 982,
+    "line": 973,
     "description": "Recompute the OCR pause signal from outstanding leases and print PDF assemblies.",
     "params": [],
     "returns": [],
@@ -20655,7 +20630,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 177,
+    "line": 168,
     "description": "",
     "params": [
       {
@@ -20686,7 +20661,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1581,
+    "line": 1572,
     "description": "",
     "params": [
       {
@@ -20717,7 +20692,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2237,
+    "line": 2228,
     "description": "Try to render a full-page PDF warm-up batch through the partitioned worker path.",
     "params": [
       {
@@ -20742,7 +20717,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 1657,
+    "line": 1648,
     "description": "",
     "params": [
       {
@@ -20773,7 +20748,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 576,
+    "line": 567,
     "description": "",
     "params": [
       {
@@ -20798,7 +20773,7 @@
     "kind": "constant",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 390,
+    "line": 381,
     "description": "",
     "params": [
       {
@@ -20823,7 +20798,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 361,
+    "line": 352,
     "description": "",
     "params": [],
     "returns": [],
@@ -20836,7 +20811,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/contexts/ViewerProvider.jsx",
-    "line": 2563,
+    "line": 2554,
     "description": "Swap a leased source URL for a leased raster of the edited page.",
     "params": [
       {
@@ -42054,7 +42029,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfResolutionBoost.js",
-    "line": 35,
+    "line": 39,
     "description": "",
     "params": [
       {
@@ -42079,7 +42054,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfResolutionBoost.js",
-    "line": 25,
+    "line": 27,
     "description": "The key the viewer context files a page's boost under.",
     "params": [
       {
@@ -42117,7 +42092,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pdfResolutionBoost.js",
-    "line": 46,
+    "line": 50,
     "description": "Where the boost of one page stands.",
     "params": [
       {

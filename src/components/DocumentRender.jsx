@@ -847,7 +847,7 @@ const DocumentRender = React.forwardRef(function DocumentRender(
     // zoom mode the zoom factor is relative to raster pixels, so keep the on-screen size by
     // remembering the width it referred to (`rasterScale`); the page then gets sharper instead of
     // larger, and the page in the other pane keeps its size. The overlay and curtain views scale
-    // the shared zoom down instead. Fit modes are recomputed just below, and ACTUAL_SIZE means
+    // the shared zoom down instead. Fit modes are recomputed at the end, and ACTUAL_SIZE means
     // raster pixels by definition.
     const previousNatural = lastNaturalSizeRef.current;
     if (
@@ -869,7 +869,6 @@ const DocumentRender = React.forwardRef(function DocumentRender(
       }
     }
     lastNaturalSizeRef.current = { pageIndex: target.pageIndex, width: nextSize.width, height: nextSize.height };
-    applyFitZoomForKnownSize(nextLayoutSize);
     setDisplayedAsset({
       url: String(image?.currentSrc || image?.src || ''),
       pageIndex: target.pageIndex,
@@ -901,6 +900,9 @@ const DocumentRender = React.forwardRef(function DocumentRender(
         applyInitialZoomMode();
       }
     }
+    // Last: the fits above measure the image that is still mounted, which is the page left. The new
+    // page then has its final size in the same commit that shows it.
+    applyFitZoomForKnownSize(nextLayoutSize);
   }, [
     allPages,
     applyInitialZoomMode,

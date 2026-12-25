@@ -863,13 +863,13 @@ export function applyMemoryPressureStage(baseConfig, stage) {
   next.assetStore.persistThumbnails = true;
   next.render.strategy = next.render.strategy === 'eager-all' ? 'eager-nearby' : next.render.strategy;
   next.render.workerCount = Math.max(1, Math.min(3, resolveRecommendedRasterWorkerCount(next.render.workerCount, 'memory')));
-  next.render.maxConcurrentMainThreadRenders = 2;
-  next.render.maxConcurrentAssetRenders = 2;
+  // The stage only lowers: a site's own lower limits and its thumbnail loading strategy are kept.
+  next.render.maxConcurrentMainThreadRenders = Math.min(2, next.render.maxConcurrentMainThreadRenders || 2);
+  next.render.maxConcurrentAssetRenders = Math.min(2, next.render.maxConcurrentAssetRenders || 2);
   next.render.warmupBatchSize = Math.max(1, Math.min(12, next.render.warmupBatchSize || 12));
-  next.render.thumbnailLoadingStrategy = 'eager';
   next.render.thumbnailSourceStrategy = 'dedicated';
-  next.render.fullPageCacheLimit = Math.max(128, Math.min(next.render.fullPageCacheLimit || 512, 512));
-  next.render.thumbnailCacheLimit = Math.max(512, Math.min(next.render.thumbnailCacheLimit || 4096, 4096));
+  next.render.fullPageCacheLimit = Math.min(next.render.fullPageCacheLimit || 512, 512);
+  next.render.thumbnailCacheLimit = Math.min(next.render.thumbnailCacheLimit || 4096, 4096);
   next.assetStore.releaseSinglePageRasterSourceAfterFullPersist = true;
   return next;
 }
