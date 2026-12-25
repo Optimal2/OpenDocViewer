@@ -5,23 +5,23 @@ Token counts are rough estimates using one token per four characters. Use this f
 ## Source Estimate
 
 - Source files: 242
-- Source lines: 82066
+- Source lines: 82098
 - Estimated source-map tokens: 8589
 
 ## Generated Output Estimate
 
 - Output files measured: 33 (excluding this budget file)
-- Output lines: 229453
-- Output characters: 6634217
-- Estimated output tokens: 1658568
+- Output lines: 229659
+- Output characters: 6641250
+- Estimated output tokens: 1660326
 
 ## Largest Output Files
 
 | File | Lines | Characters | Estimated tokens |
 | --- | ---: | ---: | ---: |
-| `agent-map.json` | 161715 | 4469529 | 1117383 |
-| `symbol-index.json` | 60439 | 1474689 | 368673 |
-| `SYMBOL_INDEX.md` | 2431 | 375098 | 93775 |
+| `agent-map.json` | 161853 | 4473957 | 1118490 |
+| `symbol-index.json` | 60503 | 1476533 | 369134 |
+| `SYMBOL_INDEX.md` | 2435 | 375859 | 93965 |
 | `chunks/src_utils.md` | 1444 | 87104 | 21776 |
 | `FILE_MAP.md` | 253 | 44977 | 11245 |
 | `chunks/src_ocr.md` | 397 | 27475 | 6869 |

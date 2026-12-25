@@ -78,6 +78,7 @@
 | <code>WorkerJob</code> | typedef | <code>src/components/DocumentLoader/batchHandler.js:31</code> | A single decoding/rendering unit handed to a worker. |
 | <code>WorkerMessageHandler</code> | typedef | <code>src/components/DocumentLoader/batchHandler.js:59</code> | Handle a worker&#39;s message and insert results. |
 | <code>module.exports</code> | function | <code>src/components/DocumentLoader/DemoControls.jsx:35</code> | DemoControls — wraps DocumentLoader with demo-mode props and a small control UI. |
+| <code>&lt;anonymous&gt;~anySourceLoaded</code> | member | <code>src/components/DocumentLoader/DocumentLoader.js:1332</code> | Whether any file has loaded, also one whose turn in the list has not come yet. |
 | <code>asciiHead</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:259</code> |  |
 | <code>buildInlineSourceBlob</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:887</code> | Decode host-provided Base64 source bytes without routing through fetch\(data:...\) . |
 | <code>createFailedPlaceholder</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1110</code> |  |
@@ -103,34 +104,37 @@
 | <code>isSupportedSourceExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:243</code> |  |
 | <code>isTextLikeSourceMime</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:251</code> |  |
 | <code>isTransientPrefetchError</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:859</code> | Retry only errors that are likely to be transient in real deployments: browser/network fetch failures and gateway-style HTTP responses. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~loadedOrEnded</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1689</code> | Settles when the first file has loaded, or when the source pack has nothing more to give. |
 | <code>LoadPressureSummary</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:124</code> |  |
 | <code>looksLikeTextPayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:274</code> |  |
 | <code>matchesKnownSourceSignature</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:303</code> |  |
-| <code>&lt;anonymous&gt;~maybePrompt</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1335</code> |  |
+| <code>&lt;anonymous&gt;~maybePrompt</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1347</code> |  |
 | <code>mimeForExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:972</code> |  |
 | <code>mimeToExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:597</code> |  |
 | <code>needsPageCountAnalysis</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:469</code> |  |
 | <code>normalizeExtension</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:218</code> |  |
+| <code>&lt;anonymous&gt;~noteLoadedSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1338</code> |  |
 | <code>PageEstimateStats</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:137</code> |  |
 | <code>PagePlaceholderInput</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:75</code> |  |
 | <code>PrefetchResult</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:143</code> |  |
-| <code>&lt;anonymous&gt;~prefetchSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1357</code> | Fetch and persist one source blob with conservative retry behavior. |
+| <code>&lt;anonymous&gt;~prefetchSource</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1369</code> | Fetch and persist one source blob with conservative retry behavior. |
 | <code>DocumentLoader~promptForPressure</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1265</code> |  |
 | <code>readBlobHeadBytes</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:342</code> |  |
 | <code>readUint32LittleEndian</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:937</code> |  |
 | <code>redactUrlForLog</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:566</code> |  |
-| <code>&lt;anonymous&gt;~resolve</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1669</code> |  |
+| <code>&lt;anonymous&gt;~resolve</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1681</code> |  |
 | <code>ResolvedEntry</code> | typedef | <code>src/components/DocumentLoader/DocumentLoader.js:104</code> |  |
 | <code>resolveDocumentSourceContext</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1002</code> | Extract multi-document source context from an entry or placeholder input. |
 | <code>resolveEntries</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1152</code> |  |
 | <code>resolveExactPlannedPageCount</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:494</code> |  |
 | <code>resolveFetchedSourcePayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:360</code> | Resolve source type information with a cheap signature-first path. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~resolveLoadedOrEnded</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1687</code> |  |
 | <code>resolvePrefetchedPageCountHint</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:535</code> | Resolve multi-page source page counts inside the prefetch worker queue so many small PDF/TIFF files do not create a second sequential analysis phase after all sources have been fe... |
 | <code>DocumentLoader~resolvePressurePrompt</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1274</code> |  |
 | <code>resolveTrustedEntryPageCountHint</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:479</code> |  |
 | <code>resolveTrustedSourcePackPayload</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:425</code> | Gateway source packs already carry verified file metadata from the prepared server-side session. |
 | <code>safeMessage</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1213</code> |  |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~settleFromUrl</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1691</code> | Fetch a file that the source pack did not deliver from its own URL. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~settleFromUrl</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1709</code> | Fetch a file that the source pack did not deliver from its own URL. |
 | <code>shouldDeferSourceWarmup</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:516</code> | Large multi-page PDFs should not start their background render warm-up while the loader is still discovering more sources. |
 | <code>&lt;anonymous&gt;~shouldStopRun</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1329</code> | Whether this load run is no longer allowed to mutate React state. |
 | <code>sleep</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:700</code> |  |
@@ -138,9 +142,9 @@
 | <code>startsWithAscii</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:289</code> |  |
 | <code>toPositiveIntOrUndefined</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:991</code> |  |
 | <code>updatePageEstimateStats</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:652</code> | Update per-extension page-count statistics used by the conservative warning estimator. |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~urlFallbacks</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1682</code> | Positions that are being fetched from their own URL. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~urlFallbacks</code> | constant | <code>src/components/DocumentLoader/DocumentLoader.js:1700</code> | Positions that are being fetched from their own URL. |
 | <code>validateFetchedSourceBlob</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:797</code> | Validate that a fetched source looks like a renderable document before it is saved to ODV&#39;s session temp store. |
-| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~runSourcePack~withStallLimit</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1833</code> | Wait for the next sign of life from the stream, but not longer than the stall limit. |
+| <code>&lt;anonymous&gt;~createSourcePackPrefetchTasks~runSourcePack~withStallLimit</code> | function | <code>src/components/DocumentLoader/DocumentLoader.js:1851</code> | Wait for the next sign of life from the stream, but not longer than the stall limit. |
 | <code>fetchAndArrayBuffer</code> | constant | <code>src/components/DocumentLoader/documentLoaderUtils.js:181</code> | Fetch a resource and return its ArrayBuffer. |
 | <code>FetchOptions</code> | typedef | <code>src/components/DocumentLoader/documentLoaderUtils.js:106</code> | Options for fetchAndArrayBuffer. |
 | <code>generateDemoList</code> | constant | <code>src/components/DocumentLoader/documentLoaderUtils.js:81</code> | Generate a list of demo document URLs by repeating or mixing sample files. |
@@ -1950,25 +1954,25 @@
 | <code>appendRichLineBreak</code> | function | <code>src/utils/printPdf.js:610</code> |  |
 | <code>appendRichText</code> | function | <code>src/utils/printPdf.js:620</code> |  |
 | <code>asNumber</code> | function | <code>src/utils/printPdf.js:243</code> | Convert a value to a finite number for PDF layout calculations. |
-| <code>blobToDataUrl</code> | function | <code>src/utils/printPdf.js:2661</code> |  |
+| <code>blobToDataUrl</code> | function | <code>src/utils/printPdf.js:2665</code> |  |
 | <code>buildPdfPagePlans</code> | function | <code>src/utils/printPdf.js:1775</code> |  |
 | <code>calculateOverlayReserve</code> | function | <code>src/utils/printPdf.js:1824</code> |  |
-| <code>canvasToBlob</code> | function | <code>src/utils/printPdf.js:2646</code> |  |
-| <code>canvasToPngDataUrl</code> | function | <code>src/utils/printPdf.js:2632</code> | Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available. |
+| <code>canvasToBlob</code> | function | <code>src/utils/printPdf.js:2650</code> |  |
+| <code>canvasToPngDataUrl</code> | function | <code>src/utils/printPdf.js:2636</code> | Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available. |
 | <code>clamp01</code> | function | <code>src/utils/printPdf.js:268</code> | Clamp a numeric value to the inclusive 0..1 range. |
-| <code>collectedSourceLeases</code> | constant | <code>src/utils/printPdf.js:2500</code> | Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha... |
-| <code>collectPrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2511</code> | Collect printable page image URLs without creating or opening a PDF. |
+| <code>collectedSourceLeases</code> | constant | <code>src/utils/printPdf.js:2504</code> | Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha... |
+| <code>collectPrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2515</code> | Collect printable page image URLs without creating or opening a PDF. |
 | <code>createAbortError</code> | function | <code>src/utils/printPdf.js:275</code> |  |
 | <code>createDefaultSegment</code> | function | <code>src/utils/printPdf.js:1313</code> |  |
 | <code>createJsPdfOptions</code> | function | <code>src/utils/printPdf.js:1212</code> |  |
-| <code>createPdfFromDocumentHandle</code> | function | <code>src/utils/printPdf.js:2555</code> |  |
+| <code>createPdfFromDocumentHandle</code> | function | <code>src/utils/printPdf.js:2559</code> |  |
 | <code>createPrintPdfBlob</code> | function | <code>src/utils/printPdf.js:1896</code> | Build a PDF blob from page image URLs and print metadata. |
 | <code>createPrintPdfBlobInWorker</code> | function | <code>src/utils/printPdf.js:1798</code> |  |
 | <code>createUprightJpegDataUrl</code> | function | <code>src/utils/printPdf.js:1082</code> | An upright copy of a JPEG whose stored pixels are turned. |
 | <code>describeImageSource</code> | function | <code>src/utils/printPdf.js:875</code> |  |
 | <code>describeModuleExports</code> | function | <code>src/utils/printPdf.js:1849</code> |  |
 | <code>describeValueType</code> | function | <code>src/utils/printPdf.js:901</code> |  |
-| <code>downloadPdfBlob</code> | function | <code>src/utils/printPdf.js:2068</code> |  |
+| <code>downloadPdfBlob</code> | function | <code>src/utils/printPdf.js:2072</code> |  |
 | <code>drawRichSegments</code> | function | <code>src/utils/printPdf.js:1545</code> |  |
 | <code>drawRichTextBlock</code> | function | <code>src/utils/printPdf.js:1572</code> |  |
 | <code>drawWatermark</code> | function | <code>src/utils/printPdf.js:1621</code> |  |
@@ -1977,23 +1981,23 @@
 | <code>elementMatchesClassSelectorPart</code> | function | <code>src/utils/printPdf.js:416</code> |  |
 | <code>ensureWritableRichLine</code> | function | <code>src/utils/printPdf.js:602</code> |  |
 | <code>escapeRegExp</code> | function | <code>src/utils/printPdf.js:34</code> | Escape regular-expression metacharacters in literal text. |
-| <code>executeOutputAction</code> | function | <code>src/utils/printPdf.js:2320</code> |  |
+| <code>executeOutputAction</code> | function | <code>src/utils/printPdf.js:2324</code> |  |
 | <code>fitRichSegmentsToWidth</code> | function | <code>src/utils/printPdf.js:1354</code> |  |
 | <code>fitRichSegmentTextToWidth</code> | function | <code>src/utils/printPdf.js:1324</code> |  |
 | <code>flattenRichLines</code> | function | <code>src/utils/printPdf.js:669</code> |  |
 | <code>getElementStyleHints</code> | function | <code>src/utils/printPdf.js:477</code> |  |
 | <code>getImageDimension</code> | function | <code>src/utils/printPdf.js:1096</code> |  |
-| <code>getLeaseRelease</code> | function | <code>src/utils/printPdf.js:2391</code> | Get the function that releases print URL leases held through the document renderer. |
+| <code>getLeaseRelease</code> | function | <code>src/utils/printPdf.js:2395</code> | Get the function that releases print URL leases held through the document renderer. |
 | <code>getRichLineColumns</code> | function | <code>src/utils/printPdf.js:1245</code> |  |
-| <code>getSelectedPrintableDataUrls</code> | function | <code>src/utils/printPdf.js:2420</code> | Read printable page image URLs from the document renderer. |
+| <code>getSelectedPrintableDataUrls</code> | function | <code>src/utils/printPdf.js:2424</code> | Read printable page image URLs from the document renderer. |
 | <code>getUnavailableTextAt</code> | function | <code>src/utils/printPdf.js:1765</code> |  |
-| <code>handlePdfCompareCurtain</code> | function | <code>src/utils/printPdf.js:2809</code> | Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform. |
-| <code>handlePdfCompareOverlay</code> | function | <code>src/utils/printPdf.js:2795</code> | Generate/print/download a ONE-page PDF of the overlay view: page B over page A \(or swapped\) at the current opacity, each page with its own compare transform. |
-| <code>handlePdfCurrent</code> | function | <code>src/utils/printPdf.js:2682</code> | Generate/print/download a PDF from the currently rendered active page surface. |
-| <code>handlePdfCurrentComparison</code> | function | <code>src/utils/printPdf.js:2716</code> | Generate/print/download a two-page PDF from the currently rendered comparison surfaces. |
-| <code>handlePdfOutput</code> | function | <code>src/utils/printPdf.js:2573</code> |  |
+| <code>handlePdfCompareCurtain</code> | function | <code>src/utils/printPdf.js:2813</code> | Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform. |
+| <code>handlePdfCompareOverlay</code> | function | <code>src/utils/printPdf.js:2799</code> | Generate/print/download a ONE-page PDF of the overlay view: page B over page A \(or swapped\) at the current opacity, each page with its own compare transform. |
+| <code>handlePdfCurrent</code> | function | <code>src/utils/printPdf.js:2686</code> | Generate/print/download a PDF from the currently rendered active page surface. |
+| <code>handlePdfCurrentComparison</code> | function | <code>src/utils/printPdf.js:2720</code> | Generate/print/download a two-page PDF from the currently rendered comparison surfaces. |
+| <code>handlePdfOutput</code> | function | <code>src/utils/printPdf.js:2577</code> |  |
 | <code>htmlToRichLines</code> | function | <code>src/utils/printPdf.js:693</code> | Parse a small, print-template-oriented HTML subset into styled text lines for jsPDF. |
-| <code>imageElementUrl</code> | function | <code>src/utils/printPdf.js:2621</code> | Read the URL an surface currently displays \(empty for any other element\). |
+| <code>imageElementUrl</code> | function | <code>src/utils/printPdf.js:2625</code> | Read the URL an surface currently displays \(empty for any other element\). |
 | <code>imageExtensionFromUrl</code> | function | <code>src/utils/printPdf.js:985</code> |  |
 | <code>imageFormatAttempts</code> | function | <code>src/utils/printPdf.js:1107</code> |  |
 | <code>imageToJpegDataUrl</code> | function | <code>src/utils/printPdf.js:1027</code> |  |
@@ -2001,9 +2005,9 @@
 | <code>inferImageFormat</code> | function | <code>src/utils/printPdf.js:963</code> |  |
 | <code>isBlockNode</code> | function | <code>src/utils/printPdf.js:493</code> | Check whether an HTML node name should be treated as block-level in PDF text flow. |
 | <code>isBoldFontWeight</code> | function | <code>src/utils/printPdf.js:350</code> | Check whether a CSS font-weight value should be treated as bold text. |
-| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printPdf.js:2353</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
+| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printPdf.js:2357</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
 | <code>layoutRichColumns</code> | function | <code>src/utils/printPdf.js:1398</code> |  |
-| <code>leaseSurfaceBlobUrls</code> | function | <code>src/utils/printPdf.js:2367</code> | Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow. |
+| <code>leaseSurfaceBlobUrls</code> | function | <code>src/utils/printPdf.js:2371</code> | Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow. |
 | <code>loadImage</code> | function | <code>src/utils/printPdf.js:825</code> |  |
 | <code>loadImagesConcurrently</code> | function | <code>src/utils/printPdf.js:917</code> |  |
 | <code>loadJsPdf</code> | function | <code>src/utils/printPdf.js:1863</code> | Dynamically load the jsPDF constructor used by generated PDF output. |
@@ -2015,12 +2019,12 @@
 | <code>normalizeRichLine</code> | function | <code>src/utils/printPdf.js:1269</code> |  |
 | <code>normalizeRichSegments</code> | function | <code>src/utils/printPdf.js:1228</code> |  |
 | <code>pageFormatForImage</code> | function | <code>src/utils/printPdf.js:1200</code> |  |
-| <code>pageNumberToIndex</code> | function | <code>src/utils/printPdf.js:2542</code> | Convert a 1-based printable page number into the matching 0-based data URL index. |
+| <code>pageNumberToIndex</code> | function | <code>src/utils/printPdf.js:2546</code> | Convert a 1-based printable page number into the matching 0-based data URL index. |
 | <code>parseTemplateCssClassSelector</code> | function | <code>src/utils/printPdf.js:392</code> | Parse a supported class-only selector into descendant selector parts. |
 | <code>parseTemplateCssStyleRules</code> | function | <code>src/utils/printPdf.js:455</code> | Parse only the small CSS subset used by trusted print header/footer templates. |
 | <code>parseTextStyleDeclarations</code> | function | <code>src/utils/printPdf.js:362</code> |  |
 | <code>PDF_LIBRARY_LOAD_FAILED</code> | constant | <code>src/utils/printPdf.js:101</code> | code of the error when the PDF library itself could not be fetched \(usePrintPipeline.js\). |
-| <code>pdfComposedComparison</code> | function | <code>src/utils/printPdf.js:2763</code> | Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page. |
+| <code>pdfComposedComparison</code> | function | <code>src/utils/printPdf.js:2767</code> | Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page. |
 | <code>PdfPrintLanguage</code> | typedef | <code>src/utils/printPdf.js:193</code> | The language of one PDF job, in the shape resolveLocalizedValue and resolveWatermarkAssetSrc read. |
 | <code>PdfPrintOptions</code> | typedef | <code>src/utils/printPdf.js:170</code> |  |
 | <code>PdfRichColumn</code> | typedef | <code>src/utils/printPdf.js:226</code> |  |
@@ -2028,10 +2032,10 @@
 | <code>PdfRichSegment</code> | typedef | <code>src/utils/printPdf.js:218</code> |  |
 | <code>PdfTemplateCssStyleRule</code> | typedef | <code>src/utils/printPdf.js:212</code> |  |
 | <code>PdfTextStyleHints</code> | typedef | <code>src/utils/printPdf.js:202</code> |  |
-| <code>printableSourceFromElement</code> | function | <code>src/utils/printPdf.js:2595</code> | Extract a safe printable image source from an already-rendered canvas or image element. |
-| <code>printPdfBlob</code> | function | <code>src/utils/printPdf.js:2090</code> | Print a generated PDF through a hidden iframe. |
+| <code>printableSourceFromElement</code> | function | <code>src/utils/printPdf.js:2599</code> | Extract a safe printable image source from an already-rendered canvas or image element. |
+| <code>printPdfBlob</code> | function | <code>src/utils/printPdf.js:2094</code> | Print a generated PDF through a hidden iframe. |
 | <code>readSourceOrientation</code> | function | <code>src/utils/printPdf.js:1057</code> | The EXIF orientation of the file behind an image, decided by its bytes: the URL of a page image does not tell the format. |
-| <code>releasePrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2525</code> | Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them \(prebuild/benchmark keep the URLs only while rendering\). |
+| <code>releasePrintablePdfSources</code> | function | <code>src/utils/printPdf.js:2529</code> | Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them \(prebuild/benchmark keep the URLs only while rendering\). |
 | <code>renderOverlayRichLines</code> | function | <code>src/utils/printPdf.js:809</code> |  |
 | <code>reportProgress</code> | function | <code>src/utils/printPdf.js:1716</code> |  |
 | <code>resolveJsPdfConstructor</code> | function | <code>src/utils/printPdf.js:1836</code> | Resolve jsPDF from common ESM/CJS export shapes used by bundlers. |
@@ -2044,14 +2048,14 @@
 | <code>sanitizeParsedTemplateDocument</code> | function | <code>src/utils/printPdf.js:556</code> | Keep only the attributes used by the generated-PDF rich text subset. |
 | <code>sanitizeTemplateHtmlForPdf</code> | function | <code>src/utils/printPdf.js:542</code> | Keep generated-PDF print templates inside the small rich-text subset consumed below. |
 | <code>segmentFontStyle</code> | function | <code>src/utils/printPdf.js:1281</code> |  |
-| <code>selectPageContexts</code> | function | <code>src/utils/printPdf.js:2310</code> |  |
+| <code>selectPageContexts</code> | function | <code>src/utils/printPdf.js:2314</code> |  |
 | <code>stripDisallowedTemplateElements</code> | function | <code>src/utils/printPdf.js:505</code> | Remove elements that are never meaningful in generated PDF header/footer text. |
 | <code>swapRichLineBufferContents</code> | function | <code>src/utils/printPdf.js:591</code> | Replace one line buffer with another while preserving the original array object. |
 | <code>templateCssRuleMatchesElement</code> | function | <code>src/utils/printPdf.js:425</code> |  |
 | <code>throwIfAborted</code> | function | <code>src/utils/printPdf.js:292</code> | Stop PDF generation as soon as the caller cancels the operation. |
 | <code>waitUnlessAborted</code> | function | <code>src/utils/printPdf.js:305</code> | Wait for work that cannot be cancelled itself, such as fetching a library file, but stop waiting as soon as the caller cancels. |
 | <code>htmlToRichLines~walk</code> | function | <code>src/utils/printPdf.js:708</code> |  |
-| <code>warnDeprecatedPrintableUrlExportAlias</code> | function | <code>src/utils/printPdf.js:2336</code> |  |
+| <code>warnDeprecatedPrintableUrlExportAlias</code> | function | <code>src/utils/printPdf.js:2340</code> |  |
 | <code>warnPdfText</code> | function | <code>src/utils/printPdf.js:1532</code> |  |
 | <code>withPrintLanguage</code> | function | <code>src/utils/printPdf.js:788</code> | Fix the language of a PDF job. |
 | <code>wrapRichLines</code> | function | <code>src/utils/printPdf.js:1479</code> |  |

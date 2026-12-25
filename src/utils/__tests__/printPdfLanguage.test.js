@@ -93,7 +93,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('the language of a generated PDF', () => {
   it('stays the same in the worker job when the language changes while the pages are collected', async () => {
     const { ref, finish } = collectingDocument();
-    const pending = handlePdfOutput(ref, [1, 2], makeOptions({ workerPageThreshold: 1 }));
+    const pending = handlePdfOutput(ref, [1, 2], makeOptions({ workerPageThreshold: 1 }, { printFormat: 'KOPIA' }));
     changeToEnglish();
     finish([PAGE_URL, null]);
     await pending;

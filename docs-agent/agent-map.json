@@ -94,8 +94,8 @@
   },
   "stats": {
     "fileCount": 242,
-    "sourceLineCount": 82066,
-    "docletCount": 2426,
+    "sourceLineCount": 82098,
+    "docletCount": 2430,
     "documentedFileCount": 237,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
@@ -656,7 +656,7 @@
     {
       "path": "src/utils/printPdf.js",
       "score": 98,
-      "lines": 2812,
+      "lines": 2816,
       "incomingLocalImports": 3,
       "doclets": 111,
       "summary": "OpenDocViewer — Generated PDF print backend.",
@@ -1260,8 +1260,8 @@
     {
       "name": "src/components/DocumentLoader",
       "fileCount": 8,
-      "lineCount": 4267,
-      "docletCount": 112,
+      "lineCount": 4295,
+      "docletCount": 116,
       "importantFiles": [
         {
           "path": "src/components/DocumentLoader/documentLoaderUtils.js",
@@ -1275,9 +1275,9 @@
         {
           "path": "src/components/DocumentLoader/DocumentLoader.js",
           "score": 64,
-          "lines": 2294,
+          "lines": 2322,
           "incomingLocalImports": 2,
-          "doclets": 63,
+          "doclets": 67,
           "summary": "OpenDocViewer — Document loader orchestrator.",
           "summaryConfidence": "high"
         },
@@ -2026,7 +2026,7 @@
     {
       "name": "src/utils",
       "fileCount": 82,
-      "lineCount": 27600,
+      "lineCount": 27604,
       "docletCount": 1171,
       "importantFiles": [
         {
@@ -6206,9 +6206,9 @@
     },
     {
       "path": "src/components/DocumentLoader/DocumentLoader.js",
-      "lines": 2294,
+      "lines": 2322,
       "extension": ".js",
-      "jsdocBlockCount": 65,
+      "jsdocBlockCount": 69,
       "sourceSummary": "OpenDocViewer — Document loader orchestrator.",
       "imports": [
         {
@@ -6315,7 +6315,7 @@
         {
           "name": "DocumentLoader",
           "kind": "default",
-          "line": 2293
+          "line": 2321
         }
       ],
       "declarations": [
@@ -6580,79 +6580,89 @@
           "line": 1329
         },
         {
+          "name": "noteLoadedSource",
+          "kind": "function",
+          "line": 1338
+        },
+        {
           "name": "maybePrompt",
           "kind": "function",
-          "line": 1335
+          "line": 1347
         },
         {
           "name": "prefetchSource",
           "kind": "function",
-          "line": 1357
+          "line": 1369
         },
         {
           "name": "createSourcePackPrefetchTasks",
           "kind": "function",
-          "line": 1666
+          "line": 1678
         },
         {
           "name": "resolve",
           "kind": "function",
-          "line": 1669
+          "line": 1681
+        },
+        {
+          "name": "resolveLoadedOrEnded",
+          "kind": "function",
+          "line": 1687
         },
         {
           "name": "settle",
           "kind": "function",
-          "line": 1674
+          "line": 1691
         },
         {
           "name": "settleFromUrl",
           "kind": "function",
-          "line": 1691
+          "line": 1709
         },
         {
           "name": "settleRemainingFromUrls",
           "kind": "function",
-          "line": 1706
+          "line": 1724
         },
         {
           "name": "processSourcePackFrame",
           "kind": "function",
-          "line": 1714
+          "line": 1732
         },
         {
           "name": "queueSourcePackFrame",
           "kind": "function",
-          "line": 1801
+          "line": 1819
         },
         {
           "name": "waitForSourcePackProcessing",
           "kind": "function",
-          "line": 1810
+          "line": 1828
         },
         {
           "name": "runSourcePack",
           "kind": "function",
-          "line": 1816
+          "line": 1834
         },
         {
           "name": "withStallLimit",
           "kind": "function",
-          "line": 1833
+          "line": 1851
         },
         {
           "name": "reader",
           "kind": "object",
-          "line": 1854
+          "line": 1872
         },
         {
           "name": "state",
           "kind": "object",
-          "line": 1855
+          "line": 1873
         },
         {
           "name": "run",
           "kind": "function",
-          "line": 1925
+          "line": 1944
         }
       ],
       "parseError": null,
@@ -8242,13 +8252,51 @@
           "examples": 0
         },
         {
+          "id": "<anonymous>~anySourceLoaded",
+          "name": "anySourceLoaded",
+          "longname": "<anonymous>~anySourceLoaded",
+          "kind": "member",
+          "scope": "inner",
+          "file": "src/components/DocumentLoader/DocumentLoader.js",
+          "line": 1332,
+          "description": "Whether any file has loaded, also one whose turn in the list has not come yet.",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "<anonymous>~noteLoadedSource",
+          "name": "noteLoadedSource",
+          "longname": "<anonymous>~noteLoadedSource",
+          "kind": "function",
+          "scope": "inner",
+          "file": "src/components/DocumentLoader/DocumentLoader.js",
+          "line": 1338,
+          "description": "",
+          "params": [
+            {
+              "name": "result",
+              "type": "PrefetchResult",
+              "optional": false,
+              "description": ""
+            }
+          ],
+          "returns": [
+            {
+              "type": "PrefetchResult",
+              "description": ""
+            }
+          ],
+          "examples": 0
+        },
+        {
           "id": "<anonymous>~maybePrompt",
           "name": "maybePrompt",
           "longname": "<anonymous>~maybePrompt",
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1335,
+          "line": 1347,
           "description": "",
           "params": [
             {
@@ -8273,7 +8321,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1357,
+          "line": 1369,
           "description": "Fetch and persist one source blob with conservative retry behavior.",
           "params": [
             {
@@ -8304,8 +8352,34 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1669,
+          "line": 1681,
           "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "<anonymous>~createSourcePackPrefetchTasks~resolveLoadedOrEnded",
+          "name": "resolveLoadedOrEnded",
+          "longname": "<anonymous>~createSourcePackPrefetchTasks~resolveLoadedOrEnded",
+          "kind": "function",
+          "scope": "inner",
+          "file": "src/components/DocumentLoader/DocumentLoader.js",
+          "line": 1687,
+          "description": "",
+          "params": [],
+          "returns": [],
+          "examples": 0
+        },
+        {
+          "id": "<anonymous>~createSourcePackPrefetchTasks~loadedOrEnded",
+          "name": "loadedOrEnded",
+          "longname": "<anonymous>~createSourcePackPrefetchTasks~loadedOrEnded",
+          "kind": "constant",
+          "scope": "inner",
+          "file": "src/components/DocumentLoader/DocumentLoader.js",
+          "line": 1689,
+          "description": "Settles when the first file has loaded, or when the source pack has nothing more to give.",
           "params": [],
           "returns": [],
           "examples": 0
@@ -8317,7 +8391,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1682,
+          "line": 1700,
           "description": "Positions that are being fetched from their own URL.",
           "params": [],
           "returns": [],
@@ -8330,7 +8404,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1691,
+          "line": 1709,
           "description": "Fetch a file that the source pack did not deliver from its own URL.",
           "params": [
             {
@@ -8355,7 +8429,7 @@
           "kind": "function",
           "scope": "inner",
           "file": "src/components/DocumentLoader/DocumentLoader.js",
-          "line": 1833,
+          "line": 1851,
           "description": "Wait for the next sign of life from the stream, but not longer than the stall limit.",
           "params": [
             {
@@ -83407,7 +83481,7 @@
     },
     {
       "path": "src/utils/printPdf.js",
-      "lines": 2812,
+      "lines": 2816,
       "extension": ".js",
       "jsdocBlockCount": 122,
       "sourceSummary": "OpenDocViewer — Generated PDF print backend.",
@@ -83562,52 +83636,52 @@
         {
           "name": "downloadPdfBlob",
           "kind": "function",
-          "line": 2068
+          "line": 2072
         },
         {
           "name": "printPdfBlob",
           "kind": "function",
-          "line": 2090
+          "line": 2094
         },
         {
           "name": "collectPrintablePdfSources",
           "kind": "function",
-          "line": 2511
+          "line": 2515
         },
         {
           "name": "releasePrintablePdfSources",
           "kind": "function",
-          "line": 2525
+          "line": 2529
         },
         {
           "name": "createPdfFromDocumentHandle",
           "kind": "function",
-          "line": 2555
+          "line": 2559
         },
         {
           "name": "handlePdfOutput",
           "kind": "function",
-          "line": 2573
+          "line": 2577
         },
         {
           "name": "handlePdfCurrent",
           "kind": "function",
-          "line": 2682
+          "line": 2686
         },
         {
           "name": "handlePdfCurrentComparison",
           "kind": "function",
-          "line": 2716
+          "line": 2720
         },
         {
           "name": "handlePdfCompareOverlay",
           "kind": "function",
-          "line": 2795
+          "line": 2799
         },
         {
           "name": "handlePdfCompareCurtain",
           "kind": "function",
-          "line": 2809
+          "line": 2813
         }
       ],
       "declarations": [
@@ -84064,172 +84138,172 @@
         {
           "name": "downloadPdfBlob",
           "kind": "function",
-          "line": 2068
+          "line": 2072
         },
         {
           "name": "printPdfBlob",
           "kind": "function",
-          "line": 2090
+          "line": 2094
         },
         {
           "name": "addCleanupListener",
           "kind": "function",
-          "line": 2120
+          "line": 2124
         },
         {
           "name": "handler",
           "kind": "function",
-          "line": 2122
+          "line": 2126
         },
         {
           "name": "cleanup",
           "kind": "function",
-          "line": 2140
+          "line": 2144
         },
         {
           "name": "settleResolve",
           "kind": "function",
-          "line": 2166
+          "line": 2170
         },
         {
           "name": "settleReject",
           "kind": "function",
-          "line": 2171
+          "line": 2175
         },
         {
           "name": "tryWindowFallback",
           "kind": "function",
-          "line": 2177
+          "line": 2181
         },
         {
           "name": "invokePrint",
           "kind": "function",
-          "line": 2221
+          "line": 2225
         },
         {
           "name": "isFrameStillEmpty",
           "kind": "function",
-          "line": 2262
+          "line": 2266
         },
         {
           "name": "printWithoutLoadEvent",
           "kind": "function",
-          "line": 2269
+          "line": 2273
         },
         {
           "name": "selectPageContexts",
           "kind": "function",
-          "line": 2310
+          "line": 2314
         },
         {
           "name": "executeOutputAction",
           "kind": "function",
-          "line": 2320
+          "line": 2324
         },
         {
           "name": "warnDeprecatedPrintableUrlExportAlias",
           "kind": "function",
-          "line": 2336
+          "line": 2340
         },
         {
           "name": "isLeasableSurfaceUrl",
           "kind": "function",
-          "line": 2353
+          "line": 2357
         },
         {
           "name": "leaseSurfaceBlobUrls",
           "kind": "function",
-          "line": 2367
+          "line": 2371
         },
         {
           "name": "getLeaseRelease",
           "kind": "function",
-          "line": 2391
+          "line": 2395
         },
         {
           "name": "getSelectedPrintableDataUrls",
           "kind": "function",
-          "line": 2420
+          "line": 2424
         },
         {
           "name": "urlOptions",
           "kind": "object",
-          "line": 2447
+          "line": 2451
         },
         {
           "name": "collectPrintablePdfSources",
           "kind": "function",
-          "line": 2511
+          "line": 2515
         },
         {
           "name": "releasePrintablePdfSources",
           "kind": "function",
-          "line": 2525
+          "line": 2529
         },
         {
           "name": "pageNumberToIndex",
           "kind": "function",
-          "line": 2542
+          "line": 2546
         },
         {
           "name": "createPdfFromDocumentHandle",
           "kind": "function",
-          "line": 2555
+          "line": 2559
         },
         {
           "name": "handlePdfOutput",
           "kind": "function",
-          "line": 2573
+          "line": 2577
         },
         {
           "name": "printableSourceFromElement",
           "kind": "function",
-          "line": 2595
+          "line": 2599
         },
         {
           "name": "imageElementUrl",
           "kind": "function",
-          "line": 2621
+          "line": 2625
         },
         {
           "name": "canvasToPngDataUrl",
           "kind": "function",
-          "line": 2632
+          "line": 2636
         },
         {
           "name": "canvasToBlob",
           "kind": "function",
-          "line": 2646
+          "line": 2650
         },
         {
           "name": "blobToDataUrl",
           "kind": "function",
-          "line": 2661
+          "line": 2665
         },
         {
           "name": "handlePdfCurrent",
           "kind": "function",
-          "line": 2682
+          "line": 2686
         },
         {
           "name": "handlePdfCurrentComparison",
           "kind": "function",
-          "line": 2716
+          "line": 2720
         },
         {
           "name": "pdfComposedComparison",
           "kind": "function",
-          "line": 2763
+          "line": 2767
         },
         {
           "name": "handlePdfCompareOverlay",
           "kind": "function",
-          "line": 2795
+          "line": 2799
         },
         {
           "name": "handlePdfCompareCurtain",
           "kind": "function",
-          "line": 2809
+          "line": 2813
         }
       ],
       "parseError": null,
@@ -86813,7 +86887,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2068,
+          "line": 2072,
           "description": "",
           "params": [
             {
@@ -86844,7 +86918,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2090,
+          "line": 2094,
           "description": "Print a generated PDF through a hidden iframe.",
           "params": [
             {
@@ -86875,7 +86949,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2310,
+          "line": 2314,
           "description": "",
           "params": [
             {
@@ -86906,7 +86980,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2320,
+          "line": 2324,
           "description": "",
           "params": [
             {
@@ -86943,7 +87017,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2336,
+          "line": 2340,
           "description": "",
           "params": [
             {
@@ -86968,7 +87042,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2353,
+          "line": 2357,
           "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
           "params": [
             {
@@ -86993,7 +87067,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2367,
+          "line": 2371,
           "description": "Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow.",
           "params": [
             {
@@ -87030,7 +87104,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2391,
+          "line": 2395,
           "description": "Get the function that releases print URL leases held through the document renderer.",
           "params": [
             {
@@ -87055,7 +87129,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2420,
+          "line": 2424,
           "description": "Read printable page image URLs from the document renderer.",
           "params": [
             {
@@ -87098,7 +87172,7 @@
           "kind": "constant",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2500,
+          "line": 2504,
           "description": "Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha...",
           "params": [],
           "returns": [],
@@ -87111,7 +87185,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2511,
+          "line": 2515,
           "description": "Collect printable page image URLs without creating or opening a PDF.",
           "params": [
             {
@@ -87148,7 +87222,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2525,
+          "line": 2529,
           "description": "Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them (prebuild/benchmark keep the URLs only while rendering).",
           "params": [
             {
@@ -87179,7 +87253,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2542,
+          "line": 2546,
           "description": "Convert a 1-based printable page number into the matching 0-based data URL index.",
           "params": [
             {
@@ -87210,7 +87284,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2555,
+          "line": 2559,
           "description": "",
           "params": [
             {
@@ -87247,7 +87321,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2573,
+          "line": 2577,
           "description": "",
           "params": [
             {
@@ -87284,7 +87358,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2595,
+          "line": 2599,
           "description": "Extract a safe printable image source from an already-rendered canvas or image element.",
           "params": [
             {
@@ -87309,7 +87383,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2621,
+          "line": 2625,
           "description": "Read the URL an surface currently displays (empty for any other element).",
           "params": [
             {
@@ -87334,7 +87408,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2632,
+          "line": 2636,
           "description": "Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available.",
           "params": [
             {
@@ -87359,7 +87433,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2646,
+          "line": 2650,
           "description": "",
           "params": [
             {
@@ -87390,7 +87464,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2661,
+          "line": 2665,
           "description": "",
           "params": [
             {
@@ -87415,7 +87489,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2682,
+          "line": 2686,
           "description": "Generate/print/download a PDF from the currently rendered active page surface.",
           "params": [
             {
@@ -87446,7 +87520,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2716,
+          "line": 2720,
           "description": "Generate/print/download a two-page PDF from the currently rendered comparison surfaces.",
           "params": [
             {
@@ -87483,7 +87557,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2763,
+          "line": 2767,
           "description": "Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page.",
           "params": [
             {
@@ -87538,7 +87612,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2795,
+          "line": 2799,
           "description": "Generate/print/download a ONE-page PDF of the overlay view: page B over page A (or swapped) at the current opacity, each page with its own compare transform.",
           "params": [
             {
@@ -87581,7 +87655,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printPdf.js",
-          "line": 2809,
+          "line": 2813,
           "description": "Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform.",
           "params": [
             {
@@ -102922,6 +102996,19 @@
       "examples": 0
     },
     {
+      "id": "<anonymous>~anySourceLoaded",
+      "name": "anySourceLoaded",
+      "longname": "<anonymous>~anySourceLoaded",
+      "kind": "member",
+      "scope": "inner",
+      "file": "src/components/DocumentLoader/DocumentLoader.js",
+      "line": 1332,
+      "description": "Whether any file has loaded, also one whose turn in the list has not come yet.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
       "id": "asciiHead",
       "name": "asciiHead",
       "longname": "asciiHead",
@@ -103583,6 +103670,19 @@
       "examples": 0
     },
     {
+      "id": "<anonymous>~createSourcePackPrefetchTasks~loadedOrEnded",
+      "name": "loadedOrEnded",
+      "longname": "<anonymous>~createSourcePackPrefetchTasks~loadedOrEnded",
+      "kind": "constant",
+      "scope": "inner",
+      "file": "src/components/DocumentLoader/DocumentLoader.js",
+      "line": 1689,
+      "description": "Settles when the first file has loaded, or when the source pack has nothing more to give.",
+      "params": [],
+      "returns": [],
+      "examples": 0
+    },
+    {
       "id": "LoadPressureSummary",
       "name": "LoadPressureSummary",
       "longname": "LoadPressureSummary",
@@ -103658,7 +103758,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1335,
+      "line": 1347,
       "description": "",
       "params": [
         {
@@ -103777,6 +103877,31 @@
       "examples": 0
     },
     {
+      "id": "<anonymous>~noteLoadedSource",
+      "name": "noteLoadedSource",
+      "longname": "<anonymous>~noteLoadedSource",
+      "kind": "function",
+      "scope": "inner",
+      "file": "src/components/DocumentLoader/DocumentLoader.js",
+      "line": 1338,
+      "description": "",
+      "params": [
+        {
+          "name": "result",
+          "type": "PrefetchResult",
+          "optional": false,
+          "description": ""
+        }
+      ],
+      "returns": [
+        {
+          "type": "PrefetchResult",
+          "description": ""
+        }
+      ],
+      "examples": 0
+    },
+    {
       "id": "PageEstimateStats",
       "name": "PageEstimateStats",
       "longname": "PageEstimateStats",
@@ -103822,7 +103947,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1357,
+      "line": 1369,
       "description": "Fetch and persist one source blob with conservative retry behavior.",
       "params": [
         {
@@ -103953,7 +104078,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1669,
+      "line": 1681,
       "description": "",
       "params": [],
       "returns": [],
@@ -104130,6 +104255,19 @@
           "description": ""
         }
       ],
+      "examples": 0
+    },
+    {
+      "id": "<anonymous>~createSourcePackPrefetchTasks~resolveLoadedOrEnded",
+      "name": "resolveLoadedOrEnded",
+      "longname": "<anonymous>~createSourcePackPrefetchTasks~resolveLoadedOrEnded",
+      "kind": "function",
+      "scope": "inner",
+      "file": "src/components/DocumentLoader/DocumentLoader.js",
+      "line": 1687,
+      "description": "",
+      "params": [],
+      "returns": [],
       "examples": 0
     },
     {
@@ -104324,7 +104462,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1691,
+      "line": 1709,
       "description": "Fetch a file that the source pack did not deliver from its own URL.",
       "params": [
         {
@@ -104541,7 +104679,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1682,
+      "line": 1700,
       "description": "Positions that are being fetched from their own URL.",
       "params": [],
       "returns": [],
@@ -104615,7 +104753,7 @@
       "kind": "function",
       "scope": "inner",
       "file": "src/components/DocumentLoader/DocumentLoader.js",
-      "line": 1833,
+      "line": 1851,
       "description": "Wait for the next sign of life from the stream, but not longer than the stall limit.",
       "params": [
         {
@@ -149333,7 +149471,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2661,
+      "line": 2665,
       "description": "",
       "params": [
         {
@@ -149432,7 +149570,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2646,
+      "line": 2650,
       "description": "",
       "params": [
         {
@@ -149463,7 +149601,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2632,
+      "line": 2636,
       "description": "Convert a canvas to a PNG data URL without using synchronous toDataURL when browser support for async toBlob is available.",
       "params": [
         {
@@ -149513,7 +149651,7 @@
       "kind": "constant",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2500,
+      "line": 2504,
       "description": "Exact lease entries behind each array returned by collectPrintablePdfSources and the function that releases them, so releasePrintablePdfSources releases what was leased rather tha...",
       "params": [],
       "returns": [],
@@ -149526,7 +149664,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2511,
+      "line": 2515,
       "description": "Collect printable page image URLs without creating or opening a PDF.",
       "params": [
         {
@@ -149643,7 +149781,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2555,
+      "line": 2559,
       "description": "",
       "params": [
         {
@@ -149860,7 +149998,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2068,
+      "line": 2072,
       "description": "",
       "params": [
         {
@@ -150235,7 +150373,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2320,
+      "line": 2324,
       "description": "",
       "params": [
         {
@@ -150445,7 +150583,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2391,
+      "line": 2395,
       "description": "Get the function that releases print URL leases held through the document renderer.",
       "params": [
         {
@@ -150495,7 +150633,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2420,
+      "line": 2424,
       "description": "Read printable page image URLs from the document renderer.",
       "params": [
         {
@@ -150569,7 +150707,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2809,
+      "line": 2813,
       "description": "Generate/print/download a ONE-page PDF of the curtain view: page A with page B clipped at the current border, each page with its own compare transform.",
       "params": [
         {
@@ -150612,7 +150750,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2795,
+      "line": 2799,
       "description": "Generate/print/download a ONE-page PDF of the overlay view: page B over page A (or swapped) at the current opacity, each page with its own compare transform.",
       "params": [
         {
@@ -150655,7 +150793,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2682,
+      "line": 2686,
       "description": "Generate/print/download a PDF from the currently rendered active page surface.",
       "params": [
         {
@@ -150686,7 +150824,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2716,
+      "line": 2720,
       "description": "Generate/print/download a two-page PDF from the currently rendered comparison surfaces.",
       "params": [
         {
@@ -150723,7 +150861,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2573,
+      "line": 2577,
       "description": "",
       "params": [
         {
@@ -150791,7 +150929,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2621,
+      "line": 2625,
       "description": "Read the URL an surface currently displays (empty for any other element).",
       "params": [
         {
@@ -151003,7 +151141,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2353,
+      "line": 2357,
       "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
       "params": [
         {
@@ -151071,7 +151209,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2367,
+      "line": 2371,
       "description": "Lease the live blob URL behind an already-rendered surface for the duration of a PDF flow.",
       "params": [
         {
@@ -151454,7 +151592,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2542,
+      "line": 2546,
       "description": "Convert a 1-based printable page number into the matching 0-based data URL index.",
       "params": [
         {
@@ -151573,7 +151711,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2763,
+      "line": 2767,
       "description": "Shared body of the overlay and curtain PDF output: the compared pages composed onto ONE page, then generated/printed/downloaded like the single active page.",
       "params": [
         {
@@ -151719,7 +151857,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2595,
+      "line": 2599,
       "description": "Extract a safe printable image source from an already-rendered canvas or image element.",
       "params": [
         {
@@ -151744,7 +151882,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2090,
+      "line": 2094,
       "description": "Print a generated PDF through a hidden iframe.",
       "params": [
         {
@@ -151806,7 +151944,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2525,
+      "line": 2529,
       "description": "Release URL leases previously acquired through collectPrintablePdfSources when the consumer is done with them (prebuild/benchmark keep the URLs only while rendering).",
       "params": [
         {
@@ -152173,7 +152311,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2310,
+      "line": 2314,
       "description": "",
       "params": [
         {
@@ -152378,7 +152516,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printPdf.js",
-      "line": 2336,
+      "line": 2340,
       "description": "",
       "params": [
         {

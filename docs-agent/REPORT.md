@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 242
-- Source lines: 82066
-- JSDoc symbols: 2426
+- Source lines: 82098
+- JSDoc symbols: 2430
 - Files without JSDoc doclets: 5
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -30,9 +30,9 @@
 ## Largest Files
 
 - `src/contexts/ViewerProvider.jsx`: 3093 lines
-- `src/utils/printPdf.js`: 2812 lines
+- `src/utils/printPdf.js`: 2816 lines
 - `src/components/PrintSelectionWorkspace.jsx`: 2614 lines
-- `src/components/DocumentLoader/DocumentLoader.js`: 2294 lines
+- `src/components/DocumentLoader/DocumentLoader.js`: 2322 lines
 - `src/components/DocumentViewer/useDocumentViewer.js`: 1866 lines
 - `src/components/DocumentThumbnailList.jsx`: 1645 lines
 - `src/utils/pdfSignatures.js`: 1577 lines
