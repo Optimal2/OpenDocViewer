@@ -587,8 +587,14 @@ function Install-Flow {
     }
   }
 
-  $token = Read-Host "System Log token (x-log-token) [leave blank to auto-generate]"
-  if ([string]::IsNullOrWhiteSpace($token)) {
+  # A new token stops every log record until the proxy has it too, so an existing one is kept.
+  $earlierToken = [string]$earlierEnv[$SERVICE_SYS].LOG_TOKEN
+  $blankMeans = if ([string]::IsNullOrWhiteSpace($earlierToken)) { 'auto-generate' } else { 'keep the present token' }
+  $token = Read-Host "System Log token (x-log-token) [leave blank to $blankMeans]"
+  if ([string]::IsNullOrWhiteSpace($token) -and -not [string]::IsNullOrWhiteSpace($earlierToken)) {
+    $token = $earlierToken
+    Write-Host "The present System Log token is kept." -ForegroundColor Green
+  } elseif ([string]::IsNullOrWhiteSpace($token)) {
     $token = New-RandomToken 32
     Write-Host "Generated System Log token (copied to clipboard):" -ForegroundColor Green
     Write-Host "  $token" -ForegroundColor Yellow

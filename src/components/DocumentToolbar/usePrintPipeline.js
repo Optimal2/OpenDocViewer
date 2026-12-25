@@ -918,6 +918,9 @@ export default function usePrintPipeline({
       throw new Error('No pages were selected for printing.');
     };
 
+    // A direct print shows no progress of its own, so the message of an earlier failure would stay
+    // on top of a print that works.
+    setPdfProgress((current) => (current.error ? EMPTY_PDF_PROGRESS : current));
     // A helper that cannot start the print throws or rejects; a later failure goes to onPrintError.
     new Promise((resolve) => { resolve(startDirectPrint()); }).catch(showDirectPrintError);
   }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, t, visibleOriginalPageNumbers]);

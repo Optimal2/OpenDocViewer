@@ -29,7 +29,7 @@ foreach ($statement in $ast.EndBlock.Statements) {
 `;
 
 const installHarness = String.raw`
-param([string]$ScriptPath, [string]$WorkDir, [string]$UserEnv, [switch]$WideOutput, [switch]$Unreadable)
+param([string]$ScriptPath, [string]$WorkDir, [string]$UserEnv, [string]$SystemEnv = 'PORT=3001', [string]$TokenAnswer = 'replacement-test-token', [switch]$WideOutput, [switch]$Unreadable)
 $ErrorActionPreference = 'Stop'
 ${loadFunctions}
 # The constants of the script, with every path below the temporary directory.
@@ -53,7 +53,7 @@ $TRUST_PROXY = 1
 
 $global:StandIn = @{
   Status = @{ $SERVICE_SYS = 'Running'; $SERVICE_USR = 'Running' }
-  Configured = @{ $SERVICE_SYS = 'PORT=3001'; $SERVICE_USR = ($UserEnv -replace ';', [Environment]::NewLine) }
+  Configured = @{ $SERVICE_SYS = ($SystemEnv -replace ';', [Environment]::NewLine); $SERVICE_USR = ($UserEnv -replace ';', [Environment]::NewLine) }
   Application = @{ $SERVICE_SYS = 'earlier-node'; $SERVICE_USR = 'earlier-node' }
   Changes = 0
   Questions = @()
@@ -99,7 +99,7 @@ function Start-Sleep { param($Milliseconds, $Seconds) }
 function Test-LogServerAnswer { param([string]$Port) $true }
 function Read-Host {
   param([Parameter(Position = 0)][string]$Prompt, [switch]$AsSecureString)
-  if ($Prompt -like 'System Log token*') { return 'replacement-test-token' }
+  if ($Prompt -like 'System Log token*') { if ($TokenAnswer -eq 'blank') { return '' }; return $TokenAnswer }
   if ($Prompt -like 'Run services under*') { return 'n' }
   if ($Prompt -like 'Days to keep*') {
     $global:StandIn.Questions += $Prompt
@@ -201,6 +201,13 @@ test('services with the standard retention are installed again without a questio
   assert.deepEqual(state.Questions, []);
   assert.match(state.Configured['ODV-UserLog'], /^PRINT_LOG_RETENTION_DAYS=30\r?$/m);
   assert.match(state.Configured['ODV-SystemLog'], /^LOG_RETENTION_DAYS=14\r?$/m);
+}, 120_000);
+
+test('a blank token answer keeps the token that the proxy already has', async () => {
+  const { state } = await run(installHarness, createWorkDir(),
+    ['-UserEnv', 'PORT=3002', '-SystemEnv', 'PORT=3001;LOG_TOKEN=present-test-token', '-TokenAnswer', 'blank']);
+
+  assert.match(state.Configured['ODV-SystemLog'], /^LOG_TOKEN=present-test-token\r?$/m);
 }, 120_000);
 
 test('installed services get the current path of node.exe', async () => {

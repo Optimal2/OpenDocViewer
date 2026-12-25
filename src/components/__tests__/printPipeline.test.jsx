@@ -218,6 +218,20 @@ describe('usePrintPipeline: side-by-side compare print (unchanged)', () => {
     await cleanup();
   });
 
+  it('direct print: the message of a failed print is gone when the next print starts', async () => {
+    const { state, cleanup } = await mountPipeline();
+    const print = () => act(() => state.pipeline.handlePrintSubmit({ ...DETAIL, mode: 'active', activeScope: 'compare-both', printBackend: 'html', printAction: 'print' }));
+    printUtils.handlePrintCurrentComparison.mockImplementationOnce(() => { throw new Error('no print frame'); });
+    await print();
+    await flushPrint();
+    expect(state.pipeline.pdfProgress).toMatchObject({ open: true, phase: 'error', error: 'no print frame' });
+    await print();
+    await flushPrint();
+    expect(printUtils.handlePrintCurrentComparison).toHaveBeenCalledTimes(2);
+    expect(state.pipeline.pdfProgress).toMatchObject({ open: false, error: '' });
+    await cleanup();
+  });
+
   it('the print log row carries the loaded bundle\'s session id and user id', async () => {
     const { state, setOpen, cleanup } = await mountPipeline({
       bundle: { session: { id: 'session-42', userId: 'user-7' }, documents: [] },
