@@ -378,6 +378,95 @@ function Read-ConfigurationMappings {
     return $result
 }
 
+function Merge-ComponentConfigurationMappings {
+    <#
+    .SYNOPSIS
+        Merges manifest and caller artifact-configuration mappings for one component.
+    .DESCRIPTION
+        The manifest mappings (component artifactConfigurationFiles) and the
+        caller mappings (-ArtifactConfigurationFile) are both relative-path=source-path
+        pairs. When both name the same relative path, the package manifest would
+        carry two entries and ArtifactPackageExtractor throws on the duplicate at
+        import. The merge de-duplicates by normalized relative path: the caller
+        mapping REPLACES the manifest mapping for the same path, and every other
+        entry keeps its position (manifest order first, caller-only paths appended
+        in caller order).
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$ComponentKey,
+        [string[]]$ManifestMappings = @(),
+        [string[]]$CallerMappings = @()
+    )
+
+    # Same normalization as Normalize-ZipPath in new-omp-artifact-package.ps1
+    # and NormalizeRelativeDeploymentPath in ArtifactPackageExtractor: trim,
+    # unify '\' and '/', drop empty segments (so 'config//x.json' folds to
+    # 'config/x.json'), and compare case-insensitively (OrdinalIgnoreCase),
+    # exactly like the duplicate detection on both sides of the package.
+    $normalizeRelativePath = {
+        param([string]$Value)
+        $unified = $Value.Trim().Replace('\', '/').Trim('/')
+        return ($unified.Split('/', [System.StringSplitOptions]::RemoveEmptyEntries) -join '/')
+    }
+
+    $merged = [System.Collections.Generic.List[string]]::new()
+    $indexByNormalizedPath = [System.Collections.Generic.Dictionary[string,int]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $callerSeenPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+
+    foreach ($mapping in @($ManifestMappings)) {
+        if ([string]::IsNullOrWhiteSpace($mapping)) {
+            continue
+        }
+
+        $separatorIndex = $mapping.IndexOf('=')
+        if ($separatorIndex -le 0 -or $separatorIndex -eq ($mapping.Length - 1)) {
+            throw "Configuration mapping for component '$ComponentKey' must use relative-path=source-path syntax: $mapping"
+        }
+
+        $normalizedPath = & $normalizeRelativePath $mapping.Substring(0, $separatorIndex)
+        if ([string]::IsNullOrWhiteSpace($normalizedPath)) {
+            throw "Configuration mapping for component '$ComponentKey' must use relative-path=source-path syntax: $mapping"
+        }
+
+        if ($indexByNormalizedPath.ContainsKey($normalizedPath)) {
+            throw "Duplicate artifact configuration relative path '$normalizedPath' for component '$ComponentKey' in artifactConfigurationFiles manifest entries."
+        }
+
+        $indexByNormalizedPath[$normalizedPath] = $merged.Count
+        $merged.Add($mapping)
+    }
+
+    foreach ($mapping in @($CallerMappings)) {
+        if ([string]::IsNullOrWhiteSpace($mapping)) {
+            continue
+        }
+
+        $separatorIndex = $mapping.IndexOf('=')
+        if ($separatorIndex -le 0 -or $separatorIndex -eq ($mapping.Length - 1)) {
+            throw "Configuration mapping for component '$ComponentKey' must use relative-path=source-path syntax: $mapping"
+        }
+
+        $normalizedPath = & $normalizeRelativePath $mapping.Substring(0, $separatorIndex)
+        if ([string]::IsNullOrWhiteSpace($normalizedPath)) {
+            throw "Configuration mapping for component '$ComponentKey' must use relative-path=source-path syntax: $mapping"
+        }
+
+        if (-not $callerSeenPaths.Add($normalizedPath)) {
+            throw "Duplicate artifact configuration relative path '$normalizedPath' for component '$ComponentKey' in -ArtifactConfigurationFile caller mappings."
+        }
+
+        if ($indexByNormalizedPath.ContainsKey($normalizedPath)) {
+            $merged[$indexByNormalizedPath[$normalizedPath]] = $mapping
+        }
+        else {
+            $indexByNormalizedPath[$normalizedPath] = $merged.Count
+            $merged.Add($mapping)
+        }
+    }
+
+    Write-Output -NoEnumerate $merged.ToArray()
+}
+
 function Publish-DotNetComponent {
     param(
         [Parameter(Mandatory = $true)][object]$Component,
@@ -946,6 +1035,19 @@ foreach ($mappedComponentKey in $configurationMappings.Keys) {
     }
 }
 
+# This repository has no component-manifest configuration mappings (no
+# artifactConfigurationFiles): the merge runs with an empty manifest list so a
+# caller that names the same normalized path twice fails the build with the
+# component and the path instead of producing a duplicate package-manifest
+# entry that ArtifactPackageExtractor rejects at import.
+$mergedConfigurationMappings = @{}
+foreach ($mappedComponentKey in $configurationMappings.Keys) {
+    $mergedConfigurationMappings[$mappedComponentKey] = Merge-ComponentConfigurationMappings `
+        -ComponentKey $mappedComponentKey `
+        -ManifestMappings @() `
+        -CallerMappings @($configurationMappings[$mappedComponentKey])
+}
+
 $ompRoot = Find-OmpRepositoryRoot -ConfiguredRoot $OmpRepositoryRoot -CurrentRepositoryRoot $repositoryRoot
 $ompRoot = Get-BuildRepositoryFinalPath -Path $ompRoot -BasePath $repositoryRoot
 $repositoryFinalPath = Get-BuildRepositoryFinalPath -Path $repositoryRoot -BasePath $repositoryRoot
@@ -1021,7 +1123,7 @@ try {
                 Update-OpenDocViewerIndexHtmlIntegrity `
                     -PayloadPath $payloadPath `
                     -ComponentKey ([string]$component.componentKey) `
-                    -ConfigurationMappings $configurationMappings
+                    -ConfigurationMappings $mergedConfigurationMappings
             }
         }
 
@@ -1034,7 +1136,7 @@ try {
 
         $configurationFileArgs = @()
         if ($hasConfigurationMappings) {
-            $configurationFileArgs = @($configurationMappings[[string]$component.componentKey])
+            $configurationFileArgs = @($mergedConfigurationMappings[[string]$component.componentKey])
         }
 
         $artifactPackageArgs = @{
