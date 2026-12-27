@@ -104,9 +104,10 @@ if (-not (Test-Path -LiteralPath $helpersPath -PathType Leaf)) {
 . $helpersPath
 
 # ---------------------------------------------------------------------------
-# Repo-local helpers: the seed-SQL guards (Checks 16 and 17) and the version
-# order used by the diff-based checks (7, 8, 9, 12 and 13).
-# Everything else generic lives in the shared core dot-sourced above.
+# Repo-local helpers: the seed-SQL guards (Checks 16 and 17).
+# Everything else generic lives in the shared core dot-sourced above, including
+# Compare-VersionBump (strict System.Version bump order used by the diff-based
+# checks 7, 8, 9, 12 and 13).
 # ---------------------------------------------------------------------------
 
 function Get-Sha256HexFromBytes {
@@ -184,29 +185,6 @@ function Test-BytesEqual {
     }
 
     return $true
-}
-
-function Test-VersionRaised {
-    # True when $Current is higher than the baseline version $Base. When either
-    # value is not a version the answer is only whether they differ; the format
-    # itself is reported by Checks 2 and 3.
-    param(
-        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Base,
-        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Current
-    )
-
-    $differs = -not [string]::Equals($Base, $Current, [StringComparison]::Ordinal)
-    if ([string]::IsNullOrWhiteSpace($Base) -or [string]::IsNullOrWhiteSpace($Current)) {
-        return $differs
-    }
-
-    $baseVersionObj = ConvertTo-VersionOrNull -Value $Base
-    $currentVersionObj = ConvertTo-VersionOrNull -Value $Current
-    if ($null -eq $baseVersionObj -or $null -eq $currentVersionObj) {
-        return $differs
-    }
-
-    return $currentVersionObj -gt $baseVersionObj
 }
 
 $checkMark = [char]0x2713
@@ -533,6 +511,7 @@ if ($null -ne $sharedProjects -and $baseRefAvailable) {
         }
 
         $unbumpedConsumers = [System.Collections.Generic.List[string]]::new()
+        $consumerBumpErrors = [System.Collections.Generic.List[string]]::new()
         foreach ($consumerKey in $consumers) {
             $currentComponent = $null
             foreach ($component in @(Get-OptionalPropertyValue -Object $manifest -Name 'components')) {
@@ -554,14 +533,18 @@ if ($null -ne $sharedProjects -and $baseRefAvailable) {
 
             $currentVersion = [string](Get-OptionalPropertyValue -Object $currentComponent -Name 'version')
 
-            if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and -not (Test-VersionRaised -Base $baseVersion -Current $currentVersion)) {
-                $unbumpedConsumers.Add($consumerKey)
+            if (-not [string]::IsNullOrWhiteSpace($baseVersion)) {
+                $versionComparison = Compare-VersionBump -BaseVersion $baseVersion -CurrentVersion $currentVersion -Field "Component '$consumerKey' version"
+                if (-not $versionComparison.IsStrictBump) {
+                    $unbumpedConsumers.Add($consumerKey)
+                    $consumerBumpErrors.Add($versionComparison.ValidationError)
+                }
             }
         }
 
         if ($unbumpedConsumers.Count -gt 0) {
             $consumerList = ($unbumpedConsumers | Sort-Object) -join ', '
-            Add-ValidationError -Errors $errors -Message "Shared project '$projectPath' changed but the following consumers were not bumped: $consumerList. Bump the listed components manually or via the repository's bump-version helper."
+            Add-ValidationError -Errors $errors -Message "Shared project '$projectPath' changed but the following consumers were not bumped: $consumerList. $($consumerBumpErrors -join ' ') Bump the listed components manually or via the repository's bump-version helper."
             $cascadeErrorCount++
         }
         else {
@@ -702,11 +685,14 @@ else {
         }
 
         $manifestBumpPresent = $false
+        $manifestBumpError = ''
         if ([string]::IsNullOrWhiteSpace($baseManifestDefinitionVersion)) {
             $manifestBumpPresent = -not [string]::IsNullOrWhiteSpace($headManifestDefinitionVersion)
         }
         else {
-            $manifestBumpPresent = Test-VersionRaised -Base $baseManifestDefinitionVersion -Current $headManifestDefinitionVersion
+            $manifestVersionComparison = Compare-VersionBump -BaseVersion $baseManifestDefinitionVersion -CurrentVersion $headManifestDefinitionVersion -Field "Manifest definitionVersion for module '$moduleKey'"
+            $manifestBumpPresent = $manifestVersionComparison.IsStrictBump
+            $manifestBumpError = $manifestVersionComparison.ValidationError
         }
 
         $headDefinitionText = Get-Content -LiteralPath (Resolve-RepositoryPath -Path $relativeDefinitionPath -BasePath $repositoryRoot) -Raw -Encoding UTF8
@@ -724,15 +710,19 @@ else {
         }
 
         $definitionBumpPresent = $false
+        $definitionBumpError = ''
         if ([string]::IsNullOrWhiteSpace($baseDefinitionVersion)) {
             $definitionBumpPresent = -not [string]::IsNullOrWhiteSpace($headDefinitionVersion)
         }
         else {
-            $definitionBumpPresent = Test-VersionRaised -Base $baseDefinitionVersion -Current $headDefinitionVersion
+            $definitionVersionComparison = Compare-VersionBump -BaseVersion $baseDefinitionVersion -CurrentVersion $headDefinitionVersion -Field "Definition version for '$relativeDefinitionPath'"
+            $definitionBumpPresent = $definitionVersionComparison.IsStrictBump
+            $definitionBumpError = $definitionVersionComparison.ValidationError
         }
 
         if (-not $manifestBumpPresent -or -not $definitionBumpPresent) {
-            Add-ValidationError -Errors $errors -Message "SQL '$sqlPath' changed (module '$moduleKey') but definitionVersion was not bumped in omp-components.json and/or the module-definition JSON. Bump definitionVersion and update relevant minModuleDefinitionVersion values."
+            $bumpErrorDetails = @($manifestBumpError, $definitionBumpError) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+            Add-ValidationError -Errors $errors -Message "SQL '$sqlPath' changed (module '$moduleKey') but definitionVersion was not strictly bumped in omp-components.json and/or the module-definition JSON. $($bumpErrorDetails -join ' ') Bump definitionVersion and update relevant minModuleDefinitionVersion values."
         }
         else {
             $newDefinitionVersion = $headManifestDefinitionVersion
@@ -840,11 +830,11 @@ else {
         $baseDefinition = ConvertFrom-JsonDocument -Json $baseDefinitionText -Depth $jsonDepth
         $baseDefinitionVersion = [string](Get-OptionalPropertyValue -Object $baseDefinition -Name 'definitionVersion')
 
-        if (-not [string]::IsNullOrWhiteSpace($baseDefinitionVersion) -and [string]::Equals($baseDefinitionVersion, $headDefinitionVersion, [StringComparison]::Ordinal)) {
-            Add-ValidationError -Errors $errors -Message "Module definition '$relativeDefinitionPath' (module '$moduleKey') changed but definitionVersion is still '$headDefinitionVersion'. HostAgent rejects a re-imported definition version with different JSON and silently skips artifacts packaged with it. Bump definitionVersion in both the definition file and omp-components.json."
-        }
-        elseif (-not [string]::IsNullOrWhiteSpace($baseDefinitionVersion) -and -not (Test-VersionRaised -Base $baseDefinitionVersion -Current $headDefinitionVersion)) {
-            Add-ValidationError -Errors $errors -Message "Module definition '$relativeDefinitionPath' (module '$moduleKey') changed and definitionVersion '$headDefinitionVersion' is lower than the baseline '$baseDefinitionVersion'. A lower version can already be released with other content. Raise definitionVersion above the baseline in both the definition file and omp-components.json."
+        if (-not [string]::IsNullOrWhiteSpace($baseDefinitionVersion)) {
+            $definitionVersionComparison = Compare-VersionBump -BaseVersion $baseDefinitionVersion -CurrentVersion $headDefinitionVersion -Field "Definition version for '$relativeDefinitionPath'"
+            if (-not $definitionVersionComparison.IsStrictBump) {
+                Add-ValidationError -Errors $errors -Message "Module definition '$relativeDefinitionPath' (module '$moduleKey') changed but definitionVersion was not strictly bumped. $($definitionVersionComparison.ValidationError) HostAgent rejects a re-imported definition version with different JSON and silently skips artifacts packaged with it. Bump definitionVersion in both the definition file and omp-components.json."
+            }
         }
     }
 }
@@ -962,9 +952,14 @@ else {
 
         $currentVersion = [string](Get-OptionalPropertyValue -Object $component -Name 'version')
 
-        if (-not [string]::IsNullOrWhiteSpace($baseVersion) -and -not (Test-VersionRaised -Base $baseVersion -Current $currentVersion)) {
+        $versionComparison = $null
+        if (-not [string]::IsNullOrWhiteSpace($baseVersion)) {
+            $versionComparison = Compare-VersionBump -BaseVersion $baseVersion -CurrentVersion $currentVersion -Field "Component '$componentKey' version"
+        }
+
+        if ($null -ne $versionComparison -and -not $versionComparison.IsStrictBump) {
             $changedRefList = ($changedRefDirs | Sort-Object) -join ', '
-            Add-ValidationError -Errors $errors -Message "Component '$componentKey' references changed project(s) ($changedRefList) since $baseRef but its version was not bumped. Bump the component version."
+            Add-ValidationError -Errors $errors -Message "Component '$componentKey' references changed project(s) ($changedRefList) since $baseRef but its version was not strictly bumped. $($versionComparison.ValidationError) Bump the component version."
             $transitiveErrorCount++
         }
         else {
@@ -1085,18 +1080,22 @@ else {
             $baseVersion = [string](Get-OptionalPropertyValue -Object $baseComponentsByKey[$componentKey] -Name 'version')
         }
 
+        $componentVersionComparison = $null
         $versionBumped = $false
         if (-not [string]::IsNullOrWhiteSpace($baseVersion)) {
-            $versionBumped = Test-VersionRaised -Base $baseVersion -Current $currentVersion
+            $componentVersionComparison = Compare-VersionBump -BaseVersion $baseVersion -CurrentVersion $currentVersion -Field "Component '$componentKey' version"
+            $versionBumped = $componentVersionComparison.IsStrictBump
         }
         else {
             # No baseline version means this is a new component; treat as bumped if it has a valid version.
             $versionBumped = (-not [string]::IsNullOrWhiteSpace($currentVersion))
         }
 
+        $repositoryVersionComparison = $null
         $repositoryVersionBumped = $false
         if (-not [string]::IsNullOrWhiteSpace($baseRepositoryVersion)) {
-            $repositoryVersionBumped = Test-VersionRaised -Base $baseRepositoryVersion -Current $repositoryVersion
+            $repositoryVersionComparison = Compare-VersionBump -BaseVersion $baseRepositoryVersion -CurrentVersion $repositoryVersion -Field 'repositoryVersion'
+            $repositoryVersionBumped = $repositoryVersionComparison.IsStrictBump
         }
         else {
             $repositoryVersionBumped = (-not [string]::IsNullOrWhiteSpace($repositoryVersion))
@@ -1104,15 +1103,23 @@ else {
 
         if (-not $versionBumped -or -not $repositoryVersionBumped) {
             $missing = [System.Collections.Generic.List[string]]::new()
+            $bumpErrorDetails = [System.Collections.Generic.List[string]]::new()
             if (-not $versionBumped) {
                 [void]$missing.Add("component version (current '$currentVersion', baseline '$baseVersion')")
+                if ($null -ne $componentVersionComparison) {
+                    [void]$bumpErrorDetails.Add($componentVersionComparison.ValidationError)
+                }
             }
             if (-not $repositoryVersionBumped) {
                 [void]$missing.Add("repositoryVersion (current '$repositoryVersion', baseline '$baseRepositoryVersion')")
+                if ($null -ne $repositoryVersionComparison) {
+                    [void]$bumpErrorDetails.Add($repositoryVersionComparison.ValidationError)
+                }
             }
 
             $missingText = ($missing | Sort-Object) -join ' and '
-            Add-ValidationError -Errors $errors -Message "Component '$componentKey' project files changed since '$baseRef' but $missingText were not bumped (LOCKSTEP). Bump the component version and repositoryVersion above the baseline."
+            $changedInputList = (@($changedFiles | Sort-Object -Unique) -join ', ')
+            Add-ValidationError -Errors $errors -Message "Component '$componentKey' project files changed since '$baseRef' but $missingText were not bumped (LOCKSTEP). Strictly greater versions are required. $($bumpErrorDetails -join ' ') Changed input(s): $changedInputList. Bump the component version and repositoryVersion above the baseline."
             $lockstepErrorCount++
         }
     }
