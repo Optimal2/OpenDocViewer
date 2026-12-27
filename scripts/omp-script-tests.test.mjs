@@ -1,14 +1,16 @@
 // File: scripts/omp-script-tests.test.mjs
 /**
  * Runs the Pester tests under scripts/omp (the version validator's strict
- * System.Version bump checks and build-repository-objects.ps1 platform-root
- * publishing) as part of the Vitest suite, so scripts/local-ci.ps1 runs them in
- * its unit-test step. Needs Pester 5 or later; a missing Pester fails the test
- * instead of skipping it, so a gate that cannot run never reads as passing.
+ * System.Version bump checks, build-repository-objects.ps1 platform-root
+ * publishing and Unix-absolute-path handling) as part of the Vitest suite, so
+ * scripts/local-ci.ps1 runs them in its unit-test step. Needs Pester 5 or
+ * later; a missing Pester fails the test instead of skipping it, so a gate
+ * that cannot run never reads as passing.
  *
- * The platform-root publishing tests run on Windows only (the build script's
- * Get-OmpPlatformFullPath rejects Unix absolute paths); Pester reports them as
- * skipped on other platforms.
+ * The platform-root publishing tests run on Windows only (the shared helper's
+ * Get-OmpPlatformFullPath rejects Unix absolute paths); Pester reports them
+ * as skipped on other platforms. The Unix-absolute-path tests cover the
+ * Linux side instead and skip on Windows.
  */
 
 import assert from 'node:assert/strict';
@@ -25,8 +27,9 @@ const runner = path.join(here, 'run-omp-script-tests.ps1');
 const RUNNER_LIMIT_MS = 600_000;
 
 // CompareVersionBump (8) + StrictBump (10) run everywhere; PlatformRoot (4)
-// runs on Windows only.
-const MINIMUM_PASSED = process.platform === 'win32' ? 22 : 18;
+// runs on Windows only; UnixPath runs 2 on Windows and 3 everywhere else
+// (the Unix-absolute dot-source cases skip on Windows).
+const MINIMUM_PASSED = process.platform === 'win32' ? 24 : 21;
 
 // The tests spawn git in throwaway repositories; strip platform-root and git
 // environment variables from the host process so they cannot redirect it.

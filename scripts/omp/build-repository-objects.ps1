@@ -112,7 +112,15 @@ function Get-BuildRepositoryFinalPath {
             $full = [System.IO.Path]::GetFullPath($full)
         }
     }
-    if (Get-Command Get-OmpPlatformFullPath -ErrorAction SilentlyContinue) {
+    # A Unix absolute path is fully qualified on a non-Windows host, but the
+    # shared helper only knows Windows qualification (drive letter or UNC) and
+    # rejects it as root-relative (helpers.ps1:105). Dot-sourcing this script
+    # for Update-OpenDocViewerIndexHtmlIntegrity on Linux (CI omp-pwsh-tests)
+    # threw there with a /tmp/... fake platform root. Keep such paths on the
+    # local normalization below; Windows routing is unchanged (C056-0).
+    $isUnixAbsolutePath = $full.StartsWith('/', [StringComparison]::Ordinal) -and
+        ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT)
+    if (-not $isUnixAbsolutePath -and (Get-Command Get-OmpPlatformFullPath -ErrorAction SilentlyContinue)) {
         return Get-OmpPlatformFullPath -Path $full -BasePath $BasePath
     }
 
