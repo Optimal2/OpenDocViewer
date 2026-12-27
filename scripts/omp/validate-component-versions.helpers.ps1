@@ -468,7 +468,7 @@ function Test-SemverLikeVersion {
 
 function ConvertTo-VersionOrNull {
     param(
-        [Parameter(Mandatory = $true)][string]$Value
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Value
     )
 
     $version = $null
@@ -477,6 +477,45 @@ function ConvertTo-VersionOrNull {
     }
 
     return $null
+}
+
+function Compare-VersionBump {
+    <#
+    .SYNOPSIS
+    Compares a current version with its baseline using System.Version semantics.
+    A bump exists only when the current value is strictly greater. The returned
+    ValidationError names both values for equal, lower, and unparseable inputs.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$BaseVersion,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$CurrentVersion,
+        [Parameter(Mandatory = $true)][string]$Field
+    )
+
+    $base = ConvertTo-VersionOrNull -Value $BaseVersion
+    $current = ConvertTo-VersionOrNull -Value $CurrentVersion
+    if ($null -eq $base -or $null -eq $current) {
+        return [pscustomobject]@{
+            IsParseable = $false
+            IsStrictBump = $false
+            ValidationError = "$Field could not be compared as [System.Version]: baseline '$BaseVersion', current '$CurrentVersion'. Both values must be parseable numeric versions."
+        }
+    }
+
+    $comparison = $current.CompareTo($base)
+    if ($comparison -le 0) {
+        return [pscustomobject]@{
+            IsParseable = $true
+            IsStrictBump = $false
+            ValidationError = "$Field must be strictly greater than the baseline version: baseline '$BaseVersion', current '$CurrentVersion'."
+        }
+    }
+
+    return [pscustomobject]@{
+        IsParseable = $true
+        IsStrictBump = $true
+        ValidationError = ''
+    }
 }
 
 function Get-Sha256Hex {
