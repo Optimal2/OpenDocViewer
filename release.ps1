@@ -74,7 +74,7 @@ have already passed on the exact commit being released; otherwise prefer running
 #      docs-src/CODEX_DEVELOPMENT.md ("Release workflow").
 #
 # This script intentionally does NOT commit application changes and does NOT stash changes.
-# It stages the generated release outputs with `git add --all` only after validating that the
+# It stages the generated release outputs with explicit path arguments only after validating that the
 # working tree is clean and the current branch already matches origin/<branch>.
 
 param(
@@ -499,7 +499,7 @@ Remote HEAD: $remoteHead
 if (-not $preparedRelease) {
 Write-Host "=== OpenDocViewer Release Helper ===`n"
 Write-Host 'Release-only mode: application code must already be committed and pushed.' -ForegroundColor Yellow
-Write-Host 'This script will not commit application changes and will not stash. After validation it runs git add --all for the generated release outputs only.' -ForegroundColor Yellow
+Write-Host 'This script will not commit application changes and will not stash. After validation it stages only the generated release outputs.' -ForegroundColor Yellow
 if ($Publish) {
   Write-Host 'It will validate, run npm version, create the release commit/tag, and push to origin.' -ForegroundColor Yellow
 } else {
@@ -571,8 +571,12 @@ $global:LASTEXITCODE = 0
 if (-not $? -or $LASTEXITCODE -ne 0) { throw "scripts/omp/bump-version.ps1 failed (exit code $LASTEXITCODE)" }
 
 Write-Host "Creating release commit and tag $tagName..." -ForegroundColor Yellow
-$null = Exec 'git' @('add', '--all') -Cwd $repoRoot
-$null = Exec 'git' @('commit', '-m', "chore(release): $newVersion") -Cwd $repoRoot
+$outputs = @('package.json', 'package-lock.json', 'docs-agent', 'omp-components.json', 'opendocviewer.module-definition.json')
+$outside = @($outputs | ForEach-Object { ":(exclude)$_" })
+$unexpected = (Exec 'git' (@('status', '--porcelain', '--untracked-files=all', '--') + $outside) -Cwd $repoRoot -Quiet).Out
+if ($unexpected.Trim()) { throw "Unexpected changes during release preparation:`n$unexpected" }
+$null = Exec 'git' (@('add', '--') + $outputs) -Cwd $repoRoot
+$null = Exec 'git' (@('commit', '-m', "chore(release): $newVersion", '--') + $outputs) -Cwd $repoRoot
 $null = Exec 'git' @('tag', '-a', $tagName, '-m', "chore(release): $newVersion") -Cwd $repoRoot
 $releaseCommit = (Exec 'git' @('rev-parse', 'HEAD') -Cwd $repoRoot -Quiet).Out.Trim()
 
@@ -618,6 +622,35 @@ try {
   $null = Exec 'git' (Get-ReleasePushArguments -Branch $branch -TagName $tagName) -Cwd $repoRoot
 } catch {
   $pushError = $_
+  # A nonzero client exit alone does not establish what origin received.
+  try {
+    $pushTargets = (Exec 'git' @('remote', 'get-url', '--push', '--all', 'origin') -Cwd $repoRoot -Quiet).Out.Trim()
+    $fetchTarget = (Exec 'git' @('remote', 'get-url', 'origin') -Cwd $repoRoot -Quiet).Out.Trim()
+    if (!$fetchTarget -or $pushTargets -cne $fetchTarget) {
+      throw 'Push and fetch destinations are not identical.'
+    }
+    $branchRef = "refs/heads/$branch"
+    $tagRef = "refs/tags/$tagName"
+    $localTag = (Exec 'git' @('rev-parse', $tagRef) -Cwd $repoRoot -Quiet).Out.Trim()
+    $remoteRefs = (Exec 'git' @('ls-remote', '--refs', 'origin', $branchRef, $tagRef) -Cwd $repoRoot -Quiet -TimeoutSeconds 60).Out
+    $refs = @{}
+    foreach ($line in ($remoteRefs -split '\r?\n')) {
+      if (!$line.Trim()) { continue }
+      if ($line -notmatch '^([a-f0-9]{40,64})\s+(refs/\S+)$') { throw 'Unexpected remote reply.' }
+      $refs[$Matches[2]] = $Matches[1]
+    }
+  } catch {
+    throw "Publication outcome unknown. Local commit and tag retained. $($_.Exception.Message)"
+  }
+  $expectedCommit = if ($preparedRelease) { $localHead } else { $releaseCommit }
+  $expectedBase = if ($preparedRelease) { $remoteHead } else { $prevHead }
+  if ($refs[$branchRef] -eq $expectedCommit -and $refs[$tagRef] -eq $localTag) {
+    Write-Host "Publication confirmed on origin after a client error. Local commit and tag retained."
+    return
+  }
+  if ($refs.ContainsKey($tagRef) -or $refs[$branchRef] -ne $expectedBase) {
+    throw "Publication outcome unknown. Origin has different or partial refs. Local commit and tag retained."
+  }
   $rollback = @(Get-PushFailureRollback -CreatedInThisRun (-not $preparedRelease) -TagName $tagName -PrevHead $prevHead)
   if ($rollback.Count -eq 0) {
     Write-Warning "Push failed. The release commit and tag $tagName were not created by this run and are left untouched. Fix the cause of the failure and rerun with -Publish."

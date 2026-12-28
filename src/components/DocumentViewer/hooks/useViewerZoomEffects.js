@@ -148,24 +148,14 @@ export function useViewerZoomEffects({
       const key = String(e.key || '').toLowerCase();
       if (key !== 'p') return;
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
-      // The press opened the print dialog, and an open dialog leaves the key to the browser: the
-      // repeats of a held key must not go on to open the browser's own print dialog on top of it.
-      if (e.repeat && keyboardPrintShortcutBehavior !== 'browser') {
-        e.preventDefault();
-        return;
-      }
-      if (hasActiveModalDialog()) return;
-      if (interactionSuspended) {
-        e.preventDefault();
-        return;
-      }
-      if (!printEnabled) {
+      if (interactionSuspended || !printEnabled) {
         e.preventDefault();
         return;
       }
       if (keyboardPrintShortcutBehavior === 'browser') return;
 
       e.preventDefault();
+      if (e.repeat || hasActiveModalDialog()) return;
       if (keyboardPrintShortcutBehavior === 'dialog') {
         try { onOpenPrintDialog?.(); } catch {}
       }

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 82. Line count: 27644. JSDoc symbol count: 1172.
+File count: 82. Line count: 27712. JSDoc symbol count: 1175.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -998,7 +998,7 @@ Core print coordinator for the frontend.
 
 Exports: `handlePrint`, `handlePrintCurrentComparison`, `composePagePrintCanvas`, `isPageUnavailable`, `resolvePrintableSurface`, `composeCompareOverlayCanvas`, `composeCompareCurtainCanvas`, `handlePrintCompareOverlay`, `handlePrintCompareCurtain`, `handlePrintAll`, `handlePrintSequence`, `handlePrintRange`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/printDom.js`, `src/utils/printTemplate.js`, `src/utils/printSanitize.js`, `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`
+Local imports: `src/utils/runtimeConfig.js`, `src/logging/systemLogger.js`, `src/utils/printDom.js`, `src/utils/printTemplate.js`, `src/utils/printSanitize.js`, `src/utils/compareTransform.js`, `src/utils/compareOverlay.js`, `src/utils/compareCurtain.js`
 
 Symbols:
 
@@ -1180,7 +1180,7 @@ Symbols:
 
 Short\-lived reload\-cache key helpers.
 
-Exports: `removeExpiredReloadCacheKeys`, `getReloadCacheAesKeyStorageState`, `getReloadCacheAesKey`
+Exports: `removeExpiredReloadCacheKeys`, `getReloadCacheAesKeyStorageState`, `getReloadCacheAesKey`, `reloadRecordTime`, `reloadKeyDeadline`
 
 Symbols:
 
@@ -1190,6 +1190,8 @@ Symbols:
 - `removeExpiredReloadCacheKeys` (function) - Remove expired and unreadable reload\-cache keys of every session from the browser storage.
 - `getReloadCacheAesKeyStorageState` (function) - No description.
 - `getReloadCacheAesKey` (function) - No description.
+- `reloadRecordTime` (function) - Keep the indexed eviction timestamp within the key's original lifetime.
+- `reloadKeyDeadline` (function) - Non\-persistent keys have no reload deadline.
 
 ## src/utils/reloadCacheIdentity.js
 
@@ -1245,7 +1247,7 @@ Symbols:
 
 Runtime configuration helpers.
 
-Exports: `PDF_SIGNATURE_UNCHECKED_SEVERITIES`, `getRuntimeConfig`, `getKeyboardPrintShortcutBehavior`, `isDocumentMetadataUiEnabled`, `isFineTuneEnabled`, `isCompareOverlayEnabled`, `isCompareOverlayPrintEnabled`, `isCompareCurtainEnabled`, `isCompareCurtainPrintEnabled`, `isSignatureThumbnailPageBadgeEnabled`, `isPdfSignatureInspectionEnabled`, `getPdfSignatureInspectionStart`, `getPdfSignatureUncheckedSeverity`, `DEFAULT_OCR_LANGUAGES`, `OCR_LANGUAGE_PRESETS`, `isOcrEnabled`, `isPdfTextLayerEnabled`, `isPageTextEnabled`, `isOcrLineRemovalEnabled`, `isOcrWholeDocumentEnabled`, `isOcrBenchmarkEnabled`, `isOcrBoostBenchmarkEnabled`, `OCR_BOOST_HARD_MAX_WORKER_COUNT`, `OCR_BOOST_DEFAULTS`, `isOcrBoostEnabled`, `normalizeOcrBoostConfig`, `DEFAULT_OCR_WORKER_COUNT`, `MAX_OCR_WORKER_COUNT`, `OCR_WORKER_POLICY_DEFAULTS`, `describeOcrWorkerCount`, `normalizeOcrWorkerPolicy`, `resolveOcrWorkerPlan`, `resolveOcrWorkerCount`, `isSpeechLanguageAutoDetectEnabled`, `isOcrSearchEnabled`, `isOcrSearchCtrlFOverrideEnabled`, `isReadAloudEnabled`, `describeOcrLanguages`, `getOcrLanguages`, `OCR_ASSET_BASE_URL_REJECTIONS`, `describeOcrAssetBaseUrl`, `getOcrAssetBaseUrl`, `getToolbarLargeButtonsDefault`, `normalizePrintDefaultMode`, `normalizeCustomFitWidthFactorPercent`, `normalizeOptionalCustomFitFactorPercent`, `normalizeCustomFitSizeLimitPreference`, `getViewerDefaultZoomMode`, `getViewerCustomFitWidthFactorPercent`, `getViewerCustomFitSizeLimits`, `getPrintDefaultMode`, `getPrintSelectionWorkspaceConfig`, `getViewerEdgeScrollPageTurnConfig`, `getViewerProblemNoticeConfig`, `getThemeDefaultMode`, `getSessionUrlAllowedOrigins`, `getOmpThemeBridgeAllowedOrigins`
+Exports: `PDF_SIGNATURE_UNCHECKED_SEVERITIES`, `getRuntimeConfig`, `getKeyboardPrintShortcutBehavior`, `isDocumentMetadataUiEnabled`, `isFineTuneEnabled`, `isCompareOverlayEnabled`, `isCompareOverlayPrintEnabled`, `isCompareCurtainEnabled`, `isCompareCurtainPrintEnabled`, `isSignatureThumbnailPageBadgeEnabled`, `isPdfSignatureInspectionEnabled`, `getPdfSignatureInspectionStart`, `getPdfSignatureUncheckedSeverity`, `DEFAULT_OCR_LANGUAGES`, `OCR_LANGUAGE_PRESETS`, `isOcrEnabled`, `isPdfTextLayerEnabled`, `isPageTextEnabled`, `isOcrLineRemovalEnabled`, `isOcrWholeDocumentEnabled`, `isOcrBenchmarkEnabled`, `isOcrBoostBenchmarkEnabled`, `OCR_BOOST_HARD_MAX_WORKER_COUNT`, `OCR_BOOST_DEFAULTS`, `isOcrBoostEnabled`, `normalizeOcrBoostConfig`, `DEFAULT_OCR_WORKER_COUNT`, `MAX_OCR_WORKER_COUNT`, `OCR_WORKER_POLICY_DEFAULTS`, `describeOcrWorkerCount`, `normalizeOcrWorkerPolicy`, `resolveOcrWorkerPlan`, `resolveOcrWorkerCount`, `isSpeechLanguageAutoDetectEnabled`, `isOcrSearchEnabled`, `isOcrSearchCtrlFOverrideEnabled`, `isReadAloudEnabled`, `describeOcrLanguages`, `getOcrLanguages`, `OCR_ASSET_BASE_URL_REJECTIONS`, `describeOcrAssetBaseUrl`, `getOcrAssetBaseUrl`, `getToolbarLargeButtonsDefault`, `normalizePrintDefaultMode`, `normalizeCustomFitWidthFactorPercent`, `normalizeOptionalCustomFitFactorPercent`, `normalizeCustomFitSizeLimitPreference`, `getViewerDefaultZoomMode`, `getViewerCustomFitWidthFactorPercent`, `getViewerCustomFitSizeLimits`, `getPrintDefaultMode`, `getPrintSelectionWorkspaceConfig`, `getViewerEdgeScrollPageTurnConfig`, `getViewerProblemNoticeConfig`, `getThemeDefaultMode`, `getSessionUrlAllowedOrigins`, `getPrintFormatConfig`, `getOmpThemeBridgeAllowedOrigins`
 
 Symbols:
 

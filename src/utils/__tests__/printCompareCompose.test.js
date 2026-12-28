@@ -239,7 +239,7 @@ describe('handlePrintCompareOverlay', () => {
       printDelayMs: 25,
       printHeaderCfg: { enabled: true },
       printFooterCfg: { enabled: false },
-      printFormatCfg: { watermark: {} },
+      printFormatCfg: { watermark: {}, headerMarker: { enabled: false } },
       tokenContext: { base: true },
       pageContexts: [{ page: 1 }],
     });

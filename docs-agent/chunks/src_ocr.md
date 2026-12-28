@@ -1,6 +1,6 @@
 # OpenDocViewer / src/ocr
 
-File count: 23. Line count: 5011. JSDoc symbol count: 210.
+File count: 23. Line count: 5018. JSDoc symbol count: 210.
 
 ## src/ocr/assetUrls.js
 

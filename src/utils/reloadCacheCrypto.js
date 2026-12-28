@@ -107,7 +107,7 @@ function removeExpiredKeyRecords(storages, now) {
  * @param {Array<{ kind:string, storage:Storage }>} storages
  * @param {string} storageKey
  * @param {number} now
- * @returns {(Uint8Array|null)}
+ * @returns {({ bytes: Uint8Array, expiresAt: number }|null)}
  */
 function readStoredKey(storages, storageKey, now) {
   for (const entry of storages) {
@@ -119,11 +119,9 @@ function readStoredKey(storages, storageKey, now) {
       const key = String(parsed?.key || '');
       if (expiresAt > now && key) {
         const bytes = base64ToBytes(key);
-        // The key keeps its first expiresAt, so the TTL is a hard limit. The stores renew a record's
-        // createdAt when they read it: a record can outlive its key, and is then a cache miss.
         const persisted = writeKeyRecord(storageKey, parsed);
         rememberStorageState(storageKey, `hit:${entry.kind}->${persisted.join('+') || 'memory'}`);
-        return bytes;
+        return { bytes, expiresAt };
       }
       try { entry.storage.removeItem(storageKey); } catch {}
     } catch {
@@ -196,7 +194,7 @@ export async function getReloadCacheAesKey(sessionId, ttlMs, scope = 'default') 
   removeExpiredKeyRecords(storages, now);
 
   const storedKey = readStoredKey(storages, storageKey, now);
-  if (storedKey) return importRawAesKey(storedKey);
+  if (storedKey) return importTimedKey(storedKey);
 
   const generated = await generateExportableAesKey();
   const exported = await globalThis.crypto.subtle.exportKey('raw', generated);
@@ -204,7 +202,7 @@ export async function getReloadCacheAesKey(sessionId, ttlMs, scope = 'default') 
   // Another caller, in this tab or another, may have stored its key while this one was generated.
   // Use that key: replacing it would leave the other caller with records nobody else can read.
   const concurrentKey = readStoredKey(storages, storageKey, now);
-  if (concurrentKey) return importRawAesKey(concurrentKey);
+  if (concurrentKey) return importTimedKey(concurrentKey);
 
   const expiresAt = now + safeTtlMs;
   const persisted = writeKeyRecord(storageKey, {
@@ -214,5 +212,24 @@ export async function getReloadCacheAesKey(sessionId, ttlMs, scope = 'default') 
 
   rememberStorageState(storageKey, `generated:${persisted.join('+') || 'memory'}`);
 
+  expirations.set(generated, expiresAt);
   return generated;
+}
+
+const expirations = new WeakMap();
+
+async function importTimedKey({ bytes, expiresAt }) {
+  const key = await importRawAesKey(bytes);
+  expirations.set(key, expiresAt);
+  return key;
+}
+
+/** Keep the indexed eviction timestamp within the key's original lifetime. */
+export function reloadRecordTime(timestamp, ttlMs, expiresAt) {
+  return expiresAt && ttlMs > 0 ? Math.min(timestamp, expiresAt - ttlMs) : timestamp;
+}
+
+/** Non-persistent keys have no reload deadline. */
+export function reloadKeyDeadline(key) {
+  return expirations.get(key) || 0;
 }

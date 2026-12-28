@@ -53,7 +53,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentToolbar/ThemeToggleButton.jsx</code> | 61 | 0 | 1 | high | Small button that toggles between light/dark themes using the ThemeContext. |
 | <code>src/components/DocumentToolbar/ToolbarEndActions.jsx</code> | 162 | 2 | 1 | high | The end group of a toolbar: the settings button \(gear\) and the help menu \(manual, About\), with the three dialogs they open. |
 | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js</code> | 401 | 1 | 8 | high | Background prebuild/cache for configured &quot;all pages&quot; generated-PDF variants. |
-| <code>src/components/DocumentToolbar/usePrintPipeline.js</code> | 1043 | 2 | 25 | high | File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF... |
+| <code>src/components/DocumentToolbar/usePrintPipeline.js</code> | 1062 | 2 | 25 | high | File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF... |
 | <code>src/components/DocumentToolbar/usePrintRangeDialog.js</code> | 737 | 1 | 16 | high | Hook + helpers for PrintRangeDialog. |
 | <code>src/components/DocumentToolbar/ZoomButtons.jsx</code> | 301 | 1 | 1 | high | Zoom control cluster: \[ - \] \[ % editable \] \[ + \] \| \[ 1:1 \] \[ Fit Page \] \[ Fit Width \] \[ Custom Fit \] The limits of the custom fit and the default zoom mode are settings of the viewer and are edited in the settings dialog |
 | <code>src/components/DocumentViewer/AdjustSlider.jsx</code> | 126 | 3 | 1 | high | The slider of an image adjustment: the Color tab of a layer card \(CompareLayerPanel.jsx\) and the floating image panel \(ImageAdjustPanel.jsx\). |
@@ -77,7 +77,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentViewer/hooks/useThumbnailPaneWidth.js</code> | 51 | 1 | 2 | high | State of the thumbnail pane&#39;s width and the actions of its edge \(ThumbnailPaneEdge.jsx\). |
 | <code>src/components/DocumentViewer/hooks/useViewerEffects.js</code> | 123 | 4 | 8 | high | File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross-cutting viewer effects. |
 | <code>src/components/DocumentViewer/hooks/useViewerKeyboardNavigation.js</code> | 330 | 1 | 10 | high | Global keyboard navigation, zoom, rotation, and selection shortcuts for DocumentViewer. |
-| <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js</code> | 191 | 1 | 5 | high | Zoom, resize, wheel, print-shortcut, and initial-fit effects for DocumentViewer. |
+| <code>src/components/DocumentViewer/hooks/useViewerZoomEffects.js</code> | 181 | 1 | 5 | high | Zoom, resize, wheel, print-shortcut, and initial-fit effects for DocumentViewer. |
 | <code>src/components/DocumentViewer/ImageAdjustPanel.jsx</code> | 339 | 1 | 5 | high | Floating image panel for the page of one pane \(utils/imageAdjustments.js\): one row per adjustment, each an icon, a name, a slider and the value. |
 | <code>src/components/DocumentViewer/ThumbnailPaneEdge.jsx</code> | 163 | 2 | 2 | high | The edge between a side pane and the page. |
 | <code>src/components/DocumentViewer/TransformNumberField.jsx</code> | 190 | 2 | 2 | high | The number field and the reset button of the adjustment controls: the layer cards of the overlay and curtain views \(CompareLayerPanel.jsx\) and the floating image panel \(ImageAdjustPanel.jsx\). |
@@ -147,7 +147,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/ocr/languages.js</code> | 29 | 2 | 2 | high | Membership check for OCR language codes against the models tesseract.js knows. |
 | <code>src/ocr/lineRemoval.js</code> | 292 | 2 | 16 | high | Ruling-line removal before recognition: the pre-processing step for ruled tables and forms. |
 | <code>src/ocr/pdfText.js</code> | 23 | 1 | 0 | high | Entry point of the text-only part of the OCR module: everything a page&#39;s text layer needs when the text is a PDF page&#39;s own and nothing is recognised \(\`pdfTextLayer.enabled\` with \`ocr.enabled\` off\). |
-| <code>src/ocr/pdfTextProbe.js</code> | 197 | 0 | 10 | high | Reads a PDF page&#39;s own text layer through pdf.js so classify.js can decide whether OCR is needed at all, and, when the layer is usable, hands it over as words with boxes \(pdfTextWords.js\) so the page gets the same text l |
+| <code>src/ocr/pdfTextProbe.js</code> | 204 | 0 | 10 | high | Reads a PDF page&#39;s own text layer through pdf.js so classify.js can decide whether OCR is needed at all, and, when the layer is usable, hands it over as words with boxes \(pdfTextWords.js\) so the page gets the same text l |
 | <code>src/ocr/pdfTextWords.js</code> | 229 | 1 | 9 | high | Word boxes from a PDF page&#39;s own text layer, in the shape the recognised words have, so that a page with real text gets the same text layer, search and read-aloud as a recognised page \(components/OcrTextLayer.jsx, utils/ |
 | <code>src/ocr/prepareImage.js</code> | 53 | 1 | 1 | high | Turns the viewer&#39;s rendered page image into the image the OCR engine receives: measures it and, when \`ocr.removeRulingLines\` is on \(the default\), removes the ruling lines of tables and forms on a private copy; a JPEG sto |
 | <code>src/ocr/prepareImageCore.js</code> | 213 | 3 | 10 | high | The image preparation itself, written for both threads: the dedicated worker \(src/ocr/prepareWorker.js\) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de |
@@ -193,7 +193,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/olderConfigNameWarnings.js</code> | 143 | 1 | 7 | high | Console warnings for the older configuration names that still take precedence over the documented key. |
 | <code>src/utils/ompThemePreference.js</code> | 390 | 4 | 22 | high | Shared OMP theme preference adapter \(OMP_THEME_PREFERENCE\). |
 | <code>src/utils/pageAssetRenderer.js</code> | 1125 | 2 | 17 | high | OpenDocViewer — hybrid page-asset renderer. |
-| <code>src/utils/pageAssetStore.js</code> | 838 | 1 | 37 | high | OpenDocViewer — Browser-side rendered page-asset storage. |
+| <code>src/utils/pageAssetStore.js</code> | 842 | 1 | 37 | high | OpenDocViewer — Browser-side rendered page-asset storage. |
 | <code>src/utils/pageAssetWorkerPool.js</code> | 342 | 1 | 16 | high | OpenDocViewer — Page-asset worker pool. |
 | <code>src/utils/pageEditRaster.js</code> | 143 | 2 | 6 | high | File: src/utils/pageEditRaster.js Draws a page with its session edits \(utils/pageEdits.js\). |
 | <code>src/utils/pageEdits.js</code> | 191 | 8 | 13 | high | File: src/utils/pageEdits.js A page&#39;s session edits as one value: its transform \(utils/compareTransform.js, whose rotation carries the 90-degree turns\) and its image adjustment \(u... |
@@ -217,7 +217,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/pdfWorkerDispatcher.js</code> | 455 | 2 | 18 | high | OpenDocViewer - generated PDF worker dispatcher. |
 | <code>src/utils/performanceOverlayFlag.js</code> | 86 | 2 | 3 | high | Shared runtime toggle helpers for optional diagnostics UI. |
 | <code>src/utils/perfOverlayCollapsedPreference.js</code> | 29 | 1 | 3 | high | Browser-local preference for the optional performance overlay. |
-| <code>src/utils/printCore.js</code> | 1157 | 4 | 44 | high | Core print coordinator for the frontend. |
+| <code>src/utils/printCore.js</code> | 1168 | 4 | 44 | high | Core print coordinator for the frontend. |
 | <code>src/utils/printDateTime.js</code> | 44 | 2 | 3 | high | On-demand PDFs are reused only while their printed date and time still match. |
 | <code>src/utils/printDom.js</code> | 534 | 1 | 20 | high | OpenDocViewer — Print DOM Builder Safely construct the print iframe’s DOM using DOM APIs \(no doc.write\), wait until images reach a terminal state, then trigger window.print\(\). |
 | <code>src/utils/printParse.js</code> | 114 | 1 | 3 | high | OpenDocViewer — Print Sequence Parser Parse a user-entered &quot;Custom pages&quot; string into a sequence of page indices. |
@@ -228,12 +228,12 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/printUtils.js</code> | 138 | 2 | 18 | high | OpenDocViewer — Print Utilities Facade Re-export the stable print API and parser from the internal modules. |
 | <code>src/utils/printWatermark.js</code> | 80 | 2 | 5 | high | OpenDocViewer — Print watermark mode helpers. |
 | <code>src/utils/publicAssetUrl.js</code> | 29 | 6 | 1 | high | Resolve a public asset path against the viewer base URL. |
-| <code>src/utils/reloadCacheCrypto.js</code> | 219 | 3 | 6 | high | Short-lived reload-cache key helpers. |
+| <code>src/utils/reloadCacheCrypto.js</code> | 236 | 3 | 8 | high | Short-lived reload-cache key helpers. |
 | <code>src/utils/reloadCacheIdentity.js</code> | 158 | 2 | 7 | high | Stable identities for the opt-in reload/document cache. |
 | <code>src/utils/renderDecodeBenchmark.js</code> | 1212 | 1 | 28 | high | Opt-in render/decode benchmark tooling for the already loaded document session. |
 | <code>src/utils/renderSurfaceBounds.js</code> | 52 | 3 | 2 | high | OpenDocViewer — conservative raster surface bounds. |
-| <code>src/utils/runtimeConfig.js</code> | 1317 | 40 | 89 | high | Runtime configuration helpers. |
-| <code>src/utils/sourceTempStore.js</code> | 983 | 1 | 43 | high | OpenDocViewer — Browser-side temporary source storage. |
+| <code>src/utils/runtimeConfig.js</code> | 1323 | 41 | 90 | high | Runtime configuration helpers. |
+| <code>src/utils/sourceTempStore.js</code> | 1013 | 1 | 43 | high | OpenDocViewer — Browser-side temporary source storage. |
 | <code>src/utils/speech.js</code> | 225 | 1 | 10 | high | Reading text aloud with the browser&#39;s speech synthesis \(Web Speech API, \`window.speechSynthesis\`\). |
 | <code>src/utils/standardManual.js</code> | 569 | 1 | 25 | high | Filter and sanitize the bundled standard manual for a supplied runtime config. |
 | <code>src/utils/standardManualRules.js</code> | 217 | 1 | 9 | high | Resolve every site switch that can hide standard-manual content. |

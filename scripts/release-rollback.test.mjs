@@ -49,7 +49,7 @@ function cleanEnvironment() {
 }
 
 /** Prepare a release, let the push fail after the hook has run duringPush, and return the outcome. */
-function failPush(duringPush) {
+function failPush(duringPush, scenario = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'odv-release-rollback-'));
   try {
     const repo = path.join(dir, 'repo');
@@ -76,19 +76,41 @@ function failPush(duringPush) {
     git('commit', '-am', 'chore(release): 1.0.1');
     git('tag', '-a', TAG, '-m', 'chore(release): 1.0.1');
     const release = git('rev-parse', 'HEAD');
+    if (scenario !== 'empty') run(origin, ['fetch', repo, before + ':refs/heads/main']);
+    if (scenario === 'split') git('remote', 'set-url', '--push', 'origin', '../unreachable.git');
+    if (scenario === 'published' || scenario === 'prepared') {
+      run(origin, ['fetch', repo, 'refs/heads/main:refs/heads/main', 'refs/tags/' + TAG + ':refs/tags/' + TAG]);
+    }
+    if (scenario === 'staging') {
+      for (const file of ['package.json', 'package-lock.json', 'omp-components.json', 'opendocviewer.module-definition.json', 'unexpected.txt']) {
+        fs.writeFileSync(path.join(repo, file), '{}');
+      }
+      fs.mkdirSync(path.join(repo, 'docs-agent'));
+      fs.writeFileSync(path.join(repo, 'docs-agent', 'map.json'), '{}');
+    }
     git('config', 'core.hooksPath', hooks);
 
     const harnessPath = path.join(dir, 'harness.ps1');
-    fs.writeFileSync(harnessPath, harness, 'ascii');
+    const staging = fs.readFileSync(script, 'utf8').split('Creating release commit and tag $tagName...')[1]
+      .split('\n').slice(1).join('\n').split(/^\$null = Exec 'git' .*@\('commit'/m)[0];
+    const program = scenario === 'prepared' ? harness.replace("Write-Host 'HARNESS-READY'", [
+      '$preparedRelease = $true', '$localHead = $releaseCommit', '$remoteHead = $prevHead', "$prevHead = ''",
+      'Remove-Variable releaseCommit', "Write-Host 'HARNESS-READY'",
+    ].join('\n')) : harness;
+    fs.writeFileSync(harnessPath, scenario === 'staging' ? harness.split('. ([scriptblock]::Create($pushBlocks')[0] + staging : program, 'ascii');
     const result = spawnSync('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', harnessPath,
       '-ScriptPath', script, '-RepoRoot', repo, '-PrevHead', before, '-TagName', TAG],
     { env, encoding: 'utf8', windowsHide: true, timeout: 90_000 });
     const output = `${result.stdout}${result.stderr}`;
     assert.match(output, /HARNESS-READY/, output);
-    assert.doesNotMatch(output, /HARNESS-PUSHED/, output);
-    assert.notEqual(result.status, 0, output);
+    if (scenario !== 'published' && scenario !== 'prepared' && scenario !== 'staging') {
+      assert.doesNotMatch(output, /HARNESS-PUSHED/, output);
+      assert.notEqual(result.status, 0, output);
+    }
     return {
       before,
+      staged: git('diff', '--cached', '--name-only'),
+      status: result.status,
       release,
       output,
       head: git('rev-parse', 'HEAD'),
@@ -129,3 +151,37 @@ test('the release commit is saved after it has been created', () => {
   const saved = text.indexOf('$releaseCommit = ');
   assert.ok(created > 0 && saved > created, `created at ${created}, saved at ${saved}`);
 });
+
+test('a concurrent file stops preparation without being staged', () => {
+  const after = failPush('', 'staging');
+  assert.doesNotMatch(after.staged, /unexpected/);
+  assert.notEqual(after.status, 0);
+  assert.match(after.output, /unexpected\.txt/);
+}, 120_000);
+
+test('a lost push result preserves the matching release on origin', () => {
+  const after = failPush('', 'published');
+  assert.equal(after.head, after.release, after.output);
+  assert.equal(after.tags, TAG, after.output);
+  assert.equal(after.status, 0, after.output);
+}, 120_000);
+
+test('an unreachable origin leaves publication undecided', () => {
+  const after = failPush('git remote set-url origin ../missing.git');
+  assert.equal(after.head, after.release, after.output);
+  assert.equal(after.tags, TAG);
+  assert.match(after.output, /unknown/i);
+}, 120_000);
+
+test.each(['empty', 'split'])('keeps the release when remote evidence is incomplete (%s)', (scenario) => {
+  const after = failPush('', scenario);
+  assert.equal(after.head, after.release, after.output);
+  assert.equal(after.tags, TAG);
+  assert.match(after.output, /unknown/i);
+}, 120_000);
+
+test('recognizes the matching remote refs for an earlier prepared release', () => {
+  const after = failPush('', 'prepared');
+  assert.equal(after.status, 0, after.output);
+  assert.equal(after.head, after.release);
+}, 120_000);

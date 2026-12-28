@@ -3,8 +3,8 @@
 ## Coverage
 
 - Files: 242
-- Source lines: 82159
-- JSDoc symbols: 2431
+- Source lines: 82243
+- JSDoc symbols: 2434
 - Files without JSDoc doclets: 5
 - Low-confidence summaries: 2
 - Parse errors: 0
@@ -12,7 +12,7 @@
 ## Import Hubs
 
 - `src/logging/systemLogger.js`: 47 incoming local imports
-- `src/utils/runtimeConfig.js`: 40 incoming local imports
+- `src/utils/runtimeConfig.js`: 41 incoming local imports
 - `src/utils/compareTransform.js`: 18 incoming local imports
 - `src/utils/documentLoadingConfig.js`: 14 incoming local imports
 - `src/contexts/viewerContext.js`: 13 incoming local imports
@@ -40,9 +40,9 @@
 - `src/components/DocumentViewer/DocumentViewerRender.jsx`: 1504 lines
 - `src/PerformanceMonitor.jsx`: 1422 lines
 - `src/components/DocumentRender.jsx`: 1347 lines
-- `src/utils/runtimeConfig.js`: 1317 lines
+- `src/utils/runtimeConfig.js`: 1323 lines
 - `src/utils/renderDecodeBenchmark.js`: 1212 lines
-- `src/utils/printCore.js`: 1157 lines
+- `src/utils/printCore.js`: 1168 lines
 - `src/utils/documentLoadingConfig.js`: 1126 lines
 
 ## Next Iteration Signals

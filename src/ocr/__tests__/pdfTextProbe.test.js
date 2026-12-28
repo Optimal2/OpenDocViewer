@@ -234,3 +234,63 @@ describe('createPdfTextProber', () => {
     expect(prober.openCount()).toBe(0);
   });
 });
+
+it('releases a loading task even when its promise never settles', async () => {
+  const destroy = vi.fn();
+  const prober = createPdfTextProber({
+    readSourceArrayBuffer: async () => new ArrayBuffer(8),
+    getDocument: () => ({ promise: new Promise(() => {}), destroy }),
+  });
+  void prober.probe('pending', 0).catch(() => {});
+  await Promise.resolve();
+  const release = prober.releaseAll();
+  expect(destroy).toHaveBeenCalledTimes(1);
+  await release;
+  expect(prober.openCount()).toBe(0);
+});
+
+it('does not open a task when the bytes arrive after release', async () => {
+  const getDocument = vi.fn(() => makeFakePdf([['late']]).task);
+  let deliver;
+  const prober = createPdfTextProber({
+    readSourceArrayBuffer: () => new Promise((resolve) => { deliver = resolve; }), getDocument,
+  });
+  const result = prober.probe('late', 0).catch(() => null);
+  const closing = prober.releaseAll();
+  deliver(new ArrayBuffer(8));
+  await Promise.all([closing, result]);
+  expect(getDocument).not.toHaveBeenCalled();
+});
+
+it('retries an unresponsive opening after the probe budget', async () => {
+  vi.useFakeTimers();
+  try {
+    const destroy = vi.fn();
+    const getDocument = vi.fn(() => makeFakePdf([['retry']]).task)
+      .mockReturnValueOnce({ promise: new Promise(() => {}), destroy });
+    const prober = createPdfTextProber({ readSourceArrayBuffer: async () => new ArrayBuffer(8), getDocument });
+    const first = prober.probe('timed', 0).catch(() => null);
+    await vi.advanceTimersByTimeAsync(30001);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    await first;
+    await prober.probe('timed', 0);
+    expect(getDocument).toHaveBeenCalledTimes(2);
+    await prober.releaseAll();
+  } finally { vi.useRealTimers(); }
+});
+
+it('disposes of a document delivered after cancellation', async () => {
+  const destroy = vi.fn();
+  let deliver;
+  const opening = new Promise((resolve) => { deliver = resolve; });
+  const prober = createPdfTextProber({
+    readSourceArrayBuffer: async () => new ArrayBuffer(8),
+    getDocument: () => ({ promise: opening, destroy: vi.fn() }),
+  });
+  const probe = prober.probe('pending', 0).catch(() => null);
+  await Promise.resolve();
+  await prober.releaseAll();
+  await probe;
+  deliver({ destroy });
+  await vi.waitFor(() => expect(destroy).toHaveBeenCalledTimes(1));
+});

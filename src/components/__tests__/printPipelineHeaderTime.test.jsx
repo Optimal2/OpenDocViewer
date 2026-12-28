@@ -191,6 +191,16 @@ describe('a repeated PDF print', () => {
   });
 });
 
+it('drops an oversized PDF instead of retaining it for a repeat', async () => {
+  await mount({ printHeader: { enabled: false } });
+  const blob = new Blob(['large']);
+  Object.defineProperty(blob, 'size', { value: 100 * 1024 * 1024 });
+  printUtils.handlePdfOutput.mockResolvedValueOnce(blob);
+  await printAllPages();
+  await printAllPages();
+  expect(printUtils.handlePdfOutput).toHaveBeenCalledTimes(2);
+});
+
 describe('a PDF built in advance', () => {
   it('retains its creation time at a later minute', async () => {
     await mount({ prebuild: true, printHeader: { enabled: true, template: '{{time}}' } });

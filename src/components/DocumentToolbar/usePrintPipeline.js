@@ -26,7 +26,7 @@ import logger from '../../logging/systemLogger.js';
 import { handlePrint, handlePrintAll, handlePrintCurrentComparison, handlePrintCompareOverlay, handlePrintCompareCurtain, handlePrintRange, handlePrintSequence, handlePdfOutput, handlePdfCurrent, handlePdfCurrentComparison, handlePdfCompareOverlay, handlePdfCompareCurtain, downloadPdfBlob, printPdfBlob } from '../../utils/printUtils.js';
 import usePdfPrebuildAllPages from './usePdfPrebuildAllPages.js';
 import { pageEditsDependOnZoom } from '../../utils/pageEdits.js';
-import { getRuntimeConfig, isCompareOverlayEnabled, isCompareCurtainEnabled, isCompareOverlayPrintEnabled, isCompareCurtainPrintEnabled } from '../../utils/runtimeConfig.js';
+import { getPrintFormatConfig, getRuntimeConfig, isCompareOverlayEnabled, isCompareCurtainEnabled, isCompareOverlayPrintEnabled, isCompareCurtainPrintEnabled } from '../../utils/runtimeConfig.js';
 import {
   canReuseGeneratedPdfPrint,
   getPdfPrintCacheKey,
@@ -37,6 +37,7 @@ import { getPrintedDateTimeText } from '../../utils/printDateTime.js';
 export const EMPTY_PDF_PROGRESS = Object.freeze({ open: false, action: '', phase: '', current: 0, progressValue: 0, page: 0, total: 0, error: '', minimized: false });
 
 /** @type {ReadonlyArray<number>} */
+const PDF_CACHE_MAX_BYTES = 64 * 1024 * 1024;
 const NO_PAGES = Object.freeze([]);
 
 /**
@@ -372,7 +373,7 @@ export default function usePrintPipeline({
       pageContexts: resolvePrintPageContexts(pageNumbers),
       printHeaderCfg: getRuntimeConfig().printHeader || {},
       printFooterCfg: getRuntimeConfig().printFooter || {},
-      printFormatCfg: getRuntimeConfig().print?.format || {},
+      printFormatCfg: getPrintFormatConfig(),
       pdfCfg: getRuntimeConfig().print?.pdf || {},
       pdfOrientation: detail?.pdfOrientation || '',
       // The dialog's "Include my adjustments" unticked: the print helpers then ask for the source
@@ -473,8 +474,12 @@ export default function usePrintPipeline({
     const settingsDetail = { ...(detail || {}) };
     if (canReuseGeneratedPdfPrint(detail)) {
       const cachePageNumbers = Array.isArray(pageNumbers) ? pageNumbers : resolvePrintPageNumbers(detail);
-      if (complete && dateTimeText !== null && keepPdfBlobsRef.current) {
-        pdfPrintCacheRef.current.set(getSessionPdfCacheKey(detail, cachePageNumbers, cacheKeyOptions), {
+      if (complete && dateTimeText !== null && blob.size <= PDF_CACHE_MAX_BYTES && keepPdfBlobsRef.current) {
+        // Keep recent on-demand outputs within a session byte and entry budget.
+        const cache = pdfPrintCacheRef.current;
+        const key = getSessionPdfCacheKey(detail, cachePageNumbers, cacheKeyOptions);
+        cache.delete(key);
+        cache.set(key, {
           blob,
           detail: settingsDetail,
           filename: filename || 'opendocviewer-print.pdf',
@@ -482,6 +487,16 @@ export default function usePrintPipeline({
           createdAt,
           dateTimeText,
         });
+        let bytes = 0;
+        for (const [id, entry] of cache) {
+          if (entry.dateTimeText !== dateTimeText) cache.delete(id);
+          else bytes += entry.blob.size;
+        }
+        for (const [id, entry] of cache) {
+          if (bytes <= PDF_CACHE_MAX_BYTES && cache.size <= 32) break;
+          bytes -= entry.blob.size;
+          cache.delete(id);
+        }
       }
       settingsDetail.restoredPageNumbers = cachePageNumbers.slice();
     }
@@ -496,7 +511,10 @@ export default function usePrintPipeline({
     if (!canReuseGeneratedPdfPrint(detail)) return null;
     const cacheKey = getSessionPdfCacheKey(detail, pageNumbers, pdfPrintCacheKeyOptions);
     const entry = pdfPrintCacheRef.current.get(cacheKey);
-    if (entry?.dateTimeText !== dateTimeText) return null;
+    if (!entry) return null;
+    pdfPrintCacheRef.current.delete(cacheKey);
+    if (entry.dateTimeText !== dateTimeText) return null;
+    pdfPrintCacheRef.current.set(cacheKey, entry);
     return entry.blob instanceof Blob ? entry.blob : null;
   }, [pdfPrintCacheKeyOptions]);
 
@@ -881,6 +899,7 @@ export default function usePrintPipeline({
     const directOpts = {
       ...commonOpts,
       onPrintError: showDirectPrintError,
+      onPrintSuccess: () => submitUserPrintLog(detail),
       onUnavailablePage: (page) => {
         missingPages.add(page);
         reportUnavailablePages(missingPages, missingPages);
@@ -922,7 +941,7 @@ export default function usePrintPipeline({
     setPdfProgress((current) => (current.error ? EMPTY_PDF_PROGRESS : current));
     // A helper that cannot start the print throws or rejects; a later failure goes to onPrintError.
     new Promise((resolve) => { resolve(startDirectPrint()); }).catch(showDirectPrintError);
-  }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, t, visibleOriginalPageNumbers]);
+  }, [cancelScheduledReset, compareRef, dismissUnavailablePrintPages, documentRenderRef, executePreparedPdfOutput, getCachedPrebuiltPdfBlob, getLastPdfPrintBlob, isComparing, makePrintOptions, pdfPrintCacheKeyOptions, reportUnavailablePages, resolvePrintPageCount, resolvePrintPageNumbers, scheduleProgressReset, sessionTotalPages, submitUserPrintLog, t, visibleOriginalPageNumbers]);
 
   const clearComposedTarget = useCallback(() => {
     composedTargetRef.current = null;
@@ -968,7 +987,7 @@ export default function usePrintPipeline({
       : detail;
     closePrintDialog?.();
 
-    submitUserPrintLog(submitted);
+    if (submitted?.printBackend === 'pdf') submitUserPrintLog(submitted);
 
     window.setTimeout(() => {
       dispatchPrintRequest(submitted, composed);

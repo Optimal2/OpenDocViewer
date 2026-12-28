@@ -421,6 +421,30 @@ describe('source temp store records on disk', () => {
     expect([...database.records.keys()]).toEqual(['two::a']);
   });
 
+  it('leaves old records in a session held by another tab until it releases its lock', async () => {
+    const held = new Set();
+    vi.stubGlobal('navigator', { locks: {
+      async request(name, options, run) {
+        if (options.ifAvailable && held.has(name)) return run(null);
+        held.add(name);
+        try { return await run({ name }); } finally { held.delete(name); }
+      },
+    } });
+    const first = await openStore('active', { reloadCacheTtlMs: 48 * HOUR_MS });
+    await put(first, 'a');
+    age('active::a', 25 * HOUR_MS);
+    await openStore('second');
+    expect(database.records.has('active::a')).toBe(true);
+    const reloaded = await openStore('active', { reloadCacheTtlMs: HOUR_MS });
+    expect(await readText(reloaded, 'a')).toBeNull();
+    expect(database.records.has('active::a')).toBe(true);
+    expect(await readText(first, 'a')).toBe('content of a');
+    await reloaded.cleanup();
+    await first.cleanup();
+    await openStore('third');
+    expect(database.records.has('active::a')).toBe(false);
+  });
+
   it('are removed at the next start when an earlier session left them and they are stale', async () => {
     await put(await openStore('abandoned'), 'a');
     await put(await openStore('recent'), 'a');
@@ -429,6 +453,32 @@ describe('source temp store records on disk', () => {
     await openStore('new');
 
     expect([...database.records.keys()]).toEqual(['recent::a']);
+  });
+
+  it('expires late writes with the original encryption key on reload', async () => {
+    const data = new Map();
+    vi.stubGlobal('localStorage', {
+      getItem: (key) => data.get(key), setItem: (key, value) => data.set(key, value),
+      removeItem: (key) => data.delete(key),
+    });
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const options = { reloadCacheTtlMs: HOUR_MS, protection: 'aes-gcm-session' };
+      const first = await openStore('protected', options);
+      await put(first, 'a');
+      now += 55 * 60000;
+      const second = await openStore('protected', options);
+      await put(second, 'late');
+      await second.touchIndexedDbRecord('late');
+      await first.cleanup();
+      await second.cleanup();
+      now += 10 * 60000;
+      const third = await openStore('protected', options);
+      expect(database.records.has('protected::late')).toBe(false);
+      expect(await readText(third, 'late')).toBeNull();
+      expect(third.getStats().cacheReadFailures).toBe(0);
+    } finally { clock.mockRestore(); }
   });
 
   it('can be reused by the reload cache until its time limit', async () => {

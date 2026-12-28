@@ -170,7 +170,7 @@ const curtainTarget = () => ({
 
 /** The direct print options: identical for the side-by-side and the composed prints. */
 const OPTION_KEYS = [
-  'action', 'bundle', 'documentRenderRef', 'filename', 'forWhom', 'onPrintError', 'onUnavailablePage',
+  'action', 'bundle', 'documentRenderRef', 'filename', 'forWhom', 'onPrintError', 'onPrintSuccess', 'onUnavailablePage',
   'pageContexts', 'pageNumbers',
   'pdfCfg', 'pdfOrientation', 'printFooterCfg', 'printFormat', 'printFormatCfg', 'printFormatSelection',
   'printHeaderCfg', 'reason', 'reasonSelection', 'viewerContainerRef',
@@ -190,6 +190,9 @@ describe('usePrintPipeline: side-by-side compare print (unchanged)', () => {
     await setOpen(true);
     await act(() => state.pipeline.handlePrintSubmit({ ...DETAIL, mode: 'active', activeScope: 'compare-both', printBackend: 'html', printAction: 'print' }));
     expect(state.dialogOpen).toBe(false);
+    expect(submitPrint).not.toHaveBeenCalled();
+    await flushPrint();
+    printUtils.handlePrintCurrentComparison.mock.calls[0][2].onPrintSuccess();
     expect(submitPrint).toHaveBeenCalledTimes(1);
     expect(submitPrint).toHaveBeenCalledWith({
       action: 'print',
@@ -211,6 +214,7 @@ describe('usePrintPipeline: side-by-side compare print (unchanged)', () => {
     expect(primaryRef).toBe(documentRenderRef);
     expect(secondRef).toBe(compareRef);
     expect(Object.keys(options).sort()).toEqual(OPTION_KEYS);
+    expect(options.printFormatCfg.headerMarker.enabled).toBe(false);
     expect(options.pageNumbers).toEqual([3, 7]);
     expect(options.action).toBe('print');
     expect(printUtils.handlePrintCompareOverlay).not.toHaveBeenCalled();
@@ -238,6 +242,8 @@ describe('usePrintPipeline: side-by-side compare print (unchanged)', () => {
     });
     await setOpen(true);
     await act(() => state.pipeline.handlePrintSubmit({ ...DETAIL, mode: 'active', activeScope: 'compare-both', printBackend: 'html', printAction: 'print' }));
+    await flushPrint();
+    printUtils.handlePrintCurrentComparison.mock.calls[0][2].onPrintSuccess();
     expect(submitPrint.mock.calls[0][0]).toMatchObject({ sessionId: 'session-42', userId: 'user-7' });
     await flushPrint();
     await cleanup();
@@ -284,6 +290,8 @@ describe('usePrintPipeline: overlay and curtain views through the same pipeline'
     await act(() => state.pipeline.handlePrintSubmit({ ...DETAIL, mode: 'active', activeScope: 'primary', printBackend: 'html', printAction: 'print' }));
     expect(state.dialogOpen).toBe(false);
     expect(target.getView).toHaveBeenCalledTimes(1);
+    await flushPrint();
+    printUtils.handlePrintCompareOverlay.mock.calls[0][3].onPrintSuccess();
     expect(submitPrint).toHaveBeenCalledWith({
       action: 'print',
       reason: 'Case review',

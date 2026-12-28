@@ -66,7 +66,10 @@ async function mountPipeline(urls) {
   return state;
 }
 
+import userLog from '../../logging/userLogger.js';
+
 beforeEach(() => {
+  userLog.submitPrint.mockClear();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.useFakeTimers();
 });
@@ -115,6 +118,7 @@ describe('direct print that cannot be carried out', () => {
     expect(state.pipeline.pdfProgress.open).toBe(false);
     await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
     expect(print).not.toHaveBeenCalled();
+    expect(userLog.submitPrint).not.toHaveBeenCalled();
     expect(state.pipeline.pdfProgress.phase).toBe('error');
     expect(state.pipeline.pdfProgress.open).toBe(true);
     expect(document.querySelector('iframe')).toBeNull();
@@ -130,6 +134,7 @@ describe('direct print that cannot be carried out', () => {
     });
     expect(state.pipeline.unavailablePrintPages).toEqual([1, 3]);
     expect(print).toHaveBeenCalledTimes(1);
+    expect(userLog.submitPrint).toHaveBeenCalledTimes(1);
     expect(state.pipeline.pdfProgress.open).toBe(false);
     await act(() => state.pipeline.dismissUnavailablePrintPages());
     expect(state.pipeline.unavailablePrintPages).toEqual([]);

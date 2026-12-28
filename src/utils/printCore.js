@@ -14,6 +14,7 @@
  * `printParse.js` and `printTemplate.js` modules.
  */
 
+import { getPrintFormatConfig } from './runtimeConfig.js';
 import logger from '../logging/systemLogger.js';
 import { renderSingleDocument, renderMultiDocument } from './printDom.js';
 import { makeBaseTokenContext } from './printTemplate.js';
@@ -66,6 +67,7 @@ function normalizePageContexts(value) {
  * @property {string} [printFormat]                                 Optional print format marker text for header/watermark output.
  * @property {Object} [reasonSelection]                              Structured details for the selected print reason.
  * @property {Object} [printFormatSelection]                         Structured details for the selected print format marker.
+ * @property {function(): void} [onPrintSuccess] Called after print returns normally.
  * @property {function(Error): void} [onPrintError]                  Called when the print fails after the helper has returned.
  * @property {function(number): void} [onUnavailablePage]            Called with the page number of each stand-in sheet, before print().
  */
@@ -88,6 +90,7 @@ function normalizePageContexts(value) {
  * @property {string} [printFormat]                                 Optional print format marker text for header/watermark output.
  * @property {Object} [reasonSelection]                              Structured details for the selected print reason.
  * @property {Object} [printFormatSelection]                         Structured details for the selected print format marker.
+ * @property {function(): void} [onPrintSuccess] Called after print returns normally.
  * @property {function(Error): void} [onPrintError]                  Called when the print fails after the helper has returned.
  * @property {function(number): void} [onUnavailablePage]            Called with the page number of each stand-in sheet, before print().
  */
@@ -126,6 +129,7 @@ function normalizePageContexts(value) {
  * @property {number} cleanupDelayMs                    Fallback cleanup, counted from print().
  * @property {number} [printDelayMs]
  * @property {function(): void} [onCleanup]             Releases what the print holds; run exactly once.
+ * @property {function(): void} [onPrintSuccess] Called after print returns normally.
  * @property {function(Error): void} [onPrintError]
  * @property {function(Document, function((Error|null)): void): void} render
  */
@@ -307,7 +311,7 @@ function createHiddenIframe(onCleanup) {
  * @param {HiddenPrintJob} job
  * @returns {void}
  */
-function printInHiddenIframe({ name, pageCount, cleanupDelayMs, printDelayMs = 0, onCleanup, onPrintError, render }) {
+function printInHiddenIframe({ name, pageCount, cleanupDelayMs, printDelayMs = 0, onCleanup, onPrintError, onPrintSuccess, render }) {
   let installed = false;
   let frameCleanup = null;
   try {
@@ -344,7 +348,9 @@ function printInHiddenIframe({ name, pageCount, cleanupDelayMs, printDelayMs = 0
         failLate(error);
         return;
       }
+      if (settled) return;
       settled = true;
+      try { onPrintSuccess?.(); } catch {}
       setTimeout(cleanup, cleanupDelayMs);
     });
   } catch (error) {
@@ -422,13 +428,14 @@ export function handlePrint(documentRenderRef, options = {}) {
       printDelayMs,
       onCleanup: leasedSurfaceUrl ? () => releaseLeases([leasedSurfaceUrl]) : undefined,
       onPrintError,
+      onPrintSuccess: options?.onPrintSuccess,
       render: (doc, onPrinted) => renderSingleDocument(doc, {
         dataUrl,
         orientation: pageOrientation,
         printDelayMs,
         printHeaderCfg: odv.printHeader || {},
         printFooterCfg: odv.printFooter || {},
-        printFormatCfg: odv.print?.format || {},
+        printFormatCfg: getPrintFormatConfig(odv),
         tokenContext,
         pageContexts: normalizePageContexts(pageContexts).slice(0, 1),
         onUnavailablePage
@@ -514,12 +521,13 @@ function printSurfaceUrls(name, renderRef, dataUrls, options, releaseLeases) {
       printDelayMs,
       onCleanup: releaseLeases,
       onPrintError,
+      onPrintSuccess: options?.onPrintSuccess,
       render: (doc, onPrinted) => renderMultiDocument(doc, {
         dataUrls,
         printDelayMs,
         printHeaderCfg: odv.printHeader || {},
         printFooterCfg: odv.printFooter || {},
-        printFormatCfg: odv.print?.format || {},
+        printFormatCfg: getPrintFormatConfig(odv),
         tokenContext,
         pageContexts: normalizePageContexts(pageContexts).slice(0, dataUrls.length),
         onUnavailablePage,
@@ -836,13 +844,14 @@ function printComposedComparison(name, compose, primaryRenderRef, compareRenderR
     cleanupDelayMs: DEFAULT_IFRAME_CLEANUP_MS,
     printDelayMs,
     onPrintError,
+    onPrintSuccess: options?.onPrintSuccess,
     render: (doc, onPrinted) => renderSingleDocument(doc, {
       dataUrl,
       orientation: resolveOrientation(composed.width, composed.height, options.orientation || 'auto'),
       printDelayMs,
       printHeaderCfg: odv.printHeader || {},
       printFooterCfg: odv.printFooter || {},
-      printFormatCfg: odv.print?.format || {},
+      printFormatCfg: getPrintFormatConfig(odv),
       tokenContext,
       pageContexts: normalizePageContexts(pageContexts).slice(0, 1),
     }, onPrinted),
@@ -1055,13 +1064,14 @@ export async function handlePrintAll(documentRenderRef, options = {}) {
       printDelayMs,
       onCleanup: () => releaseLeases(dataUrls),
       onPrintError,
+      onPrintSuccess: options?.onPrintSuccess,
       render: (doc, onPrinted) => renderMultiDocument(doc, {
         dataUrls: toPrint,
         pageNumbers,
         printDelayMs,
         printHeaderCfg: odv.printHeader || {},
         printFooterCfg: odv.printFooter || {},
-        printFormatCfg: odv.print?.format || {},
+        printFormatCfg: getPrintFormatConfig(odv),
         tokenContext,
         pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length),
         onUnavailablePage
@@ -1121,13 +1131,14 @@ export async function handlePrintSequence(documentRenderRef, sequence, options =
       printDelayMs,
       onCleanup: () => releaseLeases(dataUrls),
       onPrintError,
+      onPrintSuccess: options?.onPrintSuccess,
       render: (doc, onPrinted) => renderMultiDocument(doc, {
         dataUrls: toPrint,
         pageNumbers: sequence.map((n) => Math.floor(n)),
         printDelayMs,
         printHeaderCfg: odv.printHeader || {},
         printFooterCfg: odv.printFooter || {},
-        printFormatCfg: odv.print?.format || {},
+        printFormatCfg: getPrintFormatConfig(odv),
         tokenContext,
         pageContexts: normalizePageContexts(pageContexts).slice(0, toPrint.length),
         onUnavailablePage

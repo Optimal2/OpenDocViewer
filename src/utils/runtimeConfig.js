@@ -1292,6 +1292,12 @@ export function getSessionUrlAllowedOrigins(cfg = getRuntimeConfig()) {
   return allowed;
 }
 
+/** Resolve the same copy-header default for HTML and PDF without changing host configuration. */
+export function getPrintFormatConfig(cfg = getRuntimeConfig()) {
+  const format = cfg?.print?.format || {};
+  return { ...format, headerMarker: { ...format.headerMarker, enabled: format.headerMarker?.enabled === true } };
+}
+
 /**
  * Resolve the allowed origins for the opt-in cross-origin theme bridge.
  *

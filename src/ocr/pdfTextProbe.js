@@ -73,7 +73,7 @@ export function createPdfTextProber({
   const limit = Math.max(1, Math.floor(Number(maxOpenDocuments)) || DEFAULT_OPEN_PDF_DOCUMENTS);
   /**
    * `users`: probes reading the document now; the bound leaves it open while there are any.
-   * @type {Map<string, { promise: Promise<Object>, task: Object, users: number }>}
+   * @type {Map<string, { promise: Promise<Object>, task: Object, document: Object, closed: boolean, cancel: Function, users: number }>}
    */
   const open = new Map();
 
@@ -82,17 +82,10 @@ export function createPdfTextProber({
     const entry = open.get(sourceKey);
     if (!entry) return;
     open.delete(sourceKey);
-    try {
-      const document = await entry.promise;
-      await document?.destroy?.();
-    } catch {
-      // A document that failed to open has nothing to destroy.
-    }
-    try {
-      await entry.task?.destroy?.();
-    } catch {
-      // Already destroyed.
-    }
+    entry.closed = true;
+    entry.cancel();
+    try { await entry.task?.destroy?.(); } catch { /* already destroyed */ }
+    try { await entry.document?.destroy?.(); } catch { /* already destroyed */ }
   }
 
   /** Close the least recently used idle documents above the bound; the ones in use stay. */
@@ -113,18 +106,32 @@ export function createPdfTextProber({
       existing.users += 1;
       return existing;
     }
-    const entry = { task: null, promise: null, users: 1 };
-    entry.promise = (async () => {
+    const entry = { task: null, promise: null, document: null, closed: false, users: 1, cancel: null };
+    const cancelled = new Promise((_, reject) => {
+      entry.cancel = () => reject(new Error('PDF loading cancelled'));
+    });
+    const opening = (async () => {
       const bytes = await readSourceArrayBuffer(sourceKey);
       if (!bytes) throw new Error('PDF source bytes are unavailable');
       if (getDocument === defaultGetDocument) await ensurePdfWorkerScript();
+      if (entry.closed) throw new Error('PDF loading cancelled');
       entry.task = getDocument(bytes);
-      return entry.task.promise;
+      const document = await entry.task.promise;
+      if (entry.closed) {
+        await document?.destroy?.();
+        throw new Error('PDF loading cancelled');
+      }
+      entry.document = document;
+      return document;
     })();
-    entry.promise.catch(async () => {
-      if (open.get(sourceKey) === entry) open.delete(sourceKey);
-      // Out of reach for close() from here on, and its pdf.js worker is running.
-      try { await entry.task?.destroy?.(); } catch { /* already destroyed */ }
+    // Match the queue's probe limit. Do not retain an unresponsive opening for later pages.
+    const timer = setTimeout(() => {
+      if (open.get(sourceKey) === entry) void close(sourceKey);
+    }, 30000);
+    entry.promise = Promise.race([opening, cancelled]);
+    entry.promise.then(() => clearTimeout(timer), () => {
+      clearTimeout(timer);
+      if (open.get(sourceKey) === entry) void close(sourceKey);
     });
     open.set(sourceKey, entry);
     trim();

@@ -14,6 +14,8 @@ import logger from '../logging/systemLogger.js';
 import { getDocumentLoadingConfig } from './documentLoadingConfig.js';
 import {
   getReloadCacheAesKey,
+  reloadKeyDeadline,
+  reloadRecordTime,
   getReloadCacheAesKeyStorageState,
 } from './reloadCacheCrypto.js';
 
@@ -756,6 +758,8 @@ export class PageAssetStore {
     return {
       ...base,
       encrypted: true,
+      keyExpiresAt: reloadKeyDeadline(key),
+      createdAt: reloadRecordTime(base.createdAt, this.reloadCacheTtlMs, reloadKeyDeadline(key)),
       payload: cipherBuffer,
       iv: Array.from(iv),
     };
@@ -807,7 +811,7 @@ export class PageAssetStore {
     const storageKey = makeStorageKey(assetKey, this.sessionId);
     const record = await requestToPromise(store.get(storageKey));
     if (record) {
-      record.createdAt = Date.now();
+      record.createdAt = reloadRecordTime(Date.now(), this.reloadCacheTtlMs, record.keyExpiresAt);
       await requestToPromise(store.put(record));
     }
     await txDone;

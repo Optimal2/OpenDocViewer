@@ -20,10 +20,11 @@ let openDialog;
 const isDialogOpen = () => dialogOpen;
 const never = () => false;
 
-function Viewer({ behavior }) {
+function Viewer({ behavior, printEnabled }) {
   const documentRenderRef = useRef(null);
   const viewerContainerRef = useRef(null);
   useViewerZoomEffects({
+    printEnabled,
     zoom: 1,
     zoomState: ZOOM_STATE,
     setZoomState: noop,
@@ -76,5 +77,14 @@ it('leaves Ctrl+P to the browser, held or not, when the site has chosen that', (
   show('browser');
   expect(pressPrint(false).defaultPrevented).toBe(false);
   expect(pressPrint(true).defaultPrevented).toBe(false);
+  expect(openDialog).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['dialog', true, true], ['disabled', true, true], ['browser', false, true], ['browser', true, false],
+])('applies %s on the first press inside a modal (enabled %s)', (behavior, printEnabled, blocked) => {
+  dialogOpen = true;
+  act(() => root.render(createElement(Viewer, { behavior, printEnabled })));
+  expect(pressPrint(false).defaultPrevented).toBe(blocked);
   expect(openDialog).not.toHaveBeenCalled();
 });

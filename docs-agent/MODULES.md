@@ -55,7 +55,7 @@ File count: 8. Line count: 4295. JSDoc symbol count: 116.
 
 ## src/components/DocumentToolbar
 
-File count: 23. Line count: 9109. JSDoc symbol count: 134.
+File count: 23. Line count: 9128. JSDoc symbol count: 134.
 
 - `src/components/DocumentToolbar/printRangeDialogHelpers.js` - Pure helpers and shared constants for the print\-range dialog.
 - `src/components/DocumentToolbar/usePrintPipeline.js` - File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct\-versus\-generated\-PDF...
@@ -68,7 +68,7 @@ File count: 23. Line count: 9109. JSDoc symbol count: 134.
 
 ## src/components/DocumentViewer
 
-File count: 26. Line count: 9773. JSDoc symbol count: 193.
+File count: 26. Line count: 9763. JSDoc symbol count: 193.
 
 - `src/components/DocumentViewer/hooks/useViewerEffects.js` - File: src/components/DocumentViewer/hooks/useViewerEffects.js Cross\-cutting viewer effects.
 - `src/components/DocumentViewer/useDocumentViewer.js` - Primary viewer\-state hook.
@@ -166,7 +166,7 @@ File count: 3. Line count: 179. JSDoc symbol count: 4.
 
 ## src/ocr
 
-File count: 23. Line count: 5011. JSDoc symbol count: 210.
+File count: 23. Line count: 5018. JSDoc symbol count: 210.
 
 - `src/ocr/index.js` - Entry point of the OCR module: the file the viewer imports while OCR is on, and only through \`src/utils/ocrLoader.js\` with \`import\(\)\` after \`isOcrEnabled\(\)\` returned true.
 - `src/ocr/prepareImageCore.js` - The image preparation itself, written for both threads: the dedicated worker \(src/ocr/prepareWorker.js\) runs it off the main thread, and prepareImage.js runs it on the main thread where the browser gives the worker no de
@@ -197,7 +197,7 @@ File count: 1. Line count: 103. JSDoc symbol count: 13.
 
 ## src/utils
 
-File count: 82. Line count: 27644. JSDoc symbol count: 1172.
+File count: 82. Line count: 27712. JSDoc symbol count: 1175.
 
 - `src/utils/runtimeConfig.js` - Runtime configuration helpers.
 - `src/utils/documentLoadingConfig.js` - OpenDocViewer — runtime helpers for fetch/render/memory policies.

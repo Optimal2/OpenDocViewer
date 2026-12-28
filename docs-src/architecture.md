@@ -232,7 +232,7 @@ files.
 | --- | --- | --- | --- |
 | Documents | Host URLs | PDF, TIFF, JPEG, PNG, JPEG XL, AVIF; optionally an `ODVSP1` source pack | Host. The viewer only reads them. |
 | Session bundle | Host URL, parent window, URL token or JS call | JSON, `PortableDocumentBundle` (`src/schemas/portableBundle.js`) | Host. Read once at startup. |
-| Original source bytes | Memory, or IndexedDB database `OpenDocViewerTempStore`, store `sources` (`src/utils/sourceTempStore.js`) | Blobs; IndexedDB payloads wrapped with AES-GCM | Viewer session. Stale sessions are pruned after `staleSessionTtlMs`. |
+| Original source bytes | Memory, or IndexedDB database `OpenDocViewerTempStore`, store `sources` (`src/utils/sourceTempStore.js`) | Blobs; IndexedDB payloads wrapped with AES-GCM | Viewer session. Stale sessions are pruned after `staleSessionTtlMs`. With Web Locks, cleanup skips sessions still held by another viewer. Without Web Locks only age is available. Encrypted reload records age from the original key lifetime, including later writes and reads. |
 | Rendered page images | Memory, or IndexedDB database `OpenDocViewerPageAssetStore`, store `assets` (`src/utils/pageAssetStore.js`) | Image blobs, same wrapping | Viewer session. |
 | Reload-cache key | `localStorage`, `sessionStorage` as fallback, prefix `OpenDocViewer.reloadCacheKey.v1` (`src/utils/reloadCacheCrypto.js`) | AES key material | Only when `reloadCacheTtlMs` is above 0; at most 24 hours (`docs-src/runtime-configuration.md`, "Document-Version Reload Cache"). |
 | Viewer preferences | `localStorage` and a same-origin cookie (`src/utils/viewerPreferences.js`) | JSON | User's browser. Image adjustments are never stored. |

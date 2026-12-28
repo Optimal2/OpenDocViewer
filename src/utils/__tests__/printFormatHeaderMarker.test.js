@@ -31,6 +31,7 @@ vi.mock('../pdfWorkerDispatcher.js', () => ({
   resolveAutoPdfWorkerBatchSize: () => 1,
 }));
 
+import { getPrintFormatConfig } from '../runtimeConfig.js';
 import { renderSingleDocument } from '../printDom.js';
 import { createPrintPdfBlob } from '../printPdf.js';
 
@@ -111,4 +112,11 @@ describe('copy marker at the top of the page', () => {
     });
     expect(pdf.texts).toEqual(expected);
   });
+});
+
+it('normalizes an omitted header setting without overwriting site CSS', () => {
+  const format = { headerMarker: { css: 'color:red' } };
+  expect(getPrintFormatConfig({ print: { format } }).headerMarker).toEqual({ css: 'color:red', enabled: false });
+  expect(getPrintFormatConfig({}).headerMarker.enabled).toBe(false);
+  expect(format.headerMarker.enabled).toBeUndefined();
 });

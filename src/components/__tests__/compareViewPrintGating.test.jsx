@@ -257,6 +257,8 @@ describe.each(['overlay', 'curtain'])('%s view: print gating (4 combinations)', 
     await act(() => expose.pipeline.handlePrintSubmit({ mode: 'active', activeScope: 'compare-both', printBackend: 'html', printAction: 'print' }));
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 80)); });
     expect(printUtils.handlePrintCurrentComparison).toHaveBeenCalledTimes(1);
+    expect(submitPrint).not.toHaveBeenCalled();
+    printUtils.handlePrintCurrentComparison.mock.calls[0][2].onPrintSuccess();
     expect(submitPrint.mock.calls[0][0]).toMatchObject({ action: 'print', pageCount: 2, pages: '1,2' });
 
     // A present print button opens the SAME dialog for this view.

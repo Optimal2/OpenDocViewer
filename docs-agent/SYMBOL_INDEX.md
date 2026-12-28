@@ -343,30 +343,30 @@
 | <code>normalizePdfOrientation</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:52</code> |  |
 | <code>runLimited</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:104</code> | Run async work with bounded concurrency. |
 | <code>throwIfAborted</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:33</code> |  |
-| <code>module:usePrintPipeline~canPrintComposedView</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:52</code> | Read capability at use time, including delayed submits from a stale dialog. |
-| <code>module:usePrintPipeline~COMPOSED_VIEW_PRINTERS</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:46</code> | Compare views that print as one composed page, with their print helpers. |
-| <code>module:usePrintPipeline~ComposedPrintTarget</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:148</code> | A compare view asking the shared dialog to print it as one page. |
-| <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:697</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
-| <code>module:usePrintPipeline~getPdfErrorText</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:72</code> | The text a failed PDF shows. |
-| <code>module:usePrintPipeline~getSessionPdfCacheKey</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:97</code> | Key of a kept PDF. |
-| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:955</code> | Handle the dialog submit event and dispatch the correct print action. |
-| <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:108</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
-| <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:61</code> |  |
-| <code>module:usePrintPipeline~usePrintPipeline~listAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:420</code> | The pages of a print scope that carry session edits \(utils/pageEdits.js\), ascending. |
-| <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:360</code> |  |
-| <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:195</code> | The single print pipeline shared by the toolbar and the compare views. |
-| <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:120</code> | Clamp a page number to the visible page range. |
-| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:989</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
-| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:979</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
-| <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:157</code> |  |
-| <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:128</code> | Detail payload emitted by the print dialog. |
-| <code>module:usePrintPipeline~usePrintPipeline~reportUnavailablePages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:552</code> | Set the pages one print job reports, and show those of every job that has reported. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageContexts</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:310</code> | Resolve page metadata objects aligned with the printed page sequence. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageCount</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:288</code> | Estimate the number of pages the user is about to print. |
-| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageNumbers</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:324</code> |  |
-| <code>module:usePrintPipeline~sortPageNumbers</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:85</code> |  |
-| <code>module:usePrintPipeline~usePrintPipeline~submitUserPrintLog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:391</code> | Fire-and-forget user print log. |
-| <code>module:usePrintPipeline~usePrintPipeline~toPagesString</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:267</code> | Build a compact &amp;quot;pages&amp;quot; descriptor for logging. |
+| <code>module:usePrintPipeline~canPrintComposedView</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:53</code> | Read capability at use time, including delayed submits from a stale dialog. |
+| <code>module:usePrintPipeline~COMPOSED_VIEW_PRINTERS</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:47</code> | Compare views that print as one composed page, with their print helpers. |
+| <code>module:usePrintPipeline~ComposedPrintTarget</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:149</code> | A compare view asking the shared dialog to print it as one page. |
+| <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:715</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
+| <code>module:usePrintPipeline~getPdfErrorText</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:73</code> | The text a failed PDF shows. |
+| <code>module:usePrintPipeline~getSessionPdfCacheKey</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:98</code> | Key of a kept PDF. |
+| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:974</code> | Handle the dialog submit event and dispatch the correct print action. |
+| <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:109</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
+| <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:62</code> |  |
+| <code>module:usePrintPipeline~usePrintPipeline~listAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:421</code> | The pages of a print scope that carry session edits \(utils/pageEdits.js\), ascending. |
+| <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:361</code> |  |
+| <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:196</code> | The single print pipeline shared by the toolbar and the compare views. |
+| <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:121</code> | Clamp a page number to the visible page range. |
+| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:1008</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
+| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:998</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
+| <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:158</code> |  |
+| <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:129</code> | Detail payload emitted by the print dialog. |
+| <code>module:usePrintPipeline~usePrintPipeline~reportUnavailablePages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:570</code> | Set the pages one print job reports, and show those of every job that has reported. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageContexts</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:311</code> | Resolve page metadata objects aligned with the printed page sequence. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageCount</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:289</code> | Estimate the number of pages the user is about to print. |
+| <code>module:usePrintPipeline~usePrintPipeline~resolvePrintPageNumbers</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:325</code> |  |
+| <code>module:usePrintPipeline~sortPageNumbers</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:86</code> |  |
+| <code>module:usePrintPipeline~usePrintPipeline~submitUserPrintLog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:392</code> | Fire-and-forget user print log. |
+| <code>module:usePrintPipeline~usePrintPipeline~toPagesString</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:268</code> | Build a compact &amp;quot;pages&amp;quot; descriptor for logging. |
 | <code>module:usePrintPipeline</code> | module | <code>src/components/DocumentToolbar/usePrintPipeline.js:2</code> | File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF... |
 | <code>usePrintRangeController~composePrintFormat</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:380</code> |  |
 | <code>usePrintRangeController~composeReason</code> | constant | <code>src/components/DocumentToolbar/usePrintRangeDialog.js:399</code> |  |
@@ -1159,12 +1159,12 @@
 | <code>createPdfTextProber</code> | function | <code>src/ocr/pdfTextProbe.js:68</code> |  |
 | <code>DEFAULT_OPEN_PDF_DOCUMENTS</code> | constant | <code>src/ocr/pdfTextProbe.js:29</code> | Open pdf.js documents kept for neighbouring pages before the least recently used idle one is closed. |
 | <code>defaultGetDocument</code> | function | <code>src/ocr/pdfTextProbe.js:37</code> | pdf.js loading task for a copy of the bytes \(pdf.js takes ownership of the buffer it is given\). |
-| <code>createPdfTextProber~holdDocument</code> | function | <code>src/ocr/pdfTextProbe.js:108</code> | The document&#39;s entry, opened if need be, with one more probe reading it. |
+| <code>createPdfTextProber~holdDocument</code> | function | <code>src/ocr/pdfTextProbe.js:101</code> | The document&#39;s entry, opened if need be, with one more probe reading it. |
 | <code>createPdfTextProber~open</code> | constant | <code>src/ocr/pdfTextProbe.js:78</code> | users : probes reading the document now; the bound leaves it open while there are any. |
 | <code>PdfTextProber</code> | typedef | <code>src/ocr/pdfTextProbe.js:48</code> |  |
-| <code>createPdfTextProber~probeDocument</code> | function | <code>src/ocr/pdfTextProbe.js:145</code> |  |
-| <code>createPdfTextProber~releaseDocument</code> | function | <code>src/ocr/pdfTextProbe.js:135</code> | One probe has stopped reading the document. |
-| <code>createPdfTextProber~trim</code> | function | <code>src/ocr/pdfTextProbe.js:99</code> | Close the least recently used idle documents above the bound; the ones in use stay. |
+| <code>createPdfTextProber~probeDocument</code> | function | <code>src/ocr/pdfTextProbe.js:152</code> |  |
+| <code>createPdfTextProber~releaseDocument</code> | function | <code>src/ocr/pdfTextProbe.js:142</code> | One probe has stopped reading the document. |
+| <code>createPdfTextProber~trim</code> | function | <code>src/ocr/pdfTextProbe.js:92</code> | Close the least recently used idle documents above the bound; the ones in use stay. |
 | <code>multiplyTransforms</code> | function | <code>src/ocr/pdfTextWords.js:81</code> | pdf.js Util.transform : the product of two affine matrices \[a, b, c, d, e, f\]. |
 | <code>PDF_TEXT_DEFAULT_ASCENT</code> | constant | <code>src/ocr/pdfTextWords.js:40</code> | pdf.js&#39;s own fallbacks for a font without metrics \(TextLayer: ascent 0.8, descent -0.2\). |
 | <code>pdfTextAdvanceWeight</code> | function | <code>src/ocr/pdfTextWords.js:66</code> | Rough advance of a character relative to a typical lowercase letter, used to share an item&#39;s width among its characters. |
@@ -1565,43 +1565,43 @@
 | <code>PageAssetRenderer#resolvePdfPageResolution</code> | function | <code>src/utils/pageAssetRenderer.js:983</code> | Read page geometry only when a persisted asset needs an exact resolution identity. |
 | <code>PageAssetRenderer#runWorkerFallback</code> | member | <code>src/utils/pageAssetRenderer.js:321</code> | A worker pool that stops hands back all its queued renders at once. |
 | <code>PageAssetRenderer#withPdfDocument</code> | function | <code>src/utils/pageAssetRenderer.js:572</code> | Read from a PDF document that stays open until read has settled, also when other sources push it out of the cache in the meantime. |
-| <code>BlobLruCache</code> | class | <code>src/utils/pageAssetStore.js:178</code> |  |
-| <code>PageAssetStore#cleanup</code> | function | <code>src/utils/pageAssetStore.js:493</code> |  |
-| <code>PageAssetStore#cleanupStaleSessions</code> | function | <code>src/utils/pageAssetStore.js:548</code> |  |
-| <code>createPageAssetStore</code> | function | <code>src/utils/pageAssetStore.js:219</code> |  |
-| <code>createSessionId</code> | function | <code>src/utils/pageAssetStore.js:60</code> |  |
-| <code>PageAssetStore#deleteSessionRecords</code> | function | <code>src/utils/pageAssetStore.js:517</code> | Remove this session&#39;s records from the database, except for a reload cache. |
-| <code>PageAssetStore#enqueueWrite</code> | function | <code>src/utils/pageAssetStore.js:358</code> |  |
-| <code>PageAssetStore#ensureDb</code> | function | <code>src/utils/pageAssetStore.js:589</code> |  |
-| <code>PageAssetStore#ensureKey</code> | function | <code>src/utils/pageAssetStore.js:631</code> |  |
-| <code>BlobLruCache#get</code> | function | <code>src/utils/pageAssetStore.js:188</code> |  |
-| <code>PageAssetStore#getAsset</code> | function | <code>src/utils/pageAssetStore.js:434</code> |  |
-| <code>PageAssetStore#getIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:790</code> |  |
-| <code>PageAssetStore#getStats</code> | function | <code>src/utils/pageAssetStore.js:305</code> |  |
-| <code>hasIndexedDb</code> | function | <code>src/utils/pageAssetStore.js:36</code> |  |
-| <code>hasWebCrypto</code> | function | <code>src/utils/pageAssetStore.js:47</code> |  |
-| <code>PageAssetStore#makeIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:724</code> |  |
-| <code>makeStorageKey</code> | function | <code>src/utils/pageAssetStore.js:29</code> |  |
-| <code>PageAssetStore#maybePromote</code> | function | <code>src/utils/pageAssetStore.js:656</code> | Call it from inside the write queue only. |
-| <code>openAssetStoreDb</code> | function | <code>src/utils/pageAssetStore.js:107</code> |  |
-| <code>PageAssetStore#PageAssetStore</code> | class | <code>src/utils/pageAssetStore.js:227</code> |  |
-| <code>PageAssetStoreStats</code> | typedef | <code>src/utils/pageAssetStore.js:127</code> |  |
-| <code>PageAssetStore#persistenceBlocked</code> | member | <code>src/utils/pageAssetStore.js:257</code> | Protection was requested but cannot be given, so nothing may be written to IndexedDB. |
-| <code>PageAssetStore#promoteToIndexedDb</code> | function | <code>src/utils/pageAssetStore.js:347</code> | Force promotion to IndexedDB for the current session when supported. |
-| <code>PageAssetStore#promotionFailed</code> | member | <code>src/utils/pageAssetStore.js:259</code> | A failed promotion is not repeated: the thresholds stay exceeded for every later asset. |
-| <code>PageAssetStore#putAsset</code> | function | <code>src/utils/pageAssetStore.js:368</code> |  |
-| <code>PageAssetStore#putIndexedDbEntry</code> | function | <code>src/utils/pageAssetStore.js:709</code> |  |
-| <code>PutPageAssetOptions</code> | typedef | <code>src/utils/pageAssetStore.js:161</code> |  |
-| <code>PageAssetStore#ready</code> | function | <code>src/utils/pageAssetStore.js:286</code> |  |
-| <code>PageAssetStore#recordToBlob</code> | function | <code>src/utils/pageAssetStore.js:820</code> |  |
-| <code>PageAssetStore#recordToMeta</code> | function | <code>src/utils/pageAssetStore.js:768</code> |  |
-| <code>requestToPromise</code> | function | <code>src/utils/pageAssetStore.js:82</code> |  |
-| <code>BlobLruCache#set</code> | function | <code>src/utils/pageAssetStore.js:201</code> |  |
-| <code>PageAssetStore#startTransaction</code> | function | <code>src/utils/pageAssetStore.js:613</code> | Start a transaction on the asset records. |
-| <code>StoredPageAssetMeta</code> | typedef | <code>src/utils/pageAssetStore.js:144</code> |  |
-| <code>PageAssetStore#touchIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:803</code> |  |
-| <code>transactionDone</code> | function | <code>src/utils/pageAssetStore.js:93</code> |  |
-| <code>PageAssetStore#updateConfig</code> | function | <code>src/utils/pageAssetStore.js:332</code> | Update runtime thresholds for the active session. |
+| <code>BlobLruCache</code> | class | <code>src/utils/pageAssetStore.js:180</code> |  |
+| <code>PageAssetStore#cleanup</code> | function | <code>src/utils/pageAssetStore.js:495</code> |  |
+| <code>PageAssetStore#cleanupStaleSessions</code> | function | <code>src/utils/pageAssetStore.js:550</code> |  |
+| <code>createPageAssetStore</code> | function | <code>src/utils/pageAssetStore.js:221</code> |  |
+| <code>createSessionId</code> | function | <code>src/utils/pageAssetStore.js:62</code> |  |
+| <code>PageAssetStore#deleteSessionRecords</code> | function | <code>src/utils/pageAssetStore.js:519</code> | Remove this session&#39;s records from the database, except for a reload cache. |
+| <code>PageAssetStore#enqueueWrite</code> | function | <code>src/utils/pageAssetStore.js:360</code> |  |
+| <code>PageAssetStore#ensureDb</code> | function | <code>src/utils/pageAssetStore.js:591</code> |  |
+| <code>PageAssetStore#ensureKey</code> | function | <code>src/utils/pageAssetStore.js:633</code> |  |
+| <code>BlobLruCache#get</code> | function | <code>src/utils/pageAssetStore.js:190</code> |  |
+| <code>PageAssetStore#getAsset</code> | function | <code>src/utils/pageAssetStore.js:436</code> |  |
+| <code>PageAssetStore#getIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:794</code> |  |
+| <code>PageAssetStore#getStats</code> | function | <code>src/utils/pageAssetStore.js:307</code> |  |
+| <code>hasIndexedDb</code> | function | <code>src/utils/pageAssetStore.js:38</code> |  |
+| <code>hasWebCrypto</code> | function | <code>src/utils/pageAssetStore.js:49</code> |  |
+| <code>PageAssetStore#makeIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:726</code> |  |
+| <code>makeStorageKey</code> | function | <code>src/utils/pageAssetStore.js:31</code> |  |
+| <code>PageAssetStore#maybePromote</code> | function | <code>src/utils/pageAssetStore.js:658</code> | Call it from inside the write queue only. |
+| <code>openAssetStoreDb</code> | function | <code>src/utils/pageAssetStore.js:109</code> |  |
+| <code>PageAssetStore#PageAssetStore</code> | class | <code>src/utils/pageAssetStore.js:229</code> |  |
+| <code>PageAssetStoreStats</code> | typedef | <code>src/utils/pageAssetStore.js:129</code> |  |
+| <code>PageAssetStore#persistenceBlocked</code> | member | <code>src/utils/pageAssetStore.js:259</code> | Protection was requested but cannot be given, so nothing may be written to IndexedDB. |
+| <code>PageAssetStore#promoteToIndexedDb</code> | function | <code>src/utils/pageAssetStore.js:349</code> | Force promotion to IndexedDB for the current session when supported. |
+| <code>PageAssetStore#promotionFailed</code> | member | <code>src/utils/pageAssetStore.js:261</code> | A failed promotion is not repeated: the thresholds stay exceeded for every later asset. |
+| <code>PageAssetStore#putAsset</code> | function | <code>src/utils/pageAssetStore.js:370</code> |  |
+| <code>PageAssetStore#putIndexedDbEntry</code> | function | <code>src/utils/pageAssetStore.js:711</code> |  |
+| <code>PutPageAssetOptions</code> | typedef | <code>src/utils/pageAssetStore.js:163</code> |  |
+| <code>PageAssetStore#ready</code> | function | <code>src/utils/pageAssetStore.js:288</code> |  |
+| <code>PageAssetStore#recordToBlob</code> | function | <code>src/utils/pageAssetStore.js:824</code> |  |
+| <code>PageAssetStore#recordToMeta</code> | function | <code>src/utils/pageAssetStore.js:772</code> |  |
+| <code>requestToPromise</code> | function | <code>src/utils/pageAssetStore.js:84</code> |  |
+| <code>BlobLruCache#set</code> | function | <code>src/utils/pageAssetStore.js:203</code> |  |
+| <code>PageAssetStore#startTransaction</code> | function | <code>src/utils/pageAssetStore.js:615</code> | Start a transaction on the asset records. |
+| <code>StoredPageAssetMeta</code> | typedef | <code>src/utils/pageAssetStore.js:146</code> |  |
+| <code>PageAssetStore#touchIndexedDbRecord</code> | function | <code>src/utils/pageAssetStore.js:807</code> |  |
+| <code>transactionDone</code> | function | <code>src/utils/pageAssetStore.js:95</code> |  |
+| <code>PageAssetStore#updateConfig</code> | function | <code>src/utils/pageAssetStore.js:334</code> | Update runtime thresholds for the active session. |
 | <code>PageAssetWorkerPool#allocateTaskId</code> | function | <code>src/utils/pageAssetWorkerPool.js:157</code> |  |
 | <code>PageAssetWorkerPool#canRender</code> | function | <code>src/utils/pageAssetWorkerPool.js:129</code> |  |
 | <code>createPageAssetWorkerPool</code> | function | <code>src/utils/pageAssetWorkerPool.js:51</code> |  |
@@ -1879,50 +1879,50 @@
 | <code>PERF_OVERLAY_COLLAPSED_STORAGE_KEY</code> | constant | <code>src/utils/perfOverlayCollapsedPreference.js:2</code> | Browser-local preference for the optional performance overlay. |
 | <code>readPerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:8</code> | Read the saved preference, defaulting to expanded if storage is unavailable. |
 | <code>storePerfOverlayCollapsed</code> | function | <code>src/utils/perfOverlayCollapsedPreference.js:21</code> | Save the preference and return the collapsed state to use. |
-| <code>beginComposedPage</code> | function | <code>src/utils/printCore.js:724</code> | Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet. |
-| <code>collectAllPrintableDataUrlsFromDom</code> | function | <code>src/utils/printCore.js:891</code> | Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list. |
-| <code>CompareCurtainPrintView</code> | typedef | <code>src/utils/printCore.js:546</code> | View state of the curtain view needed to print it \(utils/compareCurtain.js\). |
-| <code>CompareOverlayPrintView</code> | typedef | <code>src/utils/printCore.js:537</code> | View state of the overlay view needed to print it \(utils/compareOverlay.js\). |
-| <code>composeCompareCurtainCanvas</code> | function | <code>src/utils/printCore.js:775</code> | Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border \(below a horizontal border, right of a vertical one\), each page with its own compa... |
-| <code>composeCompareOverlayCanvas</code> | function | <code>src/utils/printCore.js:753</code> | Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view&#39;s opacity, each page with its own compare transform. |
-| <code>ComposedPagePlacement</code> | typedef | <code>src/utils/printCore.js:556</code> | One page placed in the shared page-pixel space of a composed compare page. |
-| <code>composePagePrintCanvas</code> | function | <code>src/utils/printCore.js:684</code> | Active page output uses the untransformed page frame as its sheet. |
-| <code>createHiddenIframe</code> | function | <code>src/utils/printCore.js:273</code> | Create the temporary hidden iframe used as the print document host. |
-| <code>createPrintError</code> | function | <code>src/utils/printCore.js:48</code> | Report a print that cannot be carried out. |
-| <code>drawComposedPage</code> | function | <code>src/utils/printCore.js:662</code> | Draw one placed page onto the composed canvas. |
-| <code>getLeaseRelease</code> | function | <code>src/utils/printCore.js:947</code> | Get the function that releases print URL leases held through the document renderer. |
-| <code>getODVConfig</code> | function | <code>src/utils/printCore.js:231</code> | Read runtime configuration from the globals populated by public/odv.config.js . |
-| <code>getPrintableDataUrl</code> | function | <code>src/utils/printCore.js:182</code> | Safely derive a printable data URL from an element that is either a or an . |
-| <code>handlePrint</code> | function | <code>src/utils/printCore.js:366</code> | Handles the print functionality for the CURRENT page/image. |
-| <code>handlePrintAll</code> | function | <code>src/utils/printCore.js:1008</code> | Print all available pages in viewer order. |
-| <code>handlePrintCompareCurtain</code> | function | <code>src/utils/printCore.js:878</code> | Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform. |
-| <code>handlePrintCompareOverlay</code> | function | <code>src/utils/printCore.js:862</code> | Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform. |
-| <code>handlePrintCurrentComparison</code> | function | <code>src/utils/printCore.js:454</code> | Print both currently visible compare panes as a two-page print job. |
-| <code>handlePrintRange</code> | function | <code>src/utils/printCore.js:1154</code> | Print an inclusive page range. |
-| <code>handlePrintSequence</code> | function | <code>src/utils/printCore.js:1083</code> | Print an explicit page sequence such as 3,1,2 . |
-| <code>HiddenIframe</code> | typedef | <code>src/utils/printCore.js:114</code> | Return type for the hidden-iframe factory. |
-| <code>HiddenPrintJob</code> | typedef | <code>src/utils/printCore.js:121</code> | One print through the hidden iframe. |
-| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printCore.js:910</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
-| <code>isPageUnavailable</code> | function | <code>src/utils/printCore.js:704</code> | The requested page failed to load, as opposed to being on screen or still loading. |
-| <code>isVisiblyMeasurable</code> | function | <code>src/utils/printCore.js:140</code> | Check whether a candidate element is both present in layout and not hidden by basic CSS visibility. |
-| <code>leaseSurfaceBlobUrl</code> | function | <code>src/utils/printCore.js:923</code> | Lease a live surface blob URL for the duration of a print flow so a supersession \(resolution boost, force-refresh\) cannot revoke it mid-print. |
-| <code>PageRange</code> | typedef | <code>src/utils/printCore.js:73</code> | A 1-based inclusive page range. |
-| <code>pickLargestVisibleElement</code> | function | <code>src/utils/printCore.js:157</code> | Best-effort: pick the largest visible or inside a container \(or document\). |
-| <code>placeComposedPage</code> | function | <code>src/utils/printCore.js:593</code> | Placement of one page in the shared page-pixel space. |
-| <code>placedPageBounds</code> | function | <code>src/utils/printCore.js:613</code> |  |
-| <code>PrintAllOptions</code> | typedef | <code>src/utils/printCore.js:80</code> | Options for printing multiple pages \(all/range/sequence\). |
-| <code>PrintCandidate</code> | typedef | <code>src/utils/printCore.js:95</code> | Internal: candidate node for &amp;quot;largest visible&amp;quot; heuristics. |
-| <code>printComposedComparison</code> | function | <code>src/utils/printCore.js:811</code> | Shared body of the overlay and curtain print \(after their invoked log line\): one composed page through the single-page print document, with the same config and base token context... |
-| <code>PrintHeaderCfg</code> | typedef | <code>src/utils/printCore.js:102</code> | Print header config \(runtime\) consumed by the print overlay logic. |
-| <code>printInHiddenIframe</code> | function | <code>src/utils/printCore.js:310</code> | Render a print document in a hidden iframe and print it. |
-| <code>PrintOptions</code> | typedef | <code>src/utils/printCore.js:58</code> | Options for single-page printing. |
-| <code>printSurfaceUrls</code> | function | <code>src/utils/printCore.js:499</code> | Print page surfaces that are already read from the screen; null prints a stand-in sheet. |
-| <code>resolveActiveNode</code> | function | <code>src/utils/printCore.js:254</code> | Attempt to resolve the currently active visual node to print. |
-| <code>resolveAllPageDataUrls</code> | function | <code>src/utils/printCore.js:972</code> | Resolve all printable page URLs, preferring the renderer&#39;s imperative API and falling back to DOM inspection. |
-| <code>resolveComposeFrame</code> | function | <code>src/utils/printCore.js:636</code> | The area of the composed page in page pixels: the visible stage when its size is known \(both pages share the stage&#39;s top-left as origin\), otherwise the union of both transformed p... |
-| <code>resolveOrientation</code> | function | <code>src/utils/printCore.js:217</code> | Compute page orientation from dimensions when options.orientation === &#39;auto&#39;. |
-| <code>resolvePrintableSurface</code> | function | <code>src/utils/printCore.js:709</code> | Active print/export preserves fine geometry; composed views explicitly use raw surfaces. |
-| <code>surfaceSize</code> | function | <code>src/utils/printCore.js:575</code> | Intrinsic pixel size of a rendered page surface \(the canvas already carries the quarter turn\). |
+| <code>beginComposedPage</code> | function | <code>src/utils/printCore.js:732</code> | Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet. |
+| <code>collectAllPrintableDataUrlsFromDom</code> | function | <code>src/utils/printCore.js:900</code> | Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list. |
+| <code>CompareCurtainPrintView</code> | typedef | <code>src/utils/printCore.js:554</code> | View state of the curtain view needed to print it \(utils/compareCurtain.js\). |
+| <code>CompareOverlayPrintView</code> | typedef | <code>src/utils/printCore.js:545</code> | View state of the overlay view needed to print it \(utils/compareOverlay.js\). |
+| <code>composeCompareCurtainCanvas</code> | function | <code>src/utils/printCore.js:783</code> | Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border \(below a horizontal border, right of a vertical one\), each page with its own compa... |
+| <code>composeCompareOverlayCanvas</code> | function | <code>src/utils/printCore.js:761</code> | Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view&#39;s opacity, each page with its own compare transform. |
+| <code>ComposedPagePlacement</code> | typedef | <code>src/utils/printCore.js:564</code> | One page placed in the shared page-pixel space of a composed compare page. |
+| <code>composePagePrintCanvas</code> | function | <code>src/utils/printCore.js:692</code> | Active page output uses the untransformed page frame as its sheet. |
+| <code>createHiddenIframe</code> | function | <code>src/utils/printCore.js:277</code> | Create the temporary hidden iframe used as the print document host. |
+| <code>createPrintError</code> | function | <code>src/utils/printCore.js:49</code> | Report a print that cannot be carried out. |
+| <code>drawComposedPage</code> | function | <code>src/utils/printCore.js:670</code> | Draw one placed page onto the composed canvas. |
+| <code>getLeaseRelease</code> | function | <code>src/utils/printCore.js:956</code> | Get the function that releases print URL leases held through the document renderer. |
+| <code>getODVConfig</code> | function | <code>src/utils/printCore.js:235</code> | Read runtime configuration from the globals populated by public/odv.config.js . |
+| <code>getPrintableDataUrl</code> | function | <code>src/utils/printCore.js:186</code> | Safely derive a printable data URL from an element that is either a or an . |
+| <code>handlePrint</code> | function | <code>src/utils/printCore.js:372</code> | Handles the print functionality for the CURRENT page/image. |
+| <code>handlePrintAll</code> | function | <code>src/utils/printCore.js:1017</code> | Print all available pages in viewer order. |
+| <code>handlePrintCompareCurtain</code> | function | <code>src/utils/printCore.js:887</code> | Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform. |
+| <code>handlePrintCompareOverlay</code> | function | <code>src/utils/printCore.js:871</code> | Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform. |
+| <code>handlePrintCurrentComparison</code> | function | <code>src/utils/printCore.js:461</code> | Print both currently visible compare panes as a two-page print job. |
+| <code>handlePrintRange</code> | function | <code>src/utils/printCore.js:1165</code> | Print an inclusive page range. |
+| <code>handlePrintSequence</code> | function | <code>src/utils/printCore.js:1093</code> | Print an explicit page sequence such as 3,1,2 . |
+| <code>HiddenIframe</code> | typedef | <code>src/utils/printCore.js:117</code> | Return type for the hidden-iframe factory. |
+| <code>HiddenPrintJob</code> | typedef | <code>src/utils/printCore.js:124</code> | One print through the hidden iframe. |
+| <code>isLeasableSurfaceUrl</code> | function | <code>src/utils/printCore.js:919</code> | Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease \(releasing them is a no-op\). |
+| <code>isPageUnavailable</code> | function | <code>src/utils/printCore.js:712</code> | The requested page failed to load, as opposed to being on screen or still loading. |
+| <code>isVisiblyMeasurable</code> | function | <code>src/utils/printCore.js:144</code> | Check whether a candidate element is both present in layout and not hidden by basic CSS visibility. |
+| <code>leaseSurfaceBlobUrl</code> | function | <code>src/utils/printCore.js:932</code> | Lease a live surface blob URL for the duration of a print flow so a supersession \(resolution boost, force-refresh\) cannot revoke it mid-print. |
+| <code>PageRange</code> | typedef | <code>src/utils/printCore.js:75</code> | A 1-based inclusive page range. |
+| <code>pickLargestVisibleElement</code> | function | <code>src/utils/printCore.js:161</code> | Best-effort: pick the largest visible or inside a container \(or document\). |
+| <code>placeComposedPage</code> | function | <code>src/utils/printCore.js:601</code> | Placement of one page in the shared page-pixel space. |
+| <code>placedPageBounds</code> | function | <code>src/utils/printCore.js:621</code> |  |
+| <code>PrintAllOptions</code> | typedef | <code>src/utils/printCore.js:82</code> | Options for printing multiple pages \(all/range/sequence\). |
+| <code>PrintCandidate</code> | typedef | <code>src/utils/printCore.js:98</code> | Internal: candidate node for &amp;quot;largest visible&amp;quot; heuristics. |
+| <code>printComposedComparison</code> | function | <code>src/utils/printCore.js:819</code> | Shared body of the overlay and curtain print \(after their invoked log line\): one composed page through the single-page print document, with the same config and base token context... |
+| <code>PrintHeaderCfg</code> | typedef | <code>src/utils/printCore.js:105</code> | Print header config \(runtime\) consumed by the print overlay logic. |
+| <code>printInHiddenIframe</code> | function | <code>src/utils/printCore.js:314</code> | Render a print document in a hidden iframe and print it. |
+| <code>PrintOptions</code> | typedef | <code>src/utils/printCore.js:59</code> | Options for single-page printing. |
+| <code>printSurfaceUrls</code> | function | <code>src/utils/printCore.js:506</code> | Print page surfaces that are already read from the screen; null prints a stand-in sheet. |
+| <code>resolveActiveNode</code> | function | <code>src/utils/printCore.js:258</code> | Attempt to resolve the currently active visual node to print. |
+| <code>resolveAllPageDataUrls</code> | function | <code>src/utils/printCore.js:981</code> | Resolve all printable page URLs, preferring the renderer&#39;s imperative API and falling back to DOM inspection. |
+| <code>resolveComposeFrame</code> | function | <code>src/utils/printCore.js:644</code> | The area of the composed page in page pixels: the visible stage when its size is known \(both pages share the stage&#39;s top-left as origin\), otherwise the union of both transformed p... |
+| <code>resolveOrientation</code> | function | <code>src/utils/printCore.js:221</code> | Compute page orientation from dimensions when options.orientation === &#39;auto&#39;. |
+| <code>resolvePrintableSurface</code> | function | <code>src/utils/printCore.js:717</code> | Active print/export preserves fine geometry; composed views explicitly use raw surfaces. |
+| <code>surfaceSize</code> | function | <code>src/utils/printCore.js:583</code> | Intrinsic pixel size of a rendered page surface \(the canvas already carries the quarter turn\). |
 | <code>DATE_TIME_TOKEN_RE</code> | constant | <code>src/utils/printDateTime.js:10</code> | {{now}} , ${date} , {{time\|\|&#39;-&#39;}} : the built-in tokens, not a path such as {{metadata.date}} . |
 | <code>getPrintedDateTimeText</code> | function | <code>src/utils/printDateTime.js:40</code> | The date and time text a PDF made at date prints. |
 | <code>getPrintedDateTimeTokens</code> | function | <code>src/utils/printDateTime.js:19</code> | The built-in date and time tokens of the header and footer. |
@@ -2121,11 +2121,13 @@
 | <code>resolveWatermarkMode</code> | function | <code>src/utils/printWatermark.js:51</code> |  |
 | <code>toAbsoluteUrl</code> | function | <code>src/utils/printWatermark.js:21</code> |  |
 | <code>getPublicAssetUrl</code> | function | <code>src/utils/publicAssetUrl.js:13</code> |  |
-| <code>getReloadCacheAesKey</code> | function | <code>src/utils/reloadCacheCrypto.js:182</code> |  |
-| <code>getReloadCacheAesKeyStorageState</code> | function | <code>src/utils/reloadCacheCrypto.js:167</code> |  |
+| <code>getReloadCacheAesKey</code> | function | <code>src/utils/reloadCacheCrypto.js:180</code> |  |
+| <code>getReloadCacheAesKeyStorageState</code> | function | <code>src/utils/reloadCacheCrypto.js:165</code> |  |
 | <code>readStoredKey</code> | function | <code>src/utils/reloadCacheCrypto.js:112</code> | Read the session&#39;s valid key and copy its record to every storage. |
+| <code>reloadKeyDeadline</code> | function | <code>src/utils/reloadCacheCrypto.js:233</code> | Non-persistent keys have no reload deadline. |
+| <code>reloadRecordTime</code> | function | <code>src/utils/reloadCacheCrypto.js:228</code> | Keep the indexed eviction timestamp within the key&#39;s original lifetime. |
 | <code>removeExpiredKeyRecords</code> | function | <code>src/utils/reloadCacheCrypto.js:88</code> | Remove expired and unreadable key records of every session; they are no longer used. |
-| <code>removeExpiredReloadCacheKeys</code> | function | <code>src/utils/reloadCacheCrypto.js:140</code> | Remove expired and unreadable reload-cache keys of every session from the browser storage. |
+| <code>removeExpiredReloadCacheKeys</code> | function | <code>src/utils/reloadCacheCrypto.js:138</code> | Remove expired and unreadable reload-cache keys of every session from the browser storage. |
 | <code>STORAGE_PREFIX</code> | constant | <code>src/utils/reloadCacheCrypto.js:12</code> | Short-lived reload-cache key helpers. |
 | <code>createDocumentSourceKey</code> | function | <code>src/utils/reloadCacheIdentity.js:115</code> |  |
 | <code>createPersistedPageAssetKey</code> | function | <code>src/utils/reloadCacheIdentity.js:143</code> |  |
@@ -2175,10 +2177,11 @@
 | <code>getKeyboardPrintShortcutBehavior</code> | function | <code>src/utils/runtimeConfig.js:139</code> | Resolve the configured Ctrl/Cmd+P behavior. |
 | <code>getOcrAssetBaseUrl</code> | function | <code>src/utils/runtimeConfig.js:850</code> | Resolve where the OCR engine, worker and language files are served from \( ocr.assetBaseUrl \): the url of describeOcrAssetBaseUrl, so null both for the default and for an ignored v... |
 | <code>getOcrLanguages</code> | function | <code>src/utils/runtimeConfig.js:794</code> | Resolve the OCR languages \( ocr.languages \): the languages of describeOcrLanguages. |
-| <code>getOmpThemeBridgeAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1305</code> | Resolve the allowed origins for the opt-in cross-origin theme bridge. |
+| <code>getOmpThemeBridgeAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1311</code> | Resolve the allowed origins for the opt-in cross-origin theme bridge. |
 | <code>getPdfSignatureInspectionStart</code> | function | <code>src/utils/runtimeConfig.js:261</code> | Resolve when PDF signature inspection may start \( pdfSignatures.inspectAfter \): &#39;firstPage&#39; \(default\) starts once the first page is shown, &#39;allPages&#39; waits until every page of the... |
 | <code>getPdfSignatureUncheckedSeverity</code> | function | <code>src/utils/runtimeConfig.js:278</code> | Resolve the symbol severity for a signature the viewer could not check itself \(integrity not-checked-in-viewer : format, algorithm, budget, encryption, worker failure\), from pdfSi... |
 | <code>getPrintDefaultMode</code> | function | <code>src/utils/runtimeConfig.js:1154</code> | Resolve the default print page mode used when the user has not stored an override. |
+| <code>getPrintFormatConfig</code> | function | <code>src/utils/runtimeConfig.js:1296</code> | Resolve the same copy-header default for HTML and PDF without changing host configuration. |
 | <code>getPrintSelectionWorkspaceConfig</code> | function | <code>src/utils/runtimeConfig.js:1179</code> | Resolve the print-selection workspace configuration. |
 | <code>getRuntimeConfig</code> | function | <code>src/utils/runtimeConfig.js:116</code> | Read the merged runtime configuration from the browser environment. |
 | <code>getSessionUrlAllowedOrigins</code> | function | <code>src/utils/runtimeConfig.js:1279</code> | Resolve the other origins a session URL \( ?sessionurl= / ?bundleUrl= \) may be read from. |
@@ -2253,49 +2256,49 @@
 | <code>ViewerDefaultZoomMode</code> | typedef | <code>src/utils/runtimeConfig.js:10</code> |  |
 | <code>ViewerEdgeScrollPageTurnConfig</code> | typedef | <code>src/utils/runtimeConfig.js:82</code> |  |
 | <code>ViewerProblemNoticeConfig</code> | typedef | <code>src/utils/runtimeConfig.js:90</code> |  |
-| <code>BlobLruCache</code> | class | <code>src/utils/sourceTempStore.js:217</code> |  |
-| <code>SourceTempStore#cleanup</code> | function | <code>src/utils/sourceTempStore.js:623</code> |  |
-| <code>SourceTempStore#cleanupStaleSessions</code> | function | <code>src/utils/sourceTempStore.js:682</code> |  |
-| <code>createSessionId</code> | function | <code>src/utils/sourceTempStore.js:78</code> |  |
-| <code>createSourceTempStore</code> | function | <code>src/utils/sourceTempStore.js:267</code> |  |
-| <code>BlobLruCache#delete</code> | function | <code>src/utils/sourceTempStore.js:254</code> |  |
-| <code>SourceTempStore#deleteSessionRecords</code> | function | <code>src/utils/sourceTempStore.js:647</code> | Remove this session&#39;s records from the database. |
-| <code>SourceTempStore#deleteSource</code> | function | <code>src/utils/sourceTempStore.js:584</code> |  |
-| <code>SourceTempStore#enqueueWrite</code> | function | <code>src/utils/sourceTempStore.js:434</code> |  |
-| <code>SourceTempStore#ensureDb</code> | function | <code>src/utils/sourceTempStore.js:744</code> |  |
-| <code>SourceTempStore#ensureKey</code> | function | <code>src/utils/sourceTempStore.js:762</code> |  |
-| <code>BlobLruCache#get</code> | function | <code>src/utils/sourceTempStore.js:227</code> |  |
-| <code>SourceTempStore#getArrayBuffer</code> | function | <code>src/utils/sourceTempStore.js:575</code> |  |
-| <code>SourceTempStore#getBlob</code> | function | <code>src/utils/sourceTempStore.js:517</code> |  |
-| <code>SourceTempStore#getIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:905</code> |  |
-| <code>SourceTempStore#getMeta</code> | function | <code>src/utils/sourceTempStore.js:509</code> |  |
-| <code>SourceTempStore#getSessionId</code> | function | <code>src/utils/sourceTempStore.js:363</code> |  |
-| <code>SourceTempStore#getStats</code> | function | <code>src/utils/sourceTempStore.js:370</code> |  |
-| <code>hasIndexedDb</code> | function | <code>src/utils/sourceTempStore.js:54</code> |  |
-| <code>hasWebCrypto</code> | function | <code>src/utils/sourceTempStore.js:65</code> |  |
-| <code>SourceTempStore#makeIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:859</code> |  |
-| <code>makeStorageKey</code> | function | <code>src/utils/sourceTempStore.js:47</code> |  |
-| <code>SourceTempStore#maybePromote</code> | function | <code>src/utils/sourceTempStore.js:787</code> | Call it from inside the write queue only. |
-| <code>normalizePositiveInteger</code> | function | <code>src/utils/sourceTempStore.js:117</code> |  |
-| <code>normalizeTtlMs</code> | function | <code>src/utils/sourceTempStore.js:103</code> |  |
-| <code>openTempStoreDb</code> | function | <code>src/utils/sourceTempStore.js:152</code> |  |
-| <code>SourceTempStore#persistenceBlocked</code> | member | <code>src/utils/sourceTempStore.js:315</code> | Protection was requested but cannot be given, so nothing may be written to IndexedDB. |
-| <code>SourceTempStore#promoteToIndexedDb</code> | function | <code>src/utils/sourceTempStore.js:423</code> | Force promotion to IndexedDB for the current session when supported. |
-| <code>SourceTempStore#promotionFailed</code> | member | <code>src/utils/sourceTempStore.js:317</code> | A failed promotion is not repeated: the thresholds stay exceeded for every later source. |
-| <code>SourceTempStore#putIndexedDbEntry</code> | function | <code>src/utils/sourceTempStore.js:842</code> |  |
-| <code>SourceTempStore#putSource</code> | function | <code>src/utils/sourceTempStore.js:446</code> |  |
-| <code>PutSourceOptions</code> | typedef | <code>src/utils/sourceTempStore.js:203</code> |  |
-| <code>SourceTempStore#ready</code> | function | <code>src/utils/sourceTempStore.js:344</code> |  |
-| <code>SourceTempStore#recordToBlob</code> | function | <code>src/utils/sourceTempStore.js:965</code> |  |
-| <code>SourceTempStore#recordToMeta</code> | function | <code>src/utils/sourceTempStore.js:946</code> |  |
-| <code>requestToPromise</code> | function | <code>src/utils/sourceTempStore.js:127</code> |  |
-| <code>BlobLruCache#set</code> | function | <code>src/utils/sourceTempStore.js:241</code> |  |
-| <code>SourceMeta</code> | typedef | <code>src/utils/sourceTempStore.js:189</code> |  |
-| <code>SourceStoreStats</code> | typedef | <code>src/utils/sourceTempStore.js:172</code> |  |
-| <code>SourceTempStore#SourceTempStore</code> | class | <code>src/utils/sourceTempStore.js:275</code> |  |
-| <code>SourceTempStore#touchIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:928</code> |  |
-| <code>transactionDone</code> | function | <code>src/utils/sourceTempStore.js:138</code> |  |
-| <code>SourceTempStore#updateConfig</code> | function | <code>src/utils/sourceTempStore.js:397</code> | Update runtime thresholds for the active session. |
+| <code>BlobLruCache</code> | class | <code>src/utils/sourceTempStore.js:219</code> |  |
+| <code>SourceTempStore#cleanup</code> | function | <code>src/utils/sourceTempStore.js:644</code> |  |
+| <code>SourceTempStore#cleanupStaleSessions</code> | function | <code>src/utils/sourceTempStore.js:706</code> |  |
+| <code>createSessionId</code> | function | <code>src/utils/sourceTempStore.js:80</code> |  |
+| <code>createSourceTempStore</code> | function | <code>src/utils/sourceTempStore.js:269</code> |  |
+| <code>BlobLruCache#delete</code> | function | <code>src/utils/sourceTempStore.js:256</code> |  |
+| <code>SourceTempStore#deleteSessionRecords</code> | function | <code>src/utils/sourceTempStore.js:671</code> | Remove this session&#39;s records from the database. |
+| <code>SourceTempStore#deleteSource</code> | function | <code>src/utils/sourceTempStore.js:605</code> |  |
+| <code>SourceTempStore#enqueueWrite</code> | function | <code>src/utils/sourceTempStore.js:448</code> |  |
+| <code>SourceTempStore#ensureDb</code> | function | <code>src/utils/sourceTempStore.js:772</code> |  |
+| <code>SourceTempStore#ensureKey</code> | function | <code>src/utils/sourceTempStore.js:790</code> |  |
+| <code>BlobLruCache#get</code> | function | <code>src/utils/sourceTempStore.js:229</code> |  |
+| <code>SourceTempStore#getArrayBuffer</code> | function | <code>src/utils/sourceTempStore.js:596</code> |  |
+| <code>SourceTempStore#getBlob</code> | function | <code>src/utils/sourceTempStore.js:531</code> |  |
+| <code>SourceTempStore#getIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:935</code> |  |
+| <code>SourceTempStore#getMeta</code> | function | <code>src/utils/sourceTempStore.js:523</code> |  |
+| <code>SourceTempStore#getSessionId</code> | function | <code>src/utils/sourceTempStore.js:377</code> |  |
+| <code>SourceTempStore#getStats</code> | function | <code>src/utils/sourceTempStore.js:384</code> |  |
+| <code>hasIndexedDb</code> | function | <code>src/utils/sourceTempStore.js:56</code> |  |
+| <code>hasWebCrypto</code> | function | <code>src/utils/sourceTempStore.js:67</code> |  |
+| <code>SourceTempStore#makeIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:887</code> |  |
+| <code>makeStorageKey</code> | function | <code>src/utils/sourceTempStore.js:49</code> |  |
+| <code>SourceTempStore#maybePromote</code> | function | <code>src/utils/sourceTempStore.js:815</code> | Call it from inside the write queue only. |
+| <code>normalizePositiveInteger</code> | function | <code>src/utils/sourceTempStore.js:119</code> |  |
+| <code>normalizeTtlMs</code> | function | <code>src/utils/sourceTempStore.js:105</code> |  |
+| <code>openTempStoreDb</code> | function | <code>src/utils/sourceTempStore.js:154</code> |  |
+| <code>SourceTempStore#persistenceBlocked</code> | member | <code>src/utils/sourceTempStore.js:317</code> | Protection was requested but cannot be given, so nothing may be written to IndexedDB. |
+| <code>SourceTempStore#promoteToIndexedDb</code> | function | <code>src/utils/sourceTempStore.js:437</code> | Force promotion to IndexedDB for the current session when supported. |
+| <code>SourceTempStore#promotionFailed</code> | member | <code>src/utils/sourceTempStore.js:319</code> | A failed promotion is not repeated: the thresholds stay exceeded for every later source. |
+| <code>SourceTempStore#putIndexedDbEntry</code> | function | <code>src/utils/sourceTempStore.js:870</code> |  |
+| <code>SourceTempStore#putSource</code> | function | <code>src/utils/sourceTempStore.js:460</code> |  |
+| <code>PutSourceOptions</code> | typedef | <code>src/utils/sourceTempStore.js:205</code> |  |
+| <code>SourceTempStore#ready</code> | function | <code>src/utils/sourceTempStore.js:346</code> |  |
+| <code>SourceTempStore#recordToBlob</code> | function | <code>src/utils/sourceTempStore.js:995</code> |  |
+| <code>SourceTempStore#recordToMeta</code> | function | <code>src/utils/sourceTempStore.js:976</code> |  |
+| <code>requestToPromise</code> | function | <code>src/utils/sourceTempStore.js:129</code> |  |
+| <code>BlobLruCache#set</code> | function | <code>src/utils/sourceTempStore.js:243</code> |  |
+| <code>SourceMeta</code> | typedef | <code>src/utils/sourceTempStore.js:191</code> |  |
+| <code>SourceStoreStats</code> | typedef | <code>src/utils/sourceTempStore.js:174</code> |  |
+| <code>SourceTempStore#SourceTempStore</code> | class | <code>src/utils/sourceTempStore.js:277</code> |  |
+| <code>SourceTempStore#touchIndexedDbRecord</code> | function | <code>src/utils/sourceTempStore.js:958</code> |  |
+| <code>transactionDone</code> | function | <code>src/utils/sourceTempStore.js:140</code> |  |
+| <code>SourceTempStore#updateConfig</code> | function | <code>src/utils/sourceTempStore.js:411</code> | Update runtime thresholds for the active session. |
 | <code>canonicalLocale</code> | function | <code>src/utils/speech.js:80</code> | A voice&#39;s locale in canonical form \(&#39;sv_se&#39; → &#39;sv-SE&#39;\), or &#39;&#39; for none. |
 | <code>isLocalSpeechVoice</code> | function | <code>src/utils/speech.js:94</code> | Whether a voice runs on the machine. |
 | <code>isSpeechSynthesisAvailable</code> | function | <code>src/utils/speech.js:25</code> |  |

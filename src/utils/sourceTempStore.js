@@ -26,6 +26,8 @@ import logger from '../logging/systemLogger.js';
 import { getDocumentLoadingConfig, MAX_RELOAD_CACHE_TTL_MS } from './documentLoadingConfig.js';
 import {
   getReloadCacheAesKey,
+  reloadKeyDeadline,
+  reloadRecordTime,
   getReloadCacheAesKeyStorageState,
 } from './reloadCacheCrypto.js';
 
@@ -354,6 +356,18 @@ export class SourceTempStore {
       }
     }
     await this.cleanupStaleSessions();
+    // A shared lease survives idle time and is released on cleanup or tab close.
+    const locks = globalThis.navigator?.locks;
+    if (this.indexedDbAvailable && locks?.request && !this.sessionLease) {
+      this.sessionLease = new Promise((resolve) => {
+        const held = new Promise((release) => { this.releaseLease = release; });
+        this.leaseDone = locks.request(`${DB_NAME}:${this.sessionId}`, { mode: 'shared' }, () => {
+          resolve();
+          return held;
+        }).catch(() => resolve());
+      });
+      await this.sessionLease;
+    }
     return this;
   }
 
@@ -533,6 +547,13 @@ export class SourceTempStore {
     let blob = null;
     try {
       record = await this.getIndexedDbRecord(key);
+      // A live tab may hold the lease, preventing physical cleanup. Only
+      // sources already owned by this viewer may outlive the reload cutoff.
+      if (record && !this.meta.has(key) && this.reloadCacheTtlMs > 0) {
+        const now = Date.now();
+        if (record.createdAt <= now - this.reloadCacheTtlMs ||
+            (record.keyExpiresAt > 0 && record.keyExpiresAt <= now)) record = null;
+      }
       if (record) blob = await this.recordToBlob(record);
     } catch (error) {
       if (this.reloadCacheTtlMs > 0) {
@@ -637,6 +658,9 @@ export class SourceTempStore {
       if (this.mode !== 'indexeddb' && !this.hasIndexedDbRecords) return;
       await this.deleteSessionRecords();
     });
+    this.releaseLease?.();
+    await this.leaseDone;
+    this.sessionLease = null;
   }
 
   /**
@@ -687,44 +711,48 @@ export class SourceTempStore {
       try {
         const db = await this.ensureDb();
         const staleCutoff = Date.now() - this.staleSessionTtlMs;
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const createdAtIndex = tx.objectStore(STORE_NAME).index('createdAt');
+        const candidates = new Set();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const index = tx.objectStore(STORE_NAME).index('createdAt');
         await new Promise((resolve, reject) => {
-          const range = IDBKeyRange.upperBound(staleCutoff);
-          const req = createdAtIndex.openCursor(range);
-          req.onerror = () => reject(req.error || new Error('Failed to iterate stale temp-store records'));
+          const req = index.openCursor(IDBKeyRange.upperBound(staleCutoff));
+          req.onerror = () => reject(req.error || new Error('Failed to list stale sessions'));
           req.onsuccess = () => {
             const cursor = req.result;
-            if (!cursor) {
-              resolve(undefined);
-              return;
-            }
-            cursor.delete();
+            if (!cursor) return resolve(undefined);
+            candidates.add(cursor.value.sessionId);
             cursor.continue();
           };
         });
         await transactionDone(tx);
+        if (this.reloadCacheTtlMs > 0) candidates.add(this.sessionId);
 
-        if (this.reloadCacheTtlMs > 0) {
-          const reloadCutoff = Date.now() - this.reloadCacheTtlMs;
-          const sessionTx = db.transaction(STORE_NAME, 'readwrite');
-          const sessionIndex = sessionTx.objectStore(STORE_NAME).index('sessionId');
-          await new Promise((resolve, reject) => {
-            const req = sessionIndex.openCursor(IDBKeyRange.only(this.sessionId));
-            req.onerror = () => reject(req.error || new Error('Failed to iterate reload-cache session records'));
-            req.onsuccess = () => {
-              const cursor = req.result;
-              if (!cursor) {
-                resolve(undefined);
-                return;
-              }
-              if (Number(cursor.value?.createdAt || 0) < reloadCutoff) {
-                cursor.delete();
-              }
-              cursor.continue();
-            };
-          });
-          await transactionDone(sessionTx);
+        // A lock request can outlive an IndexedDB transaction. Recheck age
+        // inside a fresh transaction after acquiring each exclusive lease.
+        const locks = globalThis.navigator?.locks;
+        for (const id of candidates) {
+          const purge = async () => {
+            const cutoff = id === this.sessionId && this.reloadCacheTtlMs > 0
+              ? Math.max(staleCutoff, Date.now() - this.reloadCacheTtlMs) : staleCutoff;
+            const write = db.transaction(STORE_NAME, 'readwrite');
+            const sessions = write.objectStore(STORE_NAME).index('sessionId');
+            await new Promise((resolve, reject) => {
+              const req = sessions.openCursor(IDBKeyRange.only(id));
+              req.onerror = () => reject(req.error || new Error('Failed to clean session'));
+              req.onsuccess = () => {
+                const cursor = req.result;
+                if (!cursor) return resolve(undefined);
+                if (cursor.value.createdAt <= cutoff || cursor.value.keyExpiresAt > 0 && cursor.value.keyExpiresAt <= Date.now()) cursor.delete();
+                cursor.continue();
+              };
+            });
+            await transactionDone(write);
+          };
+          if (locks?.request) {
+            await locks.request(`${DB_NAME}:${id}`, { ifAvailable: true }, (lock) => lock && purge());
+          } else {
+            await purge();
+          }
         }
       } catch (error) {
         logger.warn('Failed to clean stale temp-store sessions', {
@@ -893,6 +921,8 @@ export class SourceTempStore {
     return {
       ...base,
       encrypted: true,
+      keyExpiresAt: reloadKeyDeadline(key),
+      createdAt: reloadRecordTime(base.createdAt, this.reloadCacheTtlMs, reloadKeyDeadline(key)),
       payload: cipherBuffer,
       iv: Array.from(iv),
     };
@@ -933,7 +963,7 @@ export class SourceTempStore {
     const storageKey = makeStorageKey(sourceKey, this.sessionId);
     const record = await requestToPromise(store.get(storageKey));
     if (record) {
-      record.createdAt = Date.now();
+      record.createdAt = reloadRecordTime(Date.now(), this.reloadCacheTtlMs, record.keyExpiresAt);
       await requestToPromise(store.put(record));
     }
     await txDone;

@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentViewer
 
-File count: 26. Line count: 9773. JSDoc symbol count: 193.
+File count: 26. Line count: 9763. JSDoc symbol count: 193.
 
 ## src/components/DocumentViewer/AdjustSlider.jsx
 

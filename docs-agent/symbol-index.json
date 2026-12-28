@@ -9276,7 +9276,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 52,
+    "line": 53,
     "description": "Read capability at use time, including delayed submits from a stale dialog.",
     "params": [],
     "returns": [],
@@ -9289,7 +9289,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 46,
+    "line": 47,
     "description": "Compare views that print as one composed page, with their print helpers.",
     "params": [],
     "returns": [],
@@ -9302,7 +9302,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 148,
+    "line": 149,
     "description": "A compare view asking the shared dialog to print it as one page.",
     "params": [],
     "returns": [],
@@ -9315,7 +9315,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 697,
+    "line": 715,
     "description": "Execute the actual print helper after the dialog has resolved the user's choices.",
     "params": [
       {
@@ -9346,7 +9346,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 72,
+    "line": 73,
     "description": "The text a failed PDF shows.",
     "params": [
       {
@@ -9377,7 +9377,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 97,
+    "line": 98,
     "description": "Key of a kept PDF.",
     "params": [
       {
@@ -9414,7 +9414,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 955,
+    "line": 974,
     "description": "Handle the dialog submit event and dispatch the correct print action.",
     "params": [
       {
@@ -9439,7 +9439,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 108,
+    "line": 109,
     "description": "True for the dialog detail of a compare-view print ( activeScope compare-overlay / compare-curtain ): both compared pages composed onto one page.",
     "params": [
       {
@@ -9464,7 +9464,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 61,
+    "line": 62,
     "description": "",
     "params": [
       {
@@ -9489,7 +9489,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 420,
+    "line": 421,
     "description": "The pages of a print scope that carry session edits (utils/pageEdits.js), ascending.",
     "params": [
       {
@@ -9514,7 +9514,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 360,
+    "line": 361,
     "description": "",
     "params": [
       {
@@ -9539,7 +9539,7 @@
     "kind": "function",
     "scope": null,
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 195,
+    "line": 196,
     "description": "The single print pipeline shared by the toolbar and the compare views.",
     "params": [
       {
@@ -9564,7 +9564,7 @@
     "kind": "function",
     "scope": "static",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 120,
+    "line": 121,
     "description": "Clamp a page number to the visible page range.",
     "params": [
       {
@@ -9601,7 +9601,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 989,
+    "line": 1008,
     "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
     "params": [
       {
@@ -9626,7 +9626,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 979,
+    "line": 998,
     "description": "Toolbar entry: the dialog for the viewer's own pages.",
     "params": [],
     "returns": [],
@@ -9639,7 +9639,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 157,
+    "line": 158,
     "description": "",
     "params": [],
     "returns": [],
@@ -9652,7 +9652,7 @@
     "kind": "typedef",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 128,
+    "line": 129,
     "description": "Detail payload emitted by the print dialog.",
     "params": [],
     "returns": [],
@@ -9665,7 +9665,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 552,
+    "line": 570,
     "description": "Set the pages one print job reports, and show those of every job that has reported.",
     "params": [
       {
@@ -9691,7 +9691,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 310,
+    "line": 311,
     "description": "Resolve page metadata objects aligned with the printed page sequence.",
     "params": [
       {
@@ -9716,7 +9716,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 288,
+    "line": 289,
     "description": "Estimate the number of pages the user is about to print.",
     "params": [
       {
@@ -9741,7 +9741,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 324,
+    "line": 325,
     "description": "",
     "params": [
       {
@@ -9766,7 +9766,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 85,
+    "line": 86,
     "description": "",
     "params": [
       {
@@ -9791,7 +9791,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 391,
+    "line": 392,
     "description": "Fire-and-forget user print log.",
     "params": [
       {
@@ -9816,7 +9816,7 @@
     "kind": "constant",
     "scope": "inner",
     "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-    "line": 267,
+    "line": 268,
     "description": "Build a compact &quot;pages&quot; descriptor for logging.",
     "params": [
       {
@@ -28871,7 +28871,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/ocr/pdfTextProbe.js",
-    "line": 108,
+    "line": 101,
     "description": "The document's entry, opened if need be, with one more probe reading it.",
     "params": [],
     "returns": [],
@@ -28910,7 +28910,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/ocr/pdfTextProbe.js",
-    "line": 145,
+    "line": 152,
     "description": "",
     "params": [
       {
@@ -28941,7 +28941,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/ocr/pdfTextProbe.js",
-    "line": 135,
+    "line": 142,
     "description": "One probe has stopped reading the document.",
     "params": [],
     "returns": [],
@@ -28954,7 +28954,7 @@
     "kind": "function",
     "scope": "inner",
     "file": "src/ocr/pdfTextProbe.js",
-    "line": 99,
+    "line": 92,
     "description": "Close the least recently used idle documents above the bound; the ones in use stay.",
     "params": [],
     "returns": [],
@@ -38195,7 +38195,7 @@
     "kind": "class",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 178,
+    "line": 180,
     "description": "",
     "params": [
       {
@@ -38215,7 +38215,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 493,
+    "line": 495,
     "description": "",
     "params": [],
     "returns": [
@@ -38233,7 +38233,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 548,
+    "line": 550,
     "description": "",
     "params": [],
     "returns": [
@@ -38251,7 +38251,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 219,
+    "line": 221,
     "description": "",
     "params": [
       {
@@ -38276,7 +38276,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 60,
+    "line": 62,
     "description": "",
     "params": [],
     "returns": [
@@ -38294,7 +38294,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 517,
+    "line": 519,
     "description": "Remove this session's records from the database, except for a reload cache.",
     "params": [],
     "returns": [
@@ -38312,7 +38312,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 358,
+    "line": 360,
     "description": "",
     "params": [
       {
@@ -38337,7 +38337,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 589,
+    "line": 591,
     "description": "",
     "params": [],
     "returns": [
@@ -38355,7 +38355,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 631,
+    "line": 633,
     "description": "",
     "params": [],
     "returns": [
@@ -38373,7 +38373,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 188,
+    "line": 190,
     "description": "",
     "params": [
       {
@@ -38398,7 +38398,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 434,
+    "line": 436,
     "description": "",
     "params": [
       {
@@ -38423,7 +38423,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 790,
+    "line": 794,
     "description": "",
     "params": [
       {
@@ -38448,7 +38448,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 305,
+    "line": 307,
     "description": "",
     "params": [],
     "returns": [
@@ -38466,7 +38466,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 36,
+    "line": 38,
     "description": "",
     "params": [],
     "returns": [
@@ -38484,7 +38484,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 47,
+    "line": 49,
     "description": "",
     "params": [],
     "returns": [
@@ -38502,7 +38502,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 724,
+    "line": 726,
     "description": "",
     "params": [
       {
@@ -38533,7 +38533,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 29,
+    "line": 31,
     "description": "",
     "params": [
       {
@@ -38564,7 +38564,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 656,
+    "line": 658,
     "description": "Call it from inside the write queue only.",
     "params": [],
     "returns": [
@@ -38582,7 +38582,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 107,
+    "line": 109,
     "description": "",
     "params": [],
     "returns": [
@@ -38600,7 +38600,7 @@
     "kind": "class",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 227,
+    "line": 229,
     "description": "",
     "params": [
       {
@@ -38620,7 +38620,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 127,
+    "line": 129,
     "description": "",
     "params": [],
     "returns": [],
@@ -38633,7 +38633,7 @@
     "kind": "member",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 257,
+    "line": 259,
     "description": "Protection was requested but cannot be given, so nothing may be written to IndexedDB.",
     "params": [],
     "returns": [],
@@ -38646,7 +38646,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 347,
+    "line": 349,
     "description": "Force promotion to IndexedDB for the current session when supported.",
     "params": [],
     "returns": [
@@ -38664,7 +38664,7 @@
     "kind": "member",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 259,
+    "line": 261,
     "description": "A failed promotion is not repeated: the thresholds stay exceeded for every later asset.",
     "params": [],
     "returns": [],
@@ -38677,7 +38677,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 368,
+    "line": 370,
     "description": "",
     "params": [
       {
@@ -38702,7 +38702,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 709,
+    "line": 711,
     "description": "",
     "params": [
       {
@@ -38733,7 +38733,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 161,
+    "line": 163,
     "description": "",
     "params": [],
     "returns": [],
@@ -38746,7 +38746,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 286,
+    "line": 288,
     "description": "",
     "params": [],
     "returns": [
@@ -38764,7 +38764,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 820,
+    "line": 824,
     "description": "",
     "params": [
       {
@@ -38789,7 +38789,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 768,
+    "line": 772,
     "description": "",
     "params": [
       {
@@ -38814,7 +38814,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 82,
+    "line": 84,
     "description": "",
     "params": [
       {
@@ -38839,7 +38839,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 201,
+    "line": 203,
     "description": "",
     "params": [
       {
@@ -38870,7 +38870,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 613,
+    "line": 615,
     "description": "Start a transaction on the asset records.",
     "params": [
       {
@@ -38895,7 +38895,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 144,
+    "line": 146,
     "description": "",
     "params": [],
     "returns": [],
@@ -38908,7 +38908,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 803,
+    "line": 807,
     "description": "",
     "params": [
       {
@@ -38933,7 +38933,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/pageAssetStore.js",
-    "line": 93,
+    "line": 95,
     "description": "",
     "params": [
       {
@@ -38958,7 +38958,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/pageAssetStore.js",
-    "line": 332,
+    "line": 334,
     "description": "Update runtime thresholds for the active session.",
     "params": [
       {
@@ -45798,7 +45798,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 724,
+    "line": 732,
     "description": "Shared set-up of a composed compare page: place both pages, size the offscreen canvas and paint a white sheet.",
     "params": [
       {
@@ -45835,7 +45835,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 891,
+    "line": 900,
     "description": "Collect printable image sources from the DOM as a fallback when the renderer handle cannot provide an explicit all-pages list.",
     "params": [
       {
@@ -45860,7 +45860,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 546,
+    "line": 554,
     "description": "View state of the curtain view needed to print it (utils/compareCurtain.js).",
     "params": [],
     "returns": [],
@@ -45873,7 +45873,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 537,
+    "line": 545,
     "description": "View state of the overlay view needed to print it (utils/compareOverlay.js).",
     "params": [],
     "returns": [],
@@ -45886,7 +45886,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 775,
+    "line": 783,
     "description": "Compose the curtain view onto one canvas: page A whole, page B clipped to its side of the border (below a horizontal border, right of a vertical one), each page with its own compa...",
     "params": [
       {
@@ -45923,7 +45923,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 753,
+    "line": 761,
     "description": "Compose the overlay view onto one canvas: the bottom page opaque, the top page at the view's opacity, each page with its own compare transform.",
     "params": [
       {
@@ -45960,7 +45960,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 556,
+    "line": 564,
     "description": "One page placed in the shared page-pixel space of a composed compare page.",
     "params": [],
     "returns": [],
@@ -45973,7 +45973,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 684,
+    "line": 692,
     "description": "Active page output uses the untransformed page frame as its sheet.",
     "params": [
       {
@@ -46010,7 +46010,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 273,
+    "line": 277,
     "description": "Create the temporary hidden iframe used as the print document host.",
     "params": [
       {
@@ -46035,7 +46035,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 48,
+    "line": 49,
     "description": "Report a print that cannot be carried out.",
     "params": [
       {
@@ -46072,7 +46072,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 662,
+    "line": 670,
     "description": "Draw one placed page onto the composed canvas.",
     "params": [
       {
@@ -46115,7 +46115,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 947,
+    "line": 956,
     "description": "Get the function that releases print URL leases held through the document renderer.",
     "params": [
       {
@@ -46140,7 +46140,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 231,
+    "line": 235,
     "description": "Read runtime configuration from the globals populated by public/odv.config.js .",
     "params": [],
     "returns": [
@@ -46158,7 +46158,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 182,
+    "line": 186,
     "description": "Safely derive a printable data URL from an element that is either a or an .",
     "params": [
       {
@@ -46183,7 +46183,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 366,
+    "line": 372,
     "description": "Handles the print functionality for the CURRENT page/image.",
     "params": [
       {
@@ -46214,7 +46214,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 1008,
+    "line": 1017,
     "description": "Print all available pages in viewer order.",
     "params": [
       {
@@ -46245,7 +46245,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 878,
+    "line": 887,
     "description": "Print the curtain view as ONE page: page A with page B clipped at the current border, each page with its own compare transform.",
     "params": [
       {
@@ -46288,7 +46288,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 862,
+    "line": 871,
     "description": "Print the overlay view as ONE page: page B over page A at the current opacity, each page with its own compare transform.",
     "params": [
       {
@@ -46331,7 +46331,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 454,
+    "line": 461,
     "description": "Print both currently visible compare panes as a two-page print job.",
     "params": [
       {
@@ -46368,7 +46368,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 1154,
+    "line": 1165,
     "description": "Print an inclusive page range.",
     "params": [
       {
@@ -46411,7 +46411,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 1083,
+    "line": 1093,
     "description": "Print an explicit page sequence such as 3,1,2 .",
     "params": [
       {
@@ -46448,7 +46448,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 114,
+    "line": 117,
     "description": "Return type for the hidden-iframe factory.",
     "params": [],
     "returns": [],
@@ -46461,7 +46461,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 121,
+    "line": 124,
     "description": "One print through the hidden iframe.",
     "params": [],
     "returns": [],
@@ -46474,7 +46474,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 910,
+    "line": 919,
     "description": "Only blob URLs can be revoked mid-print by the provider; data: and remote URLs need no lease (releasing them is a no-op).",
     "params": [
       {
@@ -46499,7 +46499,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 704,
+    "line": 712,
     "description": "The requested page failed to load, as opposed to being on screen or still loading.",
     "params": [
       {
@@ -46524,7 +46524,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 140,
+    "line": 144,
     "description": "Check whether a candidate element is both present in layout and not hidden by basic CSS visibility.",
     "params": [
       {
@@ -46549,7 +46549,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 923,
+    "line": 932,
     "description": "Lease a live surface blob URL for the duration of a print flow so a supersession (resolution boost, force-refresh) cannot revoke it mid-print.",
     "params": [
       {
@@ -46580,7 +46580,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 73,
+    "line": 75,
     "description": "A 1-based inclusive page range.",
     "params": [],
     "returns": [],
@@ -46593,7 +46593,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 157,
+    "line": 161,
     "description": "Best-effort: pick the largest visible or inside a container (or document).",
     "params": [
       {
@@ -46618,7 +46618,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 593,
+    "line": 601,
     "description": "Placement of one page in the shared page-pixel space.",
     "params": [
       {
@@ -46655,7 +46655,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 613,
+    "line": 621,
     "description": "",
     "params": [
       {
@@ -46680,7 +46680,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 80,
+    "line": 82,
     "description": "Options for printing multiple pages (all/range/sequence).",
     "params": [],
     "returns": [],
@@ -46693,7 +46693,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 95,
+    "line": 98,
     "description": "Internal: candidate node for &quot;largest visible&quot; heuristics.",
     "params": [],
     "returns": [],
@@ -46706,7 +46706,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 811,
+    "line": 819,
     "description": "Shared body of the overlay and curtain print (after their invoked log line): one composed page through the single-page print document, with the same config and base token context...",
     "params": [
       {
@@ -46761,7 +46761,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 102,
+    "line": 105,
     "description": "Print header config (runtime) consumed by the print overlay logic.",
     "params": [],
     "returns": [],
@@ -46774,7 +46774,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 310,
+    "line": 314,
     "description": "Render a print document in a hidden iframe and print it.",
     "params": [
       {
@@ -46799,7 +46799,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 58,
+    "line": 59,
     "description": "Options for single-page printing.",
     "params": [],
     "returns": [],
@@ -46812,7 +46812,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 499,
+    "line": 506,
     "description": "Print page surfaces that are already read from the screen; null prints a stand-in sheet.",
     "params": [
       {
@@ -46861,7 +46861,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 254,
+    "line": 258,
     "description": "Attempt to resolve the currently active visual node to print.",
     "params": [
       {
@@ -46892,7 +46892,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 972,
+    "line": 981,
     "description": "Resolve all printable page URLs, preferring the renderer's imperative API and falling back to DOM inspection.",
     "params": [
       {
@@ -46929,7 +46929,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 636,
+    "line": 644,
     "description": "The area of the composed page in page pixels: the visible stage when its size is known (both pages share the stage's top-left as origin), otherwise the union of both transformed p...",
     "params": [
       {
@@ -46966,7 +46966,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 217,
+    "line": 221,
     "description": "Compute page orientation from dimensions when options.orientation === 'auto'.",
     "params": [
       {
@@ -47003,7 +47003,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 709,
+    "line": 717,
     "description": "Active print/export preserves fine geometry; composed views explicitly use raw surfaces.",
     "params": [],
     "returns": [],
@@ -47016,7 +47016,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/printCore.js",
-    "line": 575,
+    "line": 583,
     "description": "Intrinsic pixel size of a rendered page surface (the canvas already carries the quarter turn).",
     "params": [
       {
@@ -52781,7 +52781,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/reloadCacheCrypto.js",
-    "line": 182,
+    "line": 180,
     "description": "",
     "params": [
       {
@@ -52818,7 +52818,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/reloadCacheCrypto.js",
-    "line": 167,
+    "line": 165,
     "description": "",
     "params": [
       {
@@ -52873,10 +52873,36 @@
     ],
     "returns": [
       {
-        "type": "Uint8Array|null",
+        "type": "Object|null",
         "description": ""
       }
     ],
+    "examples": 0
+  },
+  {
+    "id": "reloadKeyDeadline",
+    "name": "reloadKeyDeadline",
+    "longname": "reloadKeyDeadline",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/reloadCacheCrypto.js",
+    "line": 233,
+    "description": "Non-persistent keys have no reload deadline.",
+    "params": [],
+    "returns": [],
+    "examples": 0
+  },
+  {
+    "id": "reloadRecordTime",
+    "name": "reloadRecordTime",
+    "longname": "reloadRecordTime",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/reloadCacheCrypto.js",
+    "line": 228,
+    "description": "Keep the indexed eviction timestamp within the key's original lifetime.",
+    "params": [],
+    "returns": [],
     "examples": 0
   },
   {
@@ -52917,7 +52943,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/reloadCacheCrypto.js",
-    "line": 140,
+    "line": 138,
     "description": "Remove expired and unreadable reload-cache keys of every session from the browser storage.",
     "params": [],
     "returns": [
@@ -54489,7 +54515,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/runtimeConfig.js",
-    "line": 1305,
+    "line": 1311,
     "description": "Resolve the allowed origins for the opt-in cross-origin theme bridge.",
     "params": [
       {
@@ -54580,6 +54606,19 @@
         "description": ""
       }
     ],
+    "examples": 0
+  },
+  {
+    "id": "getPrintFormatConfig",
+    "name": "getPrintFormatConfig",
+    "longname": "getPrintFormatConfig",
+    "kind": "function",
+    "scope": "global",
+    "file": "src/utils/runtimeConfig.js",
+    "line": 1296,
+    "description": "Resolve the same copy-header default for HTML and PDF without changing host configuration.",
+    "params": [],
+    "returns": [],
     "examples": 0
   },
   {
@@ -56222,7 +56261,7 @@
     "kind": "class",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 217,
+    "line": 219,
     "description": "",
     "params": [
       {
@@ -56242,7 +56281,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 623,
+    "line": 644,
     "description": "",
     "params": [],
     "returns": [
@@ -56260,7 +56299,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 682,
+    "line": 706,
     "description": "",
     "params": [],
     "returns": [
@@ -56278,7 +56317,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 78,
+    "line": 80,
     "description": "",
     "params": [],
     "returns": [
@@ -56296,7 +56335,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 267,
+    "line": 269,
     "description": "",
     "params": [
       {
@@ -56321,7 +56360,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 254,
+    "line": 256,
     "description": "",
     "params": [
       {
@@ -56346,7 +56385,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 647,
+    "line": 671,
     "description": "Remove this session's records from the database.",
     "params": [],
     "returns": [
@@ -56364,7 +56403,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 584,
+    "line": 605,
     "description": "",
     "params": [
       {
@@ -56389,7 +56428,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 434,
+    "line": 448,
     "description": "",
     "params": [
       {
@@ -56414,7 +56453,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 744,
+    "line": 772,
     "description": "",
     "params": [],
     "returns": [
@@ -56432,7 +56471,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 762,
+    "line": 790,
     "description": "",
     "params": [],
     "returns": [
@@ -56450,7 +56489,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 227,
+    "line": 229,
     "description": "",
     "params": [
       {
@@ -56475,7 +56514,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 575,
+    "line": 596,
     "description": "",
     "params": [
       {
@@ -56500,7 +56539,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 517,
+    "line": 531,
     "description": "",
     "params": [
       {
@@ -56525,7 +56564,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 905,
+    "line": 935,
     "description": "",
     "params": [
       {
@@ -56550,7 +56589,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 509,
+    "line": 523,
     "description": "",
     "params": [
       {
@@ -56575,7 +56614,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 363,
+    "line": 377,
     "description": "",
     "params": [],
     "returns": [
@@ -56593,7 +56632,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 370,
+    "line": 384,
     "description": "",
     "params": [],
     "returns": [
@@ -56611,7 +56650,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 54,
+    "line": 56,
     "description": "",
     "params": [],
     "returns": [
@@ -56629,7 +56668,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 65,
+    "line": 67,
     "description": "",
     "params": [],
     "returns": [
@@ -56647,7 +56686,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 859,
+    "line": 887,
     "description": "",
     "params": [
       {
@@ -56678,7 +56717,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 47,
+    "line": 49,
     "description": "",
     "params": [
       {
@@ -56709,7 +56748,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 787,
+    "line": 815,
     "description": "Call it from inside the write queue only.",
     "params": [],
     "returns": [
@@ -56727,7 +56766,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 117,
+    "line": 119,
     "description": "",
     "params": [
       {
@@ -56758,7 +56797,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 103,
+    "line": 105,
     "description": "",
     "params": [
       {
@@ -56801,7 +56840,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 152,
+    "line": 154,
     "description": "",
     "params": [],
     "returns": [
@@ -56819,7 +56858,7 @@
     "kind": "member",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 315,
+    "line": 317,
     "description": "Protection was requested but cannot be given, so nothing may be written to IndexedDB.",
     "params": [],
     "returns": [],
@@ -56832,7 +56871,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 423,
+    "line": 437,
     "description": "Force promotion to IndexedDB for the current session when supported.",
     "params": [],
     "returns": [
@@ -56850,7 +56889,7 @@
     "kind": "member",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 317,
+    "line": 319,
     "description": "A failed promotion is not repeated: the thresholds stay exceeded for every later source.",
     "params": [],
     "returns": [],
@@ -56863,7 +56902,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 842,
+    "line": 870,
     "description": "",
     "params": [
       {
@@ -56894,7 +56933,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 446,
+    "line": 460,
     "description": "",
     "params": [
       {
@@ -56919,7 +56958,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 203,
+    "line": 205,
     "description": "",
     "params": [],
     "returns": [],
@@ -56932,7 +56971,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 344,
+    "line": 346,
     "description": "",
     "params": [],
     "returns": [
@@ -56950,7 +56989,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 965,
+    "line": 995,
     "description": "",
     "params": [
       {
@@ -56975,7 +57014,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 946,
+    "line": 976,
     "description": "",
     "params": [
       {
@@ -57000,7 +57039,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 127,
+    "line": 129,
     "description": "",
     "params": [
       {
@@ -57025,7 +57064,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 241,
+    "line": 243,
     "description": "",
     "params": [
       {
@@ -57056,7 +57095,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 189,
+    "line": 191,
     "description": "",
     "params": [],
     "returns": [],
@@ -57069,7 +57108,7 @@
     "kind": "typedef",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 172,
+    "line": 174,
     "description": "",
     "params": [],
     "returns": [],
@@ -57082,7 +57121,7 @@
     "kind": "class",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 275,
+    "line": 277,
     "description": "",
     "params": [
       {
@@ -57102,7 +57141,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 928,
+    "line": 958,
     "description": "",
     "params": [
       {
@@ -57127,7 +57166,7 @@
     "kind": "function",
     "scope": "global",
     "file": "src/utils/sourceTempStore.js",
-    "line": 138,
+    "line": 140,
     "description": "",
     "params": [
       {
@@ -57152,7 +57191,7 @@
     "kind": "function",
     "scope": "instance",
     "file": "src/utils/sourceTempStore.js",
-    "line": 397,
+    "line": 411,
     "description": "Update runtime thresholds for the active session.",
     "params": [
       {
