@@ -17,7 +17,6 @@ import {
   isFullSessionPageSequence,
 } from '../../utils/pdfPrintCacheKey.js';
 import { pageEditsSignature } from '../../utils/pageEdits.js';
-import { getPrintedDateTimeText } from '../../utils/printDateTime.js';
 
 const EMPTY_PREBUILD_STATUS = Object.freeze({
   state: 'off',
@@ -144,9 +143,8 @@ function createSessionPageNumbers(pageCount) {
  * @param {boolean=} args.paused
  * @param {boolean=} args.pageViewShown False while another view replaces the ordinary page view, whose
  *   handle the pages are read through. The prebuilt set is kept and the rest is built when it returns.
- * @returns {{status:{state:string,completed:number,total:number,error:string,paused:boolean}, getCachedBlob:function(Object, Array<number>=, number=, string=): (Blob|null), cancel:function(): void}}
- *   `getCachedBlob` takes the date and time text the print must show (utils/printDateTime.js), by
- *   default that of now, and returns no PDF that shows another one.
+ * @returns {{status:{state:string,completed:number,total:number,error:string,paused:boolean}, getCachedBlob:function(Object, Array<number>=, number=): (Blob|null), cancel:function(): void}}
+ *   Prebuilt variants use creation time. The plan excludes time tokens when disallowed.
  */
 export default function usePdfPrebuildAllPages({
   printEnabled,
@@ -205,8 +203,7 @@ export default function usePdfPrebuildAllPages({
   const getCachedBlob = useCallback((
     detail,
     pageNumbers = [],
-    sessionPageCount = sessionTotalPages,
-    dateTimeText = getPrintedDateTimeText(getRuntimeConfig(), new Date())
+    sessionPageCount = sessionTotalPages
   ) => {
     const pageCount = Math.max(0, Math.floor(Number(sessionPageCount) || 0));
     const resolvedPageNumbers = Array.isArray(pageNumbers) && pageNumbers.length
@@ -218,7 +215,6 @@ export default function usePdfPrebuildAllPages({
     for (const entry of cacheRef.current.values()) {
       if (entry?.printCacheKey !== cacheKey) continue;
       if (entry?.languageDependency !== prebuildLanguageDependency) continue;
-      if (entry?.dateTimeText !== dateTimeText) continue;
       return entry?.blob instanceof Blob ? entry.blob : null;
     }
     return null;
@@ -325,7 +321,6 @@ export default function usePdfPrebuildAllPages({
                   variant,
                   languageDependency: prebuildLanguageDependency,
                   printCacheKey: getPdfPrintCacheKey(detail, pageNumbers, pdfPrintCacheKeyOptions),
-                  dateTimeText: getPrintedDateTimeText(getRuntimeConfig(), printedAt),
                   createdAt: Date.now(),
                 });
                 completed += 1;

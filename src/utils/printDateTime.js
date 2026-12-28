@@ -1,7 +1,7 @@
 // File: src/utils/printDateTime.js
 /**
- * The date and time a generated PDF prints in its header and footer. A kept or prebuilt PDF may only
- * be handed out while a PDF made now would show the same text.
+ * On-demand PDFs are reused only while their printed date and time still match.
+ * Prebuilt variants follow the creation-time policy in pdfPrebuildPlan.
  */
 
 import { formatDateTokens } from './printTemplate.js';

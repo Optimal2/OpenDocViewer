@@ -304,7 +304,7 @@ export function getPdfPrebuildAllPagesLanguageDependency(runtimeConfig, i18nOrLa
 /**
  * Create all cacheable all-pages PDF variant descriptors for a runtime config.
  * With `allowDateTimeTokens: false` nothing is planned when the header or footer has a date or
- * time token, since the PDF is of use only while its date and time text is the current one.
+ * time token. When allowed, these tokens show the creation time of the prebuilt variant.
  * @param {*} runtimeConfig
  * @param {(string|Object|null)=} i18nOrLanguage
  * @returns {{enabled:boolean, config:Object, variants:Array<Object>}}

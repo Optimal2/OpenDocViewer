@@ -295,16 +295,22 @@ function buildPrintFormatElements(doc, tokenContext, printFormatCfg) {
       watermark.className = 'odv-print-watermark-image';
       watermark.setAttribute('alt', '');
       watermark.setAttribute('aria-hidden', 'true');
+      watermark.dataset.text = text;
       watermark.src = assetSrc;
     } else {
-      watermark = doc.createElement('div');
-      watermark.className = 'odv-print-watermark';
-      watermark.textContent = text;
-      watermark.setAttribute('data-text', text);
+      watermark = textWatermark(doc, text);
     }
   }
 
   return { header, watermark };
+}
+
+function textWatermark(doc, text) {
+  const marker = doc.createElement('div');
+  marker.className = 'odv-print-watermark';
+  marker.textContent = text;
+  marker.setAttribute('data-text', text);
+  return marker;
 }
 
 /**
@@ -321,9 +327,13 @@ function waitForImagesToLoad(list, cb) {
   const promises = list.map((im) => new Promise((resolve) => {
     let settled = false;
 
-    const onDone = () => {
+    const onDone = (event) => {
       if (settled) return;
       settled = true;
+      if (im.className === 'odv-print-watermark-image' &&
+          (event?.type === 'error' || (!event && !im.naturalWidth))) {
+        im.replaceWith(textWatermark(im.ownerDocument, im.dataset.text));
+      }
       im.removeEventListener('load', onDone);
       im.removeEventListener('error', onDone);
       resolve();
@@ -377,7 +387,11 @@ function populateBodyAndPrint(doc, pages, printDelayMs, printHeaderCfg, printFoo
 
     const pageTokenContext = makePageTokenContext(tokenContext || {}, Array.isArray(pageContexts) ? pageContexts[i] : null, bundle);
     const printFormatElements = buildPrintFormatElements(doc, pageTokenContext, printFormatCfg || {});
-    if (printFormatElements.watermark) pageWrapper.appendChild(printFormatElements.watermark);
+    const { watermark } = printFormatElements;
+    if (watermark) {
+      pageWrapper.appendChild(watermark);
+      if (watermark.tagName === 'IMG') imgs.push(watermark);
+    }
 
     const header = buildOverlayElement(doc, printHeaderCfg, pageTokenContext, i + 1, total, 'header');
     if (header) pageWrapper.appendChild(header);

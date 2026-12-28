@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 // File: src/components/__tests__/printPipelineHeaderTime.test.jsx
 /**
- * A generated PDF shows the date and time of the print it is used for. A kept or prebuilt PDF is
- * handed out only while a PDF made now would show the same text. Runs the real pipeline, prebuild
- * hook and header templates; only the drawing of the PDF is replaced.
+ * Prebuilt output uses creation time. On-demand output follows the current print time.
+ * Runs the real pipeline, prebuild hook and header templates; only the drawing of the PDF is replaced.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
@@ -193,12 +192,13 @@ describe('a repeated PDF print', () => {
 });
 
 describe('a PDF built in advance', () => {
-  it('is replaced by one with the current time at a later minute', async () => {
+  it('retains its creation time at a later minute', async () => {
     await mount({ prebuild: true, printHeader: { enabled: true, template: '{{time}}' } });
     expect(pipeline.pdfPrebuildStatus.state).toBe('ready');
     setClock(9, 5);
     await printAllPages();
-    expect(sentToPrinter()).toEqual(['09:05']);
+    expect(printUtils.handlePdfOutput).not.toHaveBeenCalled();
+    expect(sentToPrinter()).toEqual(['09:00']);
   });
 
   it('is used within the same minute', async () => {

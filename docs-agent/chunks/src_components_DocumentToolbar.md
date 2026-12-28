@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components/DocumentToolbar
 
-File count: 23. Line count: 9115. JSDoc symbol count: 134.
+File count: 23. Line count: 9109. JSDoc symbol count: 134.
 
 ## src/components/DocumentToolbar/AboutOverlayDialog.jsx
 
@@ -286,7 +286,7 @@ Background prebuild/cache for configured "all pages" generated\-PDF variants.
 
 Exports: `usePdfPrebuildAllPages`
 
-Local imports: `src/logging/systemLogger.js`, `src/utils/runtimeConfig.js`, `src/utils/printPdf.js`, `src/utils/pdfPrebuildPlan.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/pageEdits.js`, `src/utils/printDateTime.js`
+Local imports: `src/logging/systemLogger.js`, `src/utils/runtimeConfig.js`, `src/utils/printPdf.js`, `src/utils/pdfPrebuildPlan.js`, `src/utils/pdfPrintCacheKey.js`, `src/utils/pageEdits.js`
 
 Symbols:
 

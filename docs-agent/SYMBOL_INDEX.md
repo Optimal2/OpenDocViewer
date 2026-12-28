@@ -335,29 +335,29 @@
 | <code>resolveThemeModeLabel</code> | function | <code>src/components/DocumentToolbar/ThemeMenuButton.jsx:28</code> |  |
 | <code>module.exports</code> | member | <code>src/components/DocumentToolbar/ThemeToggleButton.jsx:60</code> | Exported ThemeToggleButton component. |
 | <code>ToolbarEndActions</code> | function | <code>src/components/DocumentToolbar/ToolbarEndActions.jsx:53</code> |  |
-| <code>createSessionPageNumbers</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:127</code> |  |
-| <code>createVariantDetail</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:80</code> |  |
-| <code>module.exports</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:151</code> |  |
-| <code>isAbortError</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:45</code> |  |
-| <code>isCacheableAllPagesRequest</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:65</code> |  |
-| <code>normalizePdfOrientation</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:53</code> |  |
-| <code>runLimited</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:105</code> | Run async work with bounded concurrency. |
-| <code>throwIfAborted</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:34</code> |  |
+| <code>createSessionPageNumbers</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:126</code> |  |
+| <code>createVariantDetail</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:79</code> |  |
+| <code>module.exports</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:149</code> |  |
+| <code>isAbortError</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:44</code> |  |
+| <code>isCacheableAllPagesRequest</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:64</code> |  |
+| <code>normalizePdfOrientation</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:52</code> |  |
+| <code>runLimited</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:104</code> | Run async work with bounded concurrency. |
+| <code>throwIfAborted</code> | function | <code>src/components/DocumentToolbar/usePdfPrebuildAllPages.js:33</code> |  |
 | <code>module:usePrintPipeline~canPrintComposedView</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:52</code> | Read capability at use time, including delayed submits from a stale dialog. |
 | <code>module:usePrintPipeline~COMPOSED_VIEW_PRINTERS</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:46</code> | Compare views that print as one composed page, with their print helpers. |
 | <code>module:usePrintPipeline~ComposedPrintTarget</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:148</code> | A compare view asking the shared dialog to print it as one page. |
 | <code>module:usePrintPipeline~usePrintPipeline~dispatchPrintRequest</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:697</code> | Execute the actual print helper after the dialog has resolved the user&#39;s choices. |
 | <code>module:usePrintPipeline~getPdfErrorText</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:72</code> | The text a failed PDF shows. |
 | <code>module:usePrintPipeline~getSessionPdfCacheKey</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:97</code> | Key of a kept PDF. |
-| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:956</code> | Handle the dialog submit event and dispatch the correct print action. |
+| <code>module:usePrintPipeline~usePrintPipeline~handlePrintSubmit</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:955</code> | Handle the dialog submit event and dispatch the correct print action. |
 | <code>module:usePrintPipeline.isComposedCompareDetail</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:108</code> | True for the dialog detail of a compare-view print \( activeScope compare-overlay / compare-curtain \): both compared pages composed onto one page. |
 | <code>module:usePrintPipeline~isPdfAbortError</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:61</code> |  |
 | <code>module:usePrintPipeline~usePrintPipeline~listAdjustedPages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:420</code> | The pages of a print scope that carry session edits \(utils/pageEdits.js\), ascending. |
 | <code>module:usePrintPipeline~usePrintPipeline~makePrintOptions</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:360</code> |  |
 | <code>module:usePrintPipeline</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:195</code> | The single print pipeline shared by the toolbar and the compare views. |
 | <code>module:usePrintPipeline.normalizeToolbarPageNumber</code> | function | <code>src/components/DocumentToolbar/usePrintPipeline.js:120</code> | Clamp a page number to the visible page range. |
-| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:990</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
-| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:980</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
+| <code>module:usePrintPipeline~usePrintPipeline~openComposedPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:989</code> | Compare-view entry: the same dialog, printing the view as one composed page. |
+| <code>module:usePrintPipeline~usePrintPipeline~openToolbarPrintDialog</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:979</code> | Toolbar entry: the dialog for the viewer&#39;s own pages. |
 | <code>module:usePrintPipeline~PrintPipelineParams</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:157</code> |  |
 | <code>module:usePrintPipeline~PrintSubmitDetail</code> | typedef | <code>src/components/DocumentToolbar/usePrintPipeline.js:128</code> | Detail payload emitted by the print dialog. |
 | <code>module:usePrintPipeline~usePrintPipeline~reportUnavailablePages</code> | constant | <code>src/components/DocumentToolbar/usePrintPipeline.js:552</code> | Set the pages one print job reports, and show those of every job that has reported. |
@@ -1929,23 +1929,23 @@
 | <code>buildOverlayElement</code> | function | <code>src/utils/printDom.js:230</code> | Build a header/footer DIV element for a page using config + tokens. |
 | <code>buildPrintCss</code> | function | <code>src/utils/printDom.js:136</code> | Build the print-only CSS string \(inlined within the print iframe\). |
 | <code>buildPrintFormatElements</code> | function | <code>src/utils/printDom.js:278</code> | Build configured print-format header/watermark elements for a page. |
-| <code>buildUnavailablePageElement</code> | function | <code>src/utils/printDom.js:346</code> | Content of the sheet that stands in for a page without an image. |
+| <code>buildUnavailablePageElement</code> | function | <code>src/utils/printDom.js:356</code> | Content of the sheet that stands in for a page without an image. |
 | <code>enabled</code> | function | <code>src/utils/printDom.js:125</code> |  |
 | <code>ensureBody</code> | function | <code>src/utils/printDom.js:205</code> |  |
 | <code>ensureHead</code> | function | <code>src/utils/printDom.js:179</code> |  |
-| <code>mergeOverlayCss</code> | function | <code>src/utils/printDom.js:437</code> |  |
+| <code>mergeOverlayCss</code> | function | <code>src/utils/printDom.js:451</code> |  |
 | <code>normalizeApplyTo</code> | function | <code>src/utils/printDom.js:87</code> | Normalize runtime overlay application mode. |
 | <code>normalizeNonNegativeNumber</code> | function | <code>src/utils/printDom.js:77</code> | Normalize an unknown configuration value to a non-negative number. |
 | <code>normalizePageOrientation</code> | function | <code>src/utils/printDom.js:108</code> |  |
 | <code>normalizeTrustedExtraCss</code> | function | <code>src/utils/printDom.js:117</code> |  |
-| <code>populateBodyAndPrint</code> | function | <code>src/utils/printDom.js:368</code> | Attach pages and images into the \(cleared\) body, wait for image terminal states, then print. |
+| <code>populateBodyAndPrint</code> | function | <code>src/utils/printDom.js:378</code> | Attach pages and images into the \(cleared\) body, wait for image terminal states, then print. |
 | <code>PrintOverlayCfg</code> | typedef | <code>src/utils/printDom.js:26</code> | Print overlay config \(runtime\) consumed by the print overlay logic. |
-| <code>renderMultiDocument</code> | function | <code>src/utils/printDom.js:497</code> | Render a multi-page print document in the given print iframe document. |
-| <code>renderSingleDocument</code> | function | <code>src/utils/printDom.js:459</code> | Render a single-page print document in the given print iframe document. |
+| <code>renderMultiDocument</code> | function | <code>src/utils/printDom.js:511</code> | Render a multi-page print document in the given print iframe document. |
+| <code>renderSingleDocument</code> | function | <code>src/utils/printDom.js:473</code> | Render a single-page print document in the given print iframe document. |
 | <code>shouldApplyOverlay</code> | function | <code>src/utils/printDom.js:98</code> |  |
 | <code>TokenContext</code> | typedef | <code>src/utils/printDom.js:38</code> | Token context used by templates. |
 | <code>tr</code> | function | <code>src/utils/printDom.js:64</code> | Tiny helper to translate with safe fallback. |
-| <code>waitForImagesToLoad</code> | function | <code>src/utils/printDom.js:315</code> |  |
+| <code>waitForImagesToLoad</code> | function | <code>src/utils/printDom.js:321</code> |  |
 | <code>parsePrintSequence</code> | function | <code>src/utils/printParse.js:51</code> | Parse &amp;quot;Custom pages&amp;quot; into a sequence. |
 | <code>ParseResult</code> | typedef | <code>src/utils/printParse.js:16</code> | Result of parsing a custom pages string. |
 | <code>tr</code> | function | <code>src/utils/printParse.js:31</code> | Tiny helper to translate with safe fallback. |

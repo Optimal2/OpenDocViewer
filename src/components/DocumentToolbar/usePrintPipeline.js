@@ -473,7 +473,7 @@ export default function usePrintPipeline({
     const settingsDetail = { ...(detail || {}) };
     if (canReuseGeneratedPdfPrint(detail)) {
       const cachePageNumbers = Array.isArray(pageNumbers) ? pageNumbers : resolvePrintPageNumbers(detail);
-      if (complete && keepPdfBlobsRef.current) {
+      if (complete && dateTimeText !== null && keepPdfBlobsRef.current) {
         pdfPrintCacheRef.current.set(getSessionPdfCacheKey(detail, cachePageNumbers, cacheKeyOptions), {
           blob,
           detail: settingsDetail,
@@ -707,12 +707,11 @@ export default function usePrintPipeline({
         ? 1
         : Math.max(1, Array.isArray(pageNumbers) && pageNumbers.length ? pageNumbers.length : resolvePrintPageCount(detail));
       const action = detail?.printAction === 'download' ? 'download' : 'print';
-      // The header shows the time of this print, also when the PDF takes a while to make, and a PDF
-      // that is already made is handed out only when it shows the same date and time text.
+      // On-demand output tracks request time. Prebuilt variants retain their creation time.
       const printedAt = new Date();
       const dateTimeText = getPrintedDateTimeText(getRuntimeConfig(), printedAt);
       // A composed compare page is never cached: it depends on the view's transient state.
-      const cachedBlob = composedPrinter ? null : getCachedPrebuiltPdfBlob(detail, pageNumbers, sessionTotalPages, dateTimeText);
+      const cachedBlob = composedPrinter ? null : getCachedPrebuiltPdfBlob(detail, pageNumbers, sessionTotalPages);
       if (cachedBlob instanceof Blob) {
         void executePreparedPdfOutput({
           action,
@@ -721,7 +720,7 @@ export default function usePrintPipeline({
           filename: commonOpts.filename || 'opendocviewer-print.pdf',
           pageNumbers,
           total,
-          dateTimeText,
+          dateTimeText: null, // Do not copy a prebuilt variant into the on-demand cache.
         });
         return;
       }

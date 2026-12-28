@@ -3,7 +3,7 @@
 // in direct print and in a generated PDF alike.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const pdf = vi.hoisted(() => ({ texts: [] }));
+const pdf = vi.hoisted(() => ({ texts: [], asset: null }));
 
 vi.mock('jspdf', () => {
   class JsPdfMock {
@@ -25,7 +25,7 @@ vi.mock('dompurify', () => ({ default: { sanitize: (value) => value } }));
 vi.mock('../../logging/systemLogger.js', () => ({
   default: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
 }));
-vi.mock('../printWatermark.js', () => ({ resolveWatermarkAssetSrc: () => null }));
+vi.mock('../printWatermark.js', () => ({ resolveWatermarkAssetSrc: () => pdf.asset }));
 vi.mock('../pdfWorkerDispatcher.js', () => ({
   createPdfWithWorkerDispatcher: () => null,
   resolveAutoPdfWorkerBatchSize: () => 1,
@@ -61,6 +61,32 @@ beforeEach(() => {
   vi.stubGlobal('Image', ImmediateImage);
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it.each(['error', 'load'])('waits for the watermark %s before printing', async (event) => {
+  vi.useFakeTimers();
+  try {
+    pdf.asset = PAGE_URL;
+    const doc = document.implementation.createHTMLDocument('');
+    const print = vi.fn(() => doc.querySelector('.odv-print-watermark')?.dataset.text);
+    Object.defineProperty(doc, 'defaultView', { value: { print } });
+    renderSingleDocument(doc, {
+      dataUrl: PAGE_URL, orientation: 'portrait', printDelayMs: 0, printHeaderCfg: {},
+      printFormatCfg: { watermark: { enabled: true } }, tokenContext: { copyMarkerText: 'KOPIA' },
+    });
+    const asset = doc.querySelector('.odv-print-watermark-image');
+    doc.querySelector('.page-content img').dispatchEvent(new Event('load'));
+    await vi.runAllTimersAsync();
+    expect(print).not.toHaveBeenCalled();
+    asset.dispatchEvent(new Event(event));
+    await vi.runAllTimersAsync();
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(print).toHaveReturnedWith(event === 'error' ? 'KOPIA' : undefined);
+    expect(asset.isConnected).toBe(event === 'load');
+  } finally {
+    pdf.asset = null;
+    vi.useRealTimers();
+  }
+});
 
 describe('copy marker at the top of the page', () => {
   it.each(CASES)('direct print, %s', (_label, printFormatCfg, expected) => {

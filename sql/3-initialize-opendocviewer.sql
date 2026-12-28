@@ -232,11 +232,9 @@ USING
 ON target.ModuleInstanceId = source.ModuleInstanceId
 AND target.AppInstanceKey = source.AppInstanceKey
 WHEN MATCHED THEN
-    UPDATE SET HostId = source.HostId,
-               AppId = source.AppId,
+    UPDATE SET AppId = source.AppId,
                DisplayName = source.DisplayName,
                Description = source.Description,
-               RoutePath = source.RoutePath,
                InstallationName = source.InstallationName,
                -- ArtifactId is owned by the platform's artifact auto-apply and must never be assigned here.
                SortOrder = source.SortOrder,
@@ -270,11 +268,9 @@ USING
 ON target.InstanceTemplateModuleInstanceId = source.InstanceTemplateModuleInstanceId
 AND target.AppInstanceKey = source.AppInstanceKey
 WHEN MATCHED THEN
-    UPDATE SET InstanceTemplateHostId = source.InstanceTemplateHostId,
-               AppId = source.AppId,
+    UPDATE SET AppId = source.AppId,
                DisplayName = source.DisplayName,
                Description = source.Description,
-               RoutePath = source.RoutePath,
                InstallationName = source.InstallationName,
                -- DesiredArtifactId is owned by the platform's artifact auto-apply and must never be assigned here.
                SortOrder = source.SortOrder,

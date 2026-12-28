@@ -94,14 +94,14 @@
   },
   "stats": {
     "fileCount": 242,
-    "sourceLineCount": 82151,
+    "sourceLineCount": 82159,
     "docletCount": 2431,
     "documentedFileCount": 237,
     "lowConfidenceSummaryCount": 2,
     "parseErrorCount": 0,
     "packageDependencyCount": 27,
     "devDependencyCount": 25,
-    "estimatedSourceTokens": 8589
+    "estimatedSourceTokens": 8591
   },
   "recommendations": [
     "5 files have no JSDoc doclets; AgentDocMap uses source-derived summaries for them.",
@@ -784,7 +784,7 @@
           {
             "path": "src/components/DocumentToolbar/usePrintPipeline.js",
             "score": 68,
-            "lines": 1044,
+            "lines": 1043,
             "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF..."
           },
           {
@@ -838,7 +838,7 @@
           {
             "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
             "score": 40,
-            "lines": 406,
+            "lines": 401,
             "summary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants."
           },
           {
@@ -1340,7 +1340,7 @@
     {
       "name": "src/components/DocumentToolbar",
       "fileCount": 23,
-      "lineCount": 9115,
+      "lineCount": 9109,
       "docletCount": 134,
       "importantFiles": [
         {
@@ -1355,7 +1355,7 @@
         {
           "path": "src/components/DocumentToolbar/usePrintPipeline.js",
           "score": 68,
-          "lines": 1044,
+          "lines": 1043,
           "incomingLocalImports": 2,
           "doclets": 25,
           "summary": "File: src/components/DocumentToolbar/usePrintPipeline.js The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF...",
@@ -1400,7 +1400,7 @@
         {
           "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
           "score": 40,
-          "lines": 406,
+          "lines": 401,
           "incomingLocalImports": 1,
           "doclets": 8,
           "summary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants.",
@@ -2026,7 +2026,7 @@
     {
       "name": "src/utils",
       "fileCount": 82,
-      "lineCount": 27630,
+      "lineCount": 27644,
       "docletCount": 1172,
       "importantFiles": [
         {
@@ -19315,7 +19315,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "lines": 406,
+      "lines": 401,
       "extension": ".js",
       "jsdocBlockCount": 11,
       "sourceSummary": "Background prebuild/cache for configured \"all pages\" generated-PDF variants.",
@@ -19384,73 +19384,65 @@
           ],
           "line": 19,
           "kind": "static"
-        },
-        {
-          "source": "../../utils/printDateTime.js",
-          "specifiers": [
-            "getPrintedDateTimeText"
-          ],
-          "line": 20,
-          "kind": "static"
         }
       ],
       "exports": [
         {
           "name": "usePdfPrebuildAllPages",
           "kind": "default",
-          "line": 151
+          "line": 149
         }
       ],
       "declarations": [
         {
           "name": "throwIfAborted",
           "kind": "function",
-          "line": 34
+          "line": 33
         },
         {
           "name": "isAbortError",
           "kind": "function",
-          "line": 45
+          "line": 44
         },
         {
           "name": "normalizePdfOrientation",
           "kind": "function",
-          "line": 53
+          "line": 52
         },
         {
           "name": "isCacheableAllPagesRequest",
           "kind": "function",
-          "line": 65
+          "line": 64
         },
         {
           "name": "createVariantDetail",
           "kind": "function",
-          "line": 80
+          "line": 79
         },
         {
           "name": "runLimited",
           "kind": "function",
-          "line": 105
+          "line": 104
         },
         {
           "name": "runLoop",
           "kind": "function",
-          "line": 110
+          "line": 109
         },
         {
           "name": "createSessionPageNumbers",
           "kind": "function",
-          "line": 127
+          "line": 126
         },
         {
           "name": "usePdfPrebuildAllPages",
           "kind": "function",
-          "line": 151
+          "line": 149
         },
         {
           "name": "options",
           "kind": "object",
-          "line": 312
+          "line": 308
         }
       ],
       "parseError": null,
@@ -19468,7 +19460,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 34,
+          "line": 33,
           "description": "",
           "params": [
             {
@@ -19493,7 +19485,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 45,
+          "line": 44,
           "description": "",
           "params": [
             {
@@ -19518,7 +19510,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 53,
+          "line": 52,
           "description": "",
           "params": [
             {
@@ -19543,7 +19535,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 65,
+          "line": 64,
           "description": "",
           "params": [
             {
@@ -19580,7 +19572,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 80,
+          "line": 79,
           "description": "",
           "params": [
             {
@@ -19605,7 +19597,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 105,
+          "line": 104,
           "description": "Run async work with bounded concurrency.",
           "params": [
             {
@@ -19648,7 +19640,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 127,
+          "line": 126,
           "description": "",
           "params": [
             {
@@ -19673,7 +19665,7 @@
           "kind": "function",
           "scope": "static",
           "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-          "line": 151,
+          "line": 149,
           "description": "",
           "params": [
             {
@@ -19752,7 +19744,7 @@
           "returns": [
             {
               "type": "Object",
-              "description": "getCachedBlob takes the date and time text the print must show (utils/printDateTime.js), by default that of now, and returns no PDF that sh..."
+              "description": "Prebuilt variants use creation time. The plan excludes time tokens when disallowed."
             }
           ],
           "examples": 0
@@ -19818,15 +19810,6 @@
           "line": 19,
           "kind": "static",
           "resolved": "src/utils/pageEdits.js"
-        },
-        {
-          "source": "../../utils/printDateTime.js",
-          "specifiers": [
-            "getPrintedDateTimeText"
-          ],
-          "line": 20,
-          "kind": "static",
-          "resolved": "src/utils/printDateTime.js"
         }
       ],
       "packageImports": [
@@ -19851,7 +19834,7 @@
     },
     {
       "path": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "lines": 1044,
+      "lines": 1043,
       "extension": ".js",
       "jsdocBlockCount": 38,
       "sourceSummary": "The ONE print pipeline of the viewer: print dialog target, print options, user print log, the direct-versus-generated-PDF decision, the PDF caches and the PDF progress state.",
@@ -20036,22 +20019,22 @@
         {
           "name": "pdfOpts",
           "kind": "object",
-          "line": 753
+          "line": 752
         },
         {
           "name": "showDirectPrintError",
           "kind": "function",
-          "line": 872
+          "line": 871
         },
         {
           "name": "directOpts",
           "kind": "object",
-          "line": 882
+          "line": 881
         },
         {
           "name": "startDirectPrint",
           "kind": "function",
-          "line": 891
+          "line": 890
         }
       ],
       "parseError": null,
@@ -20584,7 +20567,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 956,
+          "line": 955,
           "description": "Handle the dialog submit event and dispatch the correct print action.",
           "params": [
             {
@@ -20609,7 +20592,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 980,
+          "line": 979,
           "description": "Toolbar entry: the dialog for the viewer's own pages.",
           "params": [],
           "returns": [],
@@ -20622,7 +20605,7 @@
           "kind": "constant",
           "scope": "inner",
           "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-          "line": 990,
+          "line": 989,
           "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
           "params": [
             {
@@ -82214,7 +82197,7 @@
       "lines": 44,
       "extension": ".js",
       "jsdocBlockCount": 4,
-      "sourceSummary": "The date and time a generated PDF prints in its header and footer.",
+      "sourceSummary": "On-demand PDFs are reused only while their printed date and time still match.",
       "imports": [
         {
           "source": "./printTemplate.js",
@@ -82338,15 +82321,15 @@
         }
       ],
       "packageImports": [],
-      "incomingLocalImports": 3,
-      "importanceScore": 43,
-      "summary": "The date and time a generated PDF prints in its header and footer.",
+      "incomingLocalImports": 2,
+      "importanceScore": 35,
+      "summary": "On-demand PDFs are reused only while their printed date and time still match.",
       "summaryConfidence": "high",
       "summarySource": "leading-jsdoc"
     },
     {
       "path": "src/utils/printDom.js",
-      "lines": 520,
+      "lines": 534,
       "extension": ".js",
       "jsdocBlockCount": 21,
       "sourceSummary": "OpenDocViewer — Print DOM Builder Safely construct the print iframe’s DOM using DOM APIs (no doc.write), wait until images reach a terminal state, then trigger window.print().",
@@ -82423,12 +82406,12 @@
         {
           "name": "renderSingleDocument",
           "kind": "function",
-          "line": 459
+          "line": 473
         },
         {
           "name": "renderMultiDocument",
           "kind": "function",
-          "line": 497
+          "line": 511
         }
       ],
       "declarations": [
@@ -82493,39 +82476,44 @@
           "line": 278
         },
         {
+          "name": "textWatermark",
+          "kind": "function",
+          "line": 308
+        },
+        {
           "name": "waitForImagesToLoad",
           "kind": "function",
-          "line": 315
+          "line": 321
         },
         {
           "name": "onDone",
           "kind": "function",
-          "line": 324
+          "line": 330
         },
         {
           "name": "buildUnavailablePageElement",
           "kind": "function",
-          "line": 346
+          "line": 356
         },
         {
           "name": "populateBodyAndPrint",
           "kind": "function",
-          "line": 368
+          "line": 378
         },
         {
           "name": "mergeOverlayCss",
           "kind": "function",
-          "line": 437
+          "line": 451
         },
         {
           "name": "renderSingleDocument",
           "kind": "function",
-          "line": 459
+          "line": 473
         },
         {
           "name": "renderMultiDocument",
           "kind": "function",
-          "line": 497
+          "line": 511
         }
       ],
       "parseError": null,
@@ -82959,7 +82947,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 315,
+          "line": 321,
           "description": "",
           "params": [
             {
@@ -82990,7 +82978,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 346,
+          "line": 356,
           "description": "Content of the sheet that stands in for a page without an image.",
           "params": [
             {
@@ -83021,7 +83009,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 368,
+          "line": 378,
           "description": "Attach pages and images into the (cleared) body, wait for image terminal states, then print.",
           "params": [
             {
@@ -83100,7 +83088,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 437,
+          "line": 451,
           "description": "",
           "params": [
             {
@@ -83131,7 +83119,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 459,
+          "line": 473,
           "description": "Render a single-page print document in the given print iframe document.",
           "params": [
             {
@@ -83222,7 +83210,7 @@
           "kind": "function",
           "scope": "global",
           "file": "src/utils/printDom.js",
-          "line": 497,
+          "line": 511,
           "description": "Render a multi-page print document in the given print iframe document.",
           "params": [
             {
@@ -110417,7 +110405,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 127,
+      "line": 126,
       "description": "",
       "params": [
         {
@@ -110442,7 +110430,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 80,
+      "line": 79,
       "description": "",
       "params": [
         {
@@ -110467,7 +110455,7 @@
       "kind": "function",
       "scope": "static",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 151,
+      "line": 149,
       "description": "",
       "params": [
         {
@@ -110546,7 +110534,7 @@
       "returns": [
         {
           "type": "Object",
-          "description": "getCachedBlob takes the date and time text the print must show (utils/printDateTime.js), by default that of now, and returns no PDF that sh..."
+          "description": "Prebuilt variants use creation time. The plan excludes time tokens when disallowed."
         }
       ],
       "examples": 0
@@ -110558,7 +110546,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 45,
+      "line": 44,
       "description": "",
       "params": [
         {
@@ -110583,7 +110571,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 65,
+      "line": 64,
       "description": "",
       "params": [
         {
@@ -110620,7 +110608,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 53,
+      "line": 52,
       "description": "",
       "params": [
         {
@@ -110645,7 +110633,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 105,
+      "line": 104,
       "description": "Run async work with bounded concurrency.",
       "params": [
         {
@@ -110688,7 +110676,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/components/DocumentToolbar/usePdfPrebuildAllPages.js",
-      "line": 34,
+      "line": 33,
       "description": "",
       "params": [
         {
@@ -110851,7 +110839,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 956,
+      "line": 955,
       "description": "Handle the dialog submit event and dispatch the correct print action.",
       "params": [
         {
@@ -111038,7 +111026,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 990,
+      "line": 989,
       "description": "Compare-view entry: the same dialog, printing the view as one composed page.",
       "params": [
         {
@@ -111063,7 +111051,7 @@
       "kind": "constant",
       "scope": "inner",
       "file": "src/components/DocumentToolbar/usePrintPipeline.js",
-      "line": 980,
+      "line": 979,
       "description": "Toolbar entry: the dialog for the viewer's own pages.",
       "params": [],
       "returns": [],
@@ -148676,7 +148664,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 346,
+      "line": 356,
       "description": "Content of the sheet that stands in for a page without an image.",
       "params": [
         {
@@ -148788,7 +148776,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 437,
+      "line": 451,
       "description": "",
       "params": [
         {
@@ -148919,7 +148907,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 368,
+      "line": 378,
       "description": "Attach pages and images into the (cleared) body, wait for image terminal states, then print.",
       "params": [
         {
@@ -149011,7 +148999,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 497,
+      "line": 511,
       "description": "Render a multi-page print document in the given print iframe document.",
       "params": [
         {
@@ -149102,7 +149090,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 459,
+      "line": 473,
       "description": "Render a single-page print document in the given print iframe document.",
       "params": [
         {
@@ -149280,7 +149268,7 @@
       "kind": "function",
       "scope": "global",
       "file": "src/utils/printDom.js",
-      "line": 315,
+      "line": 321,
       "description": "",
       "params": [
         {

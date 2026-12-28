@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 82. Line count: 27630. JSDoc symbol count: 1172.
+File count: 82. Line count: 27644. JSDoc symbol count: 1172.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -1017,7 +1017,7 @@ Symbols:
 
 ## src/utils/printDateTime.js
 
-The date and time a generated PDF prints in its header and footer.
+On\-demand PDFs are reused only while their printed date and time still match.
 
 Exports: `getPrintedDateTimeTokens`, `getPrintedDateTimeText`
 

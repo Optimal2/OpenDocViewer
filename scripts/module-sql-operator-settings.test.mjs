@@ -20,8 +20,8 @@ describe.each([
   ['omp.Apps', ['IsEnabled']],
   ['omp.ModuleInstances', ['IsEnabled']],
   ['omp.InstanceTemplateModuleInstances', ['IsEnabled']],
-  ['omp.AppInstances', ['PublicUrl', 'InstallPath', 'IsEnabled', 'IsAllowed', 'DesiredState']],
-  ['omp.InstanceTemplateAppInstances', ['PublicUrl', 'InstallPath', 'IsEnabled', 'DesiredState']],
+  ['omp.AppInstances', ['HostId', 'RoutePath', 'PublicUrl', 'InstallPath', 'IsEnabled', 'IsAllowed', 'DesiredState']],
+  ['omp.InstanceTemplateAppInstances', ['InstanceTemplateHostId', 'RoutePath', 'PublicUrl', 'InstallPath', 'IsEnabled', 'DesiredState']],
 ])('repeated registration of %s', (table, operatorColumns) => {
   it('updates package metadata but not the settings an operator owns', () => {
     const columns = updatedColumns(table);

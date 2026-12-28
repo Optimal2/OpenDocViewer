@@ -1,11 +1,11 @@
 {
   "manifestVersion": 1,
   "repositoryKey": "opendocviewer",
-  "repositoryVersion": "2.4.425",
+  "repositoryVersion": "2.4.426",
   "moduleDefinitions": [
     {
       "moduleKey": "opendocviewer",
-      "definitionVersion": "2.0.372",
+      "definitionVersion": "2.0.373",
       "path": "opendocviewer.module-definition.json"
     }
   ],
@@ -17,11 +17,11 @@
       "appKey": "opendocviewer_webapp",
       "packageType": "web-app",
       "targetName": "opendocviewer",
-      "version": "2.4.414",
+      "version": "2.4.415",
       "projectPath": ".",
       "relativePathTemplate": "opendocviewer/web/{version}",
       "packageFileTemplate": "OpenDocViewer-{version}.zip",
-      "minModuleDefinitionVersion": "2.0.369"
+      "minModuleDefinitionVersion": "2.0.373"
     }
   ]
 }
