@@ -95,10 +95,17 @@ function Get-OmpPlatformFullPath {
     # (\folder) paths. Both depend on process-wide drive state, so reject them
     # rather than silently selecting a checkout outside the consumer's contract.
     # Do not use Path.IsPathFullyQualified: it is unavailable on .NET Framework.
+    # On Unix a leading slash is the fully qualified form, while drive-letter and
+    # backslash-rooted paths would resolve against the current directory.
+    $isWindowsPath = [System.IO.Path]::DirectorySeparatorChar -eq '\'
+    if (-not $isWindowsPath -and $combined -match '^([A-Za-z]:|\\)') {
+        throw "Platform root path '$Path' is a Windows path. Use an absolute path that starts with '/' or a path relative to the consumer repository root."
+    }
+
     $isDriveRelative = $combined -match '^[A-Za-z]:($|[^\\/])'
     $isUnc = $combined.StartsWith('\\', [StringComparison]::Ordinal) -or
         $combined.StartsWith('//', [StringComparison]::Ordinal)
-    $isRootRelative = -not $isUnc -and
+    $isRootRelative = $isWindowsPath -and -not $isUnc -and
         ($combined.StartsWith('\', [StringComparison]::Ordinal) -or
          $combined.StartsWith('/', [StringComparison]::Ordinal))
     if ($isDriveRelative -or $isRootRelative) {
@@ -106,7 +113,8 @@ function Get-OmpPlatformFullPath {
     }
 
     $isDriveAbsolute = $combined -match '^[A-Za-z]:[\\/]'
-    if (-not $isDriveAbsolute -and -not $isUnc) {
+    $isUnixAbsolute = -not $isWindowsPath -and $combined.StartsWith('/', [StringComparison]::Ordinal)
+    if (-not $isDriveAbsolute -and -not $isUnc -and -not $isUnixAbsolute) {
         $combined = Join-Path $BasePath $combined
     }
     $full = [System.IO.Path]::GetFullPath($combined)
