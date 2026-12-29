@@ -181,6 +181,8 @@ let database;
 beforeEach(() => {
   database = new FakeDatabase();
   vi.stubGlobal('indexedDB', { open: () => database.open() });
+  // Newer Node versions have navigator.locks, and it keeps locks between sessions in one process.
+  vi.stubGlobal('navigator', { locks: { request: async (name, options, run) => run({ name }) } });
   vi.stubGlobal('IDBKeyRange', {
     only: (value) => ({ includes: (candidate) => candidate === value }),
     upperBound: (value) => ({ includes: (candidate) => candidate <= value }),
