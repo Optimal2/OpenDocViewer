@@ -145,6 +145,9 @@ finally {
     }
 
     It 'uses OMP_PLATFORM_ROOT when no explicit platform root is passed' -Skip:([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
+        # A consumer has no packaging script of its own; a repository that has
+        # one is the platform and packages itself.
+        Remove-Item -LiteralPath (Join-Path $script:consumer 'scripts\deployment\new-omp-artifact-package.ps1')
         $env:OMP_PLATFORM_ROOT = $script:platform + [System.IO.Path]::DirectorySeparatorChar
         $env:OpenModulePlatformRoot = $null
         $expectedRoot = Get-ExpectedCanonicalPlatformRoot -Path $script:platform

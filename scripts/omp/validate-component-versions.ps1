@@ -931,6 +931,13 @@ else {
                 continue
             }
 
+            # Check 14 covers projects outside the repository.
+            $refDirPrefix = $refDir.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+            $rootPrefix = $repositoryRoot.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+            if (-not $refDirPrefix.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                continue
+            }
+
             $relRefDir = $refDir.Substring($repositoryRoot.Length).TrimStart('\', '/')
             $changedFiles = Get-GitChangedFiles -RepositoryRoot $repositoryRoot -BaseRef $baseRef -Path $relRefDir -Errors $errors -CheckDescription "The transitive ProjectReference check (Check 9) for '$componentKey'"
             if ($null -eq $changedFiles) {

@@ -1268,9 +1268,8 @@ try {
         $currentVersion = [string](Get-JsonPropertyValue -Object $moduleDefinition -Name 'definitionVersion')
         $nextVersion = Get-NextVersion -CurrentVersion $currentVersion -Description "Module definition '$($moduleDefinition.moduleKey)' definitionVersion"
         # The operator did not name this definition; it follows because its content changes. -Version
-        # belongs to the component, so when it does not raise the definition, take the next patch.
-        if ($Version -and $autoSelectedModuleKeys.Contains([string]$moduleDefinition.moduleKey) -and
-            [version]($nextVersion -split '[-+]')[0] -le [version]($currentVersion -split '[-+]')[0]) {
+        # belongs to the component, so the definition always takes its own next patch.
+        if ($Version -and $autoSelectedModuleKeys.Contains([string]$moduleDefinition.moduleKey)) {
             $nextVersion = Get-BumpedVersion -CurrentVersion $currentVersion -VersionPart 'patch'
         }
         Set-JsonProperty -Object $moduleDefinition -Name 'definitionVersion' -Value $nextVersion

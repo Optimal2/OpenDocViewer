@@ -344,9 +344,13 @@ function Resolve-PlatformCheckScript {
 # RemoteException. The pre-push hook runs 5.1, so the runtime that actually
 # gates a push was the broken one.
 #
-# Restoring 'Continue' for the duration of the call keeps stderr as plain
-# strings in both runtimes. It is restored in a finally so an exception cannot
-# leave the rest of the script running with the wrong preference.
+# Restoring 'Continue' for the duration of the call lets git finish in both
+# runtimes. It is restored in a finally so an exception cannot leave the rest
+# of the script running with the wrong preference.
+#
+# Lines and Text hold stdout only. Git also writes warnings to stderr when it
+# succeeds, for example about CRLF, and a caller that reads file names must not
+# see them as files. ErrorText holds stderr and is meant for error messages.
 function Invoke-GitCapture {
     param(
         [Parameter(Mandatory = $true)][string[]]$Arguments
@@ -356,10 +360,15 @@ function Invoke-GitCapture {
     $ErrorActionPreference = 'Continue'
     try {
         $output = @(& git @Arguments 2>&1)
+        $exitCode = $LASTEXITCODE
+        # 2>&1 delivers stderr as ErrorRecord objects and stdout as strings.
+        $lines = @($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] })
+        $errorLines = @($output | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
         return [pscustomobject]@{
-            ExitCode = $LASTEXITCODE
-            Lines    = $output
-            Text     = ($output -join "`n")
+            ExitCode  = $exitCode
+            Lines     = $lines
+            Text      = ($lines -join "`n")
+            ErrorText = ($errorLines -join "`n").Trim()
         }
     }
     finally {
@@ -395,19 +404,19 @@ function Get-GitChangedFiles {
 
     $committed = Invoke-GitCapture -Arguments @('-C', $RepositoryRoot, 'diff', '--name-only', "$BaseRef...HEAD", '--', $pathSpec)
     if ($committed.ExitCode -ne 0) {
-        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git diff $BaseRef...HEAD -- $pathSpec' exited with $($committed.ExitCode). $($committed.Text)"
+        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git diff $BaseRef...HEAD -- $pathSpec' exited with $($committed.ExitCode). $($committed.ErrorText)"
         return $null
     }
 
     $worktree = Invoke-GitCapture -Arguments @('-C', $RepositoryRoot, 'diff', '--name-only', 'HEAD', '--', $pathSpec)
     if ($worktree.ExitCode -ne 0) {
-        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git diff HEAD -- $pathSpec' exited with $($worktree.ExitCode). $($worktree.Text)"
+        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git diff HEAD -- $pathSpec' exited with $($worktree.ExitCode). $($worktree.ErrorText)"
         return $null
     }
 
     $untracked = Invoke-GitCapture -Arguments @('-C', $RepositoryRoot, 'ls-files', '--others', '--exclude-standard', '--', $pathSpec)
     if ($untracked.ExitCode -ne 0) {
-        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git ls-files --others -- $pathSpec' exited with $($untracked.ExitCode). $($untracked.Text)"
+        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git ls-files --others -- $pathSpec' exited with $($untracked.ExitCode). $($untracked.ErrorText)"
         return $null
     }
 
@@ -439,7 +448,7 @@ function Get-GitFileTextAtRef {
         # Only the second is a new file; the first must still be an error.
         $refReadable = Invoke-GitCapture -Arguments @('-C', $RepositoryRoot, 'rev-parse', '--verify', '--quiet', "$BaseRef^{commit}")
         if ($refReadable.ExitCode -ne 0) {
-            Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: base ref '$BaseRef' is not readable in '$RepositoryRoot'. $($refReadable.Text)"
+            Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: base ref '$BaseRef' is not readable in '$RepositoryRoot'. $($refReadable.ErrorText)"
             return $null
         }
 
@@ -449,7 +458,7 @@ function Get-GitFileTextAtRef {
 
     $result = Invoke-GitCapture -Arguments @('-C', $RepositoryRoot, 'show', "${BaseRef}:$Path")
     if ($result.ExitCode -ne 0) {
-        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git show ${BaseRef}:$Path' exited with $($result.ExitCode). $($result.Text)"
+        Add-ValidationError -Errors $Errors -Message "$CheckDescription could not run: 'git show ${BaseRef}:$Path' exited with $($result.ExitCode). $($result.ErrorText)"
         return $null
     }
 
@@ -624,7 +633,7 @@ function Get-ProjectReferences {
     $projectReferenceMatches = [System.Text.RegularExpressions.Regex]::Matches($csprojText, '<ProjectReference\s+Include="([^"]+)"')
     foreach ($match in $projectReferenceMatches) {
         $includePath = $match.Groups[1].Value
-        $resolvedRefPath = [System.IO.Path]::GetFullPath((Join-Path $csprojDir $includePath))
+        $resolvedRefPath = Resolve-RepositoryPath -Path $includePath -BasePath $csprojDir
         if (Test-Path -LiteralPath $resolvedRefPath -PathType Leaf) {
             $refDir = [System.IO.Path]::GetFullPath((Split-Path -Parent $resolvedRefPath))
             if (-not $referencedDirs.Contains($refDir)) {

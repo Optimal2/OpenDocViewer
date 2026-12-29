@@ -31,7 +31,8 @@ const RUNNER_LIMIT_MS = 600_000;
 // (the Unix-absolute dot-source cases skip on Windows).
 // Four mapping checks need no platform checkout. The full integration case
 // can skip without one. The environment conflict check is portable too.
-const MINIMUM_PASSED = process.platform === 'win32' ? 29 : 26;
+// The function tests (8) skip only the junction case outside Windows.
+const MINIMUM_PASSED = process.platform === 'win32' ? 37 : 33;
 
 // The tests spawn git in throwaway repositories; strip platform-root and git
 // environment variables from the host process so they cannot redirect it.
