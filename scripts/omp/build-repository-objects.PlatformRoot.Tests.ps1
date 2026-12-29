@@ -116,6 +116,13 @@ finally {
         if ($null -eq $script:previousBuildPlatformRoot) { Remove-Item Env:\OpenModulePlatformRoot -ErrorAction SilentlyContinue } else { $env:OpenModulePlatformRoot = $script:previousBuildPlatformRoot }
     }
 
+    It 'rejects conflicting environment roots even with an explicit checkout' {
+        $env:OMP_PLATFORM_ROOT = $script:platform
+        $env:OpenModulePlatformRoot = $script:consumer
+        { Invoke-PublishFixture -Repository $script:consumer -Platform $script:platform -Output $script:output } |
+            Should -Throw -ExpectedMessage '*different platform checkouts*'
+    }
+
     It 'passes the configured platform root to a consumer dotnet publish' -Skip:([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
         $configuredRoot = $script:platform + [System.IO.Path]::DirectorySeparatorChar
         $expectedRoot = Get-ExpectedCanonicalPlatformRoot -Path $script:platform

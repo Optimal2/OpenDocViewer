@@ -759,7 +759,24 @@ try {
             $archive.Dispose()
         }
 
-        Move-Item -LiteralPath $partialPath -Destination $outputPath -Force
+        if (Test-Path -LiteralPath $outputPath -PathType Leaf) {
+            $wasReadOnly = (Get-Item -LiteralPath $outputPath -Force).IsReadOnly
+            if ($wasReadOnly) {
+                Set-ItemProperty -LiteralPath $outputPath -Name IsReadOnly -Value $false
+            }
+            try {
+                [System.IO.File]::Replace($partialPath, $outputPath, [NullString]::Value)
+            }
+            catch {
+                if ($wasReadOnly -and (Test-Path -LiteralPath $outputPath -PathType Leaf)) {
+                    Set-ItemProperty -LiteralPath $outputPath -Name IsReadOnly -Value $true
+                }
+                throw
+            }
+        }
+        else {
+            [System.IO.File]::Move($partialPath, $outputPath)
+        }
     }
     finally {
         Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue

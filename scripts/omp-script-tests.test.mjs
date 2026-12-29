@@ -29,7 +29,9 @@ const RUNNER_LIMIT_MS = 600_000;
 // CompareVersionBump (8) + StrictBump (10) run everywhere; PlatformRoot (4)
 // runs on Windows only; UnixPath runs 2 on Windows and 3 everywhere else
 // (the Unix-absolute dot-source cases skip on Windows).
-const MINIMUM_PASSED = process.platform === 'win32' ? 24 : 21;
+// Four mapping checks need no platform checkout. The full integration case
+// can skip without one. The environment conflict check is portable too.
+const MINIMUM_PASSED = process.platform === 'win32' ? 29 : 26;
 
 // The tests spawn git in throwaway repositories; strip platform-root and git
 // environment variables from the host process so they cannot redirect it.
@@ -42,6 +44,11 @@ const environment = {
   NO_COLOR: '1',
   TERM: 'dumb',
 };
+
+test('the minimum includes four portable mapping tests and the environment conflict test', () => {
+  const otherTests = process.platform === 'win32' ? 24 : 21;
+  assert.ok(MINIMUM_PASSED >= otherTests + 5);
+});
 
 test('OMP script Pester tests pass', async () => {
   const result = await new Promise((resolve) => {

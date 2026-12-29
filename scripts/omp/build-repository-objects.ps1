@@ -137,6 +137,21 @@ function Find-OmpRepositoryRoot {
         [string]$CurrentRepositoryRoot
     )
 
+    if (-not [string]::IsNullOrWhiteSpace($env:OMP_PLATFORM_ROOT) -and
+        -not [string]::IsNullOrWhiteSpace($env:OpenModulePlatformRoot)) {
+        # Direct builds can run without the shared validator helpers.
+        $omp = Get-BuildRepositoryFinalPath -Path $env:OMP_PLATFORM_ROOT -BasePath $CurrentRepositoryRoot
+        $build = Get-BuildRepositoryFinalPath -Path $env:OpenModulePlatformRoot -BasePath $CurrentRepositoryRoot
+        $comparison = if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+            [StringComparison]::OrdinalIgnoreCase
+        } else {
+            [StringComparison]::Ordinal
+        }
+        if (-not [string]::Equals($omp, $build, $comparison)) {
+            throw 'OMP_PLATFORM_ROOT and OpenModulePlatformRoot name different platform checkouts.'
+        }
+    }
+
     $candidates = @()
     if (-not [string]::IsNullOrWhiteSpace($ConfiguredRoot)) {
         $candidates += $ConfiguredRoot

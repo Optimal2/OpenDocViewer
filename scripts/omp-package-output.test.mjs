@@ -116,6 +116,25 @@ describe('universal package export', () => {
     assert.equal(fs.readFileSync(earlier, 'latin1'), 'the earlier package');
   }, 120_000);
 
+  test.skipIf(process.platform !== 'win32')('a blocked replacement preserves the previous read-only file', async () => {
+    const repository = createRepository();
+    const earlier = write(repository.repo, PACKAGE, 'earlier');
+    write(repository.repo, 'scripts/omp/build-host-profile-objects.ps1', String.raw`
+param($RepositoryRoot, $OutputRoot, $HostProfilePath, $ModuleKey, $TargetHostProfile, $Configuration)
+$global:lock = [IO.File]::Open((Join-Path $RepositoryRoot '${PACKAGE}'), 'Open', 'Read', 'Read')
+`);
+    const profile = write(repository.root, 'example-host.package-profile.json', '{"targetHostProfile":"example-host"}');
+    fs.chmodSync(earlier, 0o444);
+    try {
+      const result = await runScript(repository, 'export-universal-package.ps1', ['-OutputPath', earlier, '-HostProfilePath', profile]);
+      assert.notEqual(result.code, 0, result.output);
+      assert.equal(fs.readFileSync(earlier, 'utf8'), 'earlier');
+      assert.equal(fs.statSync(earlier).mode & 0o200, 0);
+    } finally {
+      fs.chmodSync(earlier, 0o644);
+    }
+  }, 120_000);
+
   test('a successful export replaces the earlier package and leaves no partial file', async () => {
     const repository = createRepository();
     const output = path.join(repository.root, 'packages');
