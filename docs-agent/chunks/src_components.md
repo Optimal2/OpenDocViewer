@@ -1,6 +1,6 @@
 # OpenDocViewer / src/components
 
-File count: 21. Line count: 8905. JSDoc symbol count: 122.
+File count: 21. Line count: 8884. JSDoc symbol count: 121.
 
 ## src/components/CanvasRenderer.jsx
 
@@ -89,9 +89,9 @@ Symbols:
 
 OpenDocViewer — Deterministic thumbnail strip.
 
-Exports: `resolveRowHeaderAndShell`, `DocumentThumbnailList`
+Exports: `DocumentThumbnailList`
 
-Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/LoadingSpinner.jsx`, `src/utils/documentLoadingConfig.js`, `src/utils/publicAssetUrl.js`, `src/utils/documentMetadata.js`, `src/utils/pdfSignatureStatus.js`, `src/utils/pdfSignatureDocuments.js`, `src/utils/runtimeConfig.js`, `src/utils/pageEdits.js`, `src/components/SignatureStatusBadge.jsx`
+Local imports: `src/contexts/viewerContext.js`, `src/logging/systemLogger.js`, `src/components/LoadingSpinner.jsx`, `src/utils/documentLoadingConfig.js`, `src/utils/publicAssetUrl.js`, `src/utils/documentMetadata.js`, `src/utils/pdfSignatureStatus.js`, `src/utils/pdfSignatureDocuments.js`, `src/utils/runtimeConfig.js`, `src/utils/pageEdits.js`, `src/components/SignatureStatusBadge.jsx`, `src/utils/thumbnailHeaderLookup.js`
 
 Symbols:
 

@@ -32,7 +32,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/components/DocumentMetadataOverlayDialog.jsx</code> | 191 | 1 | 2 | high | Document metadata overlay shown from viewer-owned context menus. |
 | <code>src/components/DocumentRender.jsx</code> | 1347 | 3 | 31 | high | OpenDocViewer — Active page renderer. |
 | <code>src/components/DocumentSelectionPanel.jsx</code> | 335 | 0 | 2 | high | Hierarchical page-selection editor shown inside the thumbnail pane. |
-| <code>src/components/DocumentThumbnailList.jsx</code> | 1645 | 2 | 28 | high | OpenDocViewer — Deterministic thumbnail strip. |
+| <code>src/components/DocumentThumbnailList.jsx</code> | 1624 | 2 | 27 | high | OpenDocViewer — Deterministic thumbnail strip. |
 | <code>src/components/DocumentToolbar/AboutOverlayDialog.jsx</code> | 742 | 1 | 5 | high | Small About dialog for version/build/support information. |
 | <code>src/components/DocumentToolbar/CustomFitSizeFields.jsx</code> | 201 | 1 | 2 | high | The limits of the &quot;Custom size&quot; fit \(the 1:X button\): the largest share of the window width, of the window height and of the page&#39;s actual size the page may take. |
 | <code>src/components/DocumentToolbar/DocumentToolbar.jsx</code> | 1536 | 1 | 19 | high | Main toolbar UI for page navigation, zoom, comparison, image adjustments, help, language, and print entry. |
@@ -238,6 +238,7 @@ Files are sorted by path. Incoming imports and doclet counts are useful signals 
 | <code>src/utils/standardManual.js</code> | 569 | 1 | 25 | high | Filter and sanitize the bundled standard manual for a supplied runtime config. |
 | <code>src/utils/standardManualRules.js</code> | 217 | 1 | 9 | high | Resolve every site switch that can hide standard-manual content. |
 | <code>src/utils/supportDiagnostics.js</code> | 430 | 5 | 22 | high | Support diagnostics helpers for opt-in troubleshooting tools. |
+| <code>src/utils/thumbnailHeaderLookup.js</code> | 28 | 1 | 1 | high | Lookup of a thumbnail row&#39;s document-boundary header in the thumbnail list&#39;s DOM. |
 | <code>src/utils/thumbnailPaneWidth.js</code> | 106 | 2 | 6 | high | File: src/utils/thumbnailPaneWidth.js The width of the thumbnail pane as its edge decides it \(components/DocumentViewer/ ThumbnailPaneEdge.jsx\). |
 | <code>src/utils/toolbarDensity.js</code> | 30 | 3 | 2 | high | Toolbar density on the document root. |
 | <code>src/utils/viewerPreferences.js</code> | 577 | 9 | 40 | high | Lightweight persisted viewer preferences. |

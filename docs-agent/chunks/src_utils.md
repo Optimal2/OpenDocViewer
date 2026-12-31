@@ -1,6 +1,6 @@
 # OpenDocViewer / src/utils
 
-File count: 82. Line count: 27712. JSDoc symbol count: 1175.
+File count: 83. Line count: 27740. JSDoc symbol count: 1176.
 
 ## src/utils/canvasBitmapSize.js
 
@@ -1371,6 +1371,16 @@ Symbols:
 - `collectLocationDiagnostics` (function) - No description.
 - `collectConfigDiagnostics` (function) - No description.
 - `loadLatestBenchmarkResult` (function) - No description.
+
+## src/utils/thumbnailHeaderLookup.js
+
+Lookup of a thumbnail row's document\-boundary header in the thumbnail list's DOM.
+
+Exports: `resolveRowHeaderAndShell`
+
+Symbols:
+
+- `resolveRowHeaderAndShell` (function) - Locate a row's inline document\-boundary header and its row shell for the sticky\-header measurement.
 
 ## src/utils/thumbnailPaneWidth.js
 
