@@ -561,13 +561,8 @@
 </details>
 
 <h2 id="hq">Make a PDF page sharper</h2>
-<p>Need to see a small detail on a PDF page more clearly? Click <strong>HQ</strong> in the toolbar (<em>Increase PDF page resolution</em>). The page is redrawn at double resolution without changing its size on screen, and the button turns red. This applies only to that page and only during the current session. In compare mode the button applies to the active page.</p>
-<div class="figure-grid narrow">
-  <figure class="tiny"><a href="#lb-boost-fore"><img src="img/boost-fore.png" alt="The toolbar with the HQ button in its normal state"></a><figcaption><strong>Before:</strong> the HQ button is dark like the others; the page is shown at normal resolution.</figcaption></figure>
-  <figure class="tiny"><a href="#lb-boost-efter"><img src="img/boost-efter.png" alt="The toolbar with the HQ button red"></a><figcaption><strong>After:</strong> the button is red and the page is redrawn at double resolution.</figcaption></figure>
-</div>
-<p class="small">The button is gray when it cannot be used. Hover over it to see why: the page is not a PDF page (an image file, such as a scanned image, cannot get sharper than the original), or the page is already drawn at the highest safe resolution. If the resolution has already been raised for the page, the button is red and cannot be clicked again.</p>
-
+<p>Need to see a small detail on a PDF page more clearly? Point at the ring at the top left of the page and click <strong>HQ</strong> (<em>Increase PDF page resolution</em>). The page is redrawn at double resolution without changing its size on screen, and the button becomes filled. It applies only to that page and only during this session. In compare mode each page has the button in its own ring.</p>
+<p class="small">The button is only there on PDF pages – an image file, such as a scanned image, cannot get sharper than the original. Hover over the button to see where it stands: <em>Resolution boost already applied to this PDF page</em> or <em>This PDF page already renders at the maximum safe resolution</em> means there is nothing more to gain. The <em>Reset</em> button in the ring does not take the raised resolution back.</p>
 <h2 id="custom">Set a custom size and default zoom</h2>
 <p>Open <strong>Settings → Viewing</strong>. Choose <strong>Default zoom/size</strong> for new sessions. Under <strong>Custom size (max % of)</strong>, set the window width. Expand <strong>Advanced</strong> for additional limits. Leave a field empty to use its default.</p><p>The toolbar’s <strong>1:X</strong> button applies the custom size to the current page.</p><figure><a href="#lb-settings-view-213-en"><img src="img/settings-view-213-en.png" alt="Settings → Viewing"></a><figcaption>Settings → Viewing</figcaption></figure>
 
@@ -598,24 +593,19 @@
 <h2 id="toolbar">The toolbar button by button</h2>
 <p>From left to right. Hover over a button to see its name. The button that is currently in effect – for example the page fit in use – is red.</p>
 <figure class="wide">
-  <a href="#lb-toolbar-left-213-en"><img src="img/toolbar-left-213-en.png" alt="The left part of the toolbar: printer with a status light, selection button, page navigation with the page box 1 / 3, zoom out, the percentage box, zoom in, 1:1, fit to screen and fit to width"></a>
-  <figcaption><strong>Left part.</strong> Printer with a status light, selection, page navigation with the page box (<em>1 / 3</em>), zoom out, the percentage box, zoom in, <strong>1:1</strong>, fit to screen and fit to width (red = currently in effect).</figcaption>
-</figure>
-<figure class="wide">
-  <a href="#lb-toolbar-right-213-en"><img src="img/toolbar-right-213-en.png" alt="The right part of the toolbar: 1:X, fine tuning, compare, rotate left and right, HQ, brightness, contrast, reset, settings and help with a light"></a>
-  <figcaption><strong>Right part.</strong> <strong>1:X</strong>, <em>Fine tuning</em>, compare, the image adjustments in a frame (rotate left, rotate right, <strong>HQ</strong>, brightness, contrast, reset) and, at the far right, settings and help with a light.</figcaption>
+  <a href="#lb-verktygsfalt-knappar"><img src="img/toolbar-ready-214-en.png" alt="The toolbar: printer with a status light, selection button, page navigation with the page box 1 / 3, zoom out, the percentage box, zoom in, 1:1, fit to screen, fit to width, 1:X, compare and, at the far right, settings and help with a light"></a>
+  <figcaption><strong>The toolbar.</strong> Printer with a status light, selection, page navigation with the page box (<em>1 / 3</em>), zoom out, the percentage box, zoom in, <strong>1:1</strong>, fit to screen, fit to width (red = currently in effect), <strong>1:X</strong> and compare. At the far right, settings and help with a light.</figcaption>
 </figure>
 <ul>
   <li><strong>Print</strong> opens the print dialog. The button is gray while pages are loading and while a PDF print is being prepared. Settings → Printing sets the default scope, <em>Active page</em> or <em>All pages</em>. The small light on the button shows the state of a PDF of all pages that ODV prepares in advance, a <em>print cache</em> that your organization may have switched on. Normally the light is off.</li>
-  <li><strong>Manage the pages shown and printed</strong> opens the selection workspace. The button is red while a selection is active and gray until all pages have loaded. The button is missing if your organization has switched the selection workspace off. See the guide <a href="manual-urval.en.html">Selection</a>.</li>
+  <li><strong>Page selection</strong> (tooltip <em>Page selection: manage the pages shown and printed</em>) opens the selection workspace. The button is red while a selection is active and gray until all pages have loaded. The button is missing if your organization has switched the selection workspace off. See the guide <a href="manual-urval.en.html">Selection</a>.</li>
   <li><strong>Page navigation</strong>: <em>First page</em>, <em>Previous page</em>, the page box, <em>Next page</em>, <em>Last page</em>. Type a page number in the box and press <kbd>Enter</kbd>. Hold <kbd>Ctrl</kbd> and the buttons move document by document, when the session has several. While pages are loading, the page box shows how far the loading has come.</li>
   <li><strong>Zoom</strong>: <em>Zoom out</em>, the percentage box (5–800 percent; type a number and press <kbd>Enter</kbd>), <em>Zoom in</em>. Each click changes the zoom by roughly ten percent.</li>
   <li><strong>Actual size (1:1)</strong>, <strong>Fit to screen</strong>, <strong>Fit to width</strong> and <strong>Custom size (1:X)</strong>: four ways to fit the page. A fit is red while it is in effect and follows along when you change page. Open Settings → Viewing for <a href="#custom">custom size settings</a>.</li>
-  <li><strong>Fine tuning</strong> shows or hides the <em>Fine-tune</em> panel above each page. Hiding the panel does not remove the adjustments. The button is missing if your organization has switched fine tuning off.</li>
   <li><strong>Enable compare mode</strong> opens two pages side by side. While two pages are being compared, the buttons for the <em>overlay</em> and the <em>curtain</em> are shown as well, unless your organization has switched them off. All of this is described in the guide <a href="manual-jamforelse.en.html">Compare two pages</a>.</li>
-  <li><strong>Image adjustments</strong> (the frame): <em>Rotate left 90°</em>, <em>Rotate right 90°</em>, <strong>HQ</strong> (<em>Increase PDF page resolution</em>), <em>Adjust brightness</em> and <em>Adjust contrast</em> (each opens a slider; 100 = unchanged) and <em>Reset adjustments</em>, which clears the rotation and removes the brightness, contrast and color adjustments. Everything applies to the page you are looking at, is remembered per page during the session and is never saved in the document.</li>
+  <li><strong>Rotation, color and HQ</strong> are not in the toolbar but in the ring at the top left of each page, see <a href="manual.en.html#image">Rotate the page or adjust brightness and contrast in the Getting started guide</a>. If your organization has switched the rings off, those buttons are in the toolbar instead. Everything applies to the page you are looking at, is remembered per page during the session and is never saved in the document.</li>
   <li><strong>Signatures</strong> is shown only when the session contains a signed PDF document and your organization has not switched off the signature display. See <a href="#signatures">Check signatures in PDF documents</a>.</li>
-  <li><strong>Choose theme</strong>, <strong>Choose language</strong> (<em>Svenska</em> or <em>English</em>) and <strong>Open help menu</strong> with the options <em>Manual</em> and <em>About OpenDocViewer</em>.</li>
+  <li><strong>Settings</strong> (the gear) with language, theme, button size, printing and viewing, and <strong>Open help menu</strong> with the options <em>Manual</em> and <em>About OpenDocViewer</em>.</li>
 </ul>
 <p><strong>The light on the help button</strong> shows the viewer's state:</p>
 <ul>
@@ -628,7 +618,7 @@
 <h2 id="theme">Choose a theme and button size</h2>
 <p>Open <strong>Settings → General</strong> for theme and button size. <strong>System</strong> follows your device’s light or dark mode. Under <strong>Printing</strong>, choose the default scope or follow the installation default.</p><figure><a href="#lb-settings-print-213-en"><img src="img/settings-print-213-en.png" alt="Settings → Printing"></a><figcaption>Settings → Printing</figcaption></figure>
 
-<h2 id="ocr-search">Search the text on the pages</h2><p>Open the magnifying glass immediately left of the settings gear. Type a word or phrase. Search shows matches on pages where text is ready. Use the arrows to move between matches or <strong>This page</strong> to limit the scope. Close the field with the X button.</p><p>A PDF with its own text uses that text directly. An image or scan needs text recognition when OCR is available. Wait for the text to be ready. Searching leaves the document intact.</p><figure><a href="#lb-text-search-213-en"><img src="img/text-search-213-en.png" alt="Matches in a fictional PDF with its own text."></a><figcaption>Matches in a fictional PDF with its own text.</figcaption></figure><h2 id="ocr-read-aloud">Listen to the page text</h2><p>Select text on the page. Open the context menu and choose <strong>Read the selection aloud</strong>. Choose <strong>Stop reading aloud</strong> to stop. Choose a language under <strong>Settings → General → Reading language</strong>. ODV uses local voices. Install a local voice if the language is unavailable.</p>
+<h2 id="ocr-search">Search the text on the pages</h2><p>Open the magnifying glass immediately left of the settings gear. Type a word or phrase. Search shows matches on pages where text is ready. Use the arrows to move between matches or <strong>This page</strong> to limit the scope. Close the field with the X button.</p><p>A PDF with its own text uses that text directly. An image or scan needs text recognition when OCR is available. Wait for the text to be ready. Searching leaves the document intact.</p><p>While two pages are compared, the text of the pages is off: the search button is gray (<em>Not available while two pages are compared</em>), and nothing is read aloud. End the comparison to search again.</p><h2 id="ocr-read-aloud">Listen to the page text</h2><p>Select text on the page. Open the context menu and choose <strong>Read the selection aloud</strong>. Choose <strong>Stop reading aloud</strong> to stop. Choose a language under <strong>Settings → General → Reading language</strong>. ODV uses local voices. Install a local voice if the language is unavailable.</p>
 <h2 id="support">Contacting support – what they need</h2>
 <p>Turn to <strong>your local support</strong> first. They know how ODV is installed and set up in your organization and can pass the case on to the supplier. Two things make it much easier to help you: the <strong>version</strong> and the <strong>diagnostics file</strong>. Both are in the help menu under <em>About OpenDocViewer</em>.</p>
 <ol class="steps">
@@ -669,20 +659,16 @@
   <li>For support: version, build id and the diagnostics file – never personal data.</li>
 </ul>
 
-<p class="small">Back to <a href="manual.en.html">Getting started with OpenDocViewer</a>. This guide covers OpenDocViewer 2.11. Updated 2026-10-25.</p>
+<p class="small">Back to <a href="manual.en.html">Getting started with OpenDocViewer</a>. This guide covers OpenDocViewer 2.14. Updated 2026-12-31.</p>
 <!-- LB-START -->
 <div class="lb" id="lb-metadata"><a href="#lb-stang" aria-label="Close the image"><img src="img/metadata.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-metadataoversikt"><a href="#lb-stang" aria-label="Close the image"><img src="img/metadataoversikt.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-signatur-miniatyr"><a href="#lb-stang" aria-label="Close the image"><img src="img/signatur-miniatyr.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-signaturer-oversikt"><a href="#lb-stang" aria-label="Close the image"><img src="img/signaturer-oversikt.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-signatur-detaljer"><a href="#lb-stang" aria-label="Close the image"><img src="img/signatur-detaljer.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-boost-fore"><a href="#lb-stang" aria-label="Close the image"><img src="img/boost-fore.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-boost-efter"><a href="#lb-stang" aria-label="Close the image"><img src="img/boost-efter.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-settings-view-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/settings-view-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-toolbar-left-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/toolbar-left-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-toolbar-right-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/toolbar-right-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
+<div class="lb" id="lb-verktygsfalt-knappar"><a href="#lb-stang" aria-label="Close the image"><img src="img/toolbar-ready-214-en.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-settings-print-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/settings-print-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
-<div class="lb" id="lb-text-search-213-en"><a href="#lb-stang" aria-label="Close the image"><img src="img/text-search-213-en.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-om-odv"><a href="#lb-stang" aria-label="Close the image"><img src="img/om-odv.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-diagnostik"><a href="#lb-stang" aria-label="Close the image"><img src="img/diagnostik.png" alt=""><span>Click anywhere to close</span></a></div>
 <div class="lb" id="lb-problemnotis"><a href="#lb-stang" aria-label="Close the image"><img src="img/problemnotis.png" alt=""><span>Click anywhere to close</span></a></div>

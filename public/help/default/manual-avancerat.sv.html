@@ -561,13 +561,8 @@
 </details>
 
 <h2 id="hq">Gör en PDF-sida skarpare</h2>
-<p>Behöver du se en liten detalj på en PDF-sida tydligare? Klicka på <strong>HQ</strong> i verktygsfältet (<em>Öka PDF-sidans upplösning</em>). Sidan ritas om med dubbel upplösning utan att byta storlek på skärmen, och knappen blir röd. Det gäller bara den sidan och bara under den här sessionen. I jämförelseläget gäller knappen den aktiva sidan.</p>
-<div class="figure-grid narrow">
-  <figure class="tiny"><a href="#lb-boost-fore"><img src="img/boost-fore.png" alt="Verktygsfältet med HQ-knappen i normalt läge"></a><figcaption><strong>Före:</strong> HQ-knappen är mörk som de andra, sidan visas i normal upplösning.</figcaption></figure>
-  <figure class="tiny"><a href="#lb-boost-efter"><img src="img/boost-efter.png" alt="Verktygsfältet med HQ-knappen röd"></a><figcaption><strong>Efter:</strong> knappen är röd och sidan ritas om med dubbel upplösning.</figcaption></figure>
-</div>
-<p class="small">Knappen är grå när den inte kan användas. Håll muspekaren över den så står det varför: sidan är ingen PDF-sida (en bildfil, till exempel en skannad bild, kan inte bli skarpare än originalet), eller sidan ritas redan i högsta säkra upplösning. Är skärpan redan höjd för sidan är knappen röd och går inte att klicka på igen.</p>
-
+<p>Behöver du se en liten detalj på en PDF-sida tydligare? Peka på ringen uppe till vänster på sidan och klicka på <strong>HQ</strong> (<em>Öka PDF-sidans upplösning</em>). Sidan ritas om med dubbel upplösning utan att byta storlek på skärmen, och knappen blir ifylld. Det gäller bara den sidan och bara under den här sessionen. I jämförelseläget har varje sida knappen i sin egen ring.</p>
+<p class="small">Knappen finns bara på PDF-sidor – en bildfil, till exempel en skannad bild, kan inte bli skarpare än originalet. Håll muspekaren över knappen för att se läget: <em>Upplösningshöjning har redan gjorts för denna PDF-sida</em> eller <em>PDF-sidan renderas redan i högsta säkra upplösning</em> betyder att det inte finns mer att hämta. Knappen <em>Återställ</em> i ringen tar inte bort den höjda upplösningen.</p>
 <h2 id="egen">Ställ in egen storlek och standardzoom</h2>
 <p>Öppna <strong>Inställningar → Visning</strong>. Välj <strong>Standard zoom/storlek</strong> för nya sessioner. Under <strong>Egen storlek (max % av)</strong> ställer du in fönsterbredden. Fäll ut <strong>Avancerat</strong> för fler gränser. Lämna ett fält tomt för att använda dess förval.</p><p>Knappen <strong>1:X</strong> i verktygsfältet tillämpar den egna storleken på den aktuella sidan.</p><figure><a href="#lb-settings-view-213-sv"><img src="img/settings-view-213-sv.png" alt="Inställningar → Visning"></a><figcaption>Inställningar → Visning</figcaption></figure>
 
@@ -598,24 +593,19 @@
 <h2 id="verktygsfalt">Verktygsfältet knapp för knapp</h2>
 <p>Från vänster till höger. Håll muspekaren över en knapp så visas dess namn. Den knapp som gäller just nu – till exempel den anpassning sidan visas med – är röd.</p>
 <figure class="wide">
-  <a href="#lb-toolbar-left-213-sv"><img src="img/toolbar-left-213-sv.png" alt="Vänstra delen av verktygsfältet: skrivare med statuslampa, urvalsknapp, sidnavigering med fältet 1 / 3, zooma ut, procentfältet, zooma in, 1:1, anpassa till skärm och anpassa till bredd"></a>
-  <figcaption><strong>Vänstra delen.</strong> Skrivare med statuslampa, urval, sidnavigering med sidfältet (<em>1 / 3</em>), zooma ut, procentfältet, zooma in, <strong>1:1</strong>, anpassa till skärm och anpassa till bredd (röd = den gäller nu).</figcaption>
-</figure>
-<figure class="wide">
-  <a href="#lb-toolbar-right-213-sv"><img src="img/toolbar-right-213-sv.png" alt="Högra delen av verktygsfältet: 1:X, finjustering, jämförelse, rotera vänster och höger, HQ, ljusstyrka, kontrast, återställ, inställningar och hjälp med lampa"></a>
-  <figcaption><strong>Högra delen.</strong> <strong>1:X</strong>, <em>Finjustering</em>, jämförelse, bildjusteringarna i en ram (rotera vänster, rotera höger, <strong>HQ</strong>, ljusstyrka, kontrast, återställ) och längst till höger inställningar och hjälp med lampa.</figcaption>
+  <a href="#lb-verktygsfalt-knappar"><img src="img/toolbar-ready-214-sv.png" alt="Verktygsfältet: skrivare med statuslampa, urvalsknapp, sidnavigering med fältet 1 / 3, zooma ut, procentfältet, zooma in, 1:1, anpassa till skärm, anpassa till bredd, 1:X, jämförelse och längst till höger inställningar och hjälp med lampa"></a>
+  <figcaption><strong>Verktygsfältet.</strong> Skrivare med statuslampa, urval, sidnavigering med sidfältet (<em>1 / 3</em>), zooma ut, procentfältet, zooma in, <strong>1:1</strong>, anpassa till skärm, anpassa till bredd (röd = den gäller nu), <strong>1:X</strong> och jämförelse. Längst till höger inställningar och hjälp med lampa.</figcaption>
 </figure>
 <ul>
   <li><strong>Skriv ut</strong> öppnar utskriftsdialogen. Knappen är grå medan sidor laddas och medan en PDF-utskrift förbereds. Under Inställningar → Utskrift väljer du standardomfånget <em>Aktiv sida</em> eller <em>Alla sidor</em>. Den lilla lampan på knappen visar om ODV förbereder en PDF av alla sidor i förväg, något som din organisation kan ha slagit på (verktygstipset kallar det <em>utskriftscache</em>). Normalt är lampan släckt.</li>
-  <li><strong>Hantera vilka sidor som visas och skrivs ut</strong> öppnar urvalsarbetsytan. Knappen är röd när ett urval är aktivt och grå tills alla sidor är inlästa. Knappen saknas om din organisation har stängt av urvalsarbetsytan. Se guiden <a href="manual-urval.sv.html">Urval</a>.</li>
+  <li><strong>Sidurval</strong> (verktygstips <em>Sidurval: hantera vilka sidor som visas och skrivs ut</em>) öppnar urvalsarbetsytan. Knappen är röd när ett urval är aktivt och grå tills alla sidor är inlästa. Knappen saknas om din organisation har stängt av urvalsarbetsytan. Se guiden <a href="manual-urval.sv.html">Urval</a>.</li>
   <li><strong>Sidnavigering</strong>: <em>Första sidan</em>, <em>Föregående sida</em>, sidfältet, <em>Nästa sida</em>, <em>Sista sidan</em>. Skriv ett sidnummer i fältet och tryck <kbd>Enter</kbd>. Håll <kbd>Ctrl</kbd> nedtryckt så bläddrar knapparna dokument för dokument, när sessionen har flera. Medan sidorna laddas visar sidfältet hur långt laddningen kommit.</li>
   <li><strong>Zoom</strong>: <em>Zooma ut</em>, procentfältet (5–800 procent, skriv ett tal och tryck <kbd>Enter</kbd>), <em>Zooma in</em>. Varje klick ändrar zoomen med ungefär tio procent.</li>
   <li><strong>Faktisk storlek (1:1)</strong>, <strong>Anpassa till skärm</strong>, <strong>Anpassa till bredd</strong> och <strong>Egen storlek (1:X)</strong>: fyra sätt att passa in sidan. En anpassning är röd medan den gäller och följer med när du byter sida. Öppna Inställningar → Visning för motsvarande val.</li>
-  <li><strong>Finjustering</strong> visar eller döljer panelen <em>Finjustera</em> ovanför varje sida. Att dölja panelen tar inte bort justeringarna. Knappen saknas om din organisation har stängt av finjusteringen.</li>
   <li><strong>Aktivera jämför-läge</strong> öppnar två sidor bredvid varandra. Medan två sidor jämförs visas också knapparna för <em>överlagring</em> och <em>gardin</em>, om inte din organisation har stängt av dem. Allt detta beskrivs i guiden <a href="manual-jamforelse.sv.html">Jämför två sidor</a>.</li>
-  <li><strong>Bildjusteringar</strong> (ramen): <em>Rotera vänster 90°</em>, <em>Rotera höger 90°</em>, <strong>HQ</strong> (<em>Öka PDF-sidans upplösning</em>), <em>Justera ljusstyrka</em> och <em>Justera kontrast</em> (öppnar varsitt reglage, 100 = oförändrad) samt <em>Återställ justeringar</em>, som nollställer rotationen och tar bort ljus-, kontrast- och färgjusteringar. Allt gäller sidan du tittar på, kommer ihåg per sida under sessionen och sparas aldrig i dokumentet.</li>
+  <li><strong>Rotation, färg och HQ</strong> finns inte i verktygsfältet utan i ringen uppe till vänster på varje sida, se <a href="manual.sv.html#bild">Rotera sidan eller ändra ljus och kontrast i Kom igång-guiden</a>. Har din organisation stängt av ringarna sitter de knapparna i verktygsfältet i stället. Allt gäller sidan du tittar på, kommer ihåg per sida under sessionen och sparas aldrig i dokumentet.</li>
   <li><strong>Signaturer</strong> visas bara när sessionen innehåller ett signerat PDF-dokument och din organisation inte har stängt av signaturvisningen. Se <a href="#signaturer">Kontrollera signaturer i PDF-dokument</a>.</li>
-  <li><strong>Välj tema</strong>, <strong>Välj språk</strong> (<em>Svenska</em> eller <em>English</em>) och <strong>Öppna hjälpmeny</strong> med valen <em>Manual</em> och <em>Om OpenDocViewer</em>.</li>
+  <li><strong>Inställningar</strong> (kugghjulet) med språk, tema, knappstorlek, utskrift och visning, och <strong>Öppna hjälpmeny</strong> med valen <em>Manual</em> och <em>Om OpenDocViewer</em>.</li>
 </ul>
 <p><strong>Lampan på hjälpknappen</strong> visar visarens läge:</p>
 <ul>
@@ -628,7 +618,7 @@
 <h2 id="tema">Välj tema och knappstorlek</h2>
 <p>Öppna <strong>Inställningar → Allmänt</strong> för tema och knappstorlek. <strong>System</strong> följer datorns ljusa eller mörka läge. Under <strong>Utskrift</strong> kan du välja ett standardomfång eller följa installationens förval.</p><figure><a href="#lb-settings-print-213-sv"><img src="img/settings-print-213-sv.png" alt="Inställningar → Utskrift"></a><figcaption>Inställningar → Utskrift</figcaption></figure>
 
-<h2 id="ocr-sok">Sök i sidornas text</h2><p>Öppna förstoringsglaset direkt till vänster om kugghjulet. Skriv ett ord eller en fras. Sökningen visar träffar i de sidor vars text är klar. Använd pilarna för nästa eller föregående träff och <strong>Denna sida</strong> för att begränsa sökningen. Stäng fältet med kryssknappen.</p><p>En PDF med egen text använder den texten direkt. En bild eller skannad sida behöver texttolkas när OCR finns tillgängligt. Vänta tills sidans text är klar. Sökningen ändrar inte dokumentet.</p><figure><a href="#lb-text-search-213-sv"><img src="img/text-search-213-sv.png" alt="Textträffar i en fiktiv PDF med egen text."></a><figcaption>Textträffar i en fiktiv PDF med egen text.</figcaption></figure><h2 id="ocr-upplasning">Lyssna på sidans text</h2><p>Markera text på sidan. Öppna snabbmenyn och välj <strong>Läs upp markering</strong>. Välj <strong>Sluta läsa upp</strong> för att avbryta. Under <strong>Inställningar → Allmänt → Uppläsningsspråk</strong> väljer du språk. ODV använder lokala röster. Installera en lokal röst om språket saknas.</p>
+<h2 id="ocr-sok">Sök i sidornas text</h2><p>Öppna förstoringsglaset direkt till vänster om kugghjulet. Skriv ett ord eller en fras. Sökningen visar träffar i de sidor vars text är klar. Använd pilarna för nästa eller föregående träff och <strong>Denna sida</strong> för att begränsa sökningen. Stäng fältet med kryssknappen.</p><p>En PDF med egen text använder den texten direkt. En bild eller skannad sida behöver texttolkas när OCR finns tillgängligt. Vänta tills sidans text är klar. Sökningen ändrar inte dokumentet.</p><p>Medan två sidor jämförs är sidornas text avstängd: sökknappen är grå (<em>Inte tillgänglig när två sidor jämförs</em>), och ingenting läses upp. Avsluta jämförelsen för att söka igen.</p><h2 id="ocr-upplasning">Lyssna på sidans text</h2><p>Markera text på sidan. Öppna snabbmenyn och välj <strong>Läs upp markering</strong>. Välj <strong>Sluta läsa upp</strong> för att avbryta. Under <strong>Inställningar → Allmänt → Uppläsningsspråk</strong> väljer du språk. ODV använder lokala röster. Installera en lokal röst om språket saknas.</p>
 <h2 id="support">Kontakta support – det här behöver de</h2>
 <p>Vänd dig först till <strong>din lokala support</strong>. De känner till hur ODV är installerat och inställt hos er och kan föra ärendet vidare till leverantören. Två uppgifter gör det mycket lättare att hjälpa dig: <strong>versionen</strong> och <strong>diagnostikfilen</strong>. Båda finns i hjälpmenyn under <em>Om OpenDocViewer</em>.</p>
 <ol class="steps">
@@ -669,20 +659,16 @@
   <li>Till supporten: version, build-id och diagnostikfilen – aldrig personuppgifter.</li>
 </ul>
 
-<p class="small">Tillbaka till <a href="manual.sv.html">Kom igång med OpenDocViewer</a>. Guiden gäller OpenDocViewer 2.11. Uppdaterad 2026-10-25.</p>
+<p class="small">Tillbaka till <a href="manual.sv.html">Kom igång med OpenDocViewer</a>. Guiden gäller OpenDocViewer 2.14. Uppdaterad 2026-12-31.</p>
 <!-- LB-START -->
 <div class="lb" id="lb-metadata"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/metadata.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-metadataoversikt"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/metadataoversikt.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-signatur-miniatyr"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/signatur-miniatyr.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-signaturer-oversikt"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/signaturer-oversikt.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-signatur-detaljer"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/signatur-detaljer.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
-<div class="lb" id="lb-boost-fore"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/boost-fore.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
-<div class="lb" id="lb-boost-efter"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/boost-efter.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-settings-view-213-sv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/settings-view-213-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
-<div class="lb" id="lb-toolbar-left-213-sv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/toolbar-left-213-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
-<div class="lb" id="lb-toolbar-right-213-sv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/toolbar-right-213-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
+<div class="lb" id="lb-verktygsfalt-knappar"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/toolbar-ready-214-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-settings-print-213-sv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/settings-print-213-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
-<div class="lb" id="lb-text-search-213-sv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/text-search-213-sv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-om-odv"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/om-odv.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-diagnostik"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/diagnostik.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
 <div class="lb" id="lb-problemnotis"><a href="#lb-stang" aria-label="Stäng bilden"><img src="img/problemnotis.png" alt=""><span>Klicka var som helst för att stänga</span></a></div>
