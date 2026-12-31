@@ -703,7 +703,7 @@
 
 <h2 id="problems">9. If something goes wrong</h2>
 <h3>The pages are shown as warning triangles</h3>
-<p>The document links from the portal or archive system may only be valid for a limited time. If you have had ODV open for a long time, the pages may stop being displayed and the box <em>The documents could not be shown correctly</em> appears at the top. Click <strong>Reset session</strong>: the page reloads and the documents are fetched again. If that does not help, close ODV and open the document again from the system you came from.</p>
+<p>The document links from the portal or archive system may only be valid for a limited time. If you have had ODV open for a long time, the pages may stop being displayed and the box <em>The documents could not be shown correctly</em> appears at the top. Click <strong>Reset session</strong> if the button is there: the page reloads and the documents are fetched again. If the button is missing, or if that does not help, close ODV and open the document again from the system you came from.</p>
 <figure class="wide">
   <a href="#lb-problemnotis-ruta"><img src="img/problemnotis-ruta.png" alt="The box The documents could not be shown correctly, with the Reset session button"></a>
   <figcaption><strong>Click Reset session.</strong> The picture shows an installation with its own message text and only that button. Normally <em>Reload viewer</em> and <em>Dismiss</em> are there as well.</figcaption>
@@ -715,7 +715,7 @@
   <li><strong>Pages are missing from the thumbnail pane.</strong> A selection is active – the selection button in the toolbar is red. Click the red button at the top of the pane (<em>Clear the selection filter and show all pages</em>). If the selection hides every page, ODV instead shows the <em>Show all pages</em> button in the middle of the window.</li>
   <li><strong>The page is blurry.</strong> If it is a PDF page, the <strong>HQ</strong> button (<em>Increase PDF page resolution</em>) in the ring at the top left of the page can make it sharper. Pages that are image files, such as scanned images, are already shown as sharp as they are.</li>
   <li><strong>A page could not be loaded when you printed.</strong> The print dialog says so, for example <em>These pages could not be loaded: 3. A sheet that says so takes their place.</em> The printout then has a sheet with the text <em>Page 3 could not be loaded.</em> where the page would have been, so that the page order is right.</li>
-  <li><strong>The light on the help button is orange or red.</strong> Orange means ODV is running in a memory-efficient mode. Red means a loading error, or that the memory protection has kicked in. If pages are missing and the box <em>The documents could not be shown correctly</em> is shown, click <em>Reset session</em> there; otherwise contact support.</li>
+  <li><strong>The light on the help button is orange or red.</strong> Orange means ODV is running in a memory-efficient mode – that is not an error, and you can work as usual. Red means a loading error, or that the memory protection has kicked in. Are pages missing? Click <em>Reset session</em> in the box <em>The documents could not be shown correctly</em> at the top. If the box is not shown, contact support.</li>
   <li><strong>The <em>Something went wrong</em> box appears.</strong> Click <em>Try again</em>, and if that does not help, <em>Reload</em>.</li>
   <li><strong>The toolbar is gone and only thumbnails are shown.</strong> The window is too narrow. Below about 600 pixels wide, ODV shows only the thumbnails. Make the window wider and the toolbar and the page come back.</li>
 </ul>
@@ -735,7 +735,7 @@
   <li><em>Fit to width</em> suits most documents. Double-click the page to switch to the whole page.</li>
   <li>Print: wait until the page box is no longer striped, choose <em>Active page</em> or <em>All pages</em>, check the reason and click <em>Print via HTML</em> or <em>Print via PDF</em>.</li>
   <li>Rotation and image adjustments follow onto the paper as long as <em>Adjusted pages</em> is ticked in the print dialog.</li>
-  <li>Warning triangles instead of pages? Click <em>Reset session</em>.</li>
+  <li>Warning triangles instead of pages? Click <em>Reset session</em>, or open the document again from the system you came from.</li>
 </ul>
 
 <h2 id="more">11. Want to know more?</h2>
@@ -908,7 +908,7 @@
   <a href="#lb-utskrift-alla-sidor-urval"><img src="img/print-all-selection-214-en.png" alt="The print dialog with All pages and the Current selection option"></a>
   <figcaption><strong>All pages with a selection.</strong> Under <em>Pages and scope</em>, <em>Current selection (21 pages)</em> is preselected. <em>Entire session (24 pages)</em> includes everything.</figcaption>
 </figure>
-<p class="small">The <em>Simple range</em> and <em>Custom pages</em> options are not available while a selection is active – the selection then decides what is printed. The pages are printed as they are in the archive: rotation, brightness and contrast are only included when you print with the <em>Active page</em> print method.</p>
+<p class="small">The <em>Simple range</em> and <em>Custom pages</em> options are not available while a selection is active – the selection then decides what is printed. Pages you have rotated or adjusted are printed with their adjustments, as with every print method. Untick <strong>Adjusted pages</strong> in the dialog to print them as they are in the archive.</p>
 
 <h2 id="urval-reset">9. Remove the selection</h2>
 <p><strong>Quickest:</strong> click the red button at the top of the thumbnail pane (<em>Clear the selection filter and show all pages</em>). All pages are shown again in their original order.</p>
@@ -1211,7 +1211,7 @@
 </details>
 
 <h2 id="fler-hq">Make a PDF page sharper</h2>
-<p>Need to see a small detail on a PDF page more clearly? Point at the ring at the top left of the page and click <strong>HQ</strong> (<em>Increase PDF page resolution</em>). The page is redrawn at double resolution without changing its size on screen, and the button becomes filled. It applies only to that page and only during this session. In compare mode each page has the button in its own ring.</p>
+<p>Need to see a small detail on a PDF page more clearly? Point at the ring at the top left of the page and click <strong>HQ</strong> (<em>Increase PDF page resolution</em>). The page is redrawn at a higher resolution, at most double, and the button becomes filled. With a fit or a zoom of your own the page gets sharper and keeps its size on screen. With <em>Actual size (1:1)</em> every pixel of the sharper image is shown, so the page also gets larger. It applies only to that page and only during this session. In compare mode each page has the button in its own ring.</p>
 <p class="small">The button is only there on PDF pages – an image file, such as a scanned image, cannot get sharper than the original. Hover over the button to see where it stands: <em>Resolution boost already applied to this PDF page</em> or <em>This PDF page already renders at the maximum safe resolution</em> means there is nothing more to gain. The <em>Reset</em> button in the ring does not take the raised resolution back.</p>
 <h2 id="fler-custom">Set a custom size and default zoom</h2>
 <p>Open <strong>Settings → Viewing</strong>. Choose <strong>Default zoom/size</strong> for new sessions. Under <strong>Custom size (max % of)</strong>, set the window width. Expand <strong>Advanced</strong> for additional limits. Leave a field empty to use its default.</p><p>The toolbar’s <strong>1:X</strong> button applies the custom size to the current page.</p><figure><a href="#lb-settings-view-213-en"><img src="img/settings-view-213-en.png" alt="Settings → Viewing"></a><figcaption>Settings → Viewing</figcaption></figure>

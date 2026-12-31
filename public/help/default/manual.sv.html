@@ -908,7 +908,7 @@
   <a href="#lb-utskrift-alla-sidor-urval"><img src="img/print-all-selection-214-sv.png" alt="Utskriftsdialogen med Alla sidor och valet Aktuellt urval"></a>
   <figcaption><strong>Alla sidor med urval.</strong> Under <em>Sidor och omfång</em> är <em>Aktuellt urval (21 sidor)</em> förvalt. <em>Hela sessionen (24 sidor)</em> tar med allt.</figcaption>
 </figure>
-<p class="small">Valen <em>Enkelt intervall</em> och <em>Anpassade sidor</em> finns inte när ett urval är aktivt – då styr urvalet vad som skrivs ut. Sidorna skrivs ut som de är i arkivet: rotation, ljusstyrka och kontrast följer bara med när du skriver ut med utskriftsmetoden <em>Aktiv sida</em>.</p>
+<p class="small">Valen <em>Enkelt intervall</em> och <em>Anpassade sidor</em> finns inte när ett urval är aktivt – då styr urvalet vad som skrivs ut. Sidor som du har roterat eller bildjusterat skrivs ut med ändringarna, precis som med alla utskriftsmetoder. Kryssa ur <strong>Justerade sidor</strong> i dialogen för att skriva ut dem som de är i arkivet.</p>
 
 <h2 id="urval-aterstall">9. Ta bort urvalet</h2>
 <p><strong>Snabbast:</strong> klicka på den röda knappen högst upp i miniatyrpanelen (<em>Ta bort urval/filtrering och visa alla sidor</em>). Alla sidor visas igen i sin ursprungliga ordning.</p>
@@ -1062,7 +1062,7 @@
   <li>Panelen till vänster har samma lagerkort som överlagringsvyn och ändrar samma kalibrering.</li>
   <li><strong>Skriv ut</strong> beskrivs i <a href="#jmf-utskrift">Skriv ut från jämförelsen</a>.</li>
 </ul>
-<p class="small">Är överlagringsvyn avstängd i din installation öppnar gardinen direkt, och växeln <em>Transparens</em> | <em>Gardin</em> visas inte.</p>
+<p class="small">Är överlagringsvyn avstängd i din installation öppnas gardinen direkt, och växeln <em>Transparens</em> | <em>Gardin</em> visas inte.</p>
 <h2 id="jmf-utskrift">6. Skriv ut från jämförelsen</h2>
 <p>Det finns tre sätt att få jämförelsen på papper eller som PDF. Alla använder ODV:s vanliga utskriftsdialog. Orsak, mottagare och vattenstämpel fyller du i som vanligt – se avsnittet <a href="#utskrift">Skriv ut i Kom igång-guiden</a>. Längst ned väljer du <strong>Skriv ut via HTML</strong> eller <strong>Skriv ut via PDF</strong>, beroende på vilka knappar som finns hos dig. Knappen <strong>Spara PDF</strong> finns bara om din organisation har slagit på den.</p>
 <p><strong>Sida vid sida</strong> – två sidor på utskriften:</p>
@@ -1095,7 +1095,7 @@
 <p>Allt i guiden finns med från början, men den som sköter installationen kan stänga av delar av det. Saknar du en knapp som beskrivs här är det troligen därför – fråga din lokala support.</p>
 <ul>
   <li><strong>Ringarna, överlagring och gardin tillsammans.</strong> Då finns inga ringar på sidorna och varken överlagringsvyn eller gardinvyn. Knapparna för rotation, HQ, ljusstyrka, kontrast och återställning sitter i stället i verktygsfältet och gäller den aktiva sidan. Jämförelse sida vid sida och dess utskrift finns kvar.</li>
-  <li><strong>Överlagringsvyn eller gardinvyn var för sig.</strong> En avstängd vy har ingen knapp i verktygsfältet, och växeln <em>Transparens</em> | <em>Gardin</em> visas inte i den andra vyn. Är överlagringen avstängd öppnar gardinen direkt, och gardinknappen är aldrig grå.</li>
+  <li><strong>Överlagringsvyn eller gardinvyn var för sig.</strong> En avstängd vy har ingen knapp i verktygsfältet, och växeln <em>Transparens</em> | <em>Gardin</em> visas inte i den andra vyn. Är överlagringen avstängd öppnas gardinen direkt, och gardinknappen är aldrig grå.</li>
   <li><strong>Utskrift från en vy.</strong> Vyn finns kvar men saknar skrivarknappen. Knappen saknas också medan sidorna fortfarande laddas. Utskriften sida vid sida påverkas inte.</li>
 </ul>
 <details>
@@ -1211,7 +1211,7 @@
 </details>
 
 <h2 id="fler-hq">Gör en PDF-sida skarpare</h2>
-<p>Behöver du se en liten detalj på en PDF-sida tydligare? Peka på ringen uppe till vänster på sidan och klicka på <strong>HQ</strong> (<em>Öka PDF-sidans upplösning</em>). Sidan ritas om med dubbel upplösning utan att byta storlek på skärmen, och knappen blir ifylld. Det gäller bara den sidan och bara under den här sessionen. I jämförelseläget har varje sida knappen i sin egen ring.</p>
+<p>Behöver du se en liten detalj på en PDF-sida tydligare? Peka på ringen uppe till vänster på sidan och klicka på <strong>HQ</strong> (<em>Öka PDF-sidans upplösning</em>). Sidan ritas om med högre upplösning, som mest den dubbla, och knappen blir ifylld. Med en anpassning eller en egen zoom blir sidan skarpare och behåller sin storlek på skärmen. Med <em>Faktisk storlek (1:1)</em> visas varje bildpunkt i den skarpare bilden, så sidan blir också större. Det gäller bara den sidan och bara under den här sessionen. I jämförelseläget har varje sida knappen i sin egen ring.</p>
 <p class="small">Knappen finns bara på PDF-sidor – en bildfil, till exempel en skannad bild, kan inte bli skarpare än originalet. Håll muspekaren över knappen för att se läget: <em>Upplösningshöjning har redan gjorts för denna PDF-sida</em> eller <em>PDF-sidan renderas redan i högsta säkra upplösning</em> betyder att det inte finns mer att hämta. Knappen <em>Återställ</em> i ringen tar inte bort den höjda upplösningen.</p>
 <h2 id="fler-egen">Ställ in egen storlek och standardzoom</h2>
 <p>Öppna <strong>Inställningar → Visning</strong>. Välj <strong>Standard zoom/storlek</strong> för nya sessioner. Under <strong>Egen storlek (max % av)</strong> ställer du in fönsterbredden. Fäll ut <strong>Avancerat</strong> för fler gränser. Lämna ett fält tomt för att använda dess förval.</p><p>Knappen <strong>1:X</strong> i verktygsfältet tillämpar den egna storleken på den aktuella sidan.</p><figure><a href="#lb-settings-view-213-sv"><img src="img/settings-view-213-sv.png" alt="Inställningar → Visning"></a><figcaption>Inställningar → Visning</figcaption></figure>
@@ -1251,9 +1251,9 @@
   <li><strong>Sidurval</strong> (verktygstips <em>Sidurval: hantera vilka sidor som visas och skrivs ut</em>) öppnar urvalsarbetsytan. Knappen är röd när ett urval är aktivt och grå tills alla sidor är inlästa. Knappen saknas om din organisation har stängt av urvalsarbetsytan. Se guiden <a href="#guide-urval-start">Urval</a>.</li>
   <li><strong>Sidnavigering</strong>: <em>Första sidan</em>, <em>Föregående sida</em>, sidfältet, <em>Nästa sida</em>, <em>Sista sidan</em>. Skriv ett sidnummer i fältet och tryck <kbd>Enter</kbd>. Håll <kbd>Ctrl</kbd> nedtryckt så bläddrar knapparna dokument för dokument, när sessionen har flera. Medan sidorna laddas visar sidfältet hur långt laddningen kommit.</li>
   <li><strong>Zoom</strong>: <em>Zooma ut</em>, procentfältet (5–800 procent, skriv ett tal och tryck <kbd>Enter</kbd>), <em>Zooma in</em>. Varje klick ändrar zoomen med ungefär tio procent.</li>
-  <li><strong>Faktisk storlek (1:1)</strong>, <strong>Anpassa till skärm</strong>, <strong>Anpassa till bredd</strong> och <strong>Egen storlek (1:X)</strong>: fyra sätt att passa in sidan. En anpassning är röd medan den gäller och följer med när du byter sida. Öppna Inställningar → Visning för motsvarande val.</li>
+  <li><strong>Faktisk storlek (1:1)</strong>, <strong>Anpassa till skärm</strong>, <strong>Anpassa till bredd</strong> och <strong>Egen storlek (1:X)</strong>: fyra sätt att passa in sidan. En anpassning är röd medan den gäller och följer med när du byter sida. Öppna Inställningar → Visning för <a href="#fler-egen">inställningarna för egen storlek</a>.</li>
   <li><strong>Aktivera jämför-läge</strong> öppnar två sidor bredvid varandra. Medan två sidor jämförs visas också knapparna för <em>överlagring</em> och <em>gardin</em>, om inte din organisation har stängt av dem. Allt detta beskrivs i guiden <a href="#guide-jamforelse-start">Jämför två sidor</a>.</li>
-  <li><strong>Rotation, färg och HQ</strong> finns inte i verktygsfältet utan i ringen uppe till vänster på varje sida, se <a href="#bild">Rotera sidan eller ändra ljus och kontrast i Kom igång-guiden</a>. Har din organisation stängt av ringarna sitter de knapparna i verktygsfältet i stället. Allt gäller sidan du tittar på, kommer ihåg per sida under sessionen och sparas aldrig i dokumentet.</li>
+  <li><strong>Rotation, färg och HQ</strong> finns inte i verktygsfältet utan i ringen uppe till vänster på varje sida, se <a href="#bild">Rotera sidan eller ändra ljus och kontrast i Kom igång-guiden</a>. Har din organisation stängt av ringarna sitter de knapparna i verktygsfältet i stället. Allt gäller sidan du tittar på, ligger kvar per sida under sessionen och sparas aldrig i dokumentet.</li>
   <li><strong>Signaturer</strong> visas bara när sessionen innehåller ett signerat PDF-dokument och din organisation inte har stängt av signaturvisningen. Se <a href="#fler-signaturer">Kontrollera signaturer i PDF-dokument</a>.</li>
   <li><strong>Inställningar</strong> (kugghjulet) med språk, tema, knappstorlek, utskrift och visning, och <strong>Öppna hjälpmeny</strong> med valen <em>Manual</em> och <em>Om OpenDocViewer</em>.</li>
 </ul>
