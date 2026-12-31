@@ -185,17 +185,26 @@ support, and the files in the delivery.
 ### Maintained lines
 
 - All work happens on `main`. Every release is a tag `vX.Y.Z`.
-- An older line lives on a branch `release/X.Y`. `2.12` is the first line maintained this way.
+- A line lives on a branch `release/X.Y`. `2.12` is the first line maintained this way;
+  `release/2.12`, `release/2.13` and `release/2.14` exist.
 - At most two lines are maintained at a time. A line counts as maintained once it has been
   delivered to a customer.
 - The older line receives security patches for six months after the next line has been
   delivered. The period is extended if a customer approval turns out to take longer than two
   months.
-- `release/X.Y` is created from the tag `vX.Y.0` at the first fix marked for the line, not
-  earlier. From then on the branch is ahead of the tag with fixes that are not released.
+- `release/X.Y` is cut from the tag `vX.Y.0`. Its first commit removes the parts that exist
+  only for OMP: `omp-components.json`, `opendocviewer.module-definition.json`, `sql/`,
+  `scripts/omp/`, and the scripts, tests and CI jobs that need them. `scripts/local-ci.ps1`
+  keeps its step numbers with steps 3 and 4 as not-applicable notices, and `release.ps1`
+  raises no component version. Prepare a new line the same way as the latest one: read its
+  set-up commit (`git log vX.Y.0..origin/release/X.Y`), apply it to the new tag, and remove by
+  the same principle the OMP parts that `main` has gained since. The three existing branches
+  were cut when the line was set up, not at the first fix.
+- After the set-up commit the branch is ahead of the tag only with fixes that are not
+  released.
 - A release branch must always be releasable.
-- OMP packages are built from `main` only. The OMP component version is never raised on a
-  release branch.
+- OMP packages are built from `main` only. A release branch has no OMP version files, so
+  the OMP component version is never raised there.
 - No release and no tag, from any branch, without the maintainer's explicit yes.
 
 ### A fix for a maintained line
@@ -213,22 +222,22 @@ support, and the files in the delivery.
      `(cherry picked from commit <sha>)` line that `git cherry-pick -x` adds to the message.
    - It is not a clean cherry-pick. The version changes in `omp-components.json` and
      `opendocviewer.module-definition.json` and the `docs-agent/` of the commit on `main` do not
-     come along: the branch keeps its own version files, and `docs-agent/` is regenerated on
-     the branch. `main` has moved those files since the tag, so the pick is expected to stop
-     on exactly them:
+     come along: the branch has no OMP version files, and `docs-agent/` is regenerated on the
+     branch. The pick is expected to stop on the version files (deleted on the branch, changed
+     by the commit), and it can stop on `docs-agent/` as well:
 
      ```powershell
      git cherry-pick -x <sha>
-     git checkout HEAD -- omp-components.json opendocviewer.module-definition.json docs-agent
+     git rm --quiet --ignore-unmatch omp-components.json opendocviewer.module-definition.json
+     git checkout HEAD -- docs-agent
      npm run doc:agent
      git add docs-agent
      git cherry-pick --continue
      ```
 
-     The message keeps its source line through the stop (measured with git 2.54). If the pick
-     completes without stopping, restore the same paths from the commit before it
-     (`git checkout HEAD~1 -- <paths>`), regenerate `docs-agent/` and run
-     `git commit --amend --no-edit`.
+     The message keeps its source line through the stop (measured with git 2.56). If the pick
+     completes without stopping, restore `docs-agent/` from the commit before it
+     (`git checkout HEAD~1 -- docs-agent`), regenerate it and run `git commit --amend --no-edit`.
    - A conflict in any other file stops the transfer: `git cherry-pick --abort`, then report.
      It is never resolved automatically.
    - A dependency update is redone on the branch, because `package-lock.json` rarely transfers.
@@ -249,28 +258,32 @@ support, and the files in the delivery.
   fixed version per line.
 - `SECURITY.md` on `main` is the one that applies.
 
-### Decided but not in place (2026-11-20)
+### Decided on 2026-11-20: what is in place (checked 2026-12-31)
 
 Check the repository before relying on any of these:
 
-- The latest release is `v2.13.0`; `2.12` is the older maintained line. When this list was
-  written no `release/*` branch existed; check with `git branch -r --list "origin/release/*"`.
-- The release-branch exemption in the version gate. On `main` a change to shipped files
-  (`src/`, `public/`, `manual/`, the package files, the build scripts) must come with a raised OMP component version. Check
-  13 (LOCKSTEP) of the validator shared with OpenModulePlatform
-  (`scripts/omp/validate-component-versions.ps1`) enforces it. The version step of `scripts/local-ci.ps1`,
-  which `.githooks/pre-push` runs, and the `lockstep` job in `.github/workflows/ci.yml` run
-  that check, and `release.ps1` raises the version inside every release commit. On `release/*`
-  the rule is to be reversed: the gate fails when `omp-components.json` differs from the
-  line's tag, and `release.ps1` stops raising the version there. The shared validator is not
-  touched. The maintainer reviews that diff before it lands. Until it has landed:
-  - A transferred fix that touches shipped files fails the gate on a release branch, so a
-    transfer cannot be completed. Prepare it, report, and never bypass the gate.
-  - `release.ps1` must not be run on a release branch. The release instructions above ("For
-    AI-operated official releases") and in `AGENTS.md` describe a release from `main`.
-- Monitoring of maintained branches: a scheduled job that runs `npm audit` against each
-  maintained branch. It only reports and opens no fixes of its own. `release/*` is protected
-  against forced push and deletion.
+- The latest release is `v2.14.0`. `release/2.12`, `release/2.13` and `release/2.14` exist;
+  check with `git branch -r --list "origin/release/*"`. No patch release has been made from a
+  release branch.
+- The version gate on release branches was settled in another way than decided. The decision
+  was to reverse the gate on `release/*`, so that it fails when `omp-components.json` differs
+  from the line's tag. What is in place: the OMP parts are removed on every release branch
+  (see "Maintained lines"), so the lockstep check, the `lockstep` job in
+  `.github/workflows/ci.yml` and the component bump in `release.ps1` do not exist there. The
+  shared validator is not touched. On `main` nothing has changed: a change to shipped files
+  (`src/`, `public/`, `manual/`, the package files, the build scripts) must come with a raised
+  OMP component version, which check 13 (LOCKSTEP) of
+  `scripts/omp/validate-component-versions.ps1` enforces through `scripts/local-ci.ps1`,
+  `.githooks/pre-push` and CI.
+  - A transferred fix is therefore not stopped by the version gate on a release branch. The
+    rest of the gate applies as on `main`, and it is never bypassed.
+  - `release.ps1` on a release branch has not been run. The release instructions above ("For
+    AI-operated official releases") and in `AGENTS.md` describe a release from `main`; a
+    release from a release branch is the maintainer's decision.
+- Not in place: monitoring of maintained branches (a scheduled job that runs `npm audit`
+  against each maintained branch, reports only and opens no fixes of its own), and protection
+  of `release/*` against forced push and deletion. On 2026-12-31 no branch of the repository
+  had branch protection, and its one ruleset was disabled.
 
 ## Integration Notes
 
