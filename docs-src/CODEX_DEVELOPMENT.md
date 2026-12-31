@@ -152,24 +152,36 @@ session start prompt should too; do not restate the rules elsewhere. It covers t
 releases (`package.json`, the `vX.Y.Z` tags) and no other repository. The OMP artifact
 component version keeps its own numbering (`docs-src/omp-component-manifest.md`); it appears
 here only for what applies to it on a release branch. Decided by the maintainer on 2026-11-20.
+The rule for what makes a release a minor or a major was decided by the maintainer on 2026-12-31.
 
 ### Version levels
 
 - **Patch** (`2.12.1`): security fixes and serious bugs. A patch never requires an action at
   the customer.
-- **Minor** (`2.13.0`): new functionality.
-- **Major** (`3.0.0`): decided by the maintainer.
+- **Minor** (`2.13.0`): new functionality, and small behaviour changes that the configuration
+  file can resolve.
+- **Major** (`3.0.0`): one or more large changes. Decided by the maintainer.
 
 An action at the customer is judged against the compatibility list: runtime configuration keys
 and their defaults, IIS headers and Content-Security-Policy, the session URL format, browser
 support, and the files in the delivery.
 
-- A change is a major only when a customer who has not touched their configuration notices a
-  difference or has to do something.
+- A release stays a minor even when several small behaviour changes are noticeable to a
+  deployment that has not touched its configuration, as long as both of these hold for each of
+  them:
+  - it can be resolved through the configuration file;
+  - it is listed under Upgrade Guidance in the release notes, with the key or step that resolves
+    it.
+- A release is a major when it holds one or more large changes. Examples: a change that cannot be
+  resolved by configuration, a removed integration path, or a redesign of how the viewer is
+  deployed or embedded.
+- The number of small changes does not decide the level.
 - A new configuration key that is off by default is a minor.
 - An addition to the shipped Content-Security-Policy is a minor when it is needed only for a
   feature that is off by default.
-- Example: `pdfTextLayer.enabled` shipped off is a minor. Turning it on by default is a major.
+- Example: `pdfTextLayer.enabled` shipped off is a minor. Turning it on by default is a small
+  behaviour change: the key turns it off again, so the release stays a minor when Upgrade
+  Guidance says so.
 
 ### Maintained lines
 
