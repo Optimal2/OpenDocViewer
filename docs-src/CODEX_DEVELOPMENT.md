@@ -158,30 +158,29 @@ The rule for what makes a release a minor or a major was decided by the maintain
 
 - **Patch** (`2.12.1`): security fixes and serious bugs. A patch never requires an action at
   the customer.
-- **Minor** (`2.13.0`): new functionality, and small behaviour changes that the configuration
-  file can resolve.
+- **Minor** (`2.13.0`): new functionality, and small behaviour changes that a documented
+  configuration key or a documented step resolves.
 - **Major** (`3.0.0`): one or more large changes. Decided by the maintainer.
 
 An action at the customer is judged against the compatibility list: runtime configuration keys
 and their defaults, IIS headers and Content-Security-Policy, the session URL format, browser
 support, and the files in the delivery.
 
-- A release stays a minor even when several small behaviour changes are noticeable to a
-  deployment that has not touched its configuration, as long as both of these hold for each of
-  them:
-  - it can be resolved through the configuration file;
-  - it is listed under Upgrade Guidance in the release notes, with the key or step that resolves
-    it.
-- A release is a major when it holds one or more large changes. Examples: a change that cannot be
-  resolved by configuration, a removed integration path, or a redesign of how the viewer is
-  deployed or embedded.
+- A change stays a minor when an installation that has not been touched can be made to work
+  again by a documented configuration key or by a documented step. The key or the step must be
+  listed under Upgrade Guidance in the release notes. A step can lie outside the configuration
+  file, for example moving a file, setting an environment variable or changing what the host
+  system sends.
+- A release is a major when it holds one or more large changes. Examples: a change that no
+  documented key or step resolves, a removed integration path that no key opens again, or a
+  redesign of how the viewer is deployed or embedded.
 - The number of small changes does not decide the level.
 - A new configuration key that is off by default is a minor.
 - An addition to the shipped Content-Security-Policy is a minor when it is needed only for a
   feature that is off by default.
 - Example: `pdfTextLayer.enabled` shipped off is a minor. Turning it on by default is a small
   behaviour change: the key turns it off again, so the release stays a minor when Upgrade
-  Guidance says so.
+  Guidance names the key.
 
 ### Maintained lines
 
